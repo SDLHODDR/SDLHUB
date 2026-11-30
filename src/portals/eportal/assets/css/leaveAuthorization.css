@@ -1,0 +1,299 @@
+/*
+ * Leaves Authorization: bulk approval page (LeavesAuthorization.jsx) and the request
+ * popup (LeavesAuthorizationModal.jsx).
+ */
+
+/* ---------- Toolbar ---------- */
+.la-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+/* The table fits the card (no horizontal scrollbar): the shared grid's 900px table minimum
+   and 250px second column (here Created On) are dropped. Dates, type and days stay on one
+   line; Created By and Reason wrap. Columns: 1 Select, 2 Created On, 3 Created By, 4 From,
+   5 To, 6 Start, 7 End, 8 Leave Type, 9 Days, 10 Reason. */
+.la-table .p-datatable-table {
+  min-width: 0;
+  width: 100%;
+}
+
+.la-table .p-datatable-tbody > tr > td {
+  white-space: nowrap;
+}
+
+.la-table .p-datatable-tbody > tr > td:nth-child(2) {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.la-table .p-datatable-tbody > tr > td:nth-child(3),
+.la-table .p-datatable-tbody > tr > td:nth-child(10) {
+  white-space: normal;
+}
+
+.la-table .p-datatable-thead > tr > th {
+  white-space: normal;
+}
+
+/* ---------- Highlight pills ---------- */
+.la-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.la-pill + .la-pill {
+  margin-left: 4px;
+}
+
+.la-pill-ok {
+  background: #e3f6ea;
+  color: #1e7a45;
+}
+
+.la-pill-warn {
+  background: #fff1d6;
+  color: #8a5300;
+}
+
+.la-pill-danger {
+  background: #fde4e4;
+  color: #b42318;
+}
+
+.la-pill-muted {
+  background: #eef1f5;
+  color: #5b6b7d;
+}
+
+.la-pill-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.la-pill-wrap .la-pill + .la-pill {
+  margin-left: 0;
+}
+
+/* ---------- Selection bar ---------- */
+.la-bulk-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px -20px -20px;
+  padding: 12px 20px;
+  background: #fff;
+  border-top: 1px solid #e6eaf0;
+  box-shadow: 0 -4px 12px rgba(13, 43, 77, 0.06);
+  border-radius: 0 0 8px 8px;
+}
+
+.la-bulk-bar .la-bulk-count {
+  font-weight: 700;
+  color: #0d2b4d;
+}
+
+.la-bulk-bar small {
+  color: #5b6b7d;
+}
+
+/* Select column: the header checkbox sits above the row checkboxes. */
+.la-select-th .p-column-header-content {
+  justify-content: center;
+}
+
+.la-select-cell {
+  display: flex;
+  justify-content: center;
+}
+
+.la-select-cell input {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+/* ---------- Request popup ---------- */
+.la-modal .modal-content {
+  background: #f4f6f9;
+}
+
+.la-modal .modal-body {
+  padding: 16px;
+}
+
+.la-panel {
+  background: #fff;
+  border: 1px solid #e6eaf0;
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.la-panel h6 {
+  font-weight: 700;
+  color: #0d2b4d;
+  margin-bottom: 10px;
+}
+
+.la-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.la-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: #e8f0fb;
+  color: #1d4f91;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.la-person-name {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0d2b4d;
+}
+
+.la-person-sub {
+  font-size: 13px;
+  color: #5b6b7d;
+}
+
+.la-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
+  margin-top: 12px;
+}
+
+.la-fact {
+  padding: 8px 0;
+  border-top: 1px solid #eef1f5;
+}
+
+.la-fact .la-fact-label {
+  font-size: 12px;
+  color: #5b6b7d;
+}
+
+.la-fact .la-fact-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0d2b4d;
+  word-break: break-word;
+}
+
+.la-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.la-tile {
+  background: #f1f4f9;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.la-tile .la-tile-label {
+  font-size: 12px;
+  color: #5b6b7d;
+}
+
+.la-tile .la-tile-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: #0d2b4d;
+}
+
+.la-tile.la-tile-warn {
+  background: #fff6e5;
+}
+
+.la-tile.la-tile-danger {
+  background: #fdecec;
+}
+
+.la-check {
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.la-check strong {
+  display: block;
+}
+
+.la-check-warn {
+  background: #fff6e5;
+  border: 1px solid #f5d7a1;
+  color: #5c3b00;
+}
+
+.la-check-danger {
+  background: #fdecec;
+  border: 1px solid #f3c1c1;
+  color: #7a1d1d;
+}
+
+.la-check-ok {
+  background: #e9f7ef;
+  border: 1px solid #bfe5cd;
+  color: #1e5c37;
+}
+
+.la-mini-table {
+  width: 100%;
+  font-size: 13px;
+}
+
+.la-mini-table th {
+  color: #5b6b7d;
+  font-weight: 600;
+  padding: 6px 4px;
+  border-bottom: 1px solid #e6eaf0;
+}
+
+.la-mini-table td {
+  padding: 6px 4px;
+  border-bottom: 1px solid #f0f2f6;
+  color: #0d2b4d;
+}
+
+.la-note {
+  font-size: 12px;
+  color: #5b6b7d;
+}
+
+.la-team-row {
+  padding: 8px 0;
+  border-top: 1px solid #eef1f5;
+  font-size: 13px;
+}
+
+.la-team-row:first-of-type {
+  border-top: 0;
+}

@@ -86,6 +86,8 @@ export const EPORTAL_API = {
     AUTHGPData: "/gatepass/gp_svauth.php",
     REJECTGPData: "/gatepass/gp_svauth.php",
     CLOSETASKGPData: "/gatepass/gp_svauth.php",
+    // Outdoor Duty Authorization: approve or reject several requests at once.
+    AUTH_BULK: "/gatepass/gp_auth_bulk.php",
     CLOSEGPData: "/gatepass/gp_save.php"
   },
 
@@ -113,7 +115,10 @@ export const EPORTAL_API = {
     REJECTLEAVEData: "/leaverequest/lr_auth.php",
     CHECKCLDATA: "/leaverequest/lr_validate.php",
     CHECKOLDATA: "/leaverequest/lr_validate.php",
-    LRSWIPEDATA: "/leaverequest/lr_list_swipper_new.php"
+    LRSWIPEDATA: "/leaverequest/lr_list_swipper_new.php",
+    // Leaves Authorization: checks per request (list / popup) and bulk approve or reject.
+    AUTH_INSIGHTS: "/leaverequest/lr_auth_insights.php",
+    AUTH_BULK: "/leaverequest/lr_auth_bulk.php"
   },
 
   IT_RETURN: {

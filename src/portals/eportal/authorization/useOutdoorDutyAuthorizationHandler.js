@@ -4,6 +4,8 @@ import { getAuthDataResponse } from "../store/ePortalAuthorizationDataSlice";
 import { getAuthroizationTaskCount } from "../store/ePortalAuthorizationCountSlice";
 import { useLocation } from "react-router-dom";
 import { handleError } from "../../../shared/services/errorHandler";
+import { bulkGPAuth } from "../services/outdoorDutyService";
+import { notifyError, notifySuccess, notifyWarning } from "../../../shared/services/alertService";
 
 export const useOutdoorDutyAuthorizationHandler = () => {
   const dispatch = useDispatch();
@@ -15,6 +17,9 @@ export const useOutdoorDutyAuthorizationHandler = () => {
   const [refreshKey, setRefreshKey] = useState(0);
   const [selectedOutduty, setSelectedOutduty] = useState(null);
   const [showModal, setShowModal] = useState(false);
+  // Selected request IDs (bulk approve / reject on the Outdoor Duty Authorization list, 349).
+  const [selectedIds, setSelectedIds] = useState(() => new Set());
+  const [bulkBusy, setBulkBusy] = useState(false);
 
   // Assuming your route is defined like: /eportal/taskauthorization/:taskId
   const location = useLocation();
@@ -75,6 +80,75 @@ export const useOutdoorDutyAuthorizationHandler = () => {
     );
   }, [searchQuery, listData, currentTaskId]);
 
+  // Bulk approve / reject only on the approval list (not the post remarks reviews 21 / 22).
+  const bulkEnabled = currentTaskId === "349";
+
+  // Requests no longer listed are no longer selected.
+  useEffect(() => {
+    const ids = new Set(listData.map((row) => String(row.TRAN_CODE)));
+    setSelectedIds((current) => new Set([...current].filter((id) => ids.has(id)))); // eslint-disable-line react-hooks/set-state-in-effect
+  }, [listData]);
+
+  const toggleSelected = useCallback((row) => {
+    const id = String(row.TRAN_CODE);
+    setSelectedIds((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
+
+  /** Header checkbox: ticks every listed request (after the search), or unticks them all. */
+  const allListedSelected =
+    filteredData.length > 0 && filteredData.every((row) => selectedIds.has(String(row.TRAN_CODE)));
+  const toggleAllListed = useCallback(() => {
+    setSelectedIds((current) => {
+      const next = new Set(current);
+      const ids = filteredData.map((row) => String(row.TRAN_CODE));
+      const allSelected = ids.length > 0 && ids.every((id) => next.has(id));
+      ids.forEach((id) => (allSelected ? next.delete(id) : next.add(id)));
+      return next;
+    });
+  }, [filteredData]);
+
+  const selectedRows = useMemo(
+    () => filteredData.filter((row) => selectedIds.has(String(row.TRAN_CODE))),
+    [filteredData, selectedIds],
+  );
+  // Already approved / rejected earlier, task still open: approve / reject only closes the task.
+  const selectedClosed = selectedRows.filter((row) => row.DETAIL_STATUS && row.DETAIL_STATUS !== "T");
+
+  /** Approves ("A") or rejects ("R") the selected requests with one remark. Returns true when sent. */
+  const submitBulk = useCallback(
+    async (action, remarks) => {
+      if (!selectedRows.length) return false;
+      setBulkBusy(true);
+      try {
+        const response = await bulkGPAuth({ action, ids: selectedRows.map((row) => String(row.TRAN_CODE)), remarks });
+        if (!response?.status) throw new Error(response?.message);
+        const verb = action === "A" ? "approved" : "rejected";
+        const skipped = response?.data?.skipped || [];
+        if (skipped.length) {
+          const lines = skipped.map((item) => `${item.name || item.id}: ${item.reason}`).join("\n");
+          notifyWarning(`${response.message}\nNot ${verb}:\n${lines}`, "Some requests were skipped");
+        } else {
+          notifySuccess(response?.message || `Requests ${verb}.`);
+        }
+        setSelectedIds(new Set());
+        setRefreshKey((prev) => prev + 1);
+        dispatch(getAuthroizationTaskCount());
+        return true;
+      } catch (error) {
+        notifyError(error?.message || "Unable to update the outdoor duty requests.");
+        return false;
+      } finally {
+        setBulkBusy(false);
+      }
+    },
+    [selectedRows, dispatch],
+  );
+
   const openModal = useCallback((row = null) => {
     setSelectedOutduty(row || {});
     setShowModal(true);
@@ -100,6 +174,15 @@ export const useOutdoorDutyAuthorizationHandler = () => {
     openModal,
     closeModal,
     handleModalSuccess,
-    currentTaskId
+    currentTaskId,
+    bulkEnabled,
+    selectedIds,
+    selectedRows,
+    selectedClosed,
+    toggleSelected,
+    allListedSelected,
+    toggleAllListed,
+    submitBulk,
+    bulkBusy,
   };
 };

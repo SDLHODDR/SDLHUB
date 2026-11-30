@@ -81,6 +81,34 @@
   .dashboard-top-col .work-leave-tabs {
     min-height: 0;
     overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Work tab: the tab content, the Working Day's Summary card and its chart stretch to the
+     bottom of the card (the chart takes the space left). */
+  .dashboard-top-col .work-leave-tabs > .sdl-tab-content,
+  .dashboard-top-col .work-leave-tabs > .sdl-tab-content > .tab-pane {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .dashboard-top-col .work-summary-card {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .dashboard-top-col .work-summary-card > .card-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .dashboard-top-col .work-summary-chart {
+    flex: 1 1 auto;
   }
 
   /* Meetings keep their size (at most 40%); the birthday list takes the rest and scrolls. */
@@ -91,3 +119,15 @@
   }
 }
 
+/* Working Day's Summary chart: never shorter than 240px (smaller screens, where the
+   dashboard cards are not a fixed height). */
+.work-summary-chart {
+  min-height: 240px;
+  height: 240px;
+}
+
+@media (min-width: 992px) {
+  .dashboard-top-col .work-summary-chart {
+    height: auto;
+  }
+}
