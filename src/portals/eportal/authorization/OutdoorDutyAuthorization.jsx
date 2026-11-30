@@ -127,6 +127,8 @@ const OutdoorDutyAuthorization = () => {
               <div>
                 <div className="la-bulk-count">
                   {selectedRows.length} selected
+                  {selectedRows.length - selectedClosed.length > 0 &&
+                    ` · ${selectedRows.length - selectedClosed.length} ready to approve/reject`}
                   {selectedClosed.length > 0 && ` · ${selectedClosed.length} already decided`}
                 </div>
                 <small>
@@ -142,7 +144,7 @@ const OutdoorDutyAuthorization = () => {
                   onClick={() => setBulkAction("R")}
                   disabled={bulkBusy || !selectedRows.length}
                 >
-                  Reject selected
+                  Reject
                 </button>
                 <button
                   type="button"
@@ -150,7 +152,7 @@ const OutdoorDutyAuthorization = () => {
                   onClick={() => setBulkAction("A")}
                   disabled={bulkBusy || !selectedRows.length}
                 >
-                  {bulkBusy ? "Processing..." : `Approve ${selectedRows.length || ""} selected`.replace("  ", " ")}
+                  {bulkBusy ? "Processing..." : "Approve"}
                 </button>
               </div>
             </div>

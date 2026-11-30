@@ -137,7 +137,7 @@ const LeavesAuthorization = () => {
             <div>
               <div className="la-bulk-count">
                 {selectedRows.length} selected
-                {selectedRows.length > 0 && ` · ${selectedReady.length} ready to approve`}
+                {selectedRows.length > 0 && ` · ${selectedReady.length} ready to approve/reject`}
                 {selectedClosed.length > 0 && ` · ${selectedClosed.length} already decided`}
               </div>
               <small>
@@ -158,7 +158,7 @@ const LeavesAuthorization = () => {
                 onClick={() => setBulkAction("R")}
                 disabled={bulkBusy || !selectedRows.length}
               >
-                Reject selected
+                Reject
               </button>
               <button
                 type="button"
@@ -166,7 +166,7 @@ const LeavesAuthorization = () => {
                 onClick={() => setBulkAction("A")}
                 disabled={bulkBusy || !approvable}
               >
-                {bulkBusy ? "Processing..." : `Approve ${approvable || ""} selected`.replace("  ", " ")}
+                {bulkBusy ? "Processing..." : "Approve"}
               </button>
             </div>
           </div>
