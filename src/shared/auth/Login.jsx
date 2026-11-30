@@ -53,7 +53,7 @@ const Login = () => {
     }
 
     if (!captcha.trim()) {
-      setError("Please enter the captcha.");
+      setError("Please answer the sum.");
       return;
     }
 
@@ -205,15 +205,15 @@ const Login = () => {
                 <div className="mb-3 d-flex align-items-center justify-content-center gap-2">
                   <div
                     className="rounded bg-white d-flex align-items-center justify-content-center flex-shrink-0 overflow-hidden"
-                    style={{ width: 160, height: 48 }}
+                    style={{ width: 184, height: 48 }}
                   >
                     {captchaLoading ? (
                       <span className="spinner-border spinner-border-sm" role="status" />
                     ) : captchaImage ? (
                       <img
                         src={captchaImage}
-                        alt="Captcha code"
-                        width={160}
+                        alt="Captcha: solve the sum"
+                        width={184}
                         height={48}
                         className="rounded"
                         draggable={false}
@@ -230,8 +230,8 @@ const Login = () => {
                     style={{ fontSize: 22 }}
                     onClick={loadCaptcha}
                     disabled={captchaLoading || loading}
-                    title="Get a new captcha"
-                    aria-label="Get a new captcha"
+                    title="Get a new sum"
+                    aria-label="Get a new sum"
                   >
                     <i className="ti ti-refresh" />
                   </button>
@@ -241,20 +241,22 @@ const Login = () => {
                     type="text"
                     className="form-control border-0 shadow-none text-center fw-semibold flex-shrink-0"
                     style={{
-                      width: 130,
+                      width: 90,
                       height: 48,
                       background: "#e8f0fe",
-                      letterSpacing: "0.3em",
+                      letterSpacing: "0.1em",
                       fontSize: 18,
                     }}
-                    placeholder="CODE"
-                    aria-label="Captcha code"
+                    placeholder="?"
+                    aria-label="Answer to the sum"
+                    title="Answer to the sum"
                     value={captcha}
-                    maxLength={5}
+                    maxLength={3}
+                    inputMode="numeric"
+                    pattern="[0-9]*"
                     autoComplete="off"
-                    autoCapitalize="characters"
                     spellCheck={false}
-                    onChange={(e) => setCaptcha(e.target.value.toUpperCase())}
+                    onChange={(e) => setCaptcha(e.target.value.replace(/\D/g, ""))}
                   />
                 </div>
 

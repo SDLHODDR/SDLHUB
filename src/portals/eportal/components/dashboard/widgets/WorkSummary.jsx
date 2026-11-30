@@ -112,7 +112,7 @@ const WorkSummary = ({ data }) => {
   return (
     <div className="card">
       {/* Header */}
-      <div className="card-header">
+      <div className="card-header py-2">
         <h5 className="card-title mb-0">
           Working Day's Summary
         </h5>
@@ -123,16 +123,16 @@ const WorkSummary = ({ data }) => {
       </div>
 
       {/* Body */}
-      <div className="card-body">
+      <div className="card-body py-2">
         <Chart
           options={options}
           series={series}
           type="donut"
-          height={330}
+          height={280}
         />
 
         {/* Footer */}
-        <div className="d-flex justify-content-end mt-3">
+        <div className="d-flex justify-content-end mt-1">
           <small className="text-muted">
             Avg working hrs:&nbsp;
             <strong>{avgWorkHrs} Hrs</strong>

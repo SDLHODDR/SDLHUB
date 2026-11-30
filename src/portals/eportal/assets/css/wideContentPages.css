@@ -64,3 +64,30 @@
 .company-policies-grid.od-auth-grid .p-datatable-tbody td:nth-child(2) {
   min-width: 0;
 }
+
+/* Dashboard: the three top cards (attendance log, work/leave, meetings + birthdays)
+   share one fixed height that fits the first screen, as in the old ePortal.
+   Longer content (e.g. several birthdays) scrolls inside its own card. */
+@media (min-width: 992px) {
+  .dashboard-top-col {
+    height: clamp(460px, calc(100vh - 175px), 600px);
+    min-height: 0;
+  }
+
+  .dashboard-top-col > .card {
+    min-height: 0;
+  }
+
+  .dashboard-top-col .work-leave-tabs {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  /* Meetings keep their size (at most 40%); the birthday list takes the rest and scrolls. */
+  .dashboard-top-col > .meetings-widget {
+    flex: 0 0 auto;
+    max-height: 40%;
+    overflow-y: auto;
+  }
+}
+

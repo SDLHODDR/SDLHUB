@@ -2690,3 +2690,19 @@ textarea {
     min-width: 40px;
   }
 }
+
+/* =========================================================
+   CARD OUTLINE (all portals)
+   Every top-level card on a page gets a visible outline and a soft shadow,
+   so sections stand apart from the page and from each other.
+   Cards inside another card keep their own look (no double borders);
+   modals are outside .content and are not affected.
+========================================================= */
+.page-wrapper .content .card:not(.card .card) {
+  border: 1px solid #dfe3e8 !important;
+  box-shadow: 0 2px 6px rgba(16, 24, 40, 0.06) !important;
+}
+
+.page-wrapper .content .card:not(.card .card) > .card-header {
+  border-bottom: 1px solid #eceff3 !important;
+}

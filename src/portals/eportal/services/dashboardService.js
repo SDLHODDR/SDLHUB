@@ -101,6 +101,15 @@ export const getDashboardAccessData = () =>
     },
   });
 
+/* Team's day-wise attendance for one month ("YYYY-MM"; previous, current or next). */
+export const getTeamAttendance = (month) =>
+  eportalRequest({
+    url: EPORTAL_API.DASHBOARD.TEAM_ATTENDANCE,
+    method: "GET",
+    params: month ? { month } : {},
+    dedupe: true,
+  });
+
 /* ---------------------------
    DASHBOARD AGGREGATOR
 ---------------------------- */

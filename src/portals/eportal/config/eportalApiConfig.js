@@ -73,7 +73,8 @@ export const EPORTAL_API = {
     BIRTHDAY_WISHES: "/dashboard/birthdayWishes.php",
     ALERTS: "/dashboard/dashboardAlerts.php",
     IT_REMARKS: "/dashboard/itRemarks.php",
-    ACCESS_DATA: "/dashboard/getDashboardAccessData.php"
+    ACCESS_DATA: "/dashboard/getDashboardAccessData.php",
+    TEAM_ATTENDANCE: "/dashboard/teamAttendance.php"
   },
   GATEPASS: {
     GPData: "/gatepass/gp_info_sv.php",

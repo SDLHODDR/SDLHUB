@@ -8,6 +8,7 @@ import ITRemarksAlert from "./widgets/ItRemarks";
 import DashboardAlerts from "./widgets/DashboardAlerts";
 import WorkLeaveTabs from "./widgets/WorkLeaveTabs";
 import MeetingsWidget from "./widgets/MeetingsWidget";
+import TeamAttendance from "./widgets/TeamAttendance";
 import "../../assets/css/wideContentPages.css";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader"
 import { handleError } from "../../../../shared/services/errorHandler";
@@ -74,7 +75,7 @@ const Dashboard = () => {
         <ITRemarksAlert data={data.itRemarks} />
       )}
 
-      <div className="eportal-wide-page">
+      <div className="eportal-wide-page dashboard-page">
         {/* Alerts */}
          <DashboardAlerts alerts={data.alerts} />
         {dashAccess.includes("alerts") && (
@@ -84,7 +85,7 @@ const Dashboard = () => {
         <div className="row g-3 align-items-stretch">
           {/* Attendance */}
           {dashAccess.includes("tdyinout") && (
-            <div className="col-lg-4">
+            <div className="col-lg-4 dashboard-top-col">
               <AttendanceLog
                 initialData={data.attendanceLog}
               />
@@ -93,7 +94,7 @@ const Dashboard = () => {
 
           {/* Work Summary */}
           {dashAccess.includes("wdsum") && (
-            <div className="col-lg-4">
+            <div className="col-lg-4 dashboard-top-col">
               <WorkLeaveTabs
                 workData={data.workSummary}
                 leaveData={
@@ -108,7 +109,7 @@ const Dashboard = () => {
           {/* Meetings + Birthdays */}
           {(dashAccess.includes("meetings") ||
             dashAccess.includes("dyqts")) && (
-            <div className="col-lg-4 d-flex flex-column gap-3">
+            <div className="col-lg-4 d-flex flex-column gap-3 dashboard-top-col">
               <MeetingsWidget data={data.meetings} />
 
               {dashAccess.includes("dyqts") && (
@@ -125,6 +126,13 @@ const Dashboard = () => {
               <Attendance10Days
                 data={attendance10Days}
               />
+            </div>
+          )}
+
+          {/* Team's monthly attendance (managers; loads on its own) */}
+          {dashAccess.includes("teamattd") && (
+            <div className="col-lg-12">
+              <TeamAttendance />
             </div>
           )}
         </div>

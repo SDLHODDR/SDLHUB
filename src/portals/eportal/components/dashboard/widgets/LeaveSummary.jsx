@@ -26,7 +26,7 @@ const LeaveSummary = ({ data = [] }) => {
           return (
             <div
               key={item.type}
-              className="leave-item mb-3 p-2"
+              className="leave-item mb-2 px-2 py-1"
             >
               <div className="d-flex justify-content-between mb-1">
                 <span className="fw-medium">

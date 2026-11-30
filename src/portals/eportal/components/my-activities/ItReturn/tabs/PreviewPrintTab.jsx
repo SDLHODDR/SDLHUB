@@ -175,7 +175,7 @@ const PreviewPrintTab = ({ refreshPreview }) => {
               <tr>
                 <td colSpan="4">
                   <b>Note:</b> All the tax reliefs and deductions provided under
-                  the Income Tax Act, 1961 can be availed under the Old Tax
+                  the Income-tax Act can be availed under the Old Tax
                   Scheme only. Employee opting for Old Tax Scheme is required{" "}
                   <br /> to fill the below Investment Declaration Form.
                   <br />
@@ -206,9 +206,20 @@ const PreviewPrintTab = ({ refreshPreview }) => {
                 <td className="amountValue">{format(summary.gross_salary)}</td>
               </tr>
 
+              {Number(summary.previous_salary) > 0 && (
+                <tr>
+                  <td colSpan="3" className="amountLabel">
+                    SALARY FROM PREVIOUS EMPLOYER (FORM 12B)
+                  </td>
+                  <td className="amountValue">
+                    {format(summary.previous_salary)}
+                  </td>
+                </tr>
+              )}
+
               <tr>
                 <td colSpan="3" className="amountLabel">
-                  OTHER INCOME (SECTION 24)
+                  HOUSE PROPERTY &amp; OTHER INCOME
                 </td>
 
                 <td className="amountValue">
@@ -293,7 +304,9 @@ const PreviewPrintTab = ({ refreshPreview }) => {
 
                     <tr className="tableRow">
                       <td colSpan="3" className="totalLabel">
-                        TOTAL
+                        {Number(section.total_entered) > Number(section.total)
+                          ? `TOTAL ALLOWED (declared ${format(section.total_entered)}, limited by law)`
+                          : "TOTAL"}
                       </td>
 
                       <td className="totalValue">{format(section.total)}</td>
@@ -309,7 +322,7 @@ const PreviewPrintTab = ({ refreshPreview }) => {
                 <>
                   <tr>
                     <th colSpan="4" className="sectionHeader">
-                      OTHER INCOME (SECTION 24)
+                      HOUSE PROPERTY (SECTION 24) &amp; OTHER INCOME
                     </th>
                   </tr>
 
@@ -341,7 +354,7 @@ const PreviewPrintTab = ({ refreshPreview }) => {
 
                   <tr>
                     <td colSpan="3" className="totalLabel">
-                      TOTAL OTHER INCOME
+                      TOTAL HOUSE PROPERTY &amp; OTHER INCOME
                     </td>
 
                     <td className="totalValue">
@@ -364,6 +377,31 @@ const PreviewPrintTab = ({ refreshPreview }) => {
                   {format(summary.net_taxable_income)}
                 </td>
               </tr>
+
+              <tr>
+                <td colSpan="3" className="amountLabel">
+                  TAX ON TOTAL INCOME
+                </td>
+                <td className="amountValue">{format(summary.slab_tax)}</td>
+              </tr>
+
+              {Number(summary.rebate_87a) > 0 && (
+                <tr>
+                  <td colSpan="3" className="amountLabel">
+                    LESS: REBATE U/S 87A
+                  </td>
+                  <td className="amountValue">(-) {format(summary.rebate_87a)}</td>
+                </tr>
+              )}
+
+              {Number(summary.surcharge) > 0 && (
+                <tr>
+                  <td colSpan="3" className="amountLabel">
+                    ADD: SURCHARGE ({summary.surcharge_rate}%)
+                  </td>
+                  <td className="amountValue">{format(summary.surcharge)}</td>
+                </tr>
+              )}
 
               <tr>
                 <td colSpan="3" className="amountLabel">
@@ -392,6 +430,26 @@ const PreviewPrintTab = ({ refreshPreview }) => {
                   {format(summary.total_tax_payable)}
                 </td>
               </tr>
+
+              {Number(summary.previous_tds) > 0 && (
+                <tr>
+                  <td colSpan="3" className="amountLabel">
+                    TAX ALREADY DEDUCTED BY PREVIOUS EMPLOYER (FORM 12B)
+                  </td>
+                  <td className="amountValue">
+                    {format(summary.previous_tds)}
+                  </td>
+                </tr>
+              )}
+
+              {summary.rules_assumed && (
+                <tr>
+                  <td colSpan="4" className="text-danger">
+                    Tax rates for {financialYear} are not set up yet; the{" "}
+                    {summary.rules_year} rates are used for this estimate.
+                  </td>
+                </tr>
+              )}
 
               {/* =====================================================
                 DECLARATION
