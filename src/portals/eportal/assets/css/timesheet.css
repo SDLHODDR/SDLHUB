@@ -127,3 +127,32 @@
   height: auto !important;
   min-height: 34px;
 }
+
+/* Calendar: day colour by its tasks' status (TS_DAY_MARK). Wins over the weekend /
+   holiday tint and the today ring background; the selected day stays orange. */
+.sdl-calendar-inline-wrapper .p-datepicker table td > span:has(.ts-day-done):not(.p-highlight),
+.sdl-calendar-inline-wrapper .p-datepicker table td.p-datepicker-today > span:has(.ts-day-done):not(.p-highlight) {
+  background: #c9f0d8 !important;
+  color: #11804a !important;
+  font-weight: 700;
+}
+.sdl-calendar-inline-wrapper .p-datepicker table td > span:has(.ts-day-none):not(.p-highlight),
+.sdl-calendar-inline-wrapper .p-datepicker table td.p-datepicker-today > span:has(.ts-day-none):not(.p-highlight) {
+  background: #d4e6fb !important;
+  color: #1d5fa8 !important;
+  font-weight: 700;
+}
+.sdl-calendar-inline-wrapper .p-datepicker table td > span:has(.ts-day-partial):not(.p-highlight),
+.sdl-calendar-inline-wrapper .p-datepicker table td.p-datepicker-today > span:has(.ts-day-partial):not(.p-highlight) {
+  background: linear-gradient(135deg, #c9f0d8 50%, #d4e6fb 50%) !important;
+  color: #22577a !important;
+  font-weight: 700;
+}
+
+/* Legend dots */
+.sdl-legend-dot.ts-day-done { background: #c9f0d8; border: 1px solid #7fd3a1; }
+.sdl-legend-dot.ts-day-none { background: #d4e6fb; border: 1px solid #8fbbe8; }
+.sdl-legend-dot.ts-day-partial {
+  background: linear-gradient(135deg, #c9f0d8 50%, #d4e6fb 50%);
+  border: 1px solid #9cc7c0;
+}

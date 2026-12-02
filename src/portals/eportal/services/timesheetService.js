@@ -13,6 +13,15 @@ export const getTimesheetDay = (date, { signal } = {}) =>
     signal,
   });
 
+/* Completed / total tasks per day of a month ("YYYY-MM"), for the calendar colours. */
+export const getTimesheetMonth = (month, { signal } = {}) =>
+  eportalRequest({
+    url: EPORTAL_API.TIMESHEET.GET_MONTH,
+    method: "POST",
+    data: { month },
+    signal,
+  });
+
 /* Reporting managers the logged-in employee can pick (their department). */
 export const getTimesheetManagers = ({ signal } = {}) =>
   eportalRequest({

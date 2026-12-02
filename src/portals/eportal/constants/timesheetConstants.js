@@ -37,3 +37,14 @@ export const TS_TASK_STATUS_BADGE = {
   P: "bg-info",
   H: "bg-secondary",
 };
+
+/*
+ * Calendar colour of a day by its tasks' status (getTimesheetMonth.php "state"):
+ * every task Completed, some Completed, or none Completed (In Progress / On Hold).
+ * Styles: timesheet.css.
+ */
+export const TS_DAY_MARK = {
+  done: { className: "ts-day-done", legend: "All completed" },
+  partial: { className: "ts-day-partial", legend: "Partly completed" },
+  none: { className: "ts-day-none", legend: "In progress" },
+};
