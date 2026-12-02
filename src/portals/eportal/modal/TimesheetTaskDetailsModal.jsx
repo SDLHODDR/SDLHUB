@@ -16,8 +16,10 @@ const Detail = ({ label, children, wide = false }) => (
 const orDash = (value) => (value ? value : <span className="text-muted">-</span>);
 
 /*
- * Read-only view of one task from the Daily Timesheet Report (opened on row click).
- *   task  a report row (see getTimesheetReport.php)
+ * Read-only view of one task (opened on row click): from the Daily Timesheet Report, and
+ * from the employee's own past days on the Daily Timesheet page.
+ *   task  a report row (see getTimesheetReport.php), or a getTimesheetDay.php task plus
+ *         { date, dayStatus, dayStatusText, submittedOn }; the employee is left out then.
  */
 const TimesheetTaskDetailsModal = ({ task, onClose }) => {
   // Esc closes the popup.
@@ -56,10 +58,12 @@ const TimesheetTaskDetailsModal = ({ task, onClose }) => {
 
           <div className="modal-body">
             <div className="row g-3">
-              <Detail label="Employee">
-                {task.empName} ({task.empCode})
-                {task.isMine && <span className="badge bg-light text-dark ms-1">Me</span>}
-              </Detail>
+              {task.empName && (
+                <Detail label="Employee">
+                  {task.empName} ({task.empCode})
+                  {task.isMine && <span className="badge bg-light text-dark ms-1">Me</span>}
+                </Detail>
+              )}
               <Detail label="Reporting Manager">{orDash(task.reportToName)}</Detail>
 
               <Detail label="Project">{orDash(task.project)}</Detail>
@@ -100,7 +104,11 @@ const TimesheetTaskDetailsModal = ({ task, onClose }) => {
                 )}
               </Detail>
               <Detail label="Day Status">
-                <Badge text={task.dayStatusText} className={TS_DAY_STATUS_BADGE[task.dayStatus]} />
+                {task.dayStatus ? (
+                  <Badge text={task.dayStatusText} className={TS_DAY_STATUS_BADGE[task.dayStatus]} />
+                ) : (
+                  orDash("")
+                )}
                 {task.dayStatus === "S" && task.submittedOn && (
                   <span className="text-muted ms-2">on {task.submittedOn}</span>
                 )}

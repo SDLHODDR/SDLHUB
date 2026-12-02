@@ -18,6 +18,7 @@ export const EPORTAL_API = {
   },
   TIMESHEET: {
     GET_DAY: "/timesheet/getTimesheetDay.php",
+    GET_MONTH: "/timesheet/getTimesheetMonth.php",
     SAVE_TASK: "/timesheet/saveTimesheetTask.php",
     DELETE_TASK: "/timesheet/deleteTimesheetTask.php",
     SUBMIT: "/timesheet/submitTimesheet.php",

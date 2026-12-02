@@ -9,18 +9,20 @@ import SDLActionButtons from "../../../../shared/components/buttons/SDLActionBut
 import Badge from "../../../../shared/components/Badge";
 import EportalPageLoader from "../loader/EportalPageLoader";
 import TimesheetTaskModal from "../../modal/TimesheetTaskModal";
+import TimesheetTaskDetailsModal from "../../modal/TimesheetTaskDetailsModal";
 import { getPortalFromPath } from "../../../../shared/config/portalConfig";
 import { handleError, apiError } from "../../../../shared/services/errorHandler";
 import { confirmAction, notifySuccess } from "../../../../shared/services/alertService";
 import { toDMYDate, toISODate, isoToDate } from "../../../../shared/utils/formatUtils";
 import {
   getTimesheetDay,
+  getTimesheetMonth,
   getTimesheetManagers,
   deleteTimesheetTask,
   submitTimesheet,
   openTimesheetDocument,
 } from "../../services/timesheetService";
-import { TS_DAY_STATUS_BADGE, TS_TASK_STATUS_BADGE } from "../../constants/timesheetConstants";
+import { TS_DAY_MARK, TS_DAY_STATUS_BADGE, TS_TASK_STATUS_BADGE } from "../../constants/timesheetConstants";
 import "../../assets/css/wideContentPages.css";
 import "../../assets/css/timesheet.css";
 
@@ -28,7 +30,11 @@ import "../../assets/css/timesheet.css";
  * My Activities > Daily Timesheet.
  * Pick a day on the calendar, add the tasks worked on (category, task,
  * status, optional document), then submit the day. A submitted day is read-only.
+ * Past days are view-only: click a task to see its details. Calendar days are coloured
+ * by their tasks' status (all / some / none completed).
  */
+
+const TS_LEGEND = Object.values(TS_DAY_MARK).map((mark) => ({ label: mark.legend, className: mark.className }));
 const Timesheet = () => {
   const location = useLocation();
   const portalHome = `/${getPortalFromPath(location.pathname).key}/dashboard`;
@@ -40,6 +46,9 @@ const Timesheet = () => {
   const [modal, setModal] = useState(null); // { task } while the task form is open
   const [busy, setBusy] = useState(false); // delete / submit in progress
   const [managers, setManagers] = useState({ options: [], defaultCode: "", deptName: "" });
+  const [detailsTask, setDetailsTask] = useState(null); // task shown read-only (past days)
+  const [viewMonth, setViewMonth] = useState(() => selectedDate.slice(0, 7)); // "YYYY-MM" shown on the calendar
+  const [monthDays, setMonthDays] = useState({}); // getTimesheetMonth days
 
   /* ---------------- load the selected day ---------------- */
   useEffect(() => {
@@ -63,6 +72,34 @@ const Timesheet = () => {
     load();
     return () => controller.abort();
   }, [selectedDate, reloadKey]);
+
+  /* ---------------- task progress of the month on the calendar ---------------- */
+  useEffect(() => {
+    const controller = new AbortController();
+
+    getTimesheetMonth(viewMonth, { signal: controller.signal })
+      .then((res) => {
+        if (!res?.status) throw apiError(res, "Unable to load the month's timesheet.");
+        setMonthDays(res.data?.days || {});
+      })
+      .catch((error) => {
+        if (controller.signal.aborted) return;
+        setMonthDays({});
+        handleError(error, { context: "Load timesheet month", fallback: "Unable to load the month's timesheet." });
+      });
+
+    return () => controller.abort();
+  }, [viewMonth, reloadKey]);
+
+  const dayMarks = Object.fromEntries(
+    Object.entries(monthDays).map(([date, info]) => [
+      date,
+      {
+        className: TS_DAY_MARK[info.state]?.className,
+        tooltip: `${info.completed} of ${info.total} task(s) completed`,
+      },
+    ]),
+  );
 
   /* ---------------- reporting managers (once) ---------------- */
   useEffect(() => {
@@ -90,7 +127,7 @@ const Timesheet = () => {
   const tasks = dayData?.tasks || [];
   const editable = Boolean(dayData?.editable); // today, before the cut-off (decided by the server)
   const day = dayData?.day;
-  const cutoff = dayData?.cutoff || "6:30 PM";
+  const cutoff = dayData?.cutoff || "7:30 PM";
   const isSubmitted = day?.status === "S";
   // Submitted earlier, then changed: back to Draft and needs submitting again.
   const needsResubmit = day?.status === "D" && Boolean(day?.submittedOn);
@@ -152,7 +189,7 @@ const Timesheet = () => {
       field: "title",
       header: "Task",
       body: (row) => <div className="timesheet-text-cell fw-semibold">{row.title}</div>,
-      style: { width: "14%" },
+      style: { width: "24%" },
     },
     {
       // Takes the remaining width; one line with "..." and the full text on hover.
@@ -177,7 +214,10 @@ const Timesheet = () => {
           <button
             type="button"
             className="btn btn-link btn-sm p-0 text-start timesheet-doc-link"
-            onClick={() => handleViewDocument(row)}
+            onClick={(event) => {
+              event.stopPropagation(); // not the row click (details popup)
+              handleViewDocument(row);
+            }}
             title={`Open ${row.documentName}`}
           >
             <i className="ti ti-paperclip me-1" />
@@ -186,14 +226,14 @@ const Timesheet = () => {
         ) : (
           <span className="text-muted">-</span>
         ),
-      style: { width: "190px" },
+      style: { width: "130px" },
     },
     {
       field: "taskStatus",
       header: "Status",
       sortable: true,
       body: (row) => <Badge text={row.taskStatusText} className={TS_TASK_STATUS_BADGE[row.taskStatus]} />,
-      style: { width: "120px" },
+      style: { width: "105px" },
     },
     ...(editable
       ? [
@@ -236,6 +276,9 @@ const Timesheet = () => {
             value={isoToDate(selectedDate)}
             maxDate={new Date()}
             allowAllDates /* work done on a holiday / weekly off can be logged too */
+            dayMarks={dayMarks}
+            onMonthChange={(first) => setViewMonth(toISODate(first).slice(0, 7))}
+            legendItems={TS_LEGEND}
             openModal={({ modalDate }) => modalDate && setSelectedDate(toISODate(new Date(modalDate)))}
           />
         }
@@ -289,6 +332,12 @@ const Timesheet = () => {
           </div>
         )}
         {day?.authRemarks && <div className="alert alert-warning py-2 mb-3">Remarks: {day.authRemarks}</div>}
+        {!editable && tasks.length > 0 && (
+          <div className="text-muted small mb-2">
+            <i className="ti ti-hand-click me-1" />
+            Click a task to view its details.
+          </div>
+        )}
 
         <SDLDataTable
           data={tasks}
@@ -296,9 +345,24 @@ const Timesheet = () => {
           className="eportal-fit-table"
           tableStyle={{ width: "100%", minWidth: "100%", tableLayout: "fixed" }}
           scrollable={false}
+          onRowClick={
+            editable
+              ? undefined
+              : (event) =>
+                  event?.data &&
+                  setDetailsTask({
+                    ...event.data,
+                    date: selectedDate,
+                    dayStatus: day?.status,
+                    dayStatusText: day?.statusText,
+                    submittedOn: day?.submittedOn,
+                  })
+          }
           emptyMessage={dayLoading ? " " : editable ? 'No tasks yet. Click "Add Task" to log your work.' : "No tasks were logged for this day."}
         />
       </ActivityPageLayout>
+
+      {detailsTask && <TimesheetTaskDetailsModal task={detailsTask} onClose={() => setDetailsTask(null)} />}
 
       {modal && (
         <TimesheetTaskModal
