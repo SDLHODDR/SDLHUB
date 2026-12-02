@@ -11,11 +11,12 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [loginCode, setLoginCode] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState(() =>
-    new URLSearchParams(window.location.search).get("session") === "expired"
-      ? API_MESSAGES.UNAUTHORIZED
-      : "",
-  );
+  const [error, setError] = useState(() => {
+    const session = new URLSearchParams(window.location.search).get("session");
+    if (session === "replaced") return API_MESSAGES.SESSION_REPLACED;
+    if (session === "expired") return API_MESSAGES.UNAUTHORIZED;
+    return "";
+  });
   const [loading, setLoading] = useState(false);
   const [captcha, setCaptcha] = useState("");
   const [captchaImage, setCaptchaImage] = useState("");
