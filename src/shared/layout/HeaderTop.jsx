@@ -5,6 +5,7 @@ import AuthContext from "../auth/AuthContext";
 
 import AuthorizationDropdown from "../../portals/eportal/authorization/AuthorizationDropdown";
 import AuthorizationHRMSDropdown from "../../portals/hrms/authorization/AuthorizationHRMSDropdown";
+import EppHeaderTools from "../../portals/epp/header/EppHeaderTools";
 import { useDispatch, useSelector } from "react-redux";
 import { getAuthroizationTaskCount } from "../../portals/eportal/store/ePortalAuthorizationCountSlice";
 import { getHRMSAuthroizationTaskCount } from "../../portals/hrms/store/hrmsAuthorizationCountSlice";
@@ -199,6 +200,11 @@ const HeaderTop = () => {
     hrms: {
       success: hrmsSuccessCnt,
       Component: AuthorizationHRMSDropdown,
+    },
+    // Company switcher + tasks (they load their own data).
+    epp: {
+      success: true,
+      Component: EppHeaderTools,
     },
   };
 

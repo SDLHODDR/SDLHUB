@@ -1,5 +1,5 @@
-import { useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   PORTALS,
   getPortalFromPath,
@@ -10,6 +10,7 @@ import {
 } from "../services/alertService";
 
 import { getHRMSConfigs } from "../../portals/hrms/services/orgonogramService";
+import EppEntryModal from "../../portals/epp/components/EppEntryModal";
 
 // Store the user's HRMS company / department / division scope (read by the
 // Organogram page). Runs whenever a tab enters HRMS, so a portal opened in a
@@ -40,7 +41,11 @@ const isPlainLeftClick = (event) =>
 const PortalSwitcher = ({ compact = false }) => {
 
   const location = useLocation();
+  const navigate = useNavigate();
   const activePortal = getPortalFromPath(location.pathname);
+
+  // EPP asks for the year and company first (as the old EPP login did).
+  const [showEppEntry, setShowEppEntry] = useState(false);
 
   useEffect(() => {
     if (!compact && activePortal.key === "hrms") {
@@ -66,8 +71,12 @@ const PortalSwitcher = ({ compact = false }) => {
           }`}
           onClick={(event) => {
             // A plain click on the portal already open does nothing (as before).
-            if (portal.key === activePortal.key && isPlainLeftClick(event)) {
+            if (!isPlainLeftClick(event)) return;
+            if (portal.key === activePortal.key) {
               event.preventDefault();
+            } else if (portal.key === "epp") {
+              event.preventDefault();
+              setShowEppEntry(true);
             }
           }}
         >
@@ -89,6 +98,16 @@ const PortalSwitcher = ({ compact = false }) => {
         </Link>
 
       ))}
+
+      {showEppEntry && (
+        <EppEntryModal
+          onSuccess={() => {
+            setShowEppEntry(false);
+            navigate(PORTALS.epp.path);
+          }}
+          onClose={() => setShowEppEntry(false)}
+        />
+      )}
 
     </div>
   );

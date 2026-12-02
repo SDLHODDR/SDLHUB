@@ -1,5 +1,6 @@
-/*import EppDashboard from "../portals/epp/components/dashboard/Dashboard";
-import Enquiry from "../portals/epp/components/enquiry/Enquiry";
+import EppDashboard from "./components/dashboard/Dashboard";
+import EppScreenPlaceholder from "./pages/EppScreenPlaceholder";
+import EppTaskList from "./pages/EppTaskList";
 
 export const eppRoutes = [
   {
@@ -7,9 +8,13 @@ export const eppRoutes = [
     element: EppDashboard,
   },
   {
-    path: "epp/enquiry",
-    element: Enquiry,
+    // Every menu screen until its page is built.
+    path: "epp/screen/:screenId",
+    element: EppScreenPlaceholder,
+  },
+  {
+    // Tasks of one task type: auth | rejected | mine (header tasks popup).
+    path: "epp/tasks/:kind/:taskId",
+    element: EppTaskList,
   },
 ];
-*/
-export const eppRoutes = [];

@@ -7,14 +7,14 @@ export const PORTALS = {
     path: "/eportal/dashboard",
     layout: "horizontal",
   },
-/*
+
   epp: {
     key: "epp",
     label: "EPP",
     path: "/epp/dashboard",
     layout: "horizontal-sidebar",
   },
-
+/*
   sfm: {
     key: "sfm",
     label: "SFM",
