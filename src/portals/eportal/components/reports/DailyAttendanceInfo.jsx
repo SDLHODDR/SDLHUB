@@ -122,6 +122,7 @@ const DailyAttendanceInfo = () => {
             H: "bg-purple-transparent",
             W: "bg-primary-transparent",
             L: "bg-warning-transparent",
+            U: "bg-info-transparent",
         };
 
         return (
