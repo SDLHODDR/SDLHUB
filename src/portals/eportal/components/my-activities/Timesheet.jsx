@@ -90,7 +90,7 @@ const Timesheet = () => {
   const tasks = dayData?.tasks || [];
   const editable = Boolean(dayData?.editable); // today, before the cut-off (decided by the server)
   const day = dayData?.day;
-  const cutoff = dayData?.cutoff || "6:00 PM";
+  const cutoff = dayData?.cutoff || "6:30 PM";
   const isSubmitted = day?.status === "S";
   // Submitted earlier, then changed: back to Draft and needs submitting again.
   const needsResubmit = day?.status === "D" && Boolean(day?.submittedOn);

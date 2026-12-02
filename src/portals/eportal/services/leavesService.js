@@ -77,3 +77,20 @@ export const checkOL = async (payload = {}) =>
     dedupe: true,
     data: payload,
   });
+
+// Checks for pending leave requests: { ids } for the list, { ids: [id], detail: true,
+// history_days } for the popup (balances, recent leave, teammates on leave).
+export const getLeaveAuthInsights = (payload = {}) =>
+  eportalRequest({
+    url: EPORTAL_API.LEAVEREQUEST.AUTH_INSIGHTS,
+    method: "POST",
+    data: payload,
+  });
+
+// Approve ("A") or reject ("R") several requests: { action, ids, remarks }.
+export const bulkLeaveAuth = (payload = {}) =>
+  eportalRequest({
+    url: EPORTAL_API.LEAVEREQUEST.AUTH_BULK,
+    method: "POST",
+    data: payload,
+  });

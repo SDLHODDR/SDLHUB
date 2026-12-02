@@ -86,3 +86,11 @@ export const resendauthGPDataDetails = (payload = {}) =>
     dedupe: true,
     data: payload,
   });
+
+// Approve ("A") or reject ("R") several outdoor duty requests: { action, ids, remarks }.
+export const bulkGPAuth = (payload = {}) =>
+  eportalRequest({
+    url: EPORTAL_API.GATEPASS.AUTH_BULK,
+    method: "POST",
+    data: payload,
+  });

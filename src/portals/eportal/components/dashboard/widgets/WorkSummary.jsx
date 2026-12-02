@@ -110,7 +110,9 @@ const WorkSummary = ({ data }) => {
   };
 
   return (
-    <div className="card">
+    // Fills the dashboard card's height (wideContentPages.css .work-summary-card): the
+    // chart takes the space left, at least 240px.
+    <div className="card mb-0 work-summary-card">
       {/* Header */}
       <div className="card-header py-2">
         <h5 className="card-title mb-0">
@@ -124,12 +126,14 @@ const WorkSummary = ({ data }) => {
 
       {/* Body */}
       <div className="card-body py-2">
-        <Chart
-          options={options}
-          series={series}
-          type="donut"
-          height={280}
-        />
+        <div className="work-summary-chart">
+          <Chart
+            options={options}
+            series={series}
+            type="donut"
+            height="100%"
+          />
+        </div>
 
         {/* Footer */}
         <div className="d-flex justify-content-end mt-1">
