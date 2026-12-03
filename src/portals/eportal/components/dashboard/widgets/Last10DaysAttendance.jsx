@@ -1,17 +1,99 @@
-const Last10DaysAttendance = ({ data = [] }) => {
+/*
+ * Dashboard card: the user's last 10 days (latest first), from
+ * api/eportal/dashboard/attendanceLast10Days.php.
+ * Row fields: date ("03-Dec"), in, out ("HH:MM:SS" or "--:--"),
+ * workingHrs ("8.34 HRS" or "Day Off"), onDesk, offDesk, terrace ("HH:MM"),
+ * leaveType ("--", "CL(1.0)", a holiday name, or SATURDAY / SUNDAY).
+ */
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+const isEmptyTime = (t) => !t || t.startsWith("--");
+
+// "03-Dec" -> Date. The rows carry no year: a month later than this one is last year's.
+const parseRowDate = (label) => {
+  const [day, mon] = String(label || "").split("-");
+  const month = MONTHS.indexOf(mon);
+  if (month < 0 || !Number(day)) return null;
+  const now = new Date();
+  const year = month > now.getMonth() ? now.getFullYear() - 1 : now.getFullYear();
+  return new Date(year, month, Number(day));
+};
+
+const isSameDay = (a, b) =>
+  a && b &&
+  a.getFullYear() === b.getFullYear() &&
+  a.getMonth() === b.getMonth() &&
+  a.getDate() === b.getDate();
+
+// What the Leave column holds: a leave code, a weekly off, a holiday, or nothing.
+const leaveKind = (value) => {
+  if (!value || value === "--") return null;
+  if (/^(SATURDAY|SUNDAY)$/i.test(value)) return "off";
+  if (/^\w+\(\d/.test(value)) return "leave";
+  return "holiday";
+};
+
+const titleCase = (s) => s.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+
+const LeaveBadge = ({ value }) => {
+  const kind = leaveKind(value);
+  if (!kind) return <span className="l10-muted">—</span>;
+  if (kind === "off") return <span className="l10-badge l10-off">{titleCase(value)}</span>;
+  if (kind === "leave") return <span className="l10-badge l10-leave">{value}</span>;
   return (
-    <div className="card shadow-sm border-0 h-100">
-      <div className="card-header">
-        <h6 className="mb-0 fw-semibold">
+    <span className="l10-badge l10-holiday" title={value}>
+      <i className="ti ti-confetti" /> {titleCase(value)}
+    </span>
+  );
+};
+
+const HoursPill = ({ row, isToday }) => {
+  const hrs = row.workingHrs;
+  if (hrs && hrs !== "Day Off") {
+    return <span className="l10-pill l10-hours">{hrs.replace(/\s*HRS$/i, "")} hrs</span>;
+  }
+  // Today's punches reach the register only after the day is processed.
+  if (isToday) return <span className="l10-pill l10-progress">In progress</span>;
+  return <span className="l10-pill l10-dayoff">Day off</span>;
+};
+
+const Time = ({ value, type }) =>
+  isEmptyTime(value) ? (
+    <span className="l10-muted">--:--</span>
+  ) : (
+    <span className="l10-time">
+      <i className={`ti ${type === "in" ? "ti-arrow-down-right l10-in" : "ti-arrow-up-right l10-out"}`} />
+      {value.slice(0, 5)}
+    </span>
+  );
+
+const Duration = ({ value }) =>
+  !value || value === "00:00" ? <span className="l10-muted">00:00</span> : <span>{value}</span>;
+
+const Last10DaysAttendance = ({ data = [] }) => {
+  const rows = Array.isArray(data) ? data : [];
+  const today = new Date();
+
+  return (
+    <div className="card shadow-sm border-0 h-100 l10-card">
+      <div className="card-header d-flex align-items-center justify-content-between">
+        <h6 className="mb-0 fw-semibold d-flex align-items-center gap-2">
+          <span className="l10-icon"><i className="ti ti-calendar-time" /></span>
           Last 10 Days Attendance
         </h6>
+        <div className="l10-legend d-none d-md-flex">
+          <span><i className="ti ti-arrow-down-right l10-in" /> In</span>
+          <span><i className="ti ti-arrow-up-right l10-out" /> Out</span>
+        </div>
       </div>
 
-      <div
-        className="card-body p-2"
-        style={{ maxHeight: 350, overflowY: "auto" }}
-      >
-        <table className="table table-sm">
+      <div className="card-body">
+        {/* Scroll here, not on .card-body: the theme pads every card body
+            (12px !important) and a sticky header stops at that padding. */}
+        <div className="l10-scroll">
+        <table className="table table-sm mb-0 l10-table">
           <thead>
             <tr>
               <th>Date</th>
@@ -21,34 +103,117 @@ const Last10DaysAttendance = ({ data = [] }) => {
               <th>On Desk</th>
               <th>Off Desk</th>
               <th>Terrace</th>
-              <th>Leave</th>
+              <th>Leave / Holiday</th>
             </tr>
           </thead>
 
           <tbody>
-            {Array.isArray(data) && data.length > 0 ? (
-              data.map((row, index) => (
-                <tr key={index}>
-                  <td>{row.date ?? "--"}</td>
-                  <td>{row.in ?? "--"}</td>
-                  <td>{row.out ?? "--"}</td>
-                  <td>{row.workingHrs ?? "--"}</td>
-                  <td>{row.onDesk ?? "--"}</td>
-                  <td>{row.offDesk ?? "--"}</td>
-                  <td>{row.terrace ?? "--"}</td>
-                  <td>{row.leaveType ?? "--"}</td>
-                </tr>
-              ))
+            {rows.length > 0 ? (
+              rows.map((row, index) => {
+                const date = parseRowDate(row.date);
+                const isToday = isSameDay(date, today);
+                const kind = leaveKind(row.leaveType);
+
+                return (
+                  <tr
+                    key={row.date ?? index}
+                    className={[isToday && "l10-today", kind === "off" && "l10-weekend"]
+                      .filter(Boolean)
+                      .join(" ")}
+                  >
+                    <td>
+                      <div className="l10-date">
+                        <span className="l10-day">{row.date?.split("-")[0] ?? "--"}</span>
+                        <span className="l10-sub">
+                          {row.date?.split("-")[1] ?? ""}
+                          {date && ` · ${WEEKDAYS[date.getDay()]}`}
+                        </span>
+                        {isToday && <span className="l10-today-tag">Today</span>}
+                      </div>
+                    </td>
+                    <td><Time value={row.in} type="in" /></td>
+                    <td><Time value={row.out} type="out" /></td>
+                    <td><HoursPill row={row} isToday={isToday} /></td>
+                    <td><Duration value={row.onDesk} /></td>
+                    <td><Duration value={row.offDesk} /></td>
+                    <td><Duration value={row.terrace} /></td>
+                    <td><LeaveBadge value={row.leaveType} /></td>
+                  </tr>
+                );
+              })
             ) : (
               <tr>
-                <td colSpan={8} className="text-center">
+                <td colSpan={8} className="text-center py-4 l10-muted">
+                  <i className="ti ti-calendar-off d-block fs-4 mb-1" />
                   No attendance data available
                 </td>
               </tr>
             )}
           </tbody>
         </table>
+        </div>
       </div>
+
+      <style>{`
+        .l10-card .card-header { background: #fff; border-bottom: 1px solid #eef0f2; }
+        .l10-icon {
+          display: inline-flex; align-items: center; justify-content: center;
+          width: 28px; height: 28px; border-radius: 8px;
+          background: #fff1e3; color: #fe9f43; font-size: 16px;
+        }
+        .l10-legend { gap: 14px; font-size: 11.5px; color: #4D555E; }
+        .l10-legend span { display: inline-flex; align-items: center; gap: 4px; }
+
+        .l10-card .card-body { padding: 0 !important; }
+        .l10-scroll { max-height: 380px; overflow: auto; }
+        .l10-table { font-size: 13px; border-collapse: separate; border-spacing: 0; }
+        .l10-table td { font-variant-numeric: tabular-nums; }
+        .l10-table thead th {
+          position: sticky; top: 0; z-index: 3;
+          background: #f8f9fa; color: #212B36;
+          font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px;
+          padding: 10px 12px; border-bottom: 1px solid #e5e7eb; white-space: nowrap;
+        }
+        .l10-table tbody td {
+          padding: 9px 12px; vertical-align: middle;
+          border-color: #f1f3f5; color: #343a40; white-space: nowrap;
+        }
+        .l10-table tbody tr:hover td { background-color: #fff8f1; }
+        .l10-table tbody tr.l10-weekend td { background-color: #fafafa; }
+        .l10-table tbody tr.l10-today td { background-color: #fff6ed; }
+        .l10-table tbody tr.l10-today td:first-child { box-shadow: inset 3px 0 0 #fe9f43; }
+
+        .l10-date { display: flex; align-items: baseline; gap: 6px; }
+        .l10-day { font-weight: 700; font-size: 15px; color: #1e293b; min-width: 20px; }
+        .l10-sub { font-size: 11.5px; color: #4D555E; }
+        .l10-today-tag {
+          font-size: 10px; font-weight: 700; color: #fff; background: #fe9f43;
+          border-radius: 10px; padding: 1px 7px; margin-left: 2px;
+        }
+
+        .l10-time { display: inline-flex; align-items: center; gap: 3px; font-variant-numeric: tabular-nums; }
+        .l10-in { color: #1f9d55; }
+        .l10-out { color: #e03b4b; }
+        .l10-muted { color: #8A939C; }
+
+        .l10-pill {
+          display: inline-block; border-radius: 12px; padding: 2px 10px;
+          font-size: 11.5px; font-weight: 600;
+        }
+        .l10-hours { background: #e7f6ed; color: #1f7a45; }
+        .l10-dayoff { background: #f1f3f5; color: #5F6770; }
+        .l10-progress { background: #e7f1ff; color: #1c64d9; }
+
+
+        .l10-badge {
+          display: inline-flex; align-items: center; gap: 4px;
+          border-radius: 6px; padding: 2px 8px; font-size: 11.5px; font-weight: 600;
+          max-width: 180px; overflow: hidden; text-overflow: ellipsis;
+        }
+        .l10-off { background: #f1f3f5; color: #4D555E; }
+        .l10-leave { background: #fff1e3; color: #d9630b; }
+        .l10-holiday { background: #efeafd; color: #6f42c1; }
+      `}</style>
     </div>
   );
 };

@@ -10,7 +10,7 @@ export const getPendingPolicies = () =>
     url: PORTALAPI.POLICY_ENDORSEMENT.GET_PENDING_POLICIES,
     method: "GET",
     dedupe: true,
-    fallback: [],
+    // No fallback: a failure must reach the caller with the server's message.
   });
 
 /* ========================================
