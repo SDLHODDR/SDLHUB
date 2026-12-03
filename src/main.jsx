@@ -26,6 +26,10 @@ import "./shared/assets/css/portal.css";
 import { Provider } from "react-redux";
 import ErrorBoundary from "./shared/components/ErrorBoundary";
 import { store } from "./app/store.js";
+import { installModalAutoFocus } from "./shared/utils/modalAutoFocus";
+
+// Keyboard use: every modal opens with the cursor in its first field.
+installModalAutoFocus();
 
 ReactDOM.createRoot(document.getElementById("root")).render(
     <StrictMode>

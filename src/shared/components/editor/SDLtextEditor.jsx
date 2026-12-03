@@ -15,7 +15,7 @@
 
 // export default SDLtextEditor;
 
-//import React from "react";
+import { useEffect, useRef } from "react";
 import {
   Editor,
   EditorProvider,
@@ -96,7 +96,19 @@ const SDLtextEditor = ({
   toolbarConfig = DEFAULT_TOOLBAR_CONFIG,
   containerProps = { style: { minHeight: "120px" } },
 }) => {
+  const wrapperRef = useRef(null);
+
+  // Keyboard use: Tab goes from the previous field straight into the text,
+  // not through every toolbar button (Ctrl+B / Ctrl+I / Ctrl+U still work).
+  // Runs after every render: the toolbar can re-render its buttons.
+  useEffect(() => {
+    wrapperRef.current
+      ?.querySelectorAll(".rsw-toolbar button, .rsw-toolbar select")
+      .forEach((el) => el.setAttribute("tabindex", "-1"));
+  });
+
   return (
+    <div ref={wrapperRef}>
     <EditorProvider>
       <Editor
         value={value || ""}
@@ -114,6 +126,7 @@ const SDLtextEditor = ({
         </Toolbar>
       </Editor>
     </EditorProvider>
+    </div>
   );
 };
 

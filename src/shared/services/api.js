@@ -105,7 +105,8 @@ const isLoginOrLogoutCall = (url = "") =>
 let redirectingToLogin = false;
 
 // Returns false on a public page, where there is no session to lose.
-export const redirectToLogin = () => {
+// reason: "expired" (timed out) or "replaced" (signed in again elsewhere).
+export const redirectToLogin = (reason = "expired") => {
   if (PUBLIC_PATHS.includes(window.location.pathname)) {
     return false;
   }
@@ -114,11 +115,21 @@ export const redirectToLogin = () => {
     redirectingToLogin = true;
     cancelAllRequests();
     localStorage.clear();
-    window.location.replace("/login?session=expired");
+    window.location.replace(
+      `/login?session=${reason === "replaced" ? "replaced" : "expired"}`,
+    );
   }
 
   return true;
 };
+
+// The backend marks the response that ended a session because the same user
+// logged in elsewhere (config/session.php).
+const sessionEndReason = (response) =>
+  response?.headers?.["x-session-ended"] === "replaced" ||
+  response?.data?.reason === "replaced"
+    ? "replaced"
+    : "expired";
 
 // The page is being replaced: never settle, so the caller shows no error
 // message or alert in the moment before the login screen loads.
@@ -127,7 +138,7 @@ const pendingUntilRedirect = () => new Promise(() => {});
 const isSessionExpiredError = (error) =>
   error?.response?.status === 401 &&
   !isLoginOrLogoutCall(error?.config?.url) &&
-  redirectToLogin();
+  redirectToLogin(sessionEndReason(error.response));
 
 let sessionCheckInFlight = null;
 
@@ -160,15 +171,18 @@ const redirectIfSessionEnded = async (url = "") => {
       .get("/session_check.php")
       .then((response) => {
         if (response?.data?.logged_in === true) markSessionConfirmed();
-        return response?.data?.logged_in === false;
+        return response?.data?.logged_in === false
+          ? sessionEndReason(response)
+          : null;
       })
-      .catch(() => false)
+      .catch(() => null)
       .finally(() => {
         sessionCheckInFlight = null;
       });
   }
 
-  return (await sessionCheckInFlight) && redirectToLogin();
+  const endReason = await sessionCheckInFlight;
+  return endReason !== null && redirectToLogin(endReason);
 };
 
 const isFailedResponse = (data) =>
@@ -317,7 +331,10 @@ const attachInterceptor = (instance) => {
 
           // CSRF validation runs first on a POST, so an expired session reaches
           // here as "Invalid CSRF token" rather than as a 401.
-          if (sessionResponse?.data?.logged_in === false && redirectToLogin()) {
+          if (
+            sessionResponse?.data?.logged_in === false &&
+            redirectToLogin(sessionEndReason(sessionResponse))
+          ) {
             return pendingUntilRedirect();
           }
 

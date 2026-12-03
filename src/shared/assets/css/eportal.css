@@ -55,6 +55,36 @@
     padding: 12px !important;
 }
 
+/* Text colour: a little darker than the theme's grey (#646B72), the same
+   dark slate HRMS uses (#374151). ePortal only; other portals keep the theme. */
+body.eportal-layout {
+    --eportal-text: #374151;
+    --eportal-text-muted: #6b7280;
+    --bs-body-color: var(--eportal-text);
+    --bs-body-color-rgb: 55, 65, 81;
+    color: var(--eportal-text);
+}
+
+body.eportal-layout .table {
+    --bs-table-color: var(--eportal-text);
+    color: var(--eportal-text);
+}
+
+body.eportal-layout .form-select,
+body.eportal-layout .page-link {
+    color: var(--eportal-text);
+}
+
+body.eportal-layout .text-default {
+    color: var(--eportal-text) !important;
+}
+
+/* The theme's .text-muted (#9595b5) is pale lavender; use a readable grey. */
+body.eportal-layout .text-muted,
+body.eportal-layout .form-text {
+    color: var(--eportal-text-muted) !important;
+}
+
 @media (max-width: 991px) {
 
     #sidebar {

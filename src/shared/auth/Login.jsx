@@ -1,6 +1,6 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { getCaptcha, login, normalizeUser } from "../services/authService";
+import { getCaptcha, login, logoutAPI, normalizeUser } from "../services/authService";
 import AuthContext from "./AuthContext";
 import { LOGOS, IMAGES } from "../assets/assets";
 import { getPendingPolicies } from "../services/policyEndorsement";
@@ -11,16 +11,18 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [loginCode, setLoginCode] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState(() =>
-    new URLSearchParams(window.location.search).get("session") === "expired"
-      ? API_MESSAGES.UNAUTHORIZED
-      : "",
-  );
+  const [error, setError] = useState(() => {
+    const session = new URLSearchParams(window.location.search).get("session");
+    if (session === "replaced") return API_MESSAGES.SESSION_REPLACED;
+    if (session === "expired") return API_MESSAGES.UNAUTHORIZED;
+    return "";
+  });
   const [loading, setLoading] = useState(false);
   const [captcha, setCaptcha] = useState("");
   const [captchaImage, setCaptchaImage] = useState("");
   const [captchaLoading, setCaptchaLoading] = useState(true);
   const { setUser } = useContext(AuthContext);
+  const captchaInputRef = useRef(null);
 
   // Each image can be used for one login attempt only, so a new one is
   // loaded after every failed attempt.
@@ -54,6 +56,7 @@ const Login = () => {
 
     if (!captcha.trim()) {
       setError("Please answer the sum.");
+      captchaInputRef.current?.focus();
       return;
     }
 
@@ -99,10 +102,26 @@ const Login = () => {
       ====================================
       */
 
+      // The login succeeded but the user cannot go on: end that session again,
+      // so the idle timer stops and it does not block the next login
+      // (one session per user).
+      const undoLogin = async () => {
+        loggedIn = false;
+        try {
+          await logoutAPI();
+        } catch {
+          // The session also ends on its own after the idle timeout.
+        }
+        localStorage.removeItem("user");
+        localStorage.removeItem("csrf_token");
+        setUser(null);
+      };
+
       try {
         const policyRes = await getPendingPolicies();
 
         if (!policyRes?.status) {
+          await undoLogin();
           setError(policyRes?.message || "Unable to verify policy acceptance.");
           return;
         }
@@ -127,6 +146,7 @@ const Login = () => {
       } catch (err) {
         console.error("Policy verification failed", err);
 
+        await undoLogin();
         setError(
           err?.response?.data?.message ||
           err?.message ||
@@ -142,7 +162,11 @@ const Login = () => {
       );
     } finally {
       setLoading(false);
-      if (!loggedIn) loadCaptcha();
+      if (!loggedIn) {
+        // New sum for the next attempt; put the cursor where it must be typed.
+        loadCaptcha();
+        captchaInputRef.current?.focus();
+      }
     }
   };
 
@@ -169,6 +193,7 @@ const Login = () => {
                   <div className="input-group">
                     <input name="username"
                       type="text"
+                      autoFocus
                       className="form-control"
                       placeholder="Enter employee code"
                       value={loginCode}
@@ -188,9 +213,11 @@ const Login = () => {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                     />
+                    {/* Mouse only: Tab goes from password straight to the captcha */}
                     <span
                       role="button"
-                      tabIndex={0}
+                      tabIndex={-1}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
                       className="ti toggle-password text-gray-9"
                       onClick={() => setShowPassword(!showPassword)}
                     >
@@ -224,8 +251,10 @@ const Login = () => {
                       </small>
                     )}
                   </div>
+                  {/* Mouse only: Tab goes from password straight to the captcha */}
                   <button
                     type="button"
+                    tabIndex={-1}
                     className="btn btn-link text-secondary p-0 lh-1 flex-shrink-0 text-decoration-none"
                     style={{ fontSize: 22 }}
                     onClick={loadCaptcha}
@@ -236,6 +265,7 @@ const Login = () => {
                     <i className="ti ti-refresh" />
                   </button>
                   <input
+                    ref={captchaInputRef}
                     id="login-captcha"
                     name="captcha"
                     type="text"
@@ -260,23 +290,16 @@ const Login = () => {
                   />
                 </div>
 
-                {/* Forgot password */}
-                <div className="form-login authentication-check">
-                  <div className="row">
-                    <div className="col-12 text-end">
-                      <Link className="forgot-link" to={"/forgot-password"}>
-                        Forgot Password?
-                      </Link>
-                    </div>
-                  </div>
-                </div>
+                {/* Tab order: Sign In before Forgot password. The DOM has Sign In
+                    first; "order-*" keeps the visual order: Forgot, error, Sign In. */}
+                <div className="d-flex flex-column">
                 {/* ERROR */}
                 {error && (
                   <div className="alert alert-danger py-2">{error}</div>
                 )}
 
                 {/* Submit */}
-                <div className="form-login mt-3">
+                <div className="form-login mt-3 order-last">
                   <button
                     type="submit"
                     className="btn btn-login w-100"
@@ -290,6 +313,18 @@ const Login = () => {
                     )}
                     {loading ? "Signing In..." : "Sign In"}
                   </button>
+                </div>
+
+                {/* Forgot password (shown above the error and Sign In) */}
+                <div className="form-login authentication-check order-first">
+                  <div className="row">
+                    <div className="col-12 text-end">
+                      <Link className="forgot-link" to={"/forgot-password"}>
+                        Forgot Password?
+                      </Link>
+                    </div>
+                  </div>
+                </div>
                 </div>
               </div>
             </form>

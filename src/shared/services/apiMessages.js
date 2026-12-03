@@ -26,4 +26,6 @@ export const API_MESSAGES = {
      SESSION
   ============================ */
   SESSION_EXPIRED: "Your session has expired.",
+  SESSION_REPLACED:
+    "You were signed out because your account was signed in on another device or browser.",
 };

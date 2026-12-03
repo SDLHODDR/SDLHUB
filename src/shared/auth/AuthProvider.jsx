@@ -7,6 +7,7 @@ import {
   logoutAPI,
 } from "../services/authService";
 import { cancelAllRequests } from "../services/requestManager";
+import { redirectToLogin } from "../services/api";
 import SDLPageLoader from "../components/SDLPageLoader"
 
 const AuthProvider = ({ children }) => {
@@ -26,6 +27,11 @@ const AuthProvider = ({ children }) => {
           localStorage.setItem("csrf_token", res.csrf_token);
         } else if (!res?.logged_in) {
           localStorage.removeItem("csrf_token");
+        }
+
+        // Signed in again elsewhere: say so on the login page.
+        if (!res?.logged_in && res?.reason === "replaced" && redirectToLogin("replaced")) {
+          return;
         }
 
         if (isMounted) {
