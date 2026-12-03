@@ -1,0 +1,26 @@
+/* EPP > System > Masters > Ref ID A/c Instruction. */
+
+.epp-refid-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.epp-refid-head h5 {
+  margin: 0;
+  color: #0d2b4d;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.epp-refid-facts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  color: #6b7a8c;
+  font-size: 13px;
+}

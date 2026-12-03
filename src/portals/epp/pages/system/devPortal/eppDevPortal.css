@@ -1,0 +1,175 @@
+/* EPP > System > Masters > Development Portal */
+.epp-dev-toolbar {
+  margin-bottom: 18px;
+  border-bottom: 1px solid #eef0f4;
+}
+
+.epp-dev-tabs {
+  display: flex;
+  gap: 4px;
+  align-self: flex-end;
+}
+
+.epp-dev-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: -1px;
+  padding: 9px 16px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #6b7a8c;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.epp-dev-tab:hover {
+  color: #0d2b4d;
+}
+
+.epp-dev-tab.active {
+  border-bottom-color: #ff8c32;
+  color: #ff8c32;
+}
+
+.epp-dev-search {
+  width: 340px;
+  padding-bottom: 10px;
+}
+
+.epp-dev-count {
+  margin-top: 4px;
+  color: #6c757d;
+  font-size: 12px;
+}
+
+.epp-dev-get {
+  display: flex;
+  gap: 8px;
+  padding-top: 28px;
+}
+
+.epp-dev-get .btn {
+  flex: 1;
+  white-space: nowrap;
+}
+
+/* ---------- an opened point ---------- */
+.epp-dev-point {
+  padding: 16px 18px;
+  border: 1px solid #eef0f4;
+  border-radius: 10px;
+  background: #fafbfc;
+}
+
+.epp-dev-point-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.epp-dev-point-head h5 {
+  margin: 0;
+  color: #0d2b4d;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.epp-dev-no {
+  margin-right: 8px;
+  color: #ff8c32;
+}
+
+.epp-dev-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin: 8px 0 12px;
+  color: #6b7a8c;
+  font-size: 13px;
+}
+
+.epp-dev-facts strong {
+  color: #0d2b4d;
+}
+
+.epp-dev-desc {
+  color: #374151;
+  font-size: 14px;
+}
+
+.epp-dev-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.epp-dev-log {
+  margin-top: 22px;
+}
+
+.epp-dev-log h6 {
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.epp-dev-docs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.epp-dev-doc {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #1d5fa8;
+  font-size: 13px;
+  text-align: left;
+}
+
+.epp-dev-doc span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.epp-dev-doc:hover span {
+  text-decoration: underline;
+}
+
+.epp-dev-title-cell[title] {
+  cursor: help;
+}
+
+@media (max-width: 767.98px) {
+  .epp-dev-tabs,
+  .epp-dev-search {
+    width: 100%;
+  }
+
+  .epp-dev-tab {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .epp-dev-get {
+    padding-top: 0;
+  }
+}
+
+/* The theme fixes input heights; descriptions need room. */
+textarea.form-control.epp-dev-textarea {
+  height: auto;
+  min-height: 104px;
+  resize: vertical;
+}
+
+.epp-dev-get .btn {
+  height: 40px;
+}

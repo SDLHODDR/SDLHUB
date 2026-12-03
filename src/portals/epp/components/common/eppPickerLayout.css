@@ -1,0 +1,194 @@
+/* EppPickerLayout (pick an item on the left, work on it on the right) and EppAddButton. */
+
+.epp-mst {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.epp-mst > .card {
+  margin-bottom: 0;
+}
+
+/* ---------- masters list ---------- */
+.epp-mst-list {
+  position: sticky;
+  top: 130px;
+  overflow: hidden;
+}
+
+.epp-mst-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px; /* level with the sidebar's first menu (eppMenu.css) */
+  padding: 0 14px;
+  border-bottom: 1px solid #f0f2f6;
+  color: #0d2b4d;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.epp-mst-list-head i {
+  color: #ff8c32;
+  margin-right: 4px;
+}
+
+.epp-mst-list-search {
+  padding: 10px 12px 6px;
+}
+
+.epp-mst-list-search .search-set,
+.epp-mst-actions .search-set {
+  width: 100%;
+  max-width: none;
+}
+
+.epp-mst-list-items {
+  max-height: calc(100vh - 290px);
+  min-height: 120px;
+  padding: 4px 8px 10px;
+  overflow-y: auto;
+}
+
+.epp-mst-list-items button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-left: 3px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #374151;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.epp-mst-list-items button i {
+  color: #b0bac6;
+  font-size: 13px;
+}
+
+.epp-mst-list-items button:hover {
+  background: #fff8f2;
+  color: #ff8c32;
+}
+
+.epp-mst-list-items button.active {
+  border-left-color: #ff8c32;
+  background: #fff3e8;
+  color: #e0741c;
+  font-weight: 600;
+}
+
+.epp-mst-list-items button.active i,
+.epp-mst-list-items button:hover i {
+  color: #ff8c32;
+}
+
+.epp-mst-none {
+  padding: 16px 8px;
+  color: #6b7a8c;
+  font-size: 13px;
+  text-align: center;
+}
+
+.epp-mst-count {
+  min-width: 26px;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #fff3e8;
+  color: #e0741c;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ---------- entries ---------- */
+.epp-mst-picker {
+  display: none;
+  margin-bottom: 12px;
+}
+
+.epp-mst-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.epp-mst-title {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  color: #0d2b4d;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.epp-mst-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.epp-mst-actions .search-set {
+  width: 260px;
+}
+
+@media (max-width: 991.98px) {
+  .epp-mst {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .epp-mst-list {
+    display: none;
+  }
+
+  .epp-mst-picker {
+    display: block;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .epp-mst-actions {
+    width: 100%;
+  }
+
+  .epp-mst-actions .search-set {
+    flex: 1;
+    width: auto;
+  }
+}
+
+/* Inline add / edit row (as the old grid). */
+.epp-mst-main .p-datatable .p-datatable-tbody > tr.epp-mst-editing > td {
+  background: #fffbe9 !important;
+}
+
+
+/* Add New: same height as the search box (40px). */
+.btn.epp-add-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* Inline-edit inputs in a table cell. */
+.epp-inline-input {
+  height: 34px;
+  font-size: 13px;
+}
+
+.epp-inline-input.epp-upper {
+  text-transform: uppercase;
+}

@@ -11,6 +11,7 @@ import {
 
 import { getHRMSConfigs } from "../../portals/hrms/services/orgonogramService";
 import EppEntryModal from "../../portals/epp/components/EppEntryModal";
+import { getEppContext } from "../../portals/epp/services/eppContextService";
 
 // Store the user's HRMS company / department / division scope (read by the
 // Organogram page). Runs whenever a tab enters HRMS, so a portal opened in a
@@ -44,8 +45,25 @@ const PortalSwitcher = ({ compact = false }) => {
   const navigate = useNavigate();
   const activePortal = getPortalFromPath(location.pathname);
 
-  // EPP asks for the year and company first (as the old EPP login did).
+  // EPP asks for the year and company the first time it is opened in a login (as the old
+  // EPP login did); the choice stays in the server session until logout, so later
+  // switches go straight in.
   const [showEppEntry, setShowEppEntry] = useState(false);
+  const [checkingEpp, setCheckingEpp] = useState(false);
+
+  const openEpp = async () => {
+    if (checkingEpp) return;
+    setCheckingEpp(true);
+    try {
+      const res = await getEppContext();
+      if (res?.status && res.data?.context) navigate(PORTALS.epp.path);
+      else setShowEppEntry(true);
+    } catch {
+      setShowEppEntry(true);
+    } finally {
+      setCheckingEpp(false);
+    }
+  };
 
   useEffect(() => {
     if (!compact && activePortal.key === "hrms") {
@@ -76,7 +94,9 @@ const PortalSwitcher = ({ compact = false }) => {
               event.preventDefault();
             } else if (portal.key === "epp") {
               event.preventDefault();
-              setShowEppEntry(true);
+            } else if (portal.key === "epp") {
+              event.preventDefault();
+              openEpp();
             }
           }}
         >
