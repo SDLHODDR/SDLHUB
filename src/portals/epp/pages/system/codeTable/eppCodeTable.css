@@ -1,0 +1,40 @@
+/* EPP > System > Masters: State, Station (one record at a time) */
+.epp-ct-picker {
+  width: 340px;
+}
+
+/* Saved in capitals (as the old EPP): show it while typing. */
+.epp-ct-upper {
+  text-transform: uppercase;
+}
+
+.epp-ct-changed {
+  margin-bottom: 14px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: #f6f8fb;
+  color: #5b6b7f;
+  font-size: 13px;
+}
+
+.epp-ct-changed i {
+  margin-right: 4px;
+  color: #e0741c;
+}
+
+.epp-ct-changed b {
+  color: #0d2b4d;
+  font-weight: 600;
+}
+
+@media (max-width: 767.98px) {
+  .epp-ct-actions {
+    width: 100%;
+  }
+
+  .epp-ct-picker {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+  }
+}

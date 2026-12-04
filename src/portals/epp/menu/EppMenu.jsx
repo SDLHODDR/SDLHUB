@@ -36,7 +36,7 @@ const EppMenu = () => {
     setPortalMenuTrail(
       "epp",
       flattenEppMenu(modules).map(({ screen, module, menu }) => ({
-        path: eppScreenPath(screen.id),
+        path: eppScreenPath(screen),
         main: `${module.name} / ${menu.name}`,
         sub: screen.name,
       })),

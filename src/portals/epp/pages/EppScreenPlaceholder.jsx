@@ -1,22 +1,14 @@
-import { Link, useParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import BreadcrumbNav from "../../../shared/components/BreadcrumbNav";
-import SDLPageLoader from "../../../shared/components/SDLPageLoader";
-import { useEppMenu } from "../menu/useEppMenu";
-import { EPP_HOME, flattenEppMenu } from "../menu/eppMenuData";
+import { EPP_HOME } from "../menu/eppMenuData";
 import "../menu/eppMenu.css";
 
 /*
  * An EPP screen that is not built in SDL Hub yet. The menu links every screen here
- * (/epp/screen/:screenId) until its page exists.
+ * (/epp/<module>/<menu>/<screen>) until its page exists. `entry` is the screen's menu entry
+ * (none when the path is not in the user's menu).
  */
-const EppScreenPlaceholder = () => {
-  const { screenId } = useParams();
-  const { modules, loading } = useEppMenu();
-
-  if (loading) return <SDLPageLoader />;
-
-  const entry = flattenEppMenu(modules).find((item) => item.screen.id === screenId);
-
+const EppScreenPlaceholder = ({ entry = null }) => {
   return (
     <>
       <div className="page-header">

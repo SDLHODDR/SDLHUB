@@ -33,6 +33,24 @@ export const EPP_API = {
     SAVE: "/system/saveAuditColumn.php",
     DELETE: "/system/deleteAuditColumn.php",
   },
+  SYS_PARAMS: {
+    GET: "/system/getSysParams.php",
+    SAVE: "/system/saveSysParam.php",
+  },
+  REPT_SCHEDULER: {
+    LIST: "/system/getReptSchedulers.php",
+    GET: "/system/getReptScheduler.php",
+    SAVE: "/system/saveReptScheduler.php",
+  },
+  CODE_TABLE: {
+    GET: "/system/getCodeTable.php",
+    ROW: "/system/getCodeTableRow.php",
+    SAVE: "/system/saveCodeTableRow.php",
+  },
+  R4_TARGET: {
+    GET: "/system/getR4Targets.php",
+    SAVE: "/system/saveR4Target.php",
+  },
   MASTERS: {
     TABLES: "/masters/getEppMasterTables.php",
     ROWS: "/masters/getEppMasterRows.php",

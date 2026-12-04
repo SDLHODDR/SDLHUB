@@ -5,7 +5,17 @@
  */
 
 export const EPP_HOME = "/epp/dashboard";
-export const eppScreenPath = (screenId) => `/epp/screen/${screenId}`;
+
+/** "Target Capturing" -> "target-capturing" (the URL part of a module / screen name). */
+export const eppSlug = (name) =>
+  String(name || "")
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+/** A screen's page: /epp/<module>/<menu>/<screen>, e.g. /epp/system/masters/target-capturing. */
+export const eppScreenPath = (screen) => screen.path;
 
 const MODULE_ICONS = {
   system: "ti ti-settings",
@@ -53,9 +63,47 @@ const screen = (item) => ({
   proc: item.proc || "",
 });
 
-/** [{id, name, icon, menus: [{id, name, type, icon, screens, groups, count}]}] */
+/*
+ * Gives every module and menu a slug and every screen its path
+ * /epp/<module>/<menu>/<screen> (e.g. /epp/system/masters/target-capturing). A name used
+ * twice (two modules, two menus of a module, or two screens of a menu) gets its id added:
+ * "-<id>". Report groups are not part of the path.
+ */
+const withPaths = (modules) => {
+  const unique = (slug, id, taken) => {
+    const base = slug || "item";
+    const name = taken.has(base) ? `${base}-${id}` : base;
+    taken.add(name);
+    return name;
+  };
+  const moduleSlugs = new Set();
+  return modules.map((module) => {
+    const slug = unique(eppSlug(module.name), module.id, moduleSlugs);
+    const menuSlugs = new Set();
+    return {
+      ...module,
+      slug,
+      menus: module.menus.map((menu) => {
+        const menuSlug = unique(eppSlug(menu.name), menu.id, menuSlugs);
+        const screenSlugs = new Set();
+        const route = (s) => ({
+          ...s,
+          path: `/epp/${slug}/${menuSlug}/${unique(eppSlug(s.name), s.id, screenSlugs)}`,
+        });
+        return {
+          ...menu,
+          slug: menuSlug,
+          screens: menu.screens.map(route),
+          groups: menu.groups.map((group) => ({ ...group, screens: group.screens.map(route) })),
+        };
+      }),
+    };
+  });
+};
+
+/** [{id, name, slug, icon, menus: [{id, name, slug, type, icon, screens, groups, count}]}]; screen {id, name, proc, path} */
 export const normalizeEppMenu = (raw) =>
-  toList(raw).map((module) => ({
+  withPaths(toList(raw).map((module) => ({
     id: String(module.id),
     name: String(module.name || "").trim(),
     icon: moduleIcon(module.name),
@@ -83,7 +131,7 @@ export const normalizeEppMenu = (raw) =>
       })
       // Report menus last; the others keep their menu order.
       .sort((a, b) => (a.type === "R") - (b.type === "R")),
-  }));
+  })));
 
 /** Every screen with where it sits: {screen, module, menu, group}. */
 export const flattenEppMenu = (modules) =>
@@ -104,12 +152,9 @@ export const flattenEppMenu = (modules) =>
 
 /** The module the open screen belongs to. */
 export const activeModuleId = (modules, pathname) => {
-  const screenMatch = pathname.match(/^\/epp\/screen\/([^/]+)/);
-  if (screenMatch) {
-    const found = flattenEppMenu(modules).find(
-      (entry) => entry.screen.id === screenMatch[1],
-    );
-    return found?.module.id || null;
-  }
-  return null;
+  const found = flattenEppMenu(modules).find((entry) => entry.screen.path === pathname);
+  return found?.module.id || null;
 };
+
+/** The menu entry {screen, module, menu, group} of a screen path, or undefined. */
+export const findEppScreen = (modules, path) => flattenEppMenu(modules).find((entry) => entry.screen.path === path);

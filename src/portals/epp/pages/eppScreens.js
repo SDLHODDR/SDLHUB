@@ -11,6 +11,15 @@ export const EPP_SCREENS = {
   ref_id_acct_inst: lazy(() => import("./system/EppRefIdAcctInst")),
   audit_log: lazy(() => import("./system/EppAuditLog")),
   development_portal: lazy(() => import("./system/EppDevPortal")),
+  edit_sys_params: lazy(() => import("./system/EppSysParams")),
+  edit_rept_scheduler: lazy(() => import("./system/EppReptScheduler")),
+  edit_state: lazy(() => import("./system/EppState")),
+  edit_station: lazy(() => import("./system/EppStation")),
+  edit_country: lazy(() => import("./system/EppCountry")),
+  edit_currency: lazy(() => import("./system/EppCurrency")),
+  edit_tran_ref: lazy(() => import("./system/EppTranRef")),
+  edit_distorder_type: lazy(() => import("./system/EppDistOrderType")),
+  edit_target_capturing: lazy(() => import("./system/EppTargetCapturing")),
 };
 
 /** "master.php?x=1" / "path/master.php" -> "master". */

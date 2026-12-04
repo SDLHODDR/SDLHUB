@@ -16,7 +16,7 @@ const EppMenuTree = ({ module, onNavigate, openMenuId = null }) => {
   );
 
   const holdsOpenScreen = (screens) =>
-    screens.some((s) => pathname === eppScreenPath(s.id));
+    screens.some((s) => pathname === eppScreenPath(s));
   const isOpen = (key, screens) => toggled[key] ?? holdsOpenScreen(screens);
   const toggle = (key, screens) =>
     setToggled((prev) => ({ ...prev, [key]: !isOpen(key, screens) }));
@@ -24,7 +24,7 @@ const EppMenuTree = ({ module, onNavigate, openMenuId = null }) => {
   const screenLinks = (screens, nested = false) => (
     <ul className={`epp-tree-screens${nested ? " nested" : ""}`}>
       {screens.map((s) => {
-        const path = eppScreenPath(s.id);
+        const path = eppScreenPath(s);
         return (
           <li key={s.id}>
             <Link

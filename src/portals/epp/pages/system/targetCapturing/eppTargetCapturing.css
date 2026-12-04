@@ -1,0 +1,68 @@
+/* EPP > System > Masters > Target Capturing */
+.epp-r4-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.epp-r4-filter {
+  width: 150px;
+}
+
+.epp-r4-total {
+  margin-left: 12px;
+  color: #5b6b7f;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.epp-r4-total b {
+  color: #0d2b4d;
+}
+
+.epp-r4-state {
+  color: #0d2b4d;
+  font-weight: 600;
+}
+
+.epp-r4-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.epp-r4-section {
+  margin: 18px 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--bs-border-color, #e6e8ee);
+  color: #0d2b4d;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.epp-r4-sec:first-child .epp-r4-section {
+  margin-top: 0;
+}
+
+.p-datatable .p-datatable-tbody > tr.epp-r4-saved > td {
+  background: #fffbe9 !important;
+}
+
+@media (max-width: 767.98px) {
+  .epp-r4-actions {
+    width: 100%;
+  }
+
+  .epp-r4-filter {
+    flex: 1 1 calc(50% - 5px);
+    width: auto;
+    min-width: 0;
+  }
+
+  .epp-r4-actions .search-set.fixWidth {
+    flex: 1 1 100%;
+    width: 100% !important;
+  }
+
+  .epp-r4-actions .epp-add-btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}

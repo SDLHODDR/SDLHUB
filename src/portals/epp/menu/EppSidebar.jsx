@@ -59,7 +59,7 @@ const EppSidebar = () => {
                 ? menu.groups.flatMap((g) => g.screens)
                 : menu.screens;
             const current = screens.some(
-              (s) => pathname === eppScreenPath(s.id),
+              (s) => pathname === eppScreenPath(s),
             );
             return (
               <button
