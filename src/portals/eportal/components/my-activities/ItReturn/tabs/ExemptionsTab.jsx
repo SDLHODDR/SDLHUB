@@ -21,6 +21,8 @@ import EportalPageLoader from '../../../loader/EportalPageLoader'
 import { ITR_MESSAGES } from '../../../../constants/itrMessages'
 import '../../../../assets/css/wideContentPages.css'
 import { validatePAN } from '../../../../../../shared/validation'
+import EditButton from '../../../../../../shared/components/buttons/EditButton'
+import DeleteButton from '../../../../../../shared/components/buttons/DeleteButton'
 
 const ExemptionsTab = ({ onDataSaved, editable }) => {
   /* =========================================================
@@ -258,25 +260,9 @@ const formatDateForDisplay = value => {
 
   const actionBodyTemplate = rowData => (
     <div className='d-flex gap-2'>
-      <button
-        type='button'
-        className='btn btn-sm btn-outline-primary sdl-icon-btn'
-        onClick={() => handleEdit(rowData)}
-        disabled={saving}
-        title='Edit'
-      >
-        <i className='ti ti-edit'></i>
-      </button>
+      <EditButton onClick={() => handleEdit(rowData)} disabled={saving} />
 
-      <button
-        type='button'
-        className='btn btn-sm btn-outline-primary sdl-icon-btn'
-        onClick={() => handleDelete(rowData)}
-        disabled={saving}
-        title='Delete'
-      >
-        <i className='ti ti-trash'></i>
-      </button>
+      <DeleteButton onClick={() => handleDelete(rowData)} disabled={saving} />
     </div>
   )
 

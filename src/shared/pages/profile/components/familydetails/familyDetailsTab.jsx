@@ -23,6 +23,8 @@ import {
   FAMILY_DEPENDENT,
 } from "../../../../constants/profileMessages";
 import ModalPortal from "../../../../components/ModalPortal";
+import EditButton from "../../../../components/buttons/EditButton";
+import DeleteButton from "../../../../components/buttons/DeleteButton";
 
 /* =========================================================
    FAMILY DETAILS TAB
@@ -678,24 +680,16 @@ const FamilyDetailsTab = ({ profile, setProfile }) => {
   ========================================================= */
 
   const actionBody = (rowData) => (
+    // Same edit / delete buttons as the rest of the ePortal (shared components).
     <div className="d-flex align-items-center gap-2">
-      <button
-        type="button"
-        title={PROFILE_MESSAGES.EDIT_FAMILY_TITLE}
-        className="btn btn-icon btn-sm btn-primary"
+      <EditButton
+        ariaLabel={PROFILE_MESSAGES.EDIT_FAMILY_TITLE}
         onClick={() => handleEditFamily(rowData)}
-      >
-        <i className="ti ti-edit"></i>
-      </button>
-
-      <button
-        type="button"
-        title={PROFILE_MESSAGES.DELETE_FAMILY_TOOLTIP}
-        className="btn btn-icon btn-sm btn-danger"
+      />
+      <DeleteButton
+        ariaLabel={PROFILE_MESSAGES.DELETE_FAMILY_TOOLTIP}
         onClick={() => handleDeleteFamily(rowData)}
-      >
-        <i className="ti ti-trash"></i>
-      </button>
+      />
     </div>
   );
 
