@@ -15,6 +15,7 @@ const EppEntryModal = ({ onSuccess, onClose }) => {
   const [sites, setSites] = useState([]);
   const [year, setYear] = useState("");
   const [site, setSite] = useState("");
+  const [yearLocked, setYearLocked] = useState(false); // year already chosen in this login
   const [errors, setErrors] = useState({});
 
   useEffect(() => {
@@ -27,6 +28,7 @@ const EppEntryModal = ({ onSuccess, onClose }) => {
         setSites(res.data?.sites || []);
         setYear(res.data?.selected?.year || "");
         setSite(res.data?.selected?.site || "");
+        setYearLocked(Boolean(res.data?.context?.year));
       })
       .catch((error) => {
         if (active && !error?.cancelled) notifyError(error?.message || "Unable to load EPP years and companies.");
@@ -92,7 +94,7 @@ const EppEntryModal = ({ onSuccess, onClose }) => {
                     className={`form-select${errors.year ? " is-invalid" : ""}`}
                     value={year}
                     onChange={(event) => setYear(event.target.value)}
-                    disabled={saving}
+                    disabled={saving || yearLocked}
                     autoFocus
                   >
                     <option value="">Select year</option>
@@ -103,6 +105,9 @@ const EppEntryModal = ({ onSuccess, onClose }) => {
                     ))}
                   </select>
                   {errors.year && <div className="invalid-feedback">{errors.year}</div>}
+                  {yearLocked && (
+                    <div className="form-text">The year is fixed until you log out.</div>
+                  )}
                 </div>
 
                 <div>

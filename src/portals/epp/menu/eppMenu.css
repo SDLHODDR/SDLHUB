@@ -119,7 +119,9 @@ aside.epp-sidebar {
     display: block;
   }
 
-  .epp-sidebar {
+  /* Phones / tablets use the drawer (☰); as specific as aside.epp-sidebar above. */
+  aside.epp-sidebar,
+  aside.epp-sidebar.collapsed {
     display: none;
   }
 }
@@ -424,4 +426,28 @@ aside.epp-sidebar.collapsed {
   color: #6b7a8c;
   margin: 0 auto 16px;
   max-width: 460px;
+}
+
+/*
+ * Desktop rows line up across the sidebar and the page: the page title sits level with
+ * the sidebar head (both 48px + 1px border from the same top), and a page's first card
+ * head (48px, e.g. Masters' list) level with the sidebar's first menu.
+ */
+@media (min-width: 992px) {
+  .epp-sidebar .epp-sidebar-head,
+  .epp-sidebar.collapsed .epp-sidebar-head {
+    height: 48px;
+    padding-top: 0;
+    padding-bottom: 0;
+    flex-shrink: 0; /* a long menu must not squeeze the head (the sidebar has a max height) */
+  }
+
+  .epp-shell > .content > .page-header {
+    height: 49px;
+    margin-bottom: 0 !important;
+  }
+
+  .epp-shell > .content > .page-header h4 {
+    margin-bottom: 0;
+  }
 }

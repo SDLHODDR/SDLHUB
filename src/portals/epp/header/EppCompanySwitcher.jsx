@@ -10,6 +10,7 @@ import {
   notifySuccess,
 } from "../../../shared/services/alertService";
 import { useOutsideClose } from "./useOutsideClose";
+import { useEppOtherTabs } from "./useEppOtherTabs";
 
 /*
  * Header house icon: the companies (sites) the user works in; picking one switches EPP to
@@ -22,6 +23,9 @@ const EppCompanySwitcher = () => {
   const [open, setOpen] = useState(false);
   const [switching, setSwitching] = useState(null);
   const ref = useRef(null);
+  // The site is shared by every EPP tab (server session): switch only when EPP is open here alone.
+  const otherTabs = useEppOtherTabs();
+  const locked = otherTabs > 0;
   const close = useCallback(() => setOpen(false), []);
   useOutsideClose(open, ref, close);
 
@@ -44,16 +48,17 @@ const EppCompanySwitcher = () => {
 
   const switchTo = async (site) => {
     if (site === current) return close();
+    if (locked) return;
     setSwitching(site);
     try {
       const res = await setEppContext({ year: info.context.year, site });
       if (!res?.status)
-        throw new Error(res?.message || "Unable to switch company.");
+        throw new Error(res?.message || "Unable to switch site.");
       notifySuccess(`Switched to ${site}`);
       close();
       navigate("/epp/dashboard");
     } catch (error) {
-      notifyError(error?.message || "Unable to switch company.");
+      notifyError(error?.message || "Unable to switch site.");
     } finally {
       setSwitching(null);
     }
@@ -65,7 +70,7 @@ const EppCompanySwitcher = () => {
         type="button"
         className={`epp-hdr-btn${open ? " open" : ""}`}
         onClick={() => setOpen((prev) => !prev)}
-        title={`Company: ${current} (click to switch)`}
+        title={`Site: ${current} (click to switch)`}
         aria-expanded={open}
       >
         <i className="ti ti-home" />
@@ -73,12 +78,20 @@ const EppCompanySwitcher = () => {
       </button>
 
       {open && (
-        <div className="epp-hdr-pop epp-site-pop" role="menu">
+        <div className={`epp-hdr-pop epp-site-pop${locked ? " is-locked" : ""}`} role="menu">
           <div className="epp-hdr-pop-head">
             <i className="ti ti-building" />
-            Switch company
-            <span className="epp-hdr-pop-sub">FY {info.context.yearLabel}</span>
+            Switch site
           </div>
+          {locked && (
+            <div className="epp-site-locked" role="note">
+              <i className="ti ti-lock" />
+              <span>
+                EPP is open in {otherTabs === 1 ? "another tab" : `${otherTabs} other tabs`}. Close{" "}
+                {otherTabs === 1 ? "it" : "them"} to switch site.
+              </span>
+            </div>
+          )}
           <ul className="epp-site-list">
             {info.sites.map((site) => (
               <li key={site.value}>
@@ -86,7 +99,7 @@ const EppCompanySwitcher = () => {
                   type="button"
                   className={site.value === current ? "current" : ""}
                   onClick={() => switchTo(site.value)}
-                  disabled={Boolean(switching)}
+                  disabled={Boolean(switching) || (locked && site.value !== current)}
                 >
                   <i
                     className={
@@ -96,9 +109,6 @@ const EppCompanySwitcher = () => {
                     }
                   />
                   <span className="epp-site-code">{site.value}</span>
-                  <span className="epp-site-name">
-                    {site.label.replace(`${site.value} - `, "")}
-                  </span>
                   {switching === site.value && (
                     <span className="spinner-border spinner-border-sm ms-auto" />
                   )}

@@ -14,7 +14,7 @@ const EppTasksDropdown = () => {
   const [data, setData] = useState(null);
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState("auth");
-  const [closedModules, setClosedModules] = useState({});
+  const [openModules, setOpenModules] = useState({}); // modules start collapsed
   const ref = useRef(null);
   const close = useCallback(() => setOpen(false), []);
   useOutsideClose(open, ref, close);
@@ -36,7 +36,10 @@ const EppTasksDropdown = () => {
   }, [load]);
 
   const toggleOpen = () => {
-    if (!open) load(); // fresh counts each time it opens
+    if (!open) {
+      load(); // fresh counts each time it opens
+      setOpenModules({}); // and every module collapsed
+    }
     setOpen((prev) => !prev);
   };
 
@@ -96,16 +99,16 @@ const EppTasksDropdown = () => {
             ) : (
               modules.map((module) => {
                 const moduleKey = `${tab}-${module.id}`;
-                const moduleOpen = !closedModules[moduleKey];
+                const moduleOpen = Boolean(openModules[moduleKey]);
                 return (
                   <div key={module.id} className="epp-task-module">
                     <button
                       type="button"
                       className="epp-task-module-head"
                       onClick={() =>
-                        setClosedModules((prev) => ({
+                        setOpenModules((prev) => ({
                           ...prev,
-                          [moduleKey]: moduleOpen,
+                          [moduleKey]: !moduleOpen,
                         }))
                       }
                       aria-expanded={moduleOpen}

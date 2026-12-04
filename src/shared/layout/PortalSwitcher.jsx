@@ -94,8 +94,6 @@ const PortalSwitcher = ({ compact = false }) => {
               event.preventDefault();
             } else if (portal.key === "epp") {
               event.preventDefault();
-            } else if (portal.key === "epp") {
-              event.preventDefault();
               openEpp();
             }
           }}
