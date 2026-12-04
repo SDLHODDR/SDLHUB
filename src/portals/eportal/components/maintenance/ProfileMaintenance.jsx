@@ -1,3 +1,4 @@
+import { focusFirstInvalid } from "../../../../shared/utils/focusFirstInvalid";
 import { useEffect, useState, useMemo, useRef } from "react";
 import ResetButton from "../../../../shared/components/buttons/ResetButton";
 import { useLocation } from "react-router-dom";
@@ -55,6 +56,9 @@ const ProfileMaintenance = () => {
 
   /*-----------Add Profile----------*/
   const [showAddProfile, setShowAddProfile] = useState(false);
+  // Inline error for the Add Profile form (no popup: ePortal form standard).
+  const [profileNameError, setProfileNameError] = useState("");
+
   const [newProfile, setNewProfile] = useState({
     profileName: "",
     description: "",
@@ -567,6 +571,7 @@ const ProfileMaintenance = () => {
 
   /* ---------------- Add profile ----------------- */
   const openAddProfile = () => {
+    setProfileNameError("");
     setNewProfile({
       profileName: "",
       description: "",
@@ -586,11 +591,13 @@ const ProfileMaintenance = () => {
       ...prev,
       [name]: value,
     }));
+    if (name === "profileName" && value.trim()) setProfileNameError("");
   };
 
   const handleAddProfile = async () => {
     if (!newProfile.profileName.trim()) {
-      notifyWarning(PROFILE_MAINTENANCE_MESSAGES.PROFILE_NAME_REQUIRED);
+      setProfileNameError(PROFILE_MAINTENANCE_MESSAGES.PROFILE_NAME_REQUIRED);
+      focusFirstInvalid();
       return;
     }
 
@@ -1114,12 +1121,15 @@ const ProfileMaintenance = () => {
 
                       <input
                         type="text"
-                        className="form-control"
+                        className={`form-control ${profileNameError ? "is-invalid" : ""}`}
                         name="profileName"
                         value={newProfile.profileName}
                         onChange={handleProfileInput}
                         maxLength={100}
                       />
+                      {profileNameError && (
+                        <div className="invalid-feedback d-block">{profileNameError}</div>
+                      )}
                     </div>
 
                     <div className="col-md-6 mb-3">

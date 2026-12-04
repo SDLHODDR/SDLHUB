@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { getAttendance } from "../../services/attendanceService";
 import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLDataTable from "../../../../shared/components/datatable/SDLDataTable";
-import Badge from "../../../../shared/components/Badge";
 import { getPortalFromPath } from "../../../../shared/config/portalConfig";
 import "../../assets/css/wideContentPages.css";
 import "../../assets/css/attendanceInfo.css";
@@ -113,100 +112,85 @@ const DailyAttendanceInfo = () => {
 
     if (error) return <p className="text-danger">{error}</p>;
 
-    const tourBody = (row) => row.tour || "-";
+    /* ================= CELLS ================= */
 
-    const statusBody = (row) => {
-        const map = {
-            P: "bg-success-transparent",
-            A: "bg-danger-transparent",
-            H: "bg-purple-transparent",
-            W: "bg-primary-transparent",
-            L: "bg-warning-transparent",
-            U: "bg-info-transparent",
-        };
+    const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const todayKey = `${time.getFullYear()}-${time.getMonth()}-${time.getDate()}`;
+    const monthKey = `${selectedMonth.getFullYear()}-${selectedMonth.getMonth()}`;
 
+    const nil = <span className="att-nil">–</span>;
+
+    // Blank / "-" / a 00:00 on a day nobody worked shows a soft dash.
+    const timeCell = (field, tone) => (row) => {
+        const v = row[field];
+        if (!v || v === "-" || (/^00:00(:00)?$/.test(v) && row.status !== "P")) return nil;
+        return <span className={`att-time ${tone ? `att-${tone}` : ""}`}>{v}</span>;
+    };
+
+    const dateBody = (row) => {
+        const d = new Date(selectedMonth.getFullYear(), selectedMonth.getMonth(), row.date);
         return (
-            <Badge
-                text={row.description}
-                className={map[row.status] || "badge-secondary"}
-            />
+            <span className="att-date">
+                <b>{String(row.date).padStart(2, "0")}</b>
+                <small>{WEEKDAYS[d.getDay()]}</small>
+            </span>
         );
     };
 
+    // Full words instead of the old W / H / leave code.
+    const leaveWoHolBody = (row) => {
+        if (row.status === "W") return <span className="att-tag att-tag-W">Week Off</span>;
+        if (row.status === "H") return <span className="att-tag att-tag-H">Holiday</span>;
+        if (row.status === "L") {
+            return <span className="att-tag att-tag-L">Leave{row.leaveWoHol ? ` (${row.leaveWoHol})` : ""}</span>;
+        }
+        return nil;
+    };
+
+    const tourBody = (row) => {
+        if (row.tour === "T") return <span className="att-tag att-tag-T">Tour</span>;
+        if (row.tour === "R") return <span className="att-tag att-tag-U">Requested</span>;
+        return nil;
+    };
+
+    // "DIWALI PADWA" -> "Diwali Padwa"; mixed-case text is left as it is.
+    const niceText = (t = "") =>
+        t === t.toUpperCase() ? t.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()) : t;
+
+    const statusBody = (row) => (
+        <span className={`att-pill att-pill-${row.status || "U"}`}>
+            <span className="att-pill-dot" />
+            {niceText(row.description || "")}
+        </span>
+    );
+
+    const rowClass = (row) => ({
+        "att-row-off": row.status === "W" || row.status === "H",
+        "att-row-leave": row.status === "L",
+        "att-row-upcoming": row.status === "U",
+        "att-row-today": `${monthKey}-${row.date}` === todayKey,
+    });
+
+    // Same order as the old ePortal attendance sheet. Times are HH:MM:SS where
+    // the old page showed seconds (In, Out, Late, Early, Extra).
+    const col = (field, header, width, extra = {}) => ({
+        field, header, sortable: true, style: { width }, ...extra,
+    });
+
     const columns = [
-        {
-            field: "date",
-            header: "Date",
-            sortable: true,
-            style: { width: "10%" },
-        },
-        {
-            field: "in",
-            header: "In",
-            sortable: true,
-            style: { width: "7%" },
-        },
-        {
-            field: "out",
-            header: "Out",
-            sortable: true,
-            style: { width: "7%" },
-        },
-        {
-            field: "late",
-            header: "Late",
-            sortable: true,
-            style: { width: "7%" },
-        },
-        {
-            field: "early",
-            header: "Early",
-            sortable: true,
-            style: { width: "7%" },
-        },
-        {
-            field: "workHr",
-            header: "Work Hr",
-            sortable: true,
-            style: { width: "8%" },
-        },
-        {
-            field: "onDesk",
-            header: "On Desk",
-            sortable: true,
-            style: { width: "8%" },
-        },
-        {
-            field: "offDesk",
-            header: "Off Desk",
-            sortable: true,
-            style: { width: "8%" },
-        },
-        {
-            field: "terrace",
-            header: "Terrace",
-            sortable: true,
-            style: { width: "8%" },
-        },
-        {
-            field: "extra",
-            header: "Extra",
-            sortable: true,
-            style: { width: "7%" },
-        },
-        {
-            field: "tour",
-            header: "Tour",
-            body: tourBody,
-            style: { width: "10%" },
-        },
-        {
-            field: "status",
-            header: "Status",
-            body: statusBody,
-            sortable: true,
-            style: { width: "13%", textAlign: "center" },
-        },
+        col("date", "Date", "7%", { body: dateBody, headerStyle: { whiteSpace: "nowrap" } }),
+        col("in", "In", "8%", { body: timeCell("in") }),
+        col("out", "Out", "8%", { body: timeCell("out") }),
+        col("late", "Late", "8%", { body: timeCell("late", "late") }),
+        col("early", "Early", "8%", { body: timeCell("early", "late") }),
+        col("leaveWoHol", "Leave / Week Off / Holiday", "11%", { body: leaveWoHolBody }),
+        col("tour", "Tour", "6%", { body: tourBody, sortable: false }),
+        col("workHr", "Work Hr", "7%", { body: timeCell("workHr", "strong") }),
+        col("onDesk", "On Desk", "7%", { body: timeCell("onDesk") }),
+        col("offDesk", "Off Desk", "7%", { body: timeCell("offDesk") }),
+        col("terrace", "Terrace Hr", "7%", { body: timeCell("terrace") }),
+        col("extra", "Extra", "7%", { body: timeCell("extra", "extra") }),
+        col("status", "Description", "9%", { body: statusBody }),
     ];
 
     return (
@@ -314,6 +298,7 @@ const DailyAttendanceInfo = () => {
                             tableStyle={{ width: "100%", minWidth: "100%", tableLayout: "fixed" }}
                             scrollable={false}
                             rows={10}
+                            rowClassName={rowClass}
                         />
                     </div>
                 </div>

@@ -35,6 +35,7 @@ export const EPORTAL_API = {
     CONFERENCE_YEARLY: "/conference/getConferenceYearly.php",
     EXPORT_CONFERENCE_BOOKING_DATA: "conference/exportConferenceBookings.php",
     GET_CONFERENCE_ROOM_AVAILABILITY: "/conference/getConferenceRoomAvailability.php",
+    GET_CONFERENCE_SCHEDULE: "/conference/getConferenceSchedule.php", // calendar overview: all rooms, all bookings in a range
 
     AUTHCBRData: "/conference/authConferenceRooms.php",
     REJECTCBRData: "/conference/authConferenceRooms.php",

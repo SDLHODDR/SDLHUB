@@ -13,6 +13,7 @@ import {
   notifyError,
   notifyWarning,
 } from "../../../../services/alertService";
+import ModalPortal from "../../../../components/ModalPortal";
 
 /* =========================================================
    PERSONAL DETAILS TAB
@@ -887,269 +888,271 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated }) => {
       =================================================== */}
 
       {showContactModal && (
-        <div
-          className="modal fade show d-block"
-          tabIndex="-1"
-          style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
-        >
-          <div className="modal-dialog modal-dialog-centered">
-            <div className="modal-content">
-              {/* HEADER */}
-              <div className="modal-header">
-                <div>
-                  <h5 className="modal-title mb-1">
-                    {contactStep === "edit"
-                      ? "Update Contact Details"
-                      : "Authorize Contact Update"}
-                  </h5>
-                  <small className="text-muted">
-                    {contactStep === "edit"
-                      ? "Enter your updated contact information below."
-                      : "Verify with OTP to finalize changes in your profile."}
-                  </small>
+        <ModalPortal>
+          <div
+            className="modal fade show d-block"
+            tabIndex="-1"
+            style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
+          >
+            <div className="modal-dialog modal-dialog-centered">
+              <div className="modal-content">
+                {/* HEADER */}
+                <div className="modal-header">
+                  <div>
+                    <h5 className="modal-title mb-1">
+                      {contactStep === "edit"
+                        ? "Update Contact Details"
+                        : "Authorize Contact Update"}
+                    </h5>
+                    <small className="text-muted">
+                      {contactStep === "edit"
+                        ? "Enter your updated contact information below."
+                        : "Verify with OTP to finalize changes in your profile."}
+                    </small>
+                  </div>
+                  <button
+                    type="button"
+                    className="close"
+                    onClick={() => setShowContactModal(false)}
+                    disabled={contactLoading}
+                  >
+                    <span aria-hidden="true">×</span>
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  className="close"
-                  onClick={() => setShowContactModal(false)}
-                  disabled={contactLoading}
-                >
-                  <span aria-hidden="true">×</span>
-                </button>
-              </div>
 
-              {/* BODY */}
-              <div className="modal-body">
-                {/* STEP 1: EDIT FORM */}
-                {contactStep === "edit" && (
-                  <>
-                    {/* MOBILE */}
-                    <div className="mb-3">
-                      <label className="form-label">
-                        Mobile No. <span className="text-danger ms-1">*</span>
-                      </label>
-                      <div className="d-flex align-items-center">
-                        <input name="mobile"
-                          type="text"
-                          className={getContactInputClass("mobile")}
-                          value={contactForm.mobile}
-                          maxLength={10}
-                          inputMode="numeric"
-                          onChange={(e) => handleContactChange("mobile", e.target.value)}
-                        />
-                        <ValidTick
-                          field="mobile"
-                          errors={contactErrors}
-                          validated={contactValidated}
-                        />
+                {/* BODY */}
+                <div className="modal-body">
+                  {/* STEP 1: EDIT FORM */}
+                  {contactStep === "edit" && (
+                    <>
+                      {/* MOBILE */}
+                      <div className="mb-3">
+                        <label className="form-label">
+                          Mobile No. <span className="text-danger ms-1">*</span>
+                        </label>
+                        <div className="d-flex align-items-center">
+                          <input name="mobile"
+                            type="tel"
+                            className={getContactInputClass("mobile")}
+                            value={contactForm.mobile}
+                            maxLength={10}
+                            inputMode="tel"
+                            onChange={(e) => handleContactChange("mobile", e.target.value)}
+                          />
+                          <ValidTick
+                            field="mobile"
+                            errors={contactErrors}
+                            validated={contactValidated}
+                          />
+                        </div>
+                        <FieldError message={contactErrors.mobile} />
                       </div>
-                      <FieldError message={contactErrors.mobile} />
-                    </div>
 
-                    {/* PERSONAL EMAIL */}
-                    <div className="mb-3">
-                      <label className="form-label">
-                        Personal Email <span className="text-danger ms-1">*</span>
-                      </label>
-                      <div className="d-flex align-items-center">
-                        <input name="personalEmail"
-                          type="email"
-                          className={getContactInputClass("personalEmail")}
-                          value={contactForm.personalEmail}
-                          onChange={(e) => handleContactChange("personalEmail", e.target.value)}
-                        />
-                        <ValidTick
-                          field="personalEmail"
-                          errors={contactErrors}
-                          validated={contactValidated}
-                        />
+                      {/* PERSONAL EMAIL */}
+                      <div className="mb-3">
+                        <label className="form-label">
+                          Personal Email <span className="text-danger ms-1">*</span>
+                        </label>
+                        <div className="d-flex align-items-center">
+                          <input name="personalEmail"
+                            type="email"
+                            className={getContactInputClass("personalEmail")}
+                            value={contactForm.personalEmail}
+                            onChange={(e) => handleContactChange("personalEmail", e.target.value)}
+                          />
+                          <ValidTick
+                            field="personalEmail"
+                            errors={contactErrors}
+                            validated={contactValidated}
+                          />
+                        </div>
+                        <FieldError message={contactErrors.personalEmail} />
                       </div>
-                      <FieldError message={contactErrors.personalEmail} />
-                    </div>
 
-                    {/* MARITAL STATUS */}
-                    <div className="mb-3">
-                      <label className="form-label">
-                        Marital Status <span className="text-danger ms-1">*</span>
-                      </label>
-                      <div className="d-flex align-items-center">
-                        <select name="maritalStatus"
-                          className={getContactSelectClass("maritalStatus")}
-                          value={contactForm.maritalStatus}
-                          onChange={(e) => handleContactChange("maritalStatus", e.target.value)}
-                        >
-                          <option value="">Select Marital Status</option>
-                          <option value="0">Single</option>
-                          <option value="1">Married</option>
-                          <option value="2">Divorced</option>
-                          <option value="3">Widowed</option>
-                        </select>
-                        <ValidTick
-                          field="maritalStatus"
-                          errors={contactErrors}
-                          validated={contactValidated}
-                        />
+                      {/* MARITAL STATUS */}
+                      <div className="mb-3">
+                        <label className="form-label">
+                          Marital Status <span className="text-danger ms-1">*</span>
+                        </label>
+                        <div className="d-flex align-items-center">
+                          <select name="maritalStatus"
+                            className={getContactSelectClass("maritalStatus")}
+                            value={contactForm.maritalStatus}
+                            onChange={(e) => handleContactChange("maritalStatus", e.target.value)}
+                          >
+                            <option value="">Select Marital Status</option>
+                            <option value="0">Single</option>
+                            <option value="1">Married</option>
+                            <option value="2">Divorced</option>
+                            <option value="3">Widowed</option>
+                          </select>
+                          <ValidTick
+                            field="maritalStatus"
+                            errors={contactErrors}
+                            validated={contactValidated}
+                          />
+                        </div>
+                        <FieldError message={contactErrors.maritalStatus} />
                       </div>
-                      <FieldError message={contactErrors.maritalStatus} />
-                    </div>
-                  </>
-                )}
+                    </>
+                  )}
 
-                {/* STEP 2: AUTHORIZATION (OTP) */}
-                {contactStep === "auth" && (
-                  <>
-                    <div className="alert alert-info py-2 mb-3">
-                      <div className="fw-semibold mb-1">
-                        <i className="ti ti-shield-check me-1"></i> Confirm Your Updates:
+                  {/* STEP 2: AUTHORIZATION (OTP) */}
+                  {contactStep === "auth" && (
+                    <>
+                      <div className="alert alert-info py-2 mb-3">
+                        <div className="fw-semibold mb-1">
+                          <i className="ti ti-shield-check me-1"></i> Confirm Your Updates:
+                        </div>
+                        <ul className="mb-0 ps-3" style={{ fontSize: "13px" }}>
+                          <li>
+                            <strong>Mobile:</strong> {contactForm.mobile}
+                          </li>
+                          <li>
+                            <strong>Email:</strong> {contactForm.personalEmail}
+                          </li>
+                          <li>
+                            <strong>Marital Status:</strong> {getMaritalStatus(contactForm.maritalStatus)}
+                          </li>
+                        </ul>
                       </div>
-                      <ul className="mb-0 ps-3" style={{ fontSize: "13px" }}>
-                        <li>
-                          <strong>Mobile:</strong> {contactForm.mobile}
-                        </li>
-                        <li>
-                          <strong>Email:</strong> {contactForm.personalEmail}
-                        </li>
-                        <li>
-                          <strong>Marital Status:</strong> {getMaritalStatus(contactForm.maritalStatus)}
-                        </li>
-                      </ul>
-                    </div>
 
-                    {!otpSent ? (
-                      <div className="text-center py-3">
-                        <p className="text-muted mb-3" style={{ fontSize: "14px" }}>
-                          Click <strong>"Send OTP"</strong> to receive a 5-digit verification code on your mobile number (<strong>{contactForm.mobile}</strong>).
-                        </p>
+                      {!otpSent ? (
+                        <div className="text-center py-3">
+                          <p className="text-muted mb-3" style={{ fontSize: "14px" }}>
+                            Click <strong>"Send OTP"</strong> to receive a 5-digit verification code on your mobile number (<strong>{contactForm.mobile}</strong>).
+                          </p>
+                          <button
+                            type="button"
+                            className="btn btn-primary"
+                            onClick={handleSendOTP}
+                            disabled={contactLoading}
+                          >
+                            {contactLoading ? (
+                              <>
+                                <span className="spinner-border spinner-border-sm me-2"></span>
+                                Sending OTP...
+                              </>
+                            ) : (
+                              <>
+                                <i className="ti ti-send me-1"></i> Send OTP
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="mb-3">
+                          <label className="form-label">
+                            Enter 5-Digit OTP <span className="text-danger ms-1">*</span>
+                          </label>
+                          <div className="input-group">
+                            <input name="otp"
+                              type="text"
+                              className={`${getContactInputClass("otp")} text-start`}
+                              value={contactForm.otp}
+                              maxLength={5}
+                              inputMode="numeric"
+                              placeholder="Enter 5 digit OTP"
+                              disabled={otpVerified}
+                              onChange={(e) => handleContactChange("otp", e.target.value)}
+                            />
+                            <button
+                              type="button"
+                              className={`btn ${otpVerified ? "btn-success" : "btn-outline-success"}`}
+                              onClick={handleVerifyOTP}
+                              disabled={contactLoading || otpVerified}
+                            >
+                              {contactLoading && !otpVerified ? "Verifying..." : otpVerified ? "Verified ✓" : "Verify OTP"}
+                            </button>
+                          </div>
+                          <FieldError message={contactErrors.otp} />
+
+                          {otpVerified ? (
+                            <div className="text-success mt-2 fw-medium" style={{ fontSize: "13px" }}>
+                              <i className="ti ti-circle-check me-1"></i> OTP verified successfully. Click <strong>Submit</strong> to save.
+                            </div>
+                          ) : (
+                            <div className="d-flex justify-content-between align-items-center mt-2">
+                              <small className="text-muted">Didn't receive code?</small>
+                              <button
+                                type="button"
+                                className="btn btn-link btn-sm p-0 text-decoration-none"
+                                onClick={handleSendOTP}
+                                disabled={contactLoading}
+                              >
+                                Resend OTP
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
+
+                {/* FOOTER */}
+                <div className="modal-footer">
+                  {contactStep === "edit" ? (
+                    <>
+                      <button
+                        type="button"
+                        className="btn btn-primary me-2"
+                        onClick={handleConfirmUpdate}
+                      >
+                        Update
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        onClick={() => setShowContactModal(false)}
+                      >
+                        Cancel
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      {otpSent && otpVerified && (
                         <button
                           type="button"
-                          className="btn btn-primary"
-                          onClick={handleSendOTP}
+                          className="btn btn-success me-2"
+                          onClick={handleSaveContact}
                           disabled={contactLoading}
                         >
                           {contactLoading ? (
                             <>
                               <span className="spinner-border spinner-border-sm me-2"></span>
-                              Sending OTP...
+                              Saving...
                             </>
                           ) : (
-                            <>
-                              <i className="ti ti-send me-1"></i> Send OTP
-                            </>
+                            "Submit"
                           )}
                         </button>
-                      </div>
-                    ) : (
-                      <div className="mb-3">
-                        <label className="form-label">
-                          Enter 5-Digit OTP <span className="text-danger ms-1">*</span>
-                        </label>
-                        <div className="input-group">
-                          <input name="otp"
-                            type="text"
-                            className={getContactInputClass("otp")}
-                            value={contactForm.otp}
-                            maxLength={5}
-                            inputMode="numeric"
-                            placeholder="Enter 5 digit OTP"
-                            disabled={otpVerified}
-                            onChange={(e) => handleContactChange("otp", e.target.value)}
-                          />
-                          <button
-                            type="button"
-                            className={`btn ${otpVerified ? "btn-success" : "btn-outline-success"}`}
-                            onClick={handleVerifyOTP}
-                            disabled={contactLoading || otpVerified}
-                          >
-                            {contactLoading && !otpVerified ? "Verifying..." : otpVerified ? "Verified ✓" : "Verify OTP"}
-                          </button>
-                        </div>
-                        <FieldError message={contactErrors.otp} />
+                      )}
 
-                        {otpVerified ? (
-                          <div className="text-success mt-2 fw-medium" style={{ fontSize: "13px" }}>
-                            <i className="ti ti-circle-check me-1"></i> OTP verified successfully. Click <strong>Submit</strong> to save.
-                          </div>
-                        ) : (
-                          <div className="d-flex justify-content-between align-items-center mt-2">
-                            <small className="text-muted">Didn't receive code?</small>
-                            <button
-                              type="button"
-                              className="btn btn-link btn-sm p-0 text-decoration-none"
-                              onClick={handleSendOTP}
-                              disabled={contactLoading}
-                            >
-                              Resend OTP
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-
-              {/* FOOTER */}
-              <div className="modal-footer">
-                {contactStep === "edit" ? (
-                  <>
-                    <button
-                      type="button"
-                      className="btn btn-primary me-2"
-                      onClick={handleConfirmUpdate}
-                    >
-                      Update
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-secondary"
-                      onClick={() => setShowContactModal(false)}
-                    >
-                      Cancel
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    {otpSent && otpVerified && (
                       <button
                         type="button"
-                        className="btn btn-success me-2"
-                        onClick={handleSaveContact}
+                        className="btn btn-secondary"
+                        onClick={() => {
+                          if (contactStep === "auth") {
+                            setContactStep("edit");
+                            setOtpSent(false);
+                            setOtpVerified(false);
+                            setRequestId("");
+                          } else {
+                            setShowContactModal(false);
+                          }
+                        }}
                         disabled={contactLoading}
                       >
-                        {contactLoading ? (
-                          <>
-                            <span className="spinner-border spinner-border-sm me-2"></span>
-                            Saving...
-                          </>
-                        ) : (
-                          "Submit"
-                        )}
+                        {contactStep === "auth" ? "Back to Edit" : "Cancel"}
                       </button>
-                    )}
-
-                    <button
-                      type="button"
-                      className="btn btn-secondary"
-                      onClick={() => {
-                        if (contactStep === "auth") {
-                          setContactStep("edit");
-                          setOtpSent(false);
-                          setOtpVerified(false);
-                          setRequestId("");
-                        } else {
-                          setShowContactModal(false);
-                        }
-                      }}
-                      disabled={contactLoading}
-                    >
-                      {contactStep === "auth" ? "Back to Edit" : "Cancel"}
-                    </button>
-                  </>
-                )}
+                    </>
+                  )}
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        </ModalPortal>
       )}
 
       {/* ===================================================
@@ -1157,352 +1160,356 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated }) => {
       =================================================== */}
 
       {showPendingAddressModal && (
-        <div
-          className="modal fade show d-block"
-          tabIndex="-1"
-          style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
-        >
-          <div className="modal-dialog modal-lg modal-dialog-centered">
-            <div className="modal-content">
-              <div className="modal-header">
-                <div>
-                  <h5 className="modal-title">Address Change Request Already Exists</h5>
-                  <small className="text-muted">
-                    Your previous address change request is still pending for authorisation.
-                  </small>
-                </div>
-                <button
-                  type="button"
-                  className="btn-close"
-                  onClick={() => setShowPendingAddressModal(false)}
-                ></button>
-              </div>
-
-              <div className="modal-body">
-                <div className="alert alert-warning d-flex align-items-start mb-3">
-                  <i className="ti ti-alert-triangle me-2 mt-1" style={{ fontSize: "22px" }}></i>
+        <ModalPortal>
+          <div
+            className="modal fade show d-block"
+            tabIndex="-1"
+            style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
+          >
+            <div className="modal-dialog modal-lg modal-dialog-centered">
+              <div className="modal-content">
+                <div className="modal-header">
                   <div>
-                    <div className="fw-semibold">Address update request already submitted</div>
-                    <div style={{ fontSize: "14px" }}>
-                      You cannot submit another address change request until the existing request is authorised or closed.
+                    <h5 className="modal-title">Address Change Request Already Exists</h5>
+                    <small className="text-muted">
+                      Your previous address change request is still pending for authorisation.
+                    </small>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn-close"
+                    onClick={() => setShowPendingAddressModal(false)}
+                  ></button>
+                </div>
+
+                <div className="modal-body">
+                  <div className="alert alert-warning d-flex align-items-start mb-3">
+                    <i className="ti ti-alert-triangle me-2 mt-1" style={{ fontSize: "22px" }}></i>
+                    <div>
+                      <div className="fw-semibold">Address update request already submitted</div>
+                      <div style={{ fontSize: "14px" }}>
+                        You cannot submit another address change request until the existing request is authorised or closed.
+                      </div>
                     </div>
                   </div>
+
+                  {pendingAddressRequest && (
+                    <>
+                      <div className="border rounded p-3 mb-4">
+                        <div className="row">
+                          <div className="col-md-4 mb-2">
+                            <div className="text-muted" style={{ fontSize: "12px" }}>Request ID</div>
+                            <div className="fw-semibold">{displayValue(pendingAddressRequest.request_id)}</div>
+                          </div>
+                          <div className="col-md-4 mb-2">
+                            <div className="text-muted" style={{ fontSize: "12px" }}>Status</div>
+                            <div>
+                              <span className="badge bg-warning text-dark">
+                                {pendingAddressRequest.status === "N"
+                                  ? "New - Pending Authorisation"
+                                  : pendingAddressRequest.status === "T"
+                                    ? "Transit - Pending Authorisation"
+                                    : displayValue(pendingAddressRequest.status)}
+                              </span>
+                            </div>
+                          </div>
+                          <div className="col-md-4 mb-2">
+                            <div className="text-muted" style={{ fontSize: "12px" }}>Requested On</div>
+                            <div className="fw-semibold">{displayValue(pendingAddressRequest.requested_on)}</div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="mb-4">
+                        <h6 className="fw-semibold mb-2">
+                          <i className="ti ti-map-pin me-1"></i> Previously Requested Current Address
+                        </h6>
+                        <div className="border rounded p-3">
+                          <div className="row">
+                            <div className="col-12 mb-2">
+                              <div className="text-muted" style={{ fontSize: "12px" }}>Address</div>
+                              <div className="fw-semibold">{displayValue(pendingAddressRequest?.new_address?.address)}</div>
+                            </div>
+                            <div className="col-md-4 mb-2">
+                              <div className="text-muted" style={{ fontSize: "12px" }}>City</div>
+                              <div className="fw-semibold">{displayValue(pendingAddressRequest?.new_address?.city)}</div>
+                            </div>
+                            <div className="col-md-4 mb-2">
+                              <div className="text-muted" style={{ fontSize: "12px" }}>State</div>
+                              <div className="fw-semibold">{displayValue(pendingAddressRequest?.new_address?.state)}</div>
+                            </div>
+                            <div className="col-md-4 mb-2">
+                              <div className="text-muted" style={{ fontSize: "12px" }}>Pincode</div>
+                              <div className="fw-semibold">{displayValue(pendingAddressRequest?.new_address?.pincode)}</div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="mb-3">
+                        <h6 className="fw-semibold mb-2">
+                          <i className="ti ti-home me-1"></i> Previously Requested Permanent Address
+                        </h6>
+                        <div className="border rounded p-3">
+                          <div className="row">
+                            <div className="col-12 mb-2">
+                              <div className="text-muted" style={{ fontSize: "12px" }}>Address</div>
+                              <div className="fw-semibold">{displayValue(pendingAddressRequest?.new_permanent_address?.address)}</div>
+                            </div>
+                            <div className="col-md-4 mb-2">
+                              <div className="text-muted" style={{ fontSize: "12px" }}>City</div>
+                              <div className="fw-semibold">{displayValue(pendingAddressRequest?.new_permanent_address?.city)}</div>
+                            </div>
+                            <div className="col-md-4 mb-2">
+                              <div className="text-muted" style={{ fontSize: "12px" }}>State</div>
+                              <div className="fw-semibold">{displayValue(pendingAddressRequest?.new_permanent_address?.state)}</div>
+                            </div>
+                            <div className="col-md-4 mb-2">
+                              <div className="text-muted" style={{ fontSize: "12px" }}>Pincode</div>
+                              <div className="fw-semibold">{displayValue(pendingAddressRequest?.new_permanent_address?.pincode)}</div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {pendingAddressRequest?.document?.name && (
+                        <div className="mt-3">
+                          <h6 className="fw-semibold mb-2">
+                            <i className="ti ti-file-check me-1"></i> Address Proof Submitted
+                          </h6>
+                          <div className="border rounded p-2 d-flex align-items-center" style={{ backgroundColor: "#f8f9fa" }}>
+                            <i className="ti ti-file me-2" style={{ fontSize: "20px" }}></i>
+                            <span>{pendingAddressRequest?.document?.name}</span>
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  )}
                 </div>
 
-                {pendingAddressRequest && (
-                  <>
-                    <div className="border rounded p-3 mb-4">
-                      <div className="row">
-                        <div className="col-md-4 mb-2">
-                          <div className="text-muted" style={{ fontSize: "12px" }}>Request ID</div>
-                          <div className="fw-semibold">{displayValue(pendingAddressRequest.request_id)}</div>
-                        </div>
-                        <div className="col-md-4 mb-2">
-                          <div className="text-muted" style={{ fontSize: "12px" }}>Status</div>
-                          <div>
-                            <span className="badge bg-warning text-dark">
-                              {pendingAddressRequest.status === "N"
-                                ? "New - Pending Authorisation"
-                                : pendingAddressRequest.status === "T"
-                                  ? "Transit - Pending Authorisation"
-                                  : displayValue(pendingAddressRequest.status)}
-                            </span>
-                          </div>
-                        </div>
-                        <div className="col-md-4 mb-2">
-                          <div className="text-muted" style={{ fontSize: "12px" }}>Requested On</div>
-                          <div className="fw-semibold">{displayValue(pendingAddressRequest.requested_on)}</div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="mb-4">
-                      <h6 className="fw-semibold mb-2">
-                        <i className="ti ti-map-pin me-1"></i> Previously Requested Current Address
-                      </h6>
-                      <div className="border rounded p-3">
-                        <div className="row">
-                          <div className="col-12 mb-2">
-                            <div className="text-muted" style={{ fontSize: "12px" }}>Address</div>
-                            <div className="fw-semibold">{displayValue(pendingAddressRequest?.new_address?.address)}</div>
-                          </div>
-                          <div className="col-md-4 mb-2">
-                            <div className="text-muted" style={{ fontSize: "12px" }}>City</div>
-                            <div className="fw-semibold">{displayValue(pendingAddressRequest?.new_address?.city)}</div>
-                          </div>
-                          <div className="col-md-4 mb-2">
-                            <div className="text-muted" style={{ fontSize: "12px" }}>State</div>
-                            <div className="fw-semibold">{displayValue(pendingAddressRequest?.new_address?.state)}</div>
-                          </div>
-                          <div className="col-md-4 mb-2">
-                            <div className="text-muted" style={{ fontSize: "12px" }}>Pincode</div>
-                            <div className="fw-semibold">{displayValue(pendingAddressRequest?.new_address?.pincode)}</div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="mb-3">
-                      <h6 className="fw-semibold mb-2">
-                        <i className="ti ti-home me-1"></i> Previously Requested Permanent Address
-                      </h6>
-                      <div className="border rounded p-3">
-                        <div className="row">
-                          <div className="col-12 mb-2">
-                            <div className="text-muted" style={{ fontSize: "12px" }}>Address</div>
-                            <div className="fw-semibold">{displayValue(pendingAddressRequest?.new_permanent_address?.address)}</div>
-                          </div>
-                          <div className="col-md-4 mb-2">
-                            <div className="text-muted" style={{ fontSize: "12px" }}>City</div>
-                            <div className="fw-semibold">{displayValue(pendingAddressRequest?.new_permanent_address?.city)}</div>
-                          </div>
-                          <div className="col-md-4 mb-2">
-                            <div className="text-muted" style={{ fontSize: "12px" }}>State</div>
-                            <div className="fw-semibold">{displayValue(pendingAddressRequest?.new_permanent_address?.state)}</div>
-                          </div>
-                          <div className="col-md-4 mb-2">
-                            <div className="text-muted" style={{ fontSize: "12px" }}>Pincode</div>
-                            <div className="fw-semibold">{displayValue(pendingAddressRequest?.new_permanent_address?.pincode)}</div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {pendingAddressRequest?.document?.name && (
-                      <div className="mt-3">
-                        <h6 className="fw-semibold mb-2">
-                          <i className="ti ti-file-check me-1"></i> Address Proof Submitted
-                        </h6>
-                        <div className="border rounded p-2 d-flex align-items-center" style={{ backgroundColor: "#f8f9fa" }}>
-                          <i className="ti ti-file me-2" style={{ fontSize: "20px" }}></i>
-                          <span>{pendingAddressRequest?.document?.name}</span>
-                        </div>
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-
-              <div className="modal-footer">
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={() => setShowPendingAddressModal(false)}
-                >
-                  Close
-                </button>
+                <div className="modal-footer">
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => setShowPendingAddressModal(false)}
+                  >
+                    Close
+                  </button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        </ModalPortal>
       )}
 
       {showAddressModal && (
-        <div
-          className="modal fade show d-block"
-          tabIndex="-1"
-          style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
-        >
-          <div className="modal-dialog modal-lg modal-dialog-centered">
-            <div className="modal-content">
-              <div className="modal-header">
-                <div>
-                  <h5 className="modal-title">Update Address</h5>
-                  <small className="text-muted">
-                    Address changes require authorisation and address proof.
-                  </small>
-                </div>
-                <button
-                  type="button"
-                  className="close"
-                  onClick={() => setShowAddressModal(false)}
-                >
-                  <span aria-hidden="true">×</span>
-                </button>
-              </div>
-
-              <div className="modal-body">
-                <h6 className="fw-semibold mb-2">Current Address</h6>
-                <div className="row">
-                  <div className="col-12 mb-3">
-                    <label className="form-label">
-                      Address <span className="text-danger ms-1">*</span>
-                    </label>
-                    <textarea name="address"
-                      className={getAddressInputClass("address")}
-                      rows="3"
-                      value={addressForm.address}
-                      onChange={(e) => handleAddressChange("address", e.target.value)}
-                    />
-                    <FieldError message={addressErrors.address} />
+        <ModalPortal>
+          <div
+            className="modal fade show d-block"
+            tabIndex="-1"
+            style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
+          >
+            <div className="modal-dialog modal-lg modal-dialog-centered">
+              <div className="modal-content">
+                <div className="modal-header">
+                  <div>
+                    <h5 className="modal-title">Update Address</h5>
+                    <small className="text-muted">
+                      Address changes require authorisation and address proof.
+                    </small>
                   </div>
-
-                  <div className="col-md-4 mb-3">
-                    <label className="form-label">
-                      City <span className="text-danger ms-1">*</span>
-                    </label>
-                    <input name="city"
-                      type="text"
-                      className={getAddressInputClass("city")}
-                      value={addressForm.city}
-                      onChange={(e) => handleAddressChange("city", e.target.value)}
-                    />
-                    <FieldError message={addressErrors.city} />
-                  </div>
-
-                  <div className="col-md-4 mb-3">
-                    <label className="form-label">
-                      State <span className="text-danger ms-1">*</span>
-                    </label>
-                    <input name="state"
-                      type="text"
-                      className={getAddressInputClass("state")}
-                      value={addressForm.state}
-                      onChange={(e) => handleAddressChange("state", e.target.value)}
-                    />
-                    <FieldError message={addressErrors.state} />
-                  </div>
-
-                  <div className="col-md-4 mb-3">
-                    <label className="form-label">
-                      Pincode <span className="text-danger ms-1">*</span>
-                    </label>
-                    <input name="pincode"
-                      type="text"
-                      className={getAddressInputClass("pincode")}
-                      value={addressForm.pincode}
-                      maxLength={6}
-                      inputMode="numeric"
-                      onChange={(e) => handleAddressChange("pincode", e.target.value)}
-                    />
-                    <FieldError message={addressErrors.pincode} />
-                  </div>
+                  <button
+                    type="button"
+                    className="close"
+                    onClick={() => setShowAddressModal(false)}
+                  >
+                    <span aria-hidden="true">×</span>
+                  </button>
                 </div>
 
-                <div className="form-check mb-3">
-                  <input
-                    type="checkbox"
-                    className="form-check-input"
-                    id="sameAddress"
-                    checked={addressForm.sameAsCurrent}
-                    onChange={(e) => handleSameAddress(e.target.checked)}
-                  />
-                  <label className="form-check-label" htmlFor="sameAddress">
-                    Permanent address is same as current address
-                  </label>
-                </div>
-
-                <h6 className="fw-semibold mb-2">Permanent Address</h6>
-                <div className="row">
-                  <div className="col-12 mb-3">
-                    <label className="form-label">
-                      Address <span className="text-danger ms-1">*</span>
-                    </label>
-                    <textarea name="permnt_address"
-                      className={getAddressInputClass("permnt_address")}
-                      rows="3"
-                      value={addressForm.permnt_address}
-                      disabled={addressForm.sameAsCurrent}
-                      onChange={(e) => handleAddressChange("permnt_address", e.target.value)}
-                    />
-                    <FieldError message={addressErrors.permnt_address} />
-                  </div>
-
-                  <div className="col-md-4 mb-3">
-                    <label className="form-label">
-                      City <span className="text-danger ms-1">*</span>
-                    </label>
-                    <input name="permnt_city"
-                      type="text"
-                      className={getAddressInputClass("permnt_city")}
-                      value={addressForm.permnt_city}
-                      disabled={addressForm.sameAsCurrent}
-                      onChange={(e) => handleAddressChange("permnt_city", e.target.value)}
-                    />
-                    <FieldError message={addressErrors.permnt_city} />
-                  </div>
-
-                  <div className="col-md-4 mb-3">
-                    <label className="form-label">
-                      State <span className="text-danger ms-1">*</span>
-                    </label>
-                    <input name="permnt_state"
-                      type="text"
-                      className={getAddressInputClass("permnt_state")}
-                      value={addressForm.permnt_state}
-                      disabled={addressForm.sameAsCurrent}
-                      onChange={(e) => handleAddressChange("permnt_state", e.target.value)}
-                    />
-                    <FieldError message={addressErrors.permnt_state} />
-                  </div>
-
-                  <div className="col-md-4 mb-3">
-                    <label className="form-label">
-                      Pincode <span className="text-danger ms-1">*</span>
-                    </label>
-                    <input name="permnt_pincode"
-                      type="text"
-                      className={getAddressInputClass("permnt_pincode")}
-                      value={addressForm.permnt_pincode}
-                      maxLength={6}
-                      disabled={addressForm.sameAsCurrent}
-                      inputMode="numeric"
-                      onChange={(e) => handleAddressChange("permnt_pincode", e.target.value)}
-                    />
-                    <FieldError message={addressErrors.permnt_pincode} />
-                  </div>
-                </div>
-
-                {/* ADDRESS PROOF UPLOAD */}
-                <div className="mb-3">
-                  <div className="d-flex justify-content-between align-items-center mb-1">
-                    <label className="form-label mb-0 fw-semibold">
-                      Address Proof <span className="text-danger ms-1">*</span>
-                    </label>
-                    <small className="text-muted">Max 1MB (PDF, JPG, PNG)</small>
-                  </div>
-                  <input name="addressProof"
-                    type="file"
-                    className={
-                      addressValidated.address_proof
-                        ? addressErrors.address_proof
-                          ? "form-control is-invalid"
-                          : "form-control is-valid"
-                        : "form-control"
-                    }
-                    accept=".pdf,.jpg,.jpeg,.png"
-                    onChange={handleAddressProofChange}
-                  />
-                  <FieldError message={addressErrors.address_proof} />
-                  {addressForm.address_proof && !addressErrors.address_proof && (
-                    <div className="text-success mt-1" style={{ fontSize: "12px" }}>
-                      <i className="ti ti-file-check me-1"></i>
-                      {addressForm.address_proof.name}
+                <div className="modal-body">
+                  <h6 className="fw-semibold mb-2">Current Address</h6>
+                  <div className="row">
+                    <div className="col-12 mb-3">
+                      <label className="form-label">
+                        Address <span className="text-danger ms-1">*</span>
+                      </label>
+                      <textarea name="address"
+                        className={getAddressInputClass("address")}
+                        rows="3"
+                        value={addressForm.address}
+                        onChange={(e) => handleAddressChange("address", e.target.value)}
+                      />
+                      <FieldError message={addressErrors.address} />
                     </div>
-                  )}
-                </div>
-              </div>
 
-              <div className="modal-footer">
-                <button
-                  type="button"
-                  className="btn btn-primary me-2"
-                  onClick={handleSubmitAddress}
-                  disabled={addressLoading}
-                >
-                  {addressLoading ? "Submitting..." : "Send for Authorisation"}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={() => setShowAddressModal(false)}
-                >
-                  Cancel
-                </button>
+                    <div className="col-md-4 mb-3">
+                      <label className="form-label">
+                        City <span className="text-danger ms-1">*</span>
+                      </label>
+                      <input name="city"
+                        type="text"
+                        className={getAddressInputClass("city")}
+                        value={addressForm.city}
+                        onChange={(e) => handleAddressChange("city", e.target.value)}
+                      />
+                      <FieldError message={addressErrors.city} />
+                    </div>
+
+                    <div className="col-md-4 mb-3">
+                      <label className="form-label">
+                        State <span className="text-danger ms-1">*</span>
+                      </label>
+                      <input name="state"
+                        type="text"
+                        className={getAddressInputClass("state")}
+                        value={addressForm.state}
+                        onChange={(e) => handleAddressChange("state", e.target.value)}
+                      />
+                      <FieldError message={addressErrors.state} />
+                    </div>
+
+                    <div className="col-md-4 mb-3">
+                      <label className="form-label">
+                        Pincode <span className="text-danger ms-1">*</span>
+                      </label>
+                      <input name="pincode"
+                        type="text"
+                        className={`${getAddressInputClass("pincode")} text-start`}
+                        value={addressForm.pincode}
+                        maxLength={6}
+                        inputMode="numeric"
+                        onChange={(e) => handleAddressChange("pincode", e.target.value)}
+                      />
+                      <FieldError message={addressErrors.pincode} />
+                    </div>
+                  </div>
+
+                  <div className="form-check mb-3">
+                    <input
+                      type="checkbox"
+                      className="form-check-input"
+                      id="sameAddress"
+                      checked={addressForm.sameAsCurrent}
+                      onChange={(e) => handleSameAddress(e.target.checked)}
+                    />
+                    <label className="form-check-label" htmlFor="sameAddress">
+                      Permanent address is same as current address
+                    </label>
+                  </div>
+
+                  <h6 className="fw-semibold mb-2">Permanent Address</h6>
+                  <div className="row">
+                    <div className="col-12 mb-3">
+                      <label className="form-label">
+                        Address <span className="text-danger ms-1">*</span>
+                      </label>
+                      <textarea name="permnt_address"
+                        className={getAddressInputClass("permnt_address")}
+                        rows="3"
+                        value={addressForm.permnt_address}
+                        disabled={addressForm.sameAsCurrent}
+                        onChange={(e) => handleAddressChange("permnt_address", e.target.value)}
+                      />
+                      <FieldError message={addressErrors.permnt_address} />
+                    </div>
+
+                    <div className="col-md-4 mb-3">
+                      <label className="form-label">
+                        City <span className="text-danger ms-1">*</span>
+                      </label>
+                      <input name="permnt_city"
+                        type="text"
+                        className={getAddressInputClass("permnt_city")}
+                        value={addressForm.permnt_city}
+                        disabled={addressForm.sameAsCurrent}
+                        onChange={(e) => handleAddressChange("permnt_city", e.target.value)}
+                      />
+                      <FieldError message={addressErrors.permnt_city} />
+                    </div>
+
+                    <div className="col-md-4 mb-3">
+                      <label className="form-label">
+                        State <span className="text-danger ms-1">*</span>
+                      </label>
+                      <input name="permnt_state"
+                        type="text"
+                        className={getAddressInputClass("permnt_state")}
+                        value={addressForm.permnt_state}
+                        disabled={addressForm.sameAsCurrent}
+                        onChange={(e) => handleAddressChange("permnt_state", e.target.value)}
+                      />
+                      <FieldError message={addressErrors.permnt_state} />
+                    </div>
+
+                    <div className="col-md-4 mb-3">
+                      <label className="form-label">
+                        Pincode <span className="text-danger ms-1">*</span>
+                      </label>
+                      <input name="permnt_pincode"
+                        type="text"
+                        className={`${getAddressInputClass("permnt_pincode")} text-start`}
+                        value={addressForm.permnt_pincode}
+                        maxLength={6}
+                        disabled={addressForm.sameAsCurrent}
+                        inputMode="numeric"
+                        onChange={(e) => handleAddressChange("permnt_pincode", e.target.value)}
+                      />
+                      <FieldError message={addressErrors.permnt_pincode} />
+                    </div>
+                  </div>
+
+                  {/* ADDRESS PROOF UPLOAD */}
+                  <div className="mb-3">
+                    <div className="d-flex justify-content-between align-items-center mb-1">
+                      <label className="form-label mb-0 fw-semibold">
+                        Address Proof <span className="text-danger ms-1">*</span>
+                      </label>
+                      <small className="text-muted">Max 1MB (PDF, JPG, PNG)</small>
+                    </div>
+                    <input name="addressProof"
+                      type="file"
+                      className={
+                        addressValidated.address_proof
+                          ? addressErrors.address_proof
+                            ? "form-control is-invalid"
+                            : "form-control is-valid"
+                          : "form-control"
+                      }
+                      accept=".pdf,.jpg,.jpeg,.png"
+                      onChange={handleAddressProofChange}
+                    />
+                    <FieldError message={addressErrors.address_proof} />
+                    {addressForm.address_proof && !addressErrors.address_proof && (
+                      <div className="text-success mt-1" style={{ fontSize: "12px" }}>
+                        <i className="ti ti-file-check me-1"></i>
+                        {addressForm.address_proof.name}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="modal-footer">
+                  <button
+                    type="button"
+                    className="btn btn-primary me-2"
+                    onClick={handleSubmitAddress}
+                    disabled={addressLoading}
+                  >
+                    {addressLoading ? "Submitting..." : "Send for Authorisation"}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => setShowAddressModal(false)}
+                  >
+                    Cancel
+                  </button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        </ModalPortal>
       )}
     </>
   );

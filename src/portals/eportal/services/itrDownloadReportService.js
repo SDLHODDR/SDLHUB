@@ -33,5 +33,16 @@ export const exportItrDownloadReport = async (filters) => {
     responseType: "blob",
   });
 
+  // No matching records: the backend answers with JSON instead of a file.
+  const type = String(response?.headers?.["content-type"] || "");
+  if (type.includes("application/json")) {
+    try {
+      return JSON.parse(await response.data.text());
+    } catch {
+      return { status: false, message: "Unable to export the report." };
+    }
+  }
+
   downloadFile(response, "ITR_Download_Report.xlsx");
+  return { status: true, data: { action: "download" } };
 };

@@ -7,6 +7,7 @@ import {
   exportToExcelCBRData,
 } from "../services/conferenceService";
 import { handleError } from "../../../shared/services/errorHandler";
+import ExportExcelButton from "../../../shared/components/buttons/ExportExcelButton";
 
 const ConferenceYearlyBookings = ({ onClose }) => {
   const [bookings, setBookings] = useState([]);
@@ -165,14 +166,7 @@ const columns = [
                   />
                 </div>
                 <div className="col-md text-end mt-2 mt-md-0">
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={handleExport}
-                  >
-                    <i className="ti ti-file-export me-2"></i>
-                    Export Excel
-                  </button>
+                  <ExportExcelButton onClick={handleExport} />
                 </div>
               </div>
             </div>

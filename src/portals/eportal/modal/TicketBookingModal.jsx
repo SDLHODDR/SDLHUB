@@ -422,7 +422,7 @@ const TicketBookingModal = ({
                 {/* ---- First Row -----*/}
                 <div className="row">
                   <div className="col-md-6 mb-3">
-                    <label className="form-label"> Travelling Person: </label>
+                    <label className="form-label"> Travelling Person: <span className="text-danger">*</span> </label>
                     <SDLSelect
                       className={`select2 form-control ${errors.TRVL_EMP ? "is-invalid" : ""}`}
                       name="TRVL_EMP"
@@ -447,7 +447,7 @@ const TicketBookingModal = ({
                   {/* Employee Code (Default when E selected) */}
                   {formData.TRVL_EMP === "E" && (
                     <div className="col-md-6 mb-3">
-                      <label className="form-label">Employee Code:</label>
+                      <label className="form-label">Employee Code: <span className="text-danger">*</span></label>
                       <SDLReactSelect
                         value={formData.EMP_CODE}
                         options={bookingUserOptions}
@@ -464,7 +464,7 @@ const TicketBookingModal = ({
                   {/* Person Name (When Other selected) */}
                   {formData.TRVL_EMP === "O" && (
                     <div className="col-md-6 mb-3">
-                      <label className="form-label">Person Name:</label>
+                      <label className="form-label">Person Name: <span className="text-danger">*</span></label>
                       <input
                         type="text"
                         className={`form-control ${errors.PERSON_NAME ? "is-invalid" : ""}`}
@@ -485,7 +485,7 @@ const TicketBookingModal = ({
                 {/* ---- Second Row -----*/}
                 <div className="row">
                   <div className="col-md-4 mb-3">
-                    <label className="form-label"> Travel Mode: </label>
+                    <label className="form-label"> Travel Mode: <span className="text-danger">*</span> </label>
                     <SDLSelect
                       className={`select2 form-control ${errors.TRVL_MODE ? "is-invalid" : ""}`}
                       name="TRVL_MODE"
@@ -536,7 +536,7 @@ const TicketBookingModal = ({
                   </div>
 
                   <div className="col-md-4 mb-3">
-                    <label className="form-label">Travel From:</label>
+                    <label className="form-label">Travel From: <span className="text-danger">*</span></label>
 
                     <input
                       type="text"
@@ -556,7 +556,7 @@ const TicketBookingModal = ({
                 {/* ---- Third Row -----*/}
                 <div className="row">
                   <div className="col-md-4 mb-3">
-                    <label className="form-label">Travel To:</label>
+                    <label className="form-label">Travel To: <span className="text-danger">*</span></label>
                     <input
                       type="text"
                       name="TRVL_TO_LOC"
@@ -573,7 +573,7 @@ const TicketBookingModal = ({
                   </div>
 
                   <div className="col-md-4 mb-3">
-                    <label className="form-label">Flight / Train Name :</label>
+                    <label className="form-label">Flight / Train Name : <span className="text-danger">*</span></label>
                     <input
                       type="text"
                       className={`form-control ${errors.TRVL_FT_NAME ? "is-invalid" : ""}`}
@@ -655,7 +655,7 @@ const TicketBookingModal = ({
                 {/* ---- Fourth Row -----*/}
                 <div className="row">
                   <div className="col-md-12 mb-3">
-                    <label className="form-label"> Remarks: </label>
+                    <label className="form-label"> Remarks: <span className="text-danger">*</span> </label>
                     <textarea
                       className={`form-control ${errors.REMARKS ? "is-invalid" : ""}`}
                       id="REMARKS"

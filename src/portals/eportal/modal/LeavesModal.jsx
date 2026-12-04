@@ -1457,8 +1457,8 @@ const LeavesModal = ({
 
                 <div className="col-md-3">
                   <label className="form-label">
-                    Leave Code
-                  </label>
+                    Leave Code <span className="text-danger">*</span>
+                   </label>
 
                   <SDLReactSelect
                     value={formData.LVE_CODE || ""}
@@ -1540,8 +1540,8 @@ const LeavesModal = ({
 
                 <div className="col-md-6">
                   <label className="form-label">
-                    From Date
-                  </label>
+                    From Date <span className="text-danger">*</span>
+                   </label>
 
                   <SDLCalendar
                     value={toCalendarDate(
@@ -1589,8 +1589,8 @@ const LeavesModal = ({
 
                 <div className="col-md-6">
                   <label className="form-label">
-                    Leave Starts
-                  </label>
+                    Leave Starts <span className="text-danger">*</span>
+                   </label>
 
                   <SDLReactSelect
                     value={formData.LEAVE_STARTS || ""}
@@ -1621,8 +1621,8 @@ const LeavesModal = ({
 
                 <div className="col-md-6">
                   <label className="form-label">
-                    To Date
-                  </label>
+                    To Date <span className="text-danger">*</span>
+                   </label>
 
                   <SDLCalendar
                     value={toCalendarDate(
@@ -1668,8 +1668,8 @@ const LeavesModal = ({
 
                 <div className="col-md-6">
                   <label className="form-label">
-                    Leave Ends
-                  </label>
+                    Leave Ends <span className="text-danger">*</span>
+                   </label>
 
                   <SDLReactSelect
                     value={formData.LEAVE_ENDS || ""}
@@ -1729,8 +1729,8 @@ const LeavesModal = ({
 
                 <div className="col-md-8">
                   <label className="form-label">
-                    Reason
-                  </label>
+                    Reason <span className="text-danger">*</span>
+                   </label>
 
                   <div
                     className="position-relative"

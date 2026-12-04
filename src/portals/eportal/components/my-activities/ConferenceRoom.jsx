@@ -61,7 +61,10 @@ const ConferenceRoom = () => {
      MODALS / VIEWS
   ========================================================= */
 
-  const [showScheduler, setShowScheduler] = useState(false);
+  // Calendar overview of all rooms (Day / Week / Month): shown by default.
+  const [showScheduler, setShowScheduler] = useState(true);
+  // Bumped after a booking is saved / changed, so the calendar reloads.
+  const [scheduleVersion, setScheduleVersion] = useState(0);
 
   const [selectedBooking, setSelectedBooking] = useState(null);
   const [showModal, setShowModal] = useState(false);
@@ -206,6 +209,7 @@ const ConferenceRoom = () => {
 
   const refreshTable = useCallback(() => {
     setCurrentPage(1);
+    setScheduleVersion((v) => v + 1);
 
     fetchData(1, rows);
   }, [fetchData, rows]);
@@ -788,7 +792,7 @@ const ConferenceRoom = () => {
                       onClick={() => setShowScheduler((prev) => !prev)}
                     >
                       <i className="fas fa-calendar-alt me-1"></i>
-                      Timeline View
+                      {showScheduler ? "Hide Calendar" : "Show Calendar"}
                     </button>
 
                     <button
@@ -810,7 +814,10 @@ const ConferenceRoom = () => {
               {showScheduler && (
                 <div className="mb-3">
                   <ConferenceScheduler
-                    bookings={bookings}
+                    refreshKey={scheduleVersion}
+                    onDateClick={(date) =>
+                      openAddBookingModal({ mode: "create", modalDate: date })
+                    }
                   />
                 </div>
               )}

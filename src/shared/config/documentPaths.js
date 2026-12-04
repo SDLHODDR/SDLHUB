@@ -56,3 +56,13 @@ export const policyDocUrl = path =>
   path
     ? `${trimEnd(import.meta.env.VITE_API_URL)}/common/viewPolicyDocument.php?path=${encodeURIComponent(cleanPath(path))}`
     : ''
+
+/**
+ * One of the signed-in employee's own documents (HR_EMP_DOCS.ID), for ePortal
+ * My Documents. The backend checks ownership and serves it from this server or
+ * the legacy HRMS server.
+ */
+export const myDocumentUrl = docId =>
+  docId
+    ? `${trimEnd(import.meta.env.VITE_API_URL)}/eportal/viewMyDocument.php?id=${encodeURIComponent(docId)}`
+    : ''

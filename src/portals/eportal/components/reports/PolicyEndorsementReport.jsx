@@ -19,6 +19,7 @@ import Badge from "../../../../shared/components/Badge";
 
 import { getPortalFromPath } from "../../../../shared/config/portalConfig";
 import EportalPageLoader from "../loader/EportalPageLoader";
+import ExportExcelButton from "../../../../shared/components/buttons/ExportExcelButton";
 
 const PolicyEndorsementReport = () => {
   const [loading, setLoading] = useState(true);
@@ -358,12 +359,7 @@ const PolicyEndorsementReport = () => {
                 </div>
 
                 <div className="d-flex gap-2">
-                  <button
-                    className="btn btn-success btn-sm"
-                    onClick={handleExport}
-                  >
-                    Export Excel
-                  </button>
+                  <ExportExcelButton onClick={handleExport} />
 
                  <button
                     aria-label="Close"

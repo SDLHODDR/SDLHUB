@@ -143,6 +143,14 @@
     overflow: visible !important;
     }
 
+    /* Keep Form 12B visible. Other pages' print rules (e.g. "body * { visibility:
+       hidden }" in HRMS recruitment / org chart CSS) are in the same shared CSS
+       bundle and are copied into the print frame; without this the page prints blank. */
+    .print-container,
+    .print-container * {
+        visibility: visible !important;
+    }
+
     /* Hide UI */
 
     .sidebar,

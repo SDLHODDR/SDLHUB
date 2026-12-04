@@ -20,6 +20,7 @@ import { CONFERENCE_MESSAGES } from '../constants/conferenceMessages'
 import { getAuthroizationTaskCount } from '../store/ePortalAuthorizationCountSlice'
 import { isAllowedInput } from '../../../shared/validation'
 import { handleError } from '../../../shared/services/errorHandler'
+import { focusFirstInvalid } from '../../../shared/utils/focusFirstInvalid'
 
 /* ============================================================
    DEFAULT FORM DATA
@@ -533,8 +534,8 @@ const ConferenceBookingModal = ({
     const isValid = validateForm()
 
     if (!isValid) {
-      notifyError(CONFERENCE_MESSAGES.FIX_FORM_ERRORS)
-
+      // Errors show inline under each field; no popup (ePortal form standard).
+      focusFirstInvalid()
       return
     }
 
@@ -583,8 +584,8 @@ const ConferenceBookingModal = ({
     const isValid = validateForm()
 
     if (!isValid) {
-      notifyError(CONFERENCE_MESSAGES.FIX_FORM_ERRORS)
-
+      // Errors show inline under each field; no popup (ePortal form standard).
+      focusFirstInvalid()
       return
     }
 
@@ -824,7 +825,7 @@ const ConferenceBookingModal = ({
                 {/* DATE */}
 
                 <div className='col-md-4'>
-                  <label className='form-label'>Date</label>
+                  <label className='form-label'>Date <span className="text-danger">*</span></label>
 
                   <SDLCalendar
                     value={parseFormDate(formData.date)}
@@ -845,7 +846,7 @@ const ConferenceBookingModal = ({
                 {/* FROM TIME */}
 
                 <div className='col-md-4'>
-                  <label className='form-label'>From Time</label>
+                  <label className='form-label'>From Time <span className="text-danger">*</span></label>
 
                   <SDLSelect
                     className={`form-select ${
@@ -874,7 +875,7 @@ const ConferenceBookingModal = ({
                 {/* BOOKING TIME */}
 
                 <div className='col-md-4'>
-                  <label className='form-label'>Booking Time</label>
+                  <label className='form-label'>Booking Time <span className="text-danger">*</span></label>
 
                   <div className='d-flex gap-2'>
                     {/* HOURS */}
@@ -931,7 +932,7 @@ const ConferenceBookingModal = ({
                 {/* BOOKING BY */}
 
                 <div className='col-md-6'>
-                  <label className='form-label'>Booking By</label>
+                  <label className='form-label'>Booking By <span className="text-danger">*</span></label>
 
                   <SDLSelect
                     className={`form-select ${
@@ -969,7 +970,7 @@ const ConferenceBookingModal = ({
                 {/* ATTENDEES */}
 
                 <div className='col-md-6'>
-                  <label className='form-label'>No of Attendees</label>
+                  <label className='form-label'>No of Attendees <span className="text-danger">*</span></label>
 
                   <input
                     type='number'
@@ -1031,7 +1032,7 @@ const ConferenceBookingModal = ({
                 {/* DIVISION */}
 
                 <div className='col-md-6'>
-                  <label className='form-label'>Division</label>
+                  <label className='form-label'>Division <span className="text-danger">*</span></label>
 
                   <SDLSelect
                     className={`form-select ${
@@ -1069,7 +1070,7 @@ const ConferenceBookingModal = ({
                 {/* REASON */}
 
                 <div className='col-md-6'>
-                  <label className='form-label'>Reason</label>
+                  <label className='form-label'>Reason <span className="text-danger">*</span></label>
 
                   <textarea
                     className={`form-control ${

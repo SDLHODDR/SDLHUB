@@ -170,3 +170,16 @@ export const exportToExcelCBRData = async (ids = []) => {
       message: "Unable to check room availability.",
     },
   });
+
+/* ==================================
+   CALENDAR OVERVIEW (Day / Week / Month)
+   Every active room and every booking holding a room in [from, to).
+   from / to: "YYYY-MM-DD" (to exclusive, as FullCalendar gives it).
+  =================================== */
+export const getConferenceSchedule = ({ from, to }) =>
+  eportalRequest({
+    url: EPORTAL_API.CONFERENCE_ROOM.GET_CONFERENCE_SCHEDULE,
+    method: "GET",
+    params: { from, to },
+    fallback: { status: false, data: { rooms: [], bookings: [] } },
+  });

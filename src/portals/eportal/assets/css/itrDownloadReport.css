@@ -1,0 +1,94 @@
+/* ITR Download Report (ePortal admin) */
+
+.idr-subtitle { font-size: 13px; font-weight: 400; color: #6b7280; margin: 2px 0 0; }
+
+.idr-card { border: 1px solid #eceef1; border-radius: 12px; box-shadow: 0 1px 2px rgba(16, 24, 40, .04); }
+.idr-btn { height: 40px; display: inline-flex; align-items: center; white-space: nowrap; }
+.idr-hint { font-size: 11.5px; color: #6b7280; margin-top: 4px; }
+
+/* ---------- Summary tiles ---------- */
+.idr-tiles {
+  display: grid; gap: 12px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (max-width: 991px) { .idr-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.idr-tile {
+  display: flex; align-items: center; gap: 12px; text-align: left;
+  background: #fff; border: 1px solid #eceef1; border-radius: 12px;
+  padding: 12px 16px; box-shadow: 0 1px 2px rgba(16, 24, 40, .04);
+  transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+.idr-tile-click { cursor: pointer; }
+.idr-tile-click:hover { border-color: var(--idr-c); box-shadow: 0 4px 12px rgba(16, 24, 40, .08); }
+.idr-tile-on { border-color: var(--idr-c); box-shadow: inset 0 0 0 1px var(--idr-c); background: var(--idr-bg); }
+
+.idr-tile-icon {
+  width: 42px; height: 42px; border-radius: 10px; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--idr-bg); color: var(--idr-c); font-size: 21px;
+}
+.idr-tile-on .idr-tile-icon { background: #fff; }
+.idr-tile-text { display: flex; flex-direction: column; line-height: 1.15; }
+.idr-tile-value { font-size: 22px; font-weight: 700; color: #1f2937; font-variant-numeric: tabular-nums; }
+.idr-tile-label { font-size: 12.5px; color: #6b7280; margin-top: 2px; }
+
+.idr-tone-total { --idr-c: #d9630b; --idr-bg: #fff3e6; }
+.idr-tone-users { --idr-c: #2563eb; --idr-bg: #e8f0fe; }
+.idr-tone-ok    { --idr-c: #15803d; --idr-bg: #e7f7ed; }
+.idr-tone-fail  { --idr-c: #dc2626; --idr-bg: #fdecec; }
+
+/* ---------- Table header ---------- */
+.idr-table-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 14px 16px;
+}
+.idr-table-title h6 { font-weight: 700; color: #1f2937; }
+.idr-count { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: #6b7280; margin-top: 2px; }
+.idr-filter-tag {
+  border: 0; border-radius: 999px; padding: 1px 8px 1px 10px; font-size: 11.5px; font-weight: 600;
+  background: #fff3e6; color: #d9630b; display: inline-flex; align-items: center; gap: 4px;
+}
+.idr-table-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.idr-search { width: 300px; max-width: 100%; }
+
+/* ---------- Cells ---------- */
+.idr-table .p-datatable-tbody > tr > td { vertical-align: middle; padding-top: 8px; padding-bottom: 8px; }
+.idr-person, .idr-when, .idr-what, .idr-file, .idr-device {
+  display: flex; flex-direction: column; gap: 2px; min-width: 0; line-height: 1.3;
+}
+.idr-name { font-weight: 600; color: #1f2937; }
+.idr-sub { font-size: 11.5px; color: #6b7280; font-variant-numeric: tabular-nums; }
+.idr-when .idr-name { font-variant-numeric: tabular-nums; }
+.idr-file-name, .idr-device > span:first-child, .idr-name {
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.idr-file-name i { color: #9ca3af; }
+
+.idr-chip {
+  display: inline-flex; align-items: center; gap: 5px; align-self: flex-start;
+  font-size: 11.5px; font-weight: 600; padding: 2px 9px; border-radius: 6px; white-space: nowrap;
+}
+.idr-chip-docs { background: #e8f0fe; color: #1e40af; }
+.idr-chip-decl { background: #f3e8ff; color: #6b21a8; }
+.idr-chip-all  { background: #fff3e6; color: #b45309; }
+
+.idr-status {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 600; padding: 3px 10px 3px 8px; border-radius: 999px; white-space: nowrap;
+}
+.idr-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.idr-ok   { background: #dcfce7; color: #166534; }
+.idr-fail { background: #fee2e2; color: #b91c1c; cursor: help; }
+
+/* ---------- Empty state ---------- */
+.idr-empty { text-align: center; padding: 36px 12px; }
+.idr-empty-icon {
+  width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 10px;
+  background: #fff3e6; color: #d9630b; font-size: 28px;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.idr-empty-title { font-weight: 700; color: #1f2937; font-size: 15px; }
+.idr-empty-text { color: #6b7280; font-size: 13px; margin-top: 2px; }
+.idr-empty-reset { color: #d9630b; font-weight: 600; text-decoration: none; }
+.idr-empty-reset:hover { color: #b45309; text-decoration: underline; }

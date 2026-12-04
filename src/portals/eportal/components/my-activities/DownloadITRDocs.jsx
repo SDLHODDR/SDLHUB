@@ -5,6 +5,7 @@ import {
   notifySuccess,
   notifyError,
   notifyWarning,
+  notifyInfo,
 } from "../../../../shared/services/alertService";
 import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import { getPortalFromPath } from "../../../../shared/config/portalConfig";
@@ -112,6 +113,12 @@ useEffect(() => {
       }
 
       const data = response.data || {};
+
+		// Nothing to download for this employee / year: information, not an error.
+		if (data.action === "none") {
+			notifyInfo(response.message, "No Documents");
+			return;
+		}
 
 		/*
 		--------------------------------------
@@ -244,8 +251,8 @@ useEffect(() => {
             {/* FINANCIAL YEAR */}
             <div className={type === "single" ? "col-lg-2 col-md-6 mb-3" : "col-lg-3 col-md-4 mb-3"}>
               <label className="form-label">
-                Financial Year
-              </label>
+                Financial Year <span className="text-danger">*</span>
+               </label>
 
               <SDLSelect
                 className={`form-control ${errors.financialYear
@@ -281,8 +288,8 @@ useEffect(() => {
 
               <div className="col-lg-4 col-md-6 mb-3">
                 <label className="form-label">
-                  Employee Code
-                </label>
+                  Employee Code <span className="text-danger">*</span>
+                 </label>
 
                 <input name="empCode"
                   list="employeeList"

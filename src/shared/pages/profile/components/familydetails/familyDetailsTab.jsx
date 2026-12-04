@@ -1,3 +1,4 @@
+import { focusFirstInvalid } from "../../../../utils/focusFirstInvalid";
 import { useMemo, useState, useRef } from "react";
 import { validateAadhaar } from "../../../../validation";
 
@@ -21,6 +22,7 @@ import {
   PROFILE_MESSAGES,
   FAMILY_DEPENDENT,
 } from "../../../../constants/profileMessages";
+import ModalPortal from "../../../../components/ModalPortal";
 
 /* =========================================================
    FAMILY DETAILS TAB
@@ -510,24 +512,16 @@ const FamilyDetailsTab = ({ profile, setProfile }) => {
       errors.relation = "Relation is required.";
     }
 
-    setFamilyErrors(errors);
-    if (errors.name || errors.relation) return;
-
     /* -------------------------------------------------------
        AADHAAR VALIDATION
     ------------------------------------------------------- */
     // optional; when filled in: digits only, 12 digits, not starting with 0 or 1
-    const aadhaarError = validateAadhaar(familyForm.aadhaar);
-
-    if (aadhaarError) {
-      notifyError(aadhaarError);
-      return;
-    }
+    errors.aadhaar = validateAadhaar(familyForm.aadhaar) || "";
 
     /* -------------------------------------------------------
        RELATION DUPLICATE CHECK
     ------------------------------------------------------- */
-    const selectedRelation = familyForm.relation.trim().toLowerCase();
+    const selectedRelation = (familyForm.relation || "").trim().toLowerCase();
     const currentEditingId = editingMember
       ? String(familyForm.id || editingMember.id || "")
       : null;
@@ -544,10 +538,7 @@ const FamilyDetailsTab = ({ profile, setProfile }) => {
       });
 
       if (hasSpouse) {
-        notifyError(
-          "A spouse record (Wife/Husband) already exists in your family details."
-        );
-        return;
+        errors.relation = "A spouse record (Wife/Husband) already exists in your family details.";
       }
     }
 
@@ -556,8 +547,7 @@ const FamilyDetailsTab = ({ profile, setProfile }) => {
         (m) => (m.relation || "").trim().toLowerCase() === "mother"
       );
       if (hasMother) {
-        notifyError("A Mother record already exists in your family details.");
-        return;
+        errors.relation = "A Mother record already exists in your family details.";
       }
     }
 
@@ -566,15 +556,14 @@ const FamilyDetailsTab = ({ profile, setProfile }) => {
         (m) => (m.relation || "").trim().toLowerCase() === "father"
       );
       if (hasFather) {
-        notifyError("A Father record already exists in your family details.");
-        return;
+        errors.relation = "A Father record already exists in your family details.";
       }
     }
 
     /* -------------------------------------------------------
        DUPLICATE MEMBER CHECK (NAME + RELATION)
     ------------------------------------------------------- */
-    const trimmedName = familyForm.name.trim().toLowerCase();
+    const trimmedName = (familyForm.name || "").trim().toLowerCase();
 
     const isDuplicate = otherMembers.some((m) => {
       const existingName = (m.name || "").trim().toLowerCase();
@@ -584,10 +573,14 @@ const FamilyDetailsTab = ({ profile, setProfile }) => {
       );
     });
 
-    if (isDuplicate) {
-      notifyWarning(
-        `A family member record with the name "${familyForm.name.trim()}" and relation "${familyForm.relation}" already exists.`
-      );
+    if (isDuplicate && trimmedName && selectedRelation && !errors.relation) {
+      errors.name = `A family member named "${familyForm.name.trim()}" with relation "${familyForm.relation}" already exists.`;
+    }
+
+    // Errors show inline under each field; no popup (ePortal form standard).
+    setFamilyErrors(errors);
+    if (Object.values(errors).some(Boolean)) {
+      focusFirstInvalid();
       return;
     }
 
@@ -862,226 +855,234 @@ const FamilyDetailsTab = ({ profile, setProfile }) => {
 
       {/* ADD / EDIT MODAL */}
       {showFamilyForm && (
-        <div
-          className="modal fade show"
-          style={{
-            display: "block",
-            backgroundColor: "rgba(0,0,0,0.5)",
-          }}
-          tabIndex="-1"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="modal-dialog modal-lg modal-dialog-centered">
-            <div className="modal-content">
-              {/* MODAL HEADER */}
-              <div className="modal-header">
-                <h5 className="modal-title">
-                  {editingMember ? "Edit Family Member" : "Add Family Member"}
-                </h5>
-                <button
-                  type="button"
-                  className="close"
-                  aria-label="Close"
-                  onClick={handleCloseFamilyForm}
-                  disabled={familySaving}
-                >
-                  <span aria-hidden="true"> ×</span>
-                </button>
-              </div>
+        <ModalPortal>
+          <div
+            className="modal fade show"
+            style={{
+              display: "block",
+              backgroundColor: "rgba(0,0,0,0.5)",
+            }}
+            tabIndex="-1"
+            role="dialog"
+            aria-modal="true"
+          >
+            <div className="modal-dialog modal-lg modal-dialog-centered">
+              <div className="modal-content">
+                {/* MODAL HEADER */}
+                <div className="modal-header">
+                  <h5 className="modal-title">
+                    {editingMember ? "Edit Family Member" : "Add Family Member"}
+                  </h5>
+                  <button
+                    type="button"
+                    className="close"
+                    aria-label="Close"
+                    onClick={handleCloseFamilyForm}
+                    disabled={familySaving}
+                  >
+                    <span aria-hidden="true"> ×</span>
+                  </button>
+                </div>
 
-              {/* MODAL BODY */}
-              <div className="modal-body">
-                <div className="row">
-                  {/* NAME */}
-                  <div className="col-md-6 mb-3">
-                    <label className="form-label">
-                      Name <span className="text-danger">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      name="name"
-                      value={familyForm.name}
-                      onChange={handleFamilyInputChange}
-                      placeholder="Enter Name"
-                      className={`form-control ${
-                        familyErrors.name ? "is-invalid" : ""
-                      }`}
-                    />
-                    {familyErrors.name && (
-                      <div className="invalid-feedback d-block">
-                        {familyErrors.name}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* RELATION */}
-                  <div className="col-md-6 mb-3">
-                    <label className="form-label">
-                      Relation <span className="text-danger">*</span>
-                    </label>
-                    <select
-                      name="relation"
-                      value={familyForm.relation}
-                      onChange={handleFamilyInputChange}
-                      className={`form-select ${
-                        familyErrors.relation ? "is-invalid" : ""
-                      }`}
-                    >
-                      <option value="">Select Relation</option>
-                      <option value="Wife">Wife</option>
-                      <option value="Husband">Husband</option>
-                      <option value="Mother">Mother</option>
-                      <option value="Father">Father</option>
-                      <option value="Son">Son</option>
-                      <option value="Daughter">Daughter</option>
-                    </select>
-                    {familyErrors.relation && (
-                      <div className="invalid-feedback d-block">
-                        {familyErrors.relation}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* DEPENDENT */}
-                  <div className="col-md-6 mb-3">
-                    <label className="form-label">Dependent</label>
-                    <select
-                      name="dependent"
-                      value={familyForm.dependent}
-                      onChange={handleFamilyInputChange}
-                      className="form-select"
-                    >
-                      <option value="Dependant">Dependant</option>
-                      <option value="Non-Dependant">Non-Dependant</option>
-                      <option value="Deceased">Deceased</option>
-                      <option value="Not-Applicable">Not-Applicable</option>
-                    </select>
-                  </div>
-
-                  {/* DOB */}
-                  <div className="col-md-6 mb-3">
-                    <label className="form-label">Date of Birth</label>
-                    <SDLCalendar
-                      value={dobValue}
-                      onChange={handleDobChange}
-                      inline={false}
-                      allowAllDates={true}
-                      disabled={familySaving}
-                      maxDate={
-                        new Date(
-                          new Date().setHours(0, 0, 0, 0) - 24 * 60 * 60 * 1000
-                        )
-                      }
-                    />
-                  </div>
-
-                  {/* OCCUPATION */}
-                  <div className="col-md-6 mb-3">
-                    <label className="form-label">Occupation</label>
-                    <input
-                      type="text"
-                      name="occupation"
-                      value={familyForm.occupation}
-                      onChange={handleFamilyInputChange}
-                      placeholder="Enter Occupation"
-                      className="form-control"
-                    />
-                  </div>
-
-                  {/* AADHAAR */}
-                  <div className="col-md-6 mb-3">
-                    <label className="form-label">Aadhaar</label>
-                    <input
-                      type="text"
-                      name="aadhaar"
-                      value={familyForm.aadhaar}
-                      onChange={(e) => {
-                        const value = e.target.value.replace(/\D/g, "");
-                        setFamilyForm((prev) => ({
-                          ...prev,
-                          aadhaar: value.slice(0, 12),
-                        }));
-                      }}
-                      maxLength={12}
-                      inputMode="numeric"
-                      placeholder="Enter 12 Digit Aadhaar Number"
-                      className="form-control"
-                    />
-                  </div>
-
-                  {/* DOCUMENT UPLOAD */}
-                  <div className="col-md-12 mb-3">
-                    <div className="d-flex justify-content-between align-items-center mb-1">
-                      <label className="form-label mb-0 fw-semibold">
-                        Supporting Document
-                        <span className="text-muted fw-normal ms-1" style={{ fontSize: "12px" }}>
-                          (e.g., Birth/Marriage Certificate, ID Proof)
-                        </span>
+                {/* MODAL BODY */}
+                <div className="modal-body">
+                  <div className="row">
+                    {/* NAME */}
+                    <div className="col-md-6 mb-3">
+                      <label className="form-label">
+                        Name <span className="text-danger">*</span>
                       </label>
-                      <small className="text-muted">Max 1MB (PDF, JPG, PNG)</small>
+                      <input
+                        type="text"
+                        name="name"
+                        value={familyForm.name}
+                        onChange={handleFamilyInputChange}
+                        placeholder="Enter Name"
+                        className={`form-control ${
+                          familyErrors.name ? "is-invalid" : ""
+                        }`}
+                      />
+                      {familyErrors.name && (
+                        <div className="invalid-feedback d-block">
+                          {familyErrors.name}
+                        </div>
+                      )}
                     </div>
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      name="document"
-                      accept=".pdf,.jpg,.jpeg,.png"
-                      onChange={handleFileChange}
-                      className={`form-control ${
-                        familyErrors.document ? "is-invalid" : ""
-                      }`}
-                    />
-                    {familyErrors.document && (
-                      <div className="invalid-feedback d-block">
-                        {familyErrors.document}
+
+                    {/* RELATION */}
+                    <div className="col-md-6 mb-3">
+                      <label className="form-label">
+                        Relation <span className="text-danger">*</span>
+                      </label>
+                      <select
+                        name="relation"
+                        value={familyForm.relation}
+                        onChange={handleFamilyInputChange}
+                        className={`form-select ${
+                          familyErrors.relation ? "is-invalid" : ""
+                        }`}
+                      >
+                        <option value="">Select Relation</option>
+                        <option value="Wife">Wife</option>
+                        <option value="Husband">Husband</option>
+                        <option value="Mother">Mother</option>
+                        <option value="Father">Father</option>
+                        <option value="Son">Son</option>
+                        <option value="Daughter">Daughter</option>
+                      </select>
+                      {familyErrors.relation && (
+                        <div className="invalid-feedback d-block">
+                          {familyErrors.relation}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* DEPENDENT */}
+                    <div className="col-md-6 mb-3">
+                      <label className="form-label">Dependent</label>
+                      <select
+                        name="dependent"
+                        value={familyForm.dependent}
+                        onChange={handleFamilyInputChange}
+                        className="form-select"
+                      >
+                        <option value="Dependant">Dependant</option>
+                        <option value="Non-Dependant">Non-Dependant</option>
+                        <option value="Deceased">Deceased</option>
+                        <option value="Not-Applicable">Not-Applicable</option>
+                      </select>
+                    </div>
+
+                    {/* DOB */}
+                    <div className="col-md-6 mb-3">
+                      <label className="form-label">Date of Birth</label>
+                      <SDLCalendar
+                        value={dobValue}
+                        onChange={handleDobChange}
+                        inline={false}
+                        allowAllDates={true}
+                        disabled={familySaving}
+                        maxDate={
+                          new Date(
+                            new Date().setHours(0, 0, 0, 0) - 24 * 60 * 60 * 1000
+                          )
+                        }
+                      />
+                    </div>
+
+                    {/* OCCUPATION */}
+                    <div className="col-md-6 mb-3">
+                      <label className="form-label">Occupation</label>
+                      <input
+                        type="text"
+                        name="occupation"
+                        value={familyForm.occupation}
+                        onChange={handleFamilyInputChange}
+                        placeholder="Enter Occupation"
+                        className="form-control"
+                      />
+                    </div>
+
+                    {/* AADHAAR */}
+                    <div className="col-md-6 mb-3">
+                      <label className="form-label">Aadhaar</label>
+                      <input
+                        type="text"
+                        name="aadhaar"
+                        value={familyForm.aadhaar}
+                        onChange={(e) => {
+                          const value = e.target.value.replace(/\D/g, "");
+                          setFamilyForm((prev) => ({
+                            ...prev,
+                            aadhaar: value.slice(0, 12),
+                          }));
+                          setFamilyErrors((prev) => ({ ...prev, aadhaar: "" }));
+                        }}
+                        maxLength={12}
+                        inputMode="numeric"
+                        placeholder="Enter 12 Digit Aadhaar Number"
+                        className={`form-control text-start ${familyErrors.aadhaar ? "is-invalid" : ""}`}
+                      />
+                      {familyErrors.aadhaar && (
+                        <div className="invalid-feedback d-block">
+                          {familyErrors.aadhaar}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* DOCUMENT UPLOAD */}
+                    <div className="col-md-12 mb-3">
+                      <div className="d-flex justify-content-between align-items-center mb-1">
+                        <label className="form-label mb-0 fw-semibold">
+                          Supporting Document
+                          <span className="text-muted fw-normal ms-1" style={{ fontSize: "12px" }}>
+                            (e.g., Birth/Marriage Certificate, ID Proof)
+                          </span>
+                        </label>
+                        <small className="text-muted">Max 1MB (PDF, JPG, PNG)</small>
                       </div>
-                    )}
-                    {documentFile && (
-                      <div className="small text-success mt-1 d-flex align-items-center gap-1">
-                        <i className="ti ti-check"></i>
-                        <span>Selected file: {documentFile.name} ({(documentFile.size / 1024).toFixed(1)} KB)</span>
-                      </div>
-                    )}
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        name="document"
+                        accept=".pdf,.jpg,.jpeg,.png"
+                        onChange={handleFileChange}
+                        className={`form-control ${
+                          familyErrors.document ? "is-invalid" : ""
+                        }`}
+                      />
+                      {familyErrors.document && (
+                        <div className="invalid-feedback d-block">
+                          {familyErrors.document}
+                        </div>
+                      )}
+                      {documentFile && (
+                        <div className="small text-success mt-1 d-flex align-items-center gap-1">
+                          <i className="ti ti-check"></i>
+                          <span>Selected file: {documentFile.name} ({(documentFile.size / 1024).toFixed(1)} KB)</span>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              {/* MODAL FOOTER */}
-              <div className="modal-footer">
-                <button
-                  type="button"
-                  className="btn btn-primary me-2"
-                  onClick={handleSaveFamily}
-                  disabled={familySaving}
-                >
-                  {familySaving ? (
-                    <>
-                      <span
-                        className="spinner-border spinner-border-sm me-2"
-                        role="status"
-                        aria-hidden="true"
-                      ></span>
-                      Submitting...
-                    </>
-                  ) : editingMember ? (
-                    "Submit Update Request"
-                  ) : (
-                    "Submit Request"
-                  )}
-                </button>
+                {/* MODAL FOOTER */}
+                <div className="modal-footer">
+                  <button
+                    type="button"
+                    className="btn btn-primary me-2"
+                    onClick={handleSaveFamily}
+                    disabled={familySaving}
+                  >
+                    {familySaving ? (
+                      <>
+                        <span
+                          className="spinner-border spinner-border-sm me-2"
+                          role="status"
+                          aria-hidden="true"
+                        ></span>
+                        Submitting...
+                      </>
+                    ) : editingMember ? (
+                      "Submit Update Request"
+                    ) : (
+                      "Submit Request"
+                    )}
+                  </button>
 
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={handleCloseFamilyForm}
-                  disabled={familySaving}
-                >
-                  Cancel
-                </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={handleCloseFamilyForm}
+                    disabled={familySaving}
+                  >
+                    Cancel
+                  </button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        </ModalPortal>
       )}
     </>
   );

@@ -50,3 +50,54 @@
   font-weight: 700;
   margin-bottom: 4px;
 }
+
+/* ---------- Attendance table ---------- */
+.attendance-table .p-datatable .p-datatable-tbody > tr > td {
+  vertical-align: middle;
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+
+.att-date { display: inline-flex; align-items: baseline; gap: 6px; }
+.att-date b { font-weight: 600; color: #1f2937; font-variant-numeric: tabular-nums; }
+.att-date small { font-size: 11.5px; color: #6b7280; }
+
+.att-time { font-variant-numeric: tabular-nums; color: #1f2937; }
+.att-strong { font-weight: 600; }
+.att-late { color: #b45309; font-weight: 600; }
+.att-extra { color: #15803d; font-weight: 600; }
+.att-nil { color: #c4c9d0; }
+
+/* Leave / Week Off / Holiday, Tour */
+.att-tag {
+  display: inline-block; font-size: 12px; font-weight: 600;
+  padding: 2px 9px; border-radius: 6px; white-space: nowrap;
+}
+.att-tag-W { background: #e0e7ff; color: #3730a3; }
+.att-tag-H { background: #f3e8ff; color: #6b21a8; }
+.att-tag-L { background: #fef3c7; color: #92400e; }
+.att-tag-T { background: #dcfce7; color: #166534; }
+.att-tag-U { background: #f1f5f9; color: #475569; }
+
+/* Description */
+.att-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 600; padding: 3px 10px 3px 8px;
+  border-radius: 999px; white-space: nowrap; max-width: 100%;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.att-pill-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+.att-pill-P { background: #dcfce7; color: #166534; }
+.att-pill-A { background: #fee2e2; color: #b91c1c; }
+.att-pill-W { background: #e0e7ff; color: #3730a3; }
+.att-pill-H { background: #f3e8ff; color: #6b21a8; }
+.att-pill-L { background: #fef3c7; color: #92400e; }
+.att-pill-T { background: #dcfce7; color: #166534; }
+.att-pill-U { background: #f1f5f9; color: #64748b; }
+
+/* Row tints: week off / holiday, leave, today; upcoming days muted */
+.attendance-table .p-datatable .p-datatable-tbody > tr.att-row-off > td { background: #f5f7ff; }
+.attendance-table .p-datatable .p-datatable-tbody > tr.att-row-leave > td { background: #fffbeb; }
+.attendance-table .p-datatable .p-datatable-tbody > tr.att-row-today > td { background: #fff7ed; }
+.attendance-table .p-datatable .p-datatable-tbody > tr.att-row-today > td:first-child { box-shadow: inset 3px 0 0 #fe9f43; }
+.attendance-table .p-datatable .p-datatable-tbody > tr.att-row-upcoming .att-date b { color: #9ca3af; font-weight: 500; }

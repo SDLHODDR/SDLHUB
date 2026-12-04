@@ -9,6 +9,7 @@ import EportalPageLoader from "../loader/EportalPageLoader";
 import {MY_DOCUMENTS_MESSAGES} from "../../constants/policies-documentsConstants";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader"
 import SDLTabsComponent from "../../../hrms/components/tabs/SDLTabsComponent";
+import { myDocumentUrl } from "../../../../shared/config/documentPaths";
 import { handleError } from "../../../../shared/services/errorHandler";
 
 const DOC_TABS = [
@@ -85,10 +86,9 @@ const MyDocuments = () => {
     try {
       const response = await getDocuments();
 
-      const documents =
-        response?.status && Array.isArray(response.data)
-          ? response.data
-          : [];
+      const documents = (
+        response?.status && Array.isArray(response.data) ? response.data : []
+      ).map((d) => ({ ...d, previewUrl: d.hasFile ? myDocumentUrl(d.docId) : null }));
 
       setDocuments(documents);
 

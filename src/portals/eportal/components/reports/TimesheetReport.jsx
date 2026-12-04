@@ -21,6 +21,7 @@ import {
 import { TS_DAY_STATUS_BADGE, TS_TASK_STATUS_BADGE } from "../../constants/timesheetConstants";
 import "../../assets/css/wideContentPages.css";
 import "../../assets/css/timesheet.css";
+import ExportExcelButton from "../../../../shared/components/buttons/ExportExcelButton";
 
 const todayISO = () => toISODate(new Date());
 const ALL_EMPLOYEES = { value: "", label: "All Employees" };
@@ -252,10 +253,7 @@ const TimesheetReport = () => {
               </div>
               <div className="col-12 col-xl d-flex flex-wrap gap-2 justify-content-xl-end">
                 <ResetButton onClick={resetFilters} disabled={!filtersChanged} />
-                <button type="button" className="btn btn-success" onClick={handleExport} disabled={busy || !rows.length}>
-                  <i className="ti ti-file-spreadsheet me-1" />
-                  Export to Excel
-                </button>
+                <ExportExcelButton onClick={handleExport} disabled={busy || !rows.length} />
               </div>
             </div>
 

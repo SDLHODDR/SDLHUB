@@ -269,3 +269,50 @@ body.eportal-layout .form-text {
     align-items: flex-start !important;
   }
 }
+
+/* =====================================================================
+   NOTICES (Bootstrap .alert) - one readable standard across the ePortal.
+   The theme colours the text with the bright brand colour on a faint tint
+   (e.g. warning = #FFCA18 on light yellow), which is hard to read. Dark text
+   on a light tint instead; the warning style is the one the IT Return page
+   already used (itr-notice).
+   ===================================================================== */
+body.eportal-layout .alert-warning {
+  background-color: #fff4e5;
+  border: 1px solid #f5c37a;
+  color: #8a4b00;
+}
+
+body.eportal-layout .alert-info {
+  background-color: #eaf3ff;
+  border: 1px solid #b9d6fb;
+  color: #1e4a8a;
+}
+
+body.eportal-layout .alert-danger {
+  background-color: #fdecec;
+  border: 1px solid #f5b5b5;
+  color: #9b1c1c;
+}
+
+body.eportal-layout .alert-success {
+  background-color: #e9f7ef;
+  border: 1px solid #a9dfbf;
+  color: #1e6b3a;
+}
+
+body.eportal-layout .alert-warning .alert-link,
+body.eportal-layout .alert-info .alert-link,
+body.eportal-layout .alert-danger .alert-link,
+body.eportal-layout .alert-success .alert-link {
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* Icons in a notice take the notice's text colour. */
+body.eportal-layout .alert-warning i,
+body.eportal-layout .alert-info i,
+body.eportal-layout .alert-danger i,
+body.eportal-layout .alert-success i {
+  color: inherit;
+}

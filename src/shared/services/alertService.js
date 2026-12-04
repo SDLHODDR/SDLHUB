@@ -75,6 +75,23 @@ export const notifyWarning = (
   });
 };
 
+/* Information for the user (not an error), e.g. "no documents available". */
+export const notifyInfo = (message, title = "Information", options = {}) =>
+  Swal.fire({
+    icon: "info",
+    title,
+    text: message,
+    confirmButtonText: "OK",
+    customClass: {
+      popup: "dreampos-popup",
+      confirmButton: "dreampos-btn-warning",
+    },
+    buttonsStyling: false,
+    didClose: () => {
+      options.onClose?.();
+    },
+  });
+
 const escapeHtml = (value) =>
   String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
 

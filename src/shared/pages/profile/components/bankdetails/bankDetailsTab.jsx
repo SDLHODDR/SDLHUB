@@ -7,6 +7,7 @@ import {
   notifyError,
   notifyWarning,
 } from "../../../../services/alertService";
+import ModalPortal from "../../../../components/ModalPortal";
 
 /* =========================================================
    RENDER PENDING BANK DETAILS IN POPUP (Clean Card Format)
@@ -580,253 +581,255 @@ const bankDetailsTab = ({ profile }) => {
       ===================================================== */}
 
       {showBankForm && (
-        <div
-          className="modal fade show"
-          style={{
-            display: "block",
-            backgroundColor: "rgba(0,0,0,0.5)",
-          }}
-          tabIndex="-1"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="modal-dialog modal-lg modal-dialog-centered">
-            <div className="modal-content">
-              {/* =============================================
-                  MODAL HEADER
-              ============================================= */}
+        <ModalPortal>
+          <div
+            className="modal fade show"
+            style={{
+              display: "block",
+              backgroundColor: "rgba(0,0,0,0.5)",
+            }}
+            tabIndex="-1"
+            role="dialog"
+            aria-modal="true"
+          >
+            <div className="modal-dialog modal-lg modal-dialog-centered">
+              <div className="modal-content">
+                {/* =============================================
+                    MODAL HEADER
+                ============================================= */}
 
-              <div className="modal-header">
-                <div>
-                  <h5 className="modal-title mb-1">Update Bank Details</h5>
-                  <small className="text-muted">
-                    Changes will be sent for authorization.
-                  </small>
+                <div className="modal-header">
+                  <div>
+                    <h5 className="modal-title mb-1">Update Bank Details</h5>
+                    <small className="text-muted">
+                      Changes will be sent for authorization.
+                    </small>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="close"
+                    aria-label="Close"
+                    onClick={() => {
+                      if (!bankSaving) {
+                        setShowBankForm(false);
+                      }
+                    }}
+                    disabled={bankSaving}
+                  >
+                    <span aria-hidden="true">×</span>
+                  </button>
                 </div>
 
-                <button
-                  type="button"
-                  className="close"
-                  aria-label="Close"
-                  onClick={() => {
-                    if (!bankSaving) {
-                      setShowBankForm(false);
-                    }
-                  }}
-                  disabled={bankSaving}
-                >
-                  <span aria-hidden="true">×</span>
-                </button>
-              </div>
+                {/* =============================================
+                    MODAL BODY
+                ============================================= */}
 
-              {/* =============================================
-                  MODAL BODY
-              ============================================= */}
-
-              <div className="modal-body">
-                <div className="alert alert-warning d-flex align-items-center mb-4">
-                  <i className="ti ti-info-circle me-2"></i>
-                  <span>
-                    Your current bank details will remain unchanged until the
-                    request is authorized.
-                  </span>
-                </div>
-
-                <div className="row g-3">
-                  {/* BANK NAME */}
-                  <div className="col-md-6">
-                    <label className="form-label">
-                      Bank Name <span className="text-danger">*</span>
-                    </label>
-                    <div className="d-flex align-items-center">
-                      <input
-                        type="text"
-                        className={getBankInputClass("bank_name")}
-                        name="bank_name"
-                        value={bankForm.bank_name}
-                        onChange={(e) =>
-                          handleBankInputChange("bank_name", e.target.value)
-                        }
-                        onBlur={() => handleBankBlur("bank_name")}
-                        placeholder="Enter Bank Name"
-                        maxLength={100}
-                        autoComplete="off"
-                        disabled={bankSaving}
-                      />
-                      <ValidTick field="bank_name" />
-                    </div>
-                    <FieldError message={bankErrors.bank_name} />
+                <div className="modal-body">
+                  <div className="alert alert-warning d-flex align-items-center mb-4">
+                    <i className="ti ti-info-circle me-2"></i>
+                    <span>
+                      Your current bank details will remain unchanged until the
+                      request is authorized.
+                    </span>
                   </div>
 
-                  {/* BRANCH */}
-                  <div className="col-md-6">
-                    <label className="form-label">
-                      Bank Branch <span className="text-danger">*</span>
-                    </label>
-                    <div className="d-flex align-items-center">
-                      <input
-                        type="text"
-                        className={getBankInputClass("bank_branch")}
-                        name="bank_branch"
-                        value={bankForm.bank_branch}
-                        onChange={(e) =>
-                          handleBankInputChange("bank_branch", e.target.value)
-                        }
-                        onBlur={() => handleBankBlur("bank_branch")}
-                        placeholder="Enter Bank Branch"
-                        maxLength={100}
-                        autoComplete="off"
-                        disabled={bankSaving}
-                      />
-                      <ValidTick field="bank_branch" />
-                    </div>
-                    <FieldError message={bankErrors.bank_branch} />
-                  </div>
-
-                  {/* IFSC */}
-                  <div className="col-md-6">
-                    <label className="form-label">
-                      IFSC <span className="text-danger">*</span>
-                    </label>
-                    <div className="d-flex align-items-center">
-                      <input
-                        type="text"
-                        className={`${getBankInputClass("bank_ifsc")} text-uppercase`}
-                        name="bank_ifsc"
-                        value={bankForm.bank_ifsc}
-                        onChange={(e) =>
-                          handleBankInputChange("bank_ifsc", e.target.value)
-                        }
-                        onBlur={() => handleBankBlur("bank_ifsc")}
-                        placeholder="Enter IFSC"
-                        maxLength={11}
-                        autoComplete="off"
-                        disabled={bankSaving}
-                      />
-                      <ValidTick field="bank_ifsc" />
-                    </div>
-                    <FieldError message={bankErrors.bank_ifsc} />
-                  </div>
-
-                  {/* ACCOUNT NUMBER */}
-                  <div className="col-md-6">
-                    <label className="form-label">
-                      Account Number <span className="text-danger">*</span>
-                    </label>
-                    <div className="d-flex align-items-center">
-                      <input
-                        type="text"
-                        className={getBankInputClass("bank_acno")}
-                        name="bank_acno"
-                        value={bankForm.bank_acno}
-                        onChange={(e) =>
-                          handleBankInputChange("bank_acno", e.target.value)
-                        }
-                        onBlur={() => handleBankBlur("bank_acno")}
-                        placeholder="Enter Account Number"
-                        maxLength={30}
-                        inputMode="numeric"
-                        autoComplete="off"
-                        disabled={bankSaving}
-                      />
-                      <ValidTick field="bank_acno" />
-                    </div>
-                    <FieldError message={bankErrors.bank_acno} />
-                  </div>
-
-                  {/* NOMINEE (OPTIONAL) */}
-                  <div className="col-md-12">
-                    <label className="form-label">Bank Nominee</label>
-                    <div className="d-flex align-items-center">
-                      <input
-                        type="text"
-                        className="form-control"
-                        name="bank_nominee"
-                        value={bankForm.bank_nominee}
-                        onChange={(e) =>
-                          handleBankInputChange("bank_nominee", e.target.value)
-                        }
-                        placeholder="Enter Bank Nominee (Optional)"
-                        maxLength={100}
-                        autoComplete="off"
-                        disabled={bankSaving}
-                      />
-                    </div>
-                  </div>
-
-                  {/* SUPPORTING DOCUMENT (CANCELLED CHEQUE / PASSBOOK) */}
-                  <div className="col-md-12">
-                    <div className="d-flex justify-content-between align-items-center mb-1">
-                      <label className="form-label mb-0 fw-semibold">
-                        Supporting Document
-                        <span className="text-muted fw-normal ms-1" style={{ fontSize: "12px" }}>
-                          (e.g., Cancelled Cheque, Passbook copy)
-                        </span>
+                  <div className="row g-3">
+                    {/* BANK NAME */}
+                    <div className="col-md-6">
+                      <label className="form-label">
+                        Bank Name <span className="text-danger">*</span>
                       </label>
-                      <small className="text-muted">Max 1MB (PDF, JPG, PNG)</small>
-                    </div>
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      name="document"
-                      accept=".pdf,.jpg,.jpeg,.png"
-                      onChange={handleDocumentChange}
-                      className={`form-control ${
-                        bankErrors.document ? "is-invalid" : ""
-                      }`}
-                      disabled={bankSaving}
-                    />
-                    <FieldError message={bankErrors.document} />
-                    {documentFile && (
-                      <div className="small text-success mt-1 d-flex align-items-center gap-1">
-                        <i className="ti ti-check"></i>
-                        <span>Selected file: {documentFile.name} ({(documentFile.size / 1024).toFixed(1)} KB)</span>
+                      <div className="d-flex align-items-center">
+                        <input
+                          type="text"
+                          className={getBankInputClass("bank_name")}
+                          name="bank_name"
+                          value={bankForm.bank_name}
+                          onChange={(e) =>
+                            handleBankInputChange("bank_name", e.target.value)
+                          }
+                          onBlur={() => handleBankBlur("bank_name")}
+                          placeholder="Enter Bank Name"
+                          maxLength={100}
+                          autoComplete="off"
+                          disabled={bankSaving}
+                        />
+                        <ValidTick field="bank_name" />
                       </div>
-                    )}
+                      <FieldError message={bankErrors.bank_name} />
+                    </div>
+
+                    {/* BRANCH */}
+                    <div className="col-md-6">
+                      <label className="form-label">
+                        Bank Branch <span className="text-danger">*</span>
+                      </label>
+                      <div className="d-flex align-items-center">
+                        <input
+                          type="text"
+                          className={getBankInputClass("bank_branch")}
+                          name="bank_branch"
+                          value={bankForm.bank_branch}
+                          onChange={(e) =>
+                            handleBankInputChange("bank_branch", e.target.value)
+                          }
+                          onBlur={() => handleBankBlur("bank_branch")}
+                          placeholder="Enter Bank Branch"
+                          maxLength={100}
+                          autoComplete="off"
+                          disabled={bankSaving}
+                        />
+                        <ValidTick field="bank_branch" />
+                      </div>
+                      <FieldError message={bankErrors.bank_branch} />
+                    </div>
+
+                    {/* IFSC */}
+                    <div className="col-md-6">
+                      <label className="form-label">
+                        IFSC <span className="text-danger">*</span>
+                      </label>
+                      <div className="d-flex align-items-center">
+                        <input
+                          type="text"
+                          className={`${getBankInputClass("bank_ifsc")} text-uppercase`}
+                          name="bank_ifsc"
+                          value={bankForm.bank_ifsc}
+                          onChange={(e) =>
+                            handleBankInputChange("bank_ifsc", e.target.value)
+                          }
+                          onBlur={() => handleBankBlur("bank_ifsc")}
+                          placeholder="Enter IFSC"
+                          maxLength={11}
+                          autoComplete="off"
+                          disabled={bankSaving}
+                        />
+                        <ValidTick field="bank_ifsc" />
+                      </div>
+                      <FieldError message={bankErrors.bank_ifsc} />
+                    </div>
+
+                    {/* ACCOUNT NUMBER */}
+                    <div className="col-md-6">
+                      <label className="form-label">
+                        Account Number <span className="text-danger">*</span>
+                      </label>
+                      <div className="d-flex align-items-center">
+                        <input
+                          type="text"
+                          className={`${getBankInputClass("bank_acno")} text-start`}
+                          name="bank_acno"
+                          value={bankForm.bank_acno}
+                          onChange={(e) =>
+                            handleBankInputChange("bank_acno", e.target.value)
+                          }
+                          onBlur={() => handleBankBlur("bank_acno")}
+                          placeholder="Enter Account Number"
+                          maxLength={30}
+                          inputMode="numeric"
+                          autoComplete="off"
+                          disabled={bankSaving}
+                        />
+                        <ValidTick field="bank_acno" />
+                      </div>
+                      <FieldError message={bankErrors.bank_acno} />
+                    </div>
+
+                    {/* NOMINEE (OPTIONAL) */}
+                    <div className="col-md-12">
+                      <label className="form-label">Bank Nominee</label>
+                      <div className="d-flex align-items-center">
+                        <input
+                          type="text"
+                          className="form-control"
+                          name="bank_nominee"
+                          value={bankForm.bank_nominee}
+                          onChange={(e) =>
+                            handleBankInputChange("bank_nominee", e.target.value)
+                          }
+                          placeholder="Enter Bank Nominee (Optional)"
+                          maxLength={100}
+                          autoComplete="off"
+                          disabled={bankSaving}
+                        />
+                      </div>
+                    </div>
+
+                    {/* SUPPORTING DOCUMENT (CANCELLED CHEQUE / PASSBOOK) */}
+                    <div className="col-md-12">
+                      <div className="d-flex justify-content-between align-items-center mb-1">
+                        <label className="form-label mb-0 fw-semibold">
+                          Supporting Document
+                          <span className="text-muted fw-normal ms-1" style={{ fontSize: "12px" }}>
+                            (e.g., Cancelled Cheque, Passbook copy)
+                          </span>
+                        </label>
+                        <small className="text-muted">Max 1MB (PDF, JPG, PNG)</small>
+                      </div>
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        name="document"
+                        accept=".pdf,.jpg,.jpeg,.png"
+                        onChange={handleDocumentChange}
+                        className={`form-control ${
+                          bankErrors.document ? "is-invalid" : ""
+                        }`}
+                        disabled={bankSaving}
+                      />
+                      <FieldError message={bankErrors.document} />
+                      {documentFile && (
+                        <div className="small text-success mt-1 d-flex align-items-center gap-1">
+                          <i className="ti ti-check"></i>
+                          <span>Selected file: {documentFile.name} ({(documentFile.size / 1024).toFixed(1)} KB)</span>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              {/* =============================================
-                  MODAL FOOTER
-              ============================================= */}
+                {/* =============================================
+                    MODAL FOOTER
+                ============================================= */}
 
-              <div className="modal-footer">
-                <button
-                  type="button"
-                  className="btn btn-primary me-2"
-                  onClick={handleSaveBank}
-                  disabled={bankSaving}
-                >
-                  {bankSaving ? (
-                    <>
-                      <span
-                        className="spinner-border spinner-border-sm me-2"
-                        role="status"
-                        aria-hidden="true"
-                      ></span>
-                      Submitting...
-                    </>
-                  ) : (
-                    <>
-                      <i className="ti ti-check me-1"></i>
-                      Update
-                    </>
-                  )}
-                </button>
+                <div className="modal-footer">
+                  <button
+                    type="button"
+                    className="btn btn-primary me-2"
+                    onClick={handleSaveBank}
+                    disabled={bankSaving}
+                  >
+                    {bankSaving ? (
+                      <>
+                        <span
+                          className="spinner-border spinner-border-sm me-2"
+                          role="status"
+                          aria-hidden="true"
+                        ></span>
+                        Submitting...
+                      </>
+                    ) : (
+                      <>
+                        <i className="ti ti-check me-1"></i>
+                        Update
+                      </>
+                    )}
+                  </button>
 
-                <button
-                  type="button"
-                  className="btn btn-secondary"
-                  onClick={() => setShowBankForm(false)}
-                  disabled={bankSaving}
-                >
-                  Cancel
-                </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={() => setShowBankForm(false)}
+                    disabled={bankSaving}
+                  >
+                    Cancel
+                  </button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        </ModalPortal>
       )}
     </>
   );

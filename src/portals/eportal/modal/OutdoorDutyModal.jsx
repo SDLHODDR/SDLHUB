@@ -498,7 +498,7 @@ const OutdoorDutyModal = ({
                 <div className="row">
                   <div className="col-12">
                     <div className="mb-3">
-                      <label className="form-label">Post Remarks</label>
+                      <label className="form-label">Post Remarks <span className="text-danger">*</span></label>
 
                       <SDLtextEditor
                         key={postRemarksKey}

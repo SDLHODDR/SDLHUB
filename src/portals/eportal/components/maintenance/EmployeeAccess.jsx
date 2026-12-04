@@ -1,3 +1,4 @@
+import { focusFirstInvalid } from '../../../../shared/utils/focusFirstInvalid'
 import { useState, useEffect, useMemo, useRef } from 'react'
 import Select from 'react-select'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
@@ -34,6 +35,8 @@ const EmployeeAccess = () => {
   const [employees, setEmployees] = useState([])
 
   const [selectedCompany, setSelectedCompany] = useState(null)
+  // Inline error under Company (no popup: ePortal form standard).
+  const [companyError, setCompanyError] = useState('')
   const [selectedDivision, setSelectedDivision] = useState(null)
   const [selectedDepartment, setSelectedDepartment] = useState(null)
 
@@ -105,6 +108,7 @@ const EmployeeAccess = () => {
 
   const handleCompanyChange = async selected => {
     setSelectedCompany(selected)
+    if (selected) setCompanyError('')
 
     // Reset dependent dropdowns
     setSelectedDivision(null)
@@ -331,7 +335,8 @@ const handleCompanyChange = async (selected) => {
 
   const handleShowData = async () => {
     if (!selectedCompany) {
-      notifyWarning('Please select Company')
+      setCompanyError('Please select Company')
+      focusFirstInvalid()
       return
     }
 
@@ -555,8 +560,9 @@ const handleCompanyChange = async (selected) => {
         {/* FILTER */}
         <div className='card-body row'>
           <div className='col-lg-3'>
-            <label className='form-label mb-2'>Company</label>
+            <label className='form-label mb-2'>Company <span className="text-danger">*</span></label>
             <Select
+              className={companyError ? 'is-invalid' : ''}
               options={companies}
               value={selectedCompany}
               onChange={handleCompanyChange}
@@ -565,7 +571,14 @@ const handleCompanyChange = async (selected) => {
               placeholder='Select Company'
               menuPortalTarget={document.body}
               menuPosition='fixed'
+              styles={{
+                control: (base) =>
+                  companyError ? { ...base, borderColor: '#dc3545', boxShadow: 'none' } : base
+              }}
             />
+            {companyError && (
+              <div className='invalid-feedback d-block'>{companyError}</div>
+            )}
           </div>
 
           <div className='col-lg-2'>

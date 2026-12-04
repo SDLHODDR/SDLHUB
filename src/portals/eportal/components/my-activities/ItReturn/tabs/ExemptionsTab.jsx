@@ -1516,9 +1516,9 @@ const formatDateForDisplay = value => {
             <label className='form-label'>
               Landlord PAN
 
-              {Number(
-                formData.annualRent || 0
-              ) > 100000 && (
+              {/* Same rule as the validation (isPanMandatory): PAN "Yes" or rent above Rs 1,00,000 */}
+              {(formData.landlordHasPan === 'yes' ||
+                Number(formData.annualRent || 0) > 100000) && (
                 <span className='text-danger'>
                   {' '}
                   *
