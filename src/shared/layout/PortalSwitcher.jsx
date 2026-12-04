@@ -10,11 +10,6 @@ import {
 } from "../services/alertService";
 
 import { getHRMSConfigs } from "../../portals/hrms/services/orgonogramService";
-<<<<<<< Updated upstream
-=======
-import EppEntryModal from "../../portals/epp/components/EppEntryModal";
-import { getEppContext } from "../../portals/epp/services/eppContextService";
->>>>>>> Stashed changes
 
 // Store the user's HRMS company / department / division scope (read by the
 // Organogram page). Runs whenever a tab enters HRMS, so a portal opened in a
@@ -47,29 +42,6 @@ const PortalSwitcher = ({ compact = false }) => {
   const location = useLocation();
   const activePortal = getPortalFromPath(location.pathname);
 
-<<<<<<< Updated upstream
-=======
-  // EPP asks for the year and company the first time it is opened in a login (as the old
-  // EPP login did); the choice stays in the server session until logout, so later
-  // switches go straight in.
-  const [showEppEntry, setShowEppEntry] = useState(false);
-  const [checkingEpp, setCheckingEpp] = useState(false);
-
-  const openEpp = async () => {
-    if (checkingEpp) return;
-    setCheckingEpp(true);
-    try {
-      const res = await getEppContext();
-      if (res?.status && res.data?.context) navigate(PORTALS.epp.path);
-      else setShowEppEntry(true);
-    } catch {
-      setShowEppEntry(true);
-    } finally {
-      setCheckingEpp(false);
-    }
-  };
-
->>>>>>> Stashed changes
   useEffect(() => {
     if (!compact && activePortal.key === "hrms") {
       loadHRMSPortalConfigs();
@@ -96,12 +68,6 @@ const PortalSwitcher = ({ compact = false }) => {
             // A plain click on the portal already open does nothing (as before).
             if (portal.key === activePortal.key && isPlainLeftClick(event)) {
               event.preventDefault();
-<<<<<<< Updated upstream
-=======
-            } else if (portal.key === "epp") {
-              event.preventDefault();
-              openEpp();
->>>>>>> Stashed changes
             }
           }}
         >

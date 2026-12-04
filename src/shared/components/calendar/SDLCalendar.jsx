@@ -46,6 +46,14 @@ const SDLCalendar = ({
   wrapperClassName = "",
   inputClassName = "",
   className = "datepickers customdatePics",
+  /* Optional per-day markers: { "YYYY-MM-DD": { className, tooltip } }. The class goes on
+     the day's inner span (style it with td > span:has(.class)); the tooltip shows on hover. */
+  dayMarks,
+  /* Inline calendars: called with the first day of the month shown when the user moves
+     to another month (e.g. to load that month's dayMarks). */
+  onMonthChange,
+  /* Extra legend entries under an inline calendar: [{ label, className }]. */
+  legendItems = [],
 }) => {
   /* =========================================================
      INTERNAL STATE
@@ -82,6 +90,8 @@ const SDLCalendar = ({
     return date;
   };
   const [viewDate, setViewDate] = useState(openingMonth);
+  // Inline calendars follow PrimeReact's own month unless the parent wants month changes.
+  const tracksMonth = isInline && typeof onMonthChange === "function";
 
   /* =========================================================
      LOAD CALENDAR DATA
@@ -199,6 +209,8 @@ const SDLCalendar = ({
     const key = getDateKey(date);
     const holiday = holidayMap[key];
 
+    const mark = dayMarks?.[key];
+
     let tooltipText = null;
 
     if (holiday?.type === "W") {
@@ -207,6 +219,9 @@ const SDLCalendar = ({
       tooltipText = `Holiday: ${holiday.descr || ""}`;
     } else if (holiday?.type === "O") {
       tooltipText = `Optional Holiday: ${holiday.descr || ""}`;
+    }
+    if (mark?.tooltip) {
+      tooltipText = tooltipText ? `${mark.tooltip} · ${tooltipText}` : mark.tooltip;
     }
 
     const today = new Date();
@@ -217,7 +232,7 @@ const SDLCalendar = ({
 
     const content = (
       <span
-        className={`sdl-calendar-day${holiday?.type === "W" ? " sdl-calendar-day-weekend" : ""}${holiday?.type === "H" ? " sdl-calendar-day-holiday" : ""}${holiday?.type === "O" ? " sdl-calendar-day-optional" : ""}${isToday ? " sdl-calendar-day-today" : ""}`}
+        className={`sdl-calendar-day${holiday?.type === "W" ? " sdl-calendar-day-weekend" : ""}${holiday?.type === "H" ? " sdl-calendar-day-holiday" : ""}${holiday?.type === "O" ? " sdl-calendar-day-optional" : ""}${isToday ? " sdl-calendar-day-today" : ""}${mark?.className ? ` ${mark.className}` : ""}`}
       >
         {date.day}
       </span>
@@ -309,8 +324,17 @@ const SDLCalendar = ({
         disabled={disabled}
         minDate={minDate}
         maxDate={maxDate}
-        viewDate={isInline ? undefined : viewDate}
-        onViewDateChange={isInline ? undefined : (event) => setViewDate(event.value)}
+        viewDate={isInline && !tracksMonth ? undefined : viewDate}
+        onViewDateChange={
+          isInline && !tracksMonth
+            ? undefined
+            : (event) => {
+                setViewDate(event.value);
+                if (tracksMonth && event.value instanceof Date) {
+                  onMonthChange(new Date(event.value.getFullYear(), event.value.getMonth(), 1));
+                }
+              }
+        }
         onShow={isInline ? undefined : () => setViewDate(openingMonth())}
         dateFormat={dateFormat}
         locale={locale}
@@ -324,11 +348,18 @@ const SDLCalendar = ({
         panelClassName="sdl-calendar-panel"
       />
       {/* Key for the day colours (inline calendars only). */}
-      {isInline && showHolidays && (
+      {isInline && (showHolidays || legendItems.length > 0) && (
         <div className="sdl-calendar-legend" aria-hidden="true">
-          <span><i className="sdl-legend-dot sdl-legend-weekend" />Weekend</span>
-          <span><i className="sdl-legend-dot sdl-legend-holiday" />Holiday</span>
-          <span><i className="sdl-legend-dot sdl-legend-optional" />Optional Holiday</span>
+          {legendItems.map((item) => (
+            <span key={item.label}><i className={`sdl-legend-dot ${item.className || ""}`} />{item.label}</span>
+          ))}
+          {showHolidays && (
+            <>
+              <span><i className="sdl-legend-dot sdl-legend-weekend" />Weekend</span>
+              <span><i className="sdl-legend-dot sdl-legend-holiday" />Holiday</span>
+              <span><i className="sdl-legend-dot sdl-legend-optional" />Optional Holiday</span>
+            </>
+          )}
         </div>
       )}
     </div>
