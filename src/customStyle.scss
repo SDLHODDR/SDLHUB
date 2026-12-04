@@ -2133,17 +2133,6 @@ div.p-datepicker table td.p-datepicker-today > span.p-highlight {
     box-shadow: 0 0.0625rem 0.125rem 0 rgba(0, 0, 0, 0.05);
   }
 }
-.header-welcome {
-  display: inline-flex;
-  align-items: center;
-  white-space: nowrap;
-}
-
-/* EPP: welcome sits right before the profile picture. */
-.header-welcome-end {
-  margin-left: 14px;
-}
-
 .welcome-text {
   color: #fe9f43;
   font-size: 13px;
