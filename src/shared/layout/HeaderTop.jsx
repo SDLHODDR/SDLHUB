@@ -1,6 +1,6 @@
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { LOGOS, STOREIMAGES } from "../assets/assets";
-import { useEffect, useState, useContext } from "react";
+import { useEffect, useContext } from "react";
 import AuthContext from "../auth/AuthContext";
 
 import AuthorizationDropdown from "../../portals/eportal/authorization/AuthorizationDropdown";
@@ -10,7 +10,7 @@ import EppYearBadge from "../../portals/epp/header/EppYearBadge";
 import { useDispatch, useSelector } from "react-redux";
 import { getAuthroizationTaskCount } from "../../portals/eportal/store/ePortalAuthorizationCountSlice";
 import { getHRMSAuthroizationTaskCount } from "../../portals/hrms/store/hrmsAuthorizationCountSlice";
-import { PORTALS, getPortalFromPath } from "../config/portalConfig";
+import { getPortalFromPath } from "../config/portalConfig";
 import PortalSwitcher from "./PortalSwitcher";
 import SDLHUBNotification from "./SDLHUBNotification";
 import ReceivedWishes from "../../portals/eportal/components/birthday/ReceivedWishes";
@@ -35,25 +35,11 @@ const HeaderTop = () => {
   const isPolicyPage = location.pathname === "/policy-acceptance";
 
   const { user, logout } = useContext(AuthContext);
-  const [isFullscreen, setIsFullscreen] = useState(false);
-  const [headerImage, setHeaderImage] = useState("");
 
   const successCnt = useSelector((state) => state.eportalAuthCounts.success);
   const hrmsSuccessCnt = useSelector((state) => state.hrmsAuthCounts.success);
 
-  //const countData = useSelector((state) => state.eportalAuthCounts.data);
-  //const countTotalData = useSelector((state) => state.eportalAuthCounts.subtotal);
   const dispatch = useDispatch();
-
-  //console.log("==========SuccessCNT============", successCnt);
-  console.log("==========hrmsSuccessCnt============", hrmsSuccessCnt);
-  //console.log("==========countTotalData============", countTotalData);
-
-  // useEffect(() => {
-  //   dispatch(getAuthroizationTaskCount());
-  // }, [dispatch]);
-
-  // console.log("============ActivePortal============", activePortal);
 
   useEffect(() => {
     switch (activePortal.key) {
@@ -88,17 +74,8 @@ const HeaderTop = () => {
     };
   }, [dispatch, activePortal.key]);
 
-  useEffect(() => {
-    if (user?.profile_image) {
-      setHeaderImage(`${user.profile_image}?v=${new Date().getTime()}`);
-    }
-  }, [user?.profile_image]);
-
-  // useEffect(() => {
-  //   if (successCnt && countTotalData) {
-  //     setAuthBellCount(countTotalData || 0);
-  //   }
-  // }, [successCnt, countTotalData]);
+  // The login already adds ?v=<file time>, so a new photo is not served from the cache.
+  const headerImage = user?.profile_image || "";
 
   const handleLogout = async () => {
     await logout();
@@ -118,80 +95,6 @@ const HeaderTop = () => {
   }, [location.pathname]);
 
   //Mobile Menu ends
-  useEffect(() => {
-    const handleFullscreenChange = () => {
-      setIsFullscreen(
-        document.fullscreenElement ||
-          document.mozFullScreenElement ||
-          document.webkitFullscreenElement ||
-          document.msFullscreenElement,
-      );
-    };
-
-    document.addEventListener("fullscreenchange", handleFullscreenChange);
-    document.addEventListener("mozfullscreenchange", handleFullscreenChange);
-    document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
-    document.addEventListener("msfullscreenchange", handleFullscreenChange);
-
-  const handlePortalSwitch = (portalKey) => {
-    const portal = PORTALS[portalKey];
-
-    if (!portal) {
-      return;
-    }
-
-    if (portalKey === activePortal.key) {
-      return;
-    }
-
-    navigate(portal.path);
-  };
-
-    return () => {
-      document.removeEventListener("fullscreenchange", handleFullscreenChange);
-      document.removeEventListener(
-        "mozfullscreenchange",
-        handleFullscreenChange,
-      );
-      document.removeEventListener(
-        "webkitfullscreenchange",
-        handleFullscreenChange,
-      );
-      document.removeEventListener(
-        "msfullscreenchange",
-        handleFullscreenChange,
-      );
-    };
-  }, []);
-
-  const toggleFullscreen = (elem) => {
-    const doc = document;
-    elem = elem || document.documentElement;
-    if (
-      !doc.fullscreenElement &&
-      !doc.mozFullScreenElement &&
-      !doc.webkitFullscreenElement &&
-      !doc.msFullscreenElement
-    ) {
-      if (elem.requestFullscreen) {
-        elem.requestFullscreen();
-      } else if (elem.msRequestFullscreen) {
-        elem.msRequestFullscreen();
-      } else if (elem.mozRequestFullScreen) {
-        elem.mozRequestFullScreen();
-      } else if (elem.webkitRequestFullscreen) {
-        elem.webkitRequestFullscreen(1);
-      }
-    } else {
-      if (doc.exitFullscreen) {
-        doc.exitFullscreen();
-      } else if (doc.mozCancelFullScreen) {
-        doc.mozCancelFullScreen();
-      } else if (doc.webkitExitFullscreen) {
-        doc.webkitExitFullscreen();
-      }
-    }
-  };
 
   const authorizationConfig = {
     eportal: {
@@ -223,8 +126,6 @@ const HeaderTop = () => {
   const showAuthorization = config?.success;
 
 
-  //console.log("========AuthBellCount========", authBellCount);
-
   return (
     <div className={`header ${isPolicyPage ? "policy-header" : ""}`}>
       <div
@@ -236,17 +137,6 @@ const HeaderTop = () => {
             isPolicyPage ? "policy-header-left" : ""
           }`}
         >
-          {/* <Link to="/eportal/dashboard" className="logo logo-normal">
-            <img src={LOGOS.MAIN} alt="Img" style={{ width: 90 }} />
-          </Link>
-
-          <Link to="/eportal/dashboard" className="logo logo-white">
-            <img src={LOGOS.MAIN} alt="Img" />
-          </Link>
-
-          <Link to="/eportal/dashboard" className="logo-small">
-            <img src={LOGOS.MAIN} alt="Img" />
-          </Link> */}
           <Link to={activePortal.path} className="logo logo-normal">
             <img src={LOGOS.MAIN} alt="Img" style={{ width: 90 }} />
           </Link>
@@ -279,89 +169,11 @@ const HeaderTop = () => {
         )}
 
         <ul className="nav user-menu">
-          {/* Search */}
-          <li className="nav-item nav-searchinputs ">
-            <div className="top-nav-search d-none">
-              <div className="searchinputs input-group">
-                <input name="search" type="text" placeholder="Search" />
-                <div className="search-addon">
-                  <span>
-                    <i className="ti ti-search"></i>
-                  </span>
-                </div>
-              </div>
-            </div>
-          </li>
-
-          {/* Select Store */}
-          <li className="nav-item dropdown has-arrow main-drop select-store-dropdown d-none">
-            <Link
-              to="#"
-              className="dropdown-toggle nav-link select-store"
-              data-bs-toggle="dropdown"
-            >
-              <span className="user-info">
-                <span className="user-letter">
-                  <img
-                    src={STOREIMAGES.STORE.STORE_01}
-                    alt="Store Logo"
-                    className="img-fluid"
-                  />
-                </span>
-              </span>
-            </Link>
-
-            {showAuthorization && AuthorizationComponent && (
-              <AuthorizationComponent />
-            )}
-
-            <div className="dropdown-menu dropdown-menu-right">
-              <Link to="#" className="dropdown-item">
-                <img
-                  src={STOREIMAGES.STORE.STORE_01}
-                  alt="Store Logo"
-                  className="img-fluid"
-                />
-                Freshmart
-              </Link>
-
-              <Link to="#" className="dropdown-item">
-                <img
-                  src={STOREIMAGES.STORE.STORE_02}
-                  alt="Store Logo"
-                  className="img-fluid"
-                />
-                Grocery Apex
-              </Link>
-
-              <Link to="#" className="dropdown-item">
-                <img
-                  src={STOREIMAGES.STORE.STORE_03}
-                  alt="Store Logo"
-                  className="img-fluid"
-                />
-                Grocery Bevy
-              </Link>
-
-              <Link to="#" className="dropdown-item">
-                <img
-                  src={STOREIMAGES.STORE.STORE_04}
-                  alt="Store Logo"
-                  className="img-fluid"
-                />
-                Grocery Eden
-              </Link>
-            </div>
-          </li>
-          {/* /Select Store */}
-          {/* <AuthorizationSettings /> */}
-
           <PortalSwitcher />
 
           {/* EPP shows the welcome next to the profile picture, after the icons. */}
           {!isEpp && welcome}
 
-          {/* {successCnt && <AuthorizationDropdown />} */}
           {/* Birthday wishes received (ePortal only; hidden when there are none) */}
           {activePortal.key === "eportal" && (
             <li className="nav-item nav-item-box">
@@ -388,7 +200,7 @@ const HeaderTop = () => {
                 id="btnFullscreen"
                 onClick={() => toggleFullscreen()}
                 className={isFullscreen ? "Exit Fullscreen" : "Go Fullscreen"}>
-                
+
                 {/* <i data-feather="maximize" /> *}
                 <i className="ti ti-maximize"></i>
               </Link>
@@ -430,15 +242,6 @@ const HeaderTop = () => {
               <Link className="dropdown-item" to="/eportal/my-profile">
                 <i className="ti ti-user-circle me-2"></i>MyProfile
               </Link>
-              {/*}
-              <Link className="dropdown-item" to="/reports">
-                <i className="ti ti-file-text me-2"></i>Reports
-              </Link> */}
-
-              {/*<Link className="dropdown-item" to="/settings">
-                <i className="ti ti-settings-2 me-2"></i>Settings
-              </Link>*/}
-
               <hr className="my-2" />
 
               <button
@@ -478,9 +281,6 @@ const HeaderTop = () => {
             <Link className="dropdown-item" to="/eportal/my-profile">
               My Profile
             </Link>
-            {/*<Link className="dropdown-item" to="/settings">
-              Settings
-            </Link>*/}
             <button
               type="button"
               className="dropdown-item bg-transparent border-0"

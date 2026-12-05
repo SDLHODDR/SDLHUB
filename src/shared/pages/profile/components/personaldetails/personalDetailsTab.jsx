@@ -62,6 +62,8 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated }) => {
   const [requestId, setRequestId] = useState("");
   const [otpSent, setOtpSent] = useState(false);
   const [otpVerified, setOtpVerified] = useState(false);
+  // Send OTP / save failure, shown inside the OTP step (form standard: no popup).
+  const [contactStepError, setContactStepError] = useState("");
   const [contactLoading, setContactLoading] = useState(false);
 
   /* =======================================================
@@ -204,6 +206,7 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated }) => {
     setRequestId("");
     setOtpSent(false);
     setOtpVerified(false);
+    setContactStepError("");
 
     setShowContactModal(true);
   };
@@ -347,6 +350,7 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated }) => {
     }
 
     setContactStep("auth");
+    setContactStepError("");
   };
 
   /* =======================================================
@@ -407,6 +411,7 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated }) => {
 
   const handleSendOTP = async () => {
     setContactLoading(true);
+    setContactStepError("");
 
     try {
       const res = await sendPersonalDetailsOtp({
@@ -416,7 +421,7 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated }) => {
       });
 
       if (!res?.status) {
-        notifyError(res?.message || "Unable to send OTP.");
+        setContactStepError(res?.message || "Unable to send OTP.");
         return;
       }
 
@@ -437,7 +442,7 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated }) => {
       notifySuccess(res?.message || "OTP sent successfully to your mobile number.");
     } catch (error) {
       console.error("SEND OTP ERROR:", error);
-      notifyError(
+      setContactStepError(
         error?.response?.data?.message ||
           error?.message ||
           "Unable to send OTP."
@@ -535,6 +540,7 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated }) => {
     }
 
     setContactLoading(true);
+    setContactStepError("");
 
     try {
       const res = await savePersonalDetails({
@@ -545,7 +551,7 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated }) => {
       });
 
       if (!res?.status) {
-        notifyError(res?.message || "Unable to update personal details.");
+        setContactStepError(res?.message || "Unable to update personal details.");
         return;
       }
 
@@ -557,7 +563,7 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated }) => {
       }
     } catch (error) {
       console.error("SAVE CONTACT ERROR:", error);
-      notifyError(
+      setContactStepError(
         error?.response?.data?.message ||
           error?.message ||
           "Unable to update personal details."
@@ -1088,6 +1094,13 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated }) => {
                               </button>
                             </div>
                           )}
+                        </div>
+                      )}
+
+                      {contactStepError && (
+                        <div className="alert alert-danger py-2 mb-0" role="alert" style={{ fontSize: "13px" }}>
+                          <i className="ti ti-alert-circle me-1"></i>
+                          {contactStepError}
                         </div>
                       )}
                     </>
