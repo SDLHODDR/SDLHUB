@@ -8,6 +8,7 @@ import { EPP_HOME } from "../../menu/eppMenuData";
 import DevQuestionForm from "./devPortal/DevQuestionForm";
 import DevQuestionView from "./devPortal/DevQuestionView";
 import DevList from "./devPortal/DevList";
+import EppTabs from "../../components/common/EppTabs";
 import "../../components/common/eppPickerLayout.css";
 import "./devPortal/eppDevPortal.css";
 
@@ -45,7 +46,9 @@ const EppDevPortal = ({ entry }) => {
       .catch((error) => {
         if (!active || error?.cancelled) return;
         handleError(error, { context: "Load development portal", fallback: "Unable to load the development portal." });
-        setOptions((prev) => prev || { types: [], statuses: [], mine: [], titleMax: 100, descMax: 1000, docMaxFiles: 5 });
+        setOptions(
+          (prev) => prev || { types: [], statuses: [], mine: [], titleMax: 100, descMax: 1000, docMaxFiles: 5 },
+        );
       });
     return () => {
       active = false;
@@ -118,21 +121,7 @@ const EppDevPortal = ({ entry }) => {
       <div className="card">
         <div className="card-body">
           <div className="epp-mst-toolbar epp-dev-toolbar">
-            <div className="epp-dev-tabs" role="tablist">
-              {TABS.map((t) => (
-                <button
-                  key={t.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={tab === t.key}
-                  className={`epp-dev-tab${tab === t.key ? " active" : ""}`}
-                  onClick={() => showTab(t.key)}
-                >
-                  <i className={t.icon} />
-                  {t.label}
-                </button>
-              ))}
-            </div>
+            <EppTabs tabs={TABS} active={tab} onChange={showTab} />
             <div className="epp-dev-search">
               <SDLReactSelect
                 value={openId || ""}

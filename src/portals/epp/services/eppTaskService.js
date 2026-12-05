@@ -16,3 +16,11 @@ export const getEppTaskList = (kind, taskId) =>
     method: "GET",
     params: { kind, task: taskId },
   });
+
+// One task (user task id) for the approval screen: { id, group, proc, tranCode, description,
+// status, createdByName, createdOn, authByName, authOn, remarks, canDecide }.
+export const getEppTask = (id) => eppRequest({ url: EPP_API.TASKS.GET, method: "GET", params: { id } });
+
+// decision "C" (authorize) | "X" (reject; remarks required). Returns the reloaded task.
+export const decideEppTask = (id, decision, remarks) =>
+  eppRequest({ url: EPP_API.TASKS.DECIDE, method: "POST", data: { id, decision, remarks } });

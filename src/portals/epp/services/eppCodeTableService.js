@@ -2,7 +2,7 @@ import { eppRequest } from "../../../shared/services/request";
 import { EPP_API } from "../config/eppApiConfig";
 
 /*
- * System > Masters code tables kept one record at a time (kind "state" | "station").
+ * System code tables kept one record at a time (kind "state" | "station" | ... | "finent" | "site").
  * Codes are sent exactly as listed (one station's code is blank).
  */
 
@@ -16,3 +16,7 @@ export const getCodeTableRow = (kind, code) =>
 // Returns { record, list }.
 export const saveCodeTableRow = ({ kind, isNew, code, values }) =>
   eppRequest({ url: EPP_API.CODE_TABLE.SAVE, method: "POST", data: { kind, isNew, code, values } });
+
+// Sites: the site's registrations [{ refCode, refName, regNo, regDate, usage, display }].
+export const getSiteRegistrations = (code) =>
+  eppRequest({ url: EPP_API.CODE_TABLE.SITE_REGS, method: "GET", params: { code } });

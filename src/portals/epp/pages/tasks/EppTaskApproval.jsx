@@ -1,0 +1,128 @@
+import { useState } from "react";
+import Badge from "../../../../shared/components/Badge";
+import SDLAuthorizationActionButtons from "../../../../shared/components/buttons/SDLAuthorizationActionButtons";
+import SaveButton from "../../../../shared/components/buttons/SaveButton";
+import CancelButton from "../../../../shared/components/buttons/CancelButton";
+import { handleError } from "../../../../shared/services/errorHandler";
+import { confirmAction, notifySuccess } from "../../../../shared/services/alertService";
+import { decideEppTask } from "../../services/eppTaskService";
+import EppModal from "../../components/common/EppModal";
+
+const TASK_STATUS = {
+  O: ["Awaiting Authorization", "bg-warning"],
+  C: ["Authorized", "bg-success"],
+  X: ["Rejected", "bg-danger"],
+};
+
+/*
+ * Approval bar on top of a screen opened from an EPP task: what is to be authorized, who sent
+ * it, and Authorize / Reject (reject asks for the reason) when this user may decide.
+ * onDecided(task) gets the task reloaded.
+ */
+const EppTaskApproval = ({ task, onDecided }) => {
+  const [busy, setBusy] = useState(false);
+  const [reject, setReject] = useState(null); // { remarks, error } while the reject popup is open
+  const status = TASK_STATUS[task.status] || [task.status, "bg-secondary"];
+
+  const decide = async (decision, remarks = "") => {
+    setBusy(true);
+    try {
+      const res = await decideEppTask(task.id, decision, remarks);
+      if (!res?.status) throw Object.assign(new Error(res?.message || "Unable to save the decision."), { data: res });
+      notifySuccess(res.message || "Saved.");
+      setReject(null);
+      onDecided(res.data);
+    } catch (error) {
+      if (error?.data?.errors?.remarks) setReject((prev) => prev && { ...prev, error: error.data.errors.remarks });
+      else handleError(error, { context: "Decide task", fallback: "Unable to save the decision." });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleAuthorize = async () => {
+    if (busy) return;
+    const ok = await confirmAction("Authorize?", task.description || task.tranCode, {
+      confirmButtonClass: "dreampos-btn-primary",
+    });
+    if (ok) decide("C");
+  };
+
+  const handleReject = () => {
+    const remarks = reject.remarks.trim();
+    if (!remarks) {
+      setReject((prev) => ({ ...prev, error: "Please enter the reason for rejecting." }));
+      return;
+    }
+    decide("X", remarks);
+  };
+
+  return (
+    <>
+      <div className="epp-cust-approval">
+        <div>
+          <div>
+            <b>{task.description || task.tranCode}</b> <Badge text={status[0]} className={`${status[1]} ms-1`} />
+          </div>
+          <div className="text-muted small mt-1">
+            Sent by <b>{task.createdByName || task.createdBy || "-"}</b>
+            {task.createdOn && <> on {task.createdOn}</>}
+            {task.status !== "O" && task.authByName && (
+              <>
+                {" "}
+                · {task.status === "C" ? "Authorized" : "Rejected"} by <b>{task.authByName}</b>
+                {task.authOn && <> on {task.authOn}</>}
+              </>
+            )}
+            {task.remarks && <> · Remarks: {task.remarks}</>}
+          </div>
+        </div>
+        {task.canDecide ? (
+          <SDLAuthorizationActionButtons
+            onAuthorize={handleAuthorize}
+            onReject={() => setReject({ remarks: "", error: "" })}
+            loading={busy}
+          />
+        ) : (
+          task.status === "O" && <span className="text-muted small">You can't authorize this task.</span>
+        )}
+      </div>
+
+      {reject && (
+        <EppModal
+          title="Reject"
+          subtitle={task.description || task.tranCode}
+          busy={busy}
+          onClose={() => !busy && setReject(null)}
+          onSubmit={handleReject}
+          footer={
+            <>
+              <SaveButton type="submit" onClick={undefined} isSubmitting={busy} className="btn-danger">
+                Reject
+              </SaveButton>
+              <CancelButton onClick={() => setReject(null)} disabled={busy} />
+            </>
+          }
+        >
+          <label className="form-label" htmlFor="epp-task-reject">
+            Reason for rejecting<span className="text-danger ms-1">*</span>
+          </label>
+          <textarea
+            id="epp-task-reject"
+            className={`form-control${reject.error ? " is-invalid" : ""}`}
+            style={{ height: "auto", minHeight: 90 }}
+            rows={3}
+            maxLength={200}
+            value={reject.remarks}
+            onChange={(event) => setReject({ remarks: event.target.value, error: "" })}
+            disabled={busy}
+            autoFocus
+          />
+          {reject.error && <div className="invalid-feedback d-block">{reject.error}</div>}
+        </EppModal>
+      )}
+    </>
+  );
+};
+
+export default EppTaskApproval;

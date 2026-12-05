@@ -20,6 +20,16 @@ export const EPP_SCREENS = {
   edit_tran_ref: lazy(() => import("./system/EppTranRef")),
   edit_distorder_type: lazy(() => import("./system/EppDistOrderType")),
   edit_target_capturing: lazy(() => import("./system/EppTargetCapturing")),
+  // FinEnt Master (the menu may name the old page or an edit_ one).
+  acct_period: lazy(() => import("./system/EppAcctPeriod")),
+  edit_acct_period: lazy(() => import("./system/EppAcctPeriod")),
+  finent: lazy(() => import("./system/EppCompanies")),
+  edit_finent: lazy(() => import("./system/EppCompanies")),
+  site: lazy(() => import("./system/EppSites")),
+  edit_site: lazy(() => import("./system/EppSites")),
+  edit_site_regno: lazy(() => import("./system/EppSiteRegNo")),
+  // Vendor Master
+  customer: lazy(() => import("./vendor/EppCustomer")),
 };
 
 /** "master.php?x=1" / "path/master.php" -> "master". */

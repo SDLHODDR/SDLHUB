@@ -7,6 +7,7 @@ import { getEppTaskList } from "../services/eppTaskService";
 import { EPP_CONTEXT_CHANGED } from "../services/eppContextService";
 import { EPP_TASK_TABS } from "../header/eppTaskTabs";
 import { EPP_HOME } from "../menu/eppMenuData";
+import { eppScreenPage } from "./eppScreens";
 import "../header/eppHeader.css";
 
 // Column set per kind (the old task_list.php).
@@ -19,7 +20,8 @@ const PERSON_HEADER = {
 /*
  * The tasks of one EPP task type (/epp/tasks/:kind/:taskId) for the chosen company and
  * year: waiting for my authorization, my rejected transactions, or my transactions
- * still waiting. Opening a task to authorize it comes with that screen's page.
+ * still waiting. "Open" shows the record on its screen (with Authorize / Reject when it
+ * is mine to decide), for task types whose screen is built in SDL Hub.
  */
 const EppTaskList = () => {
   const { kind, taskId } = useParams();
@@ -33,8 +35,7 @@ const EppTaskList = () => {
     let active = true;
     getEppTaskList(kind, taskId)
       .then((res) => {
-        if (!res?.status)
-          throw new Error(res?.message || "Unable to load the tasks.");
+        if (!res?.status) throw new Error(res?.message || "Unable to load the tasks.");
         if (active) setResult({ key: requestKey, data: res.data });
       })
       .catch((error) => {
@@ -61,10 +62,11 @@ const EppTaskList = () => {
   const tab = EPP_TASK_TABS.find((t) => t.key === kind);
   const rows = data?.rows || [];
   const showRemarks = kind !== "mine";
+  const canOpen = Boolean(eppScreenPage(data?.task?.proc));
+  const colCount = (showRemarks ? 5 : 4) + (canOpen ? 1 : 0);
 
   // A group heading row before the first task of each task group (as the old list).
-  const isNewGroup = (row, index) =>
-    Boolean(row.group) && row.group !== rows[index - 1]?.group;
+  const isNewGroup = (row, index) => Boolean(row.group) && row.group !== rows[index - 1]?.group;
 
   return (
     <>
@@ -72,9 +74,7 @@ const EppTaskList = () => {
         <div className="page-title">
           <h4>
             {tab?.label || "Tasks"} - {data?.task?.name || "Task"}{" "}
-            <span className={`epp-task-total tone-${tab?.tone || "auth"}`}>
-              {rows.length}
-            </span>
+            <span className={`epp-task-total tone-${tab?.tone || "auth"}`}>{rows.length}</span>
           </h4>
         </div>
         <BreadcrumbNav
@@ -96,23 +96,17 @@ const EppTaskList = () => {
                   <th style={{ width: 120 }}>Date</th>
                   <th style={{ width: 140 }}>Transaction No</th>
                   <th>Description</th>
-                  <th style={{ width: 200 }}>
-                    {PERSON_HEADER[kind] || "Person"}
-                  </th>
+                  <th style={{ width: 200 }}>{PERSON_HEADER[kind] || "Person"}</th>
                   {showRemarks && (
-                    <th style={{ width: 240 }}>
-                      {kind === "rejected" ? "Rejection Remarks" : "Remarks"}
-                    </th>
+                    <th style={{ width: 240 }}>{kind === "rejected" ? "Rejection Remarks" : "Remarks"}</th>
                   )}
+                  {canOpen && <th style={{ width: 90 }} />}
                 </tr>
               </thead>
               <tbody>
                 {!rows.length && (
                   <tr>
-                    <td
-                      colSpan={showRemarks ? 5 : 4}
-                      className="text-center text-muted py-4"
-                    >
+                    <td colSpan={colCount} className="text-center text-muted py-4">
                       {tab?.empty || "No tasks"}
                     </td>
                   </tr>
@@ -122,7 +116,7 @@ const EppTaskList = () => {
                   if (isNewGroup(row, index)) {
                     out.push(
                       <tr key={`g-${row.id}`} className="epp-task-group-row">
-                        <td colSpan={showRemarks ? 5 : 4}>{row.group}</td>
+                        <td colSpan={colCount}>{row.group}</td>
                       </tr>,
                     );
                   }
@@ -133,10 +127,13 @@ const EppTaskList = () => {
                       <td>{row.description}</td>
                       <td>{row.person || "-"}</td>
                       {showRemarks && (
-                        <td
-                          className={kind === "rejected" ? "text-danger" : ""}
-                        >
-                          {row.remarks || "-"}
+                        <td className={kind === "rejected" ? "text-danger" : ""}>{row.remarks || "-"}</td>
+                      )}
+                      {canOpen && (
+                        <td className="text-end">
+                          <Link to={`/epp/task/${row.id}`} className="btn btn-sm btn-outline-primary">
+                            {kind === "auth" ? "Review" : "Open"}
+                          </Link>
                         </td>
                       )}
                     </tr>,

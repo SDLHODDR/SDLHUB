@@ -17,7 +17,7 @@ const compareText = (a, b) => String(a).localeCompare(String(b), undefined, { se
 
 /*
  * System > Masters screens on simple lookup tables (old master.php / master_code.php):
- *   kind "master" - ID + description (Masters)
+ *   kind "master" - ID + description (Masters); entries are read-only once added
  *   kind "code"   - ID + code + description, in capitals; the code is set only when
  *                   adding (Master Code)
  *
@@ -28,6 +28,8 @@ const compareText = (a, b) => String(a).localeCompare(String(b), undefined, { se
  */
 const EppLookupScreen = ({ kind, entry, defaultTitle }) => {
   const hasCode = kind === "code";
+  // Masters: entries can be added, not changed (no Edit; the Action column shows only while adding).
+  const canEdit = kind !== "master";
   const [searchParams, setSearchParams] = useSearchParams();
   const tab = searchParams.get("tab") || "";
 
@@ -247,7 +249,7 @@ const EppLookupScreen = ({ kind, entry, defaultTitle }) => {
             })
           : row.description,
     },
-    {
+    (canEdit || adding) && {
       header: "Action",
       alignHeader: "center",
       body: (row) =>
@@ -274,7 +276,7 @@ const EppLookupScreen = ({ kind, entry, defaultTitle }) => {
               <i className="ti ti-x" />
             </button>
           </div>
-        ) : (
+        ) : !canEdit ? null : (
           <div className="d-flex justify-content-center">
             <EditButton
               onClick={() => startEdit(row)}
@@ -285,7 +287,7 @@ const EppLookupScreen = ({ kind, entry, defaultTitle }) => {
         ),
       style: { width: "110px", textAlign: "center" },
     },
-  ];
+  ].filter(Boolean);
 
   const pageTitle = entry?.screen.name || defaultTitle;
   const crumbs = [
