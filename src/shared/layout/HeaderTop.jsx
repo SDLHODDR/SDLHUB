@@ -169,6 +169,9 @@ const HeaderTop = () => {
         )}
 
         <ul className="nav user-menu">
+          {/* Spacer: .nav-searchinputs has margin-right:auto, which keeps the items below right-aligned */}
+          <li className="nav-item nav-searchinputs" aria-hidden="true"></li>
+
           <PortalSwitcher />
 
           {/* EPP shows the welcome next to the profile picture, after the icons. */}
