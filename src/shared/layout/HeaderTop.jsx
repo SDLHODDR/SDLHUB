@@ -151,6 +151,9 @@ const HeaderTop = () => {
         )}
 
         <ul className="nav user-menu">
+          {/* Spacer: .nav-searchinputs has margin-right:auto, which keeps the items below right-aligned */}
+          <li className="nav-item nav-searchinputs" aria-hidden="true"></li>
+
           <PortalSwitcher />
 
           <span className="welcome-text">Welcome,</span>
