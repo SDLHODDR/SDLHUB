@@ -75,17 +75,6 @@ export const formatDate = (value) => {
   return `${day}-${DISPLAY_MONTH_NAMES[date.getMonth()]}-${date.getFullYear()}`;
 };
 
-export const parseDDMonYY = (str) => {
-  if (!str || typeof str !== "string") return null;
-  const match = str.match(/^(\d{2})-([A-Za-z]{3})-(\d{2})$/);
-  if (!match) return null;
-  const [, dd, mon, yy] = match;
-  const month = MONTH_MAP[mon.toUpperCase()];
-  if (month === undefined) return null;
-  const date = new Date(2000 + Number(yy), month, Number(dd));
-  return isNaN(date.getTime()) ? null : date;
-};
-
 export const formatDateForApi = (value) => {
     if (!(value instanceof Date) || isNaN(value.getTime())) return value || "";
     const dd = String(value.getDate()).padStart(2, "0");
