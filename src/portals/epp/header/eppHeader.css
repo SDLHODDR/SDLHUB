@@ -1,0 +1,373 @@
+/* EPP header icons (EppHeaderTools): company switcher and tasks popup; task list page. */
+
+.epp-hdr-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 10px;
+}
+
+.epp-hdr {
+  position: relative;
+}
+
+.epp-hdr-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #1f2937;
+  cursor: pointer;
+}
+
+.epp-hdr-btn:hover,
+.epp-hdr-btn.open {
+  background: #fff8f2;
+  color: #ff8c32;
+}
+
+.epp-hdr-btn > i {
+  font-size: 20px;
+}
+
+.epp-hdr-btn.epp-hdr-icon > i {
+  font-size: 19px;
+}
+
+.epp-hdr-site {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.epp-hdr-badge {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #dc3545;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+.epp-hdr-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 1060;
+  background: #fff;
+  border: 1px solid #e6eaf0;
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(13, 43, 77, 0.16);
+  overflow: hidden;
+}
+
+.epp-hdr-pop-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #f0f2f6;
+  color: #0d2b4d;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.epp-hdr-pop-head i {
+  color: #ff8c32;
+  font-size: 17px;
+}
+
+/* ---------- Site list ---------- */
+.epp-site-pop {
+  width: 160px;
+}
+
+.epp-site-pop.is-locked {
+  width: 230px;
+}
+
+.epp-site-list {
+  max-height: 360px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.epp-site-list button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #374151;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.epp-site-list button i {
+  color: #b0bac6;
+  font-size: 17px;
+}
+
+.epp-site-list button:hover:not(:disabled) {
+  background: #fff8f2;
+}
+
+.epp-site-list button.current {
+  background: #fff8f2;
+}
+
+.epp-site-list button.current i,
+.epp-site-list button:hover i {
+  color: #ff8c32;
+}
+
+.epp-site-code {
+  min-width: 54px;
+  color: #0d2b4d;
+  font-weight: 700;
+}
+
+/* ---------- Tasks popup ---------- */
+.epp-task-pop {
+  width: 380px;
+}
+
+.epp-task-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid #e6eaf0;
+}
+
+.epp-task-tab {
+  --tone: #16a085;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 4px 8px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: #fafbfc;
+  color: #6b7a8c;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.epp-task-tab.tone-rejected {
+  --tone: #3d4451;
+}
+
+.epp-task-tab.tone-mine {
+  --tone: #e67e22;
+}
+
+.epp-task-tab-count {
+  color: var(--tone);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.epp-task-tab.active {
+  background: #fff;
+  color: #0d2b4d;
+  border-bottom-color: var(--tone);
+}
+
+.epp-task-body {
+  max-height: 380px;
+  padding: 6px 0;
+  overflow-y: auto;
+}
+
+.epp-task-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 28px 16px;
+  color: #6b7a8c;
+  font-size: 13px;
+}
+
+.epp-task-empty i {
+  color: #1aa874;
+  font-size: 28px;
+}
+
+.epp-task-module + .epp-task-module {
+  border-top: 1px solid #f0f2f6;
+}
+
+.epp-task-module-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 14px;
+  border: 0;
+  background: transparent;
+  color: #0d2b4d;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.epp-task-module-head i {
+  color: #9aa6b5;
+  font-size: 14px;
+}
+
+.epp-task-total {
+  margin-left: auto;
+  min-width: 26px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #16a085;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.epp-task-total.tone-rejected {
+  background: #3d4451;
+}
+
+.epp-task-total.tone-mine {
+  background: #e67e22;
+}
+
+h4 .epp-task-total {
+  margin-left: 6px;
+  vertical-align: middle;
+  font-size: 12px;
+}
+
+.epp-task-module ul {
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.epp-task-module li a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 14px 6px 36px;
+  color: #4b5563;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.epp-task-module li a:hover {
+  background: #fff8f2;
+  color: #ff8c32;
+}
+
+.epp-task-count {
+  min-width: 26px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #fde4e4;
+  color: #b42318;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+
+@media (max-width: 575.98px) {
+  .epp-hdr-site {
+    display: none;
+  }
+
+  .epp-task-pop,
+  .epp-site-pop,
+  .epp-site-pop.is-locked {
+    position: fixed;
+    top: 60px;
+    left: 8px;
+    right: 8px;
+    width: auto;
+  }
+}
+
+/* ---------- Task list page ---------- */
+.epp-task-table th {
+  background: #f4f6f9;
+  color: #0d2b4d;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.epp-task-table td {
+  font-size: 13px;
+  vertical-align: top;
+}
+
+.epp-task-group-row td {
+  background: #fafbfc;
+  color: #0d2b4d;
+  font-weight: 700;
+}
+
+/* ---------- Financial year next to the logo ---------- */
+.header .header-left .epp-hdr-fy {
+  margin: 0 auto 0 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #fff3e6;
+  color: #e67e00;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+@media (max-width: 991.98px) {
+  .header .header-left .epp-hdr-fy {
+    display: none;
+  }
+}
+
+/* Site switch locked while EPP is open in other tabs */
+.epp-site-locked {
+  display: flex;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #f0f2f6;
+  background: #fff8f0;
+  color: #9a5b13;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.epp-site-locked i {
+  margin-top: 1px;
+  font-size: 14px;
+}
+
+.epp-site-list button:disabled:not(.current) {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

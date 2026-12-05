@@ -1,0 +1,68 @@
+/* EPP > System > Masters > System Params */
+.epp-sysp-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.epp-sysp-filter {
+  width: 170px;
+}
+
+.epp-sysp-filter-sm {
+  width: 130px;
+}
+
+.epp-sysp-key,
+.epp-sysp-mono {
+  font-family: SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+.epp-sysp-key {
+  color: #0d2b4d;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* Long comma lists wrap at the commas instead of stretching the table. */
+.epp-sysp-val {
+  overflow-wrap: anywhere;
+}
+
+textarea.form-control.epp-sysp-value {
+  height: auto;
+  min-height: 84px;
+  resize: vertical;
+}
+
+.epp-sysp-hint {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #6c757d;
+}
+
+.p-datatable .p-datatable-tbody > tr.epp-sysp-saved > td {
+  background: #fffbe9 !important;
+}
+
+@media (max-width: 767.98px) {
+  .epp-sysp-actions {
+    width: 100%;
+  }
+
+  .epp-sysp-filter,
+  .epp-sysp-filter-sm {
+    flex: 1 1 calc(50% - 5px);
+    min-width: 0;
+    width: auto;
+  }
+
+  .epp-sysp-actions .search-set.fixWidth {
+    flex: 1 1 100%;
+    width: 100% !important;
+  }
+
+  .epp-sysp-actions .epp-add-btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}

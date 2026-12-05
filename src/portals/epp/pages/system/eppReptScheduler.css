@@ -1,0 +1,68 @@
+/* EPP > System > Masters > Report Scheduler */
+.epp-rs-picker {
+  width: 360px;
+}
+
+.epp-rs-section {
+  margin: 22px 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--bs-border-color, #e6e8ee);
+  color: #0d2b4d;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.epp-rs-section:first-of-type {
+  margin-top: 4px;
+}
+
+.epp-rs-runs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin-bottom: 8px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #f6f8fb;
+  color: #5b6b7f;
+  font-size: 13px;
+}
+
+.epp-rs-runs i {
+  margin-right: 4px;
+  color: #e0741c;
+}
+
+.epp-rs-runs b {
+  color: #0d2b4d;
+  font-weight: 600;
+}
+
+textarea.form-control.epp-rs-textarea {
+  height: auto;
+  min-height: 84px;
+  resize: vertical;
+}
+
+.epp-rs-mono {
+  font-family: SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 12.5px;
+}
+
+.epp-rs-hint {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #6c757d;
+}
+
+@media (max-width: 767.98px) {
+  .epp-rs-actions {
+    width: 100%;
+  }
+
+  .epp-rs-picker {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+  }
+}

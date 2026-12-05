@@ -1,0 +1,355 @@
+import { useEffect, useMemo, useState } from "react";
+import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
+import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
+import SDLInput from "../../../../../shared/components/form/SDLInput";
+import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
+import SaveButton from "../../../../../shared/components/buttons/SaveButton";
+import CancelButton from "../../../../../shared/components/buttons/CancelButton";
+import { handleError } from "../../../../../shared/services/errorHandler";
+import { notifySuccess } from "../../../../../shared/services/alertService";
+import { getCodeTable, getCodeTableRow, saveCodeTableRow } from "../../../services/eppCodeTableService";
+import { EPP_HOME } from "../../../menu/eppMenuData";
+import EppAddButton from "../../../components/common/EppAddButton";
+import "../../../components/common/eppPickerLayout.css";
+import "./eppCodeTable.css";
+
+const NEW = null; // `selected` while adding
+
+/** What a field accepts while typing: whole numbers, decimals (up to `scale` places) or text. */
+const typed = (field, text) => {
+  if (field.type === "number") return text.replace(/\D/g, "");
+  if (field.type === "decimal") {
+    const [whole = "", ...rest] = text.replace(/[^\d.]/g, "").split(".");
+    if (!rest.length) return whole;
+    return `${whole}.${rest.join("").slice(0, field.scale ?? 6)}`;
+  }
+  return text;
+};
+const isNumeric = (field) => field.type === "number" || field.type === "decimal";
+
+/** Empty form for the configured fields. */
+const emptyForm = (config) => ({
+  code: "",
+  values: Object.fromEntries((config?.fields || []).map((f) => [f.name, ""])),
+});
+
+/*
+ * System > Masters code tables kept one record at a time (old "Maintenance" pages):
+ * State, Station and Dist Order A/c Inst. The fields come from the server (getCodeTable.php),
+ * so one screen serves them all. Pick a record from the dropdown at the top right to change
+ * it, or Add New; a typed code is set only when adding, an automatic one (config.autoKey) is
+ * never shown. Text is saved in capitals, as before. The page opens
+ * empty, with nothing selected.
+ */
+const EppCodeTableScreen = ({ kind, entry, defaultTitle }) => {
+  const [setup, setSetup] = useState(null); // {config, options, list}
+  const [selected, setSelected] = useState(NEW); // record code, NEW = adding
+  // The open record: {key: code, data}; loading until key matches.
+  const [result, setResult] = useState({ key: undefined, data: null });
+  const [form, setForm] = useState({ key: NEW, ...emptyForm(null) });
+  const [errors, setErrors] = useState({});
+  const [saving, setSaving] = useState(false);
+
+  /* ---------- setup and records ---------- */
+  useEffect(() => {
+    let active = true;
+    getCodeTable(kind)
+      .then((res) => {
+        if (!res?.status) throw new Error(res?.message || "Unable to load the records.");
+        if (!active) return;
+        setSetup(res.data);
+        setForm({ key: NEW, ...emptyForm(res.data.config) });
+      })
+      .catch((error) => {
+        if (!active || error?.cancelled) return;
+        handleError(error, {
+          context: `Load ${kind}`,
+          fallback: "Unable to load the records.",
+        });
+        setSetup({
+          config: { fields: [] },
+          options: {},
+          list: [],
+          failed: true,
+        });
+      });
+    return () => {
+      active = false;
+    };
+  }, [kind]);
+
+  /* ---------- the open record ---------- */
+  const loadedKey = result.key;
+  useEffect(() => {
+    if (selected === NEW || loadedKey === selected) return undefined;
+    let active = true;
+    getCodeTableRow(kind, selected)
+      .then((res) => {
+        if (!res?.status) throw new Error(res?.message || "Unable to load the record.");
+        if (!active) return;
+        setResult({ key: selected, data: res.data });
+        setForm({
+          key: selected,
+          code: res.data.code,
+          values: { ...res.data.values },
+        });
+      })
+      .catch((error) => {
+        if (!active || error?.cancelled) return;
+        handleError(error, {
+          context: `Load ${kind} record`,
+          fallback: "Unable to load the record.",
+        });
+        setSelected(NEW);
+      });
+    return () => {
+      active = false;
+    };
+  }, [kind, selected, loadedKey]);
+
+  const config = setup?.config;
+  const fields = useMemo(() => config?.fields || [], [config]);
+  const loading = selected !== NEW && result.key !== selected;
+  const record = selected !== NEW && !loading ? result.data : null;
+  const values =
+    form.key === selected ? form : record ? { code: record.code, values: record.values } : emptyForm(config);
+
+  const listOptions = useMemo(() => (setup?.list || []).map((r) => ({ value: r.code, label: r.label })), [setup]);
+
+  /** A select's options, plus the record's own value when it is no longer offered (inactive). */
+  const optionsFor = (field) => {
+    const list = setup?.options?.[field.options] || [];
+    const own = values.values[field.name];
+    return own && !list.some((o) => o.value === own) ? [...list, { value: own, label: `${own} (inactive)` }] : list;
+  };
+
+  /* ---------- actions ---------- */
+  const open = (code) => {
+    if (saving) return;
+    setErrors({});
+    if (code !== NEW && code === result.key && result.data) {
+      setForm({
+        key: code,
+        code: result.data.code,
+        values: { ...result.data.values },
+      });
+    } else {
+      setForm({ key: code, ...emptyForm(config) });
+    }
+    setSelected(code);
+  };
+
+  const setCode = (code) => {
+    setForm({ ...values, key: selected, code });
+    setErrors((prev) => ({ ...prev, code: "" }));
+  };
+
+  const setField = (name, value) => {
+    setForm({
+      ...values,
+      key: selected,
+      values: { ...values.values, [name]: value },
+    });
+    setErrors((prev) => ({ ...prev, [name]: "" }));
+  };
+
+  const handleSave = async () => {
+    if (saving || loading || !config) return;
+    const isNew = selected === NEW;
+    const next = {};
+    if (isNew && !config.autoKey && !values.code.trim())
+      next.code = `Please enter the ${config.keyLabel.toLowerCase()}.`;
+    fields.forEach((f) => {
+      if (f.required && !String(values.values[f.name] ?? "").trim()) {
+        next[f.name] = `Please ${f.type === "select" ? "select" : "enter"} the ${f.label.toLowerCase()}.`;
+      }
+    });
+    setErrors(next);
+    if (Object.keys(next).length) return;
+
+    setSaving(true);
+    try {
+      const res = await saveCodeTableRow({
+        kind,
+        isNew,
+        code: isNew ? values.code : selected,
+        values: values.values,
+      });
+      if (!res?.status)
+        throw Object.assign(new Error(res?.message || "Unable to save."), {
+          data: res,
+        });
+      const saved = res.data.record;
+      setSetup((prev) => ({ ...prev, list: res.data.list }));
+      setResult({ key: saved.code, data: saved });
+      setForm({
+        key: saved.code,
+        code: saved.code,
+        values: { ...saved.values },
+      });
+      setSelected(saved.code);
+      notifySuccess(res.message || "Saved successfully.");
+    } catch (error) {
+      if (error?.data?.errors && Object.keys(error.data.errors).length) setErrors(error.data.errors);
+      else
+        handleError(error, {
+          context: `Save ${kind}`,
+          fallback: "Unable to save.",
+        });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // Cancel clears everything: no record selected in the top dropdown, all fields empty.
+  const handleCancel = () => {
+    if (saving) return;
+    setErrors({});
+    setForm({ key: NEW, ...emptyForm(config) });
+    setSelected(NEW);
+  };
+
+  /* ---------- view ---------- */
+  const pageTitle = entry?.screen.name || config?.title || defaultTitle;
+  const busy = saving || loading;
+
+  if (setup === null) return <SDLPageLoader />;
+
+  const renderField = (f) => {
+    const value = values.values[f.name] ?? "";
+    const error = errors[f.name];
+    if (f.type === "select") {
+      return (
+        <>
+          <label className="form-label">
+            {f.label}
+            {f.required && <span className="text-danger ms-1">*</span>}
+          </label>
+          <SDLReactSelect
+            value={value}
+            options={optionsFor(f)}
+            onChange={(next) => setField(f.name, next || "")}
+            isClearable={!f.required}
+            isDisabled={busy}
+            hasError={Boolean(error)}
+          />
+          {error && <div className="invalid-feedback d-block">{error}</div>}
+        </>
+      );
+    }
+    return (
+      <SDLInput
+        id={`epp-ct-${kind}-${f.name}`}
+        label={f.label}
+        required={f.required}
+        value={value}
+        onChange={(event) =>
+          setField(f.name, typed(f, event.target.value))
+        }
+        maxLength={f.max || undefined}
+        inputMode={f.type === "number" ? "numeric" : f.type === "decimal" ? "decimal" : undefined}
+        error={error}
+        disabled={busy}
+        autoComplete="off"
+        className={isNumeric(f) ? "" : "epp-ct-upper"}
+      />
+    );
+  };
+
+  return (
+    <>
+      <div className="page-header">
+        <div className="page-title">
+          <h4>{pageTitle}</h4>
+        </div>
+        <BreadcrumbNav
+          items={[
+            { text: "Home", link: EPP_HOME },
+            { text: entry?.module.name || "System" },
+            { text: entry?.menu.name || "Masters" },
+            { text: pageTitle },
+          ]}
+        />
+      </div>
+
+      <div className="card">
+        <div className="card-body">
+          <div className="epp-mst-toolbar">
+            <h5 className="epp-mst-title">
+              {selected === NEW
+                ? `New ${config?.title || defaultTitle}`
+                : listOptions.find((o) => o.value === selected)?.label || selected}
+            </h5>
+            <div className="epp-mst-actions epp-ct-actions">
+              <div className="epp-ct-picker">
+                <SDLReactSelect
+                  value={selected ?? ""}
+                  options={listOptions}
+                  onChange={(next) => next != null && next !== "" && next !== selected && open(next)}
+                  placeholder={`${config?.title || defaultTitle} (${listOptions.length})`}
+                  isClearable={false}
+                  isDisabled={saving || setup.failed}
+                />
+              </div>
+              <EppAddButton onClick={() => open(NEW)} disabled={saving || selected === NEW} />
+            </div>
+          </div>
+
+          {record?.changedOn && (
+            <div className="epp-ct-changed">
+              <i className="ti ti-history" /> Last changed on <b>{record.changedOn}</b>
+              {record.changedBy && (
+                <>
+                  {" "}
+                  by <b>{record.changedBy}</b>
+                </>
+              )}
+            </div>
+          )}
+
+          {loading && <SDLPageLoader />}
+
+          <form
+            noValidate
+            className={loading ? "d-none" : ""}
+            onSubmit={(event) => {
+              event.preventDefault();
+              handleSave();
+            }}
+          >
+            <div className="row g-3">
+              {!config?.autoKey && (
+                <div className="col-lg-3 col-md-6">
+                  <SDLInput
+                    id={`epp-ct-${kind}-code`}
+                    label={config?.keyLabel || "Code"}
+                    required={selected === NEW}
+                    value={selected === NEW ? values.code : values.code.trim() || "(blank)"}
+                    onChange={(event) => setCode(event.target.value.replace(/\s/g, ""))}
+                    maxLength={config?.keyMax || undefined}
+                    error={errors.code}
+                    disabled={selected !== NEW || busy}
+                    autoComplete="off"
+                    className="epp-ct-upper"
+                  />
+                </div>
+              )}
+              {fields.map((f) => (
+                <div className="col-lg-3 col-md-6" key={f.name}>
+                  {renderField(f)}
+                </div>
+              ))}
+            </div>
+
+            <div className="d-flex justify-content-center gap-2 mt-4">
+              <SaveButton type="submit" onClick={undefined} isSubmitting={saving} disabled={loading || setup.failed} />
+              <CancelButton onClick={handleCancel} disabled={busy} />
+            </div>
+          </form>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default EppCodeTableScreen;

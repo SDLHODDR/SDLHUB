@@ -5,6 +5,8 @@ import AuthContext from "../auth/AuthContext";
 
 import AuthorizationDropdown from "../../portals/eportal/authorization/AuthorizationDropdown";
 import AuthorizationHRMSDropdown from "../../portals/hrms/authorization/AuthorizationHRMSDropdown";
+import EppHeaderTools from "../../portals/epp/header/EppHeaderTools";
+import EppYearBadge from "../../portals/epp/header/EppYearBadge";
 import { useDispatch, useSelector } from "react-redux";
 import { getAuthroizationTaskCount } from "../../portals/eportal/store/ePortalAuthorizationCountSlice";
 import { getHRMSAuthroizationTaskCount } from "../../portals/hrms/store/hrmsAuthorizationCountSlice";
@@ -200,9 +202,22 @@ const HeaderTop = () => {
       success: hrmsSuccessCnt,
       Component: AuthorizationHRMSDropdown,
     },
+    // Company switcher + tasks (they load their own data).
+    epp: {
+      success: true,
+      Component: EppHeaderTools,
+    },
   };
 
   const config = authorizationConfig[activePortal.key];
+
+  const isEpp = activePortal.key === "epp";
+  const welcome = (
+    <span className={`header-welcome${isEpp ? " header-welcome-end" : ""}`}>
+      <span className="welcome-text">Welcome,</span>
+      <span className="welcome-user">{user?.name || "Guest User"}</span>
+    </span>
+  );
 
   const AuthorizationComponent = config?.Component;
   const showAuthorization = config?.success;
@@ -243,6 +258,9 @@ const HeaderTop = () => {
           <Link to={activePortal.path} className="logo-small">
             <img src={LOGOS.MAIN} alt="Img" />
           </Link>
+
+          {/* EPP: the financial year chosen for this login, next to the logo (as the old EPP). */}
+          {activePortal.key === "epp" && <EppYearBadge />}
         </div>
 
         {!isPolicyPage && (
@@ -340,8 +358,8 @@ const HeaderTop = () => {
 
           <PortalSwitcher />
 
-          <span className="welcome-text">Welcome,</span>
-          <span className="welcome-user">{user?.name || "Guest User"}</span>
+          {/* EPP shows the welcome next to the profile picture, after the icons. */}
+          {!isEpp && welcome}
 
           {/* {successCnt && <AuthorizationDropdown />} */}
           {/* Birthday wishes received (ePortal only; hidden when there are none) */}
@@ -376,6 +394,8 @@ const HeaderTop = () => {
               </Link>
             </li>
             */}
+
+          {isEpp && welcome}
 
           {/* Profile Dropdown */}
           <li className="nav-item dropdown has-arrow main-drop profile-nav">

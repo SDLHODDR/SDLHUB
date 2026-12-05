@@ -8,6 +8,8 @@ import ErrorBoundary from "../components/ErrorBoundary";
 
 import EportalMenu from "../../portals/eportal/components/horizontal-menu/HorizontalMenu";
 import HrmsMenu from "../../portals/hrms/components/horizontal-menu/HorizontalMenu";
+import EppMenu from "../../portals/epp/menu/EppMenu";
+import EppSidebar from "../../portals/epp/menu/EppSidebar";
 
 import { getPortalFromPath } from "../config/portalConfig";
 
@@ -61,11 +63,17 @@ const MainLayout = () => {
         break;
 
       case "epp":
+        // Same header and compact page styles as ePortal.
         body.classList.add(
+          "menu-horizontal",
+          "eportal-layout",
           "epp-layout"
         );
 
-        // EPP will be configured later
+        html.setAttribute(
+          "data-layout",
+          "horizontal"
+        );
         break;
 
       case "sfm":
@@ -132,6 +140,18 @@ const MainLayout = () => {
   |--------------------------------------------------------------------------
   */
 
+  const pageContent = (
+    // position: relative so the route loader covers only this area
+    <div className="content" style={{ position: "relative" }}>
+      <RouteLoader />
+      {/* A page that crashes shows a message here; header and menu keep working.
+          Keyed by path so opening another page clears the error. */}
+      <ErrorBoundary key={location.pathname}>
+        <Outlet />
+      </ErrorBoundary>
+    </div>
+  );
+
   return (
     <div className="main-wrapper">
 
@@ -153,23 +173,22 @@ const MainLayout = () => {
         <HrmsMenu />
       )}
 
-      {/* EPP menu will be added later */}
-      {/* {portal.key === "epp" && <EppMenu />} */}
+      {portal.key === "epp" && <EppMenu />}
 
       {/* =========================================================
           PAGE CONTENT
       ========================================================= */}
 
       <div className="page-wrapper">
-        {/* position: relative so the route loader covers only this area */}
-        <div className="content" style={{ position: "relative" }}>
-          <RouteLoader />
-          {/* A page that crashes shows a message here; header and menu keep working.
-              Keyed by path so opening another page clears the error. */}
-          <ErrorBoundary key={location.pathname}>
-            <Outlet />
-          </ErrorBoundary>
-        </div>
+        {portal.key === "epp" ? (
+          // EPP: its module's menus in a sidebar beside the content.
+          <div className="epp-shell">
+            <EppSidebar />
+            {pageContent}
+          </div>
+        ) : (
+          pageContent
+        )}
       </div>
 
       {/* =========================================================
