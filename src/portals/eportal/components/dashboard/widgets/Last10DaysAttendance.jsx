@@ -94,6 +94,17 @@ const Last10DaysAttendance = ({ data = [] }) => {
             (12px !important) and a sticky header stops at that padding. */}
         <div className="l10-scroll">
         <table className="table table-sm mb-0 l10-table">
+          {/* Even column widths: Date a little wider, Leave / Holiday for its badge. */}
+          <colgroup>
+            <col style={{ width: "17%" }} />
+            <col style={{ width: "10%" }} />
+            <col style={{ width: "10%" }} />
+            <col style={{ width: "12%" }} />
+            <col style={{ width: "10%" }} />
+            <col style={{ width: "10%" }} />
+            <col style={{ width: "10%" }} />
+            <col style={{ width: "21%" }} />
+          </colgroup>
           <thead>
             <tr>
               <th>Date</th>
@@ -166,18 +177,27 @@ const Last10DaysAttendance = ({ data = [] }) => {
 
         .l10-card .card-body { padding: 0 !important; }
         .l10-scroll { max-height: 380px; overflow: auto; }
-        .l10-table { font-size: 13px; border-collapse: separate; border-spacing: 0; }
+        .l10-table { font-size: 13px; border-collapse: separate; border-spacing: 0; table-layout: fixed; width: 100%; }
         .l10-table td { font-variant-numeric: tabular-nums; }
-        .l10-table thead th {
+        /* Header: centred labels on a light band (Date stays left, like its values). */
+        .l10-card .l10-table thead th {
           position: sticky; top: 0; z-index: 3;
-          background: #f8f9fa; color: #212B36;
-          font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px;
-          padding: 10px 12px; border-bottom: 1px solid #e5e7eb; white-space: nowrap;
+          background: #f6f7f9; color: #374151;
+          font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px;
+          padding: 12px 10px !important; border-bottom: 1px solid #e5e7eb; white-space: nowrap;
+          text-align: center;
         }
-        .l10-table tbody td {
-          padding: 9px 12px; vertical-align: middle;
+        .l10-card .l10-table tbody td {
+          padding: 10px 10px !important; vertical-align: middle;
           border-color: #f1f3f5; color: #343a40; white-space: nowrap;
+          text-align: center;
         }
+        /* Date column: left-aligned, clear of the card edge; last column clear of the right edge. */
+        .l10-card .l10-table thead th:first-child,
+        .l10-card .l10-table tbody td:first-child { text-align: left; padding-left: 20px !important; }
+        .l10-card .l10-table thead th:last-child,
+        .l10-card .l10-table tbody td:last-child { padding-right: 20px !important; }
+        .l10-card .l10-table tbody td[colspan] { text-align: center; padding-left: 10px !important; }
         .l10-table tbody tr:hover td { background-color: #fff8f1; }
         .l10-table tbody tr.l10-weekend td { background-color: #fafafa; }
         .l10-table tbody tr.l10-today td { background-color: #fff6ed; }
@@ -191,7 +211,7 @@ const Last10DaysAttendance = ({ data = [] }) => {
           border-radius: 10px; padding: 1px 7px; margin-left: 2px;
         }
 
-        .l10-time { display: inline-flex; align-items: center; gap: 3px; font-variant-numeric: tabular-nums; }
+        .l10-time { display: inline-flex; align-items: center; justify-content: center; gap: 3px; font-variant-numeric: tabular-nums; }
         .l10-in { color: #1f9d55; }
         .l10-out { color: #e03b4b; }
         .l10-muted { color: #8A939C; }

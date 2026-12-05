@@ -114,7 +114,34 @@ export const getTeamAttendance = (month) =>
    DASHBOARD AGGREGATOR
 ---------------------------- */
 
+// One slow or failing widget must not keep the whole dashboard on "Loading":
+// each call gets a time limit, and a failed one just leaves its widget empty.
+const DASHBOARD_TIMEOUT_MS = 30000;
+const withTimeout = (promise) =>
+  Promise.race([
+    promise,
+    new Promise((_, reject) =>
+      setTimeout(() => reject(new Error("Dashboard request timed out")), DASHBOARD_TIMEOUT_MS),
+    ),
+  ]);
+
 export const getDashboardData = async () => {
+  const results = await Promise.allSettled(
+    [
+      getDashboardAccessData(),
+      getAttendanceLog(),
+      getWorkSummary(),
+      getLeaveSummary(),
+      getUpcomingBirthdays(),
+      getITRemarks(),
+      getDashboardAlerts(),
+    ].map(withTimeout),
+  );
+
+  results.forEach((r) => {
+    if (r.status === "rejected") console.warn("Dashboard widget failed:", r.reason);
+  });
+
   const [
     dashAccessData,
     attendanceLog,
@@ -123,15 +150,7 @@ export const getDashboardData = async () => {
     birthdays,
     itRemarks,
     alertsRes,
-  ] = await Promise.all([
-    getDashboardAccessData(),
-    getAttendanceLog(),
-    getWorkSummary(),
-    getLeaveSummary(),
-    getUpcomingBirthdays(),
-    getITRemarks(),
-    getDashboardAlerts(),
-  ]);
+  ] = results.map((r) => (r.status === "fulfilled" ? r.value : undefined));
 
   const alertsData = alertsRes?.data || {};
 
@@ -144,8 +163,8 @@ export const getDashboardData = async () => {
     itRemarks: itRemarks?.data,
     alerts: alertsData?.alerts || [],
     meetings: alertsData?.meetings || [],
-    _last10Days: getLast10DaysAttendance().then(
-      res => res?.data || []
-    ),
+    _last10Days: withTimeout(getLast10DaysAttendance())
+      .then((res) => res?.data || [])
+      .catch(() => []),
   };
 };

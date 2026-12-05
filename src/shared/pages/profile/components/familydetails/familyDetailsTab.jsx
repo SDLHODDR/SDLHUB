@@ -283,6 +283,7 @@ const FamilyDetailsTab = ({ profile, setProfile }) => {
      ADD FAMILY MEMBER MODAL OPEN
   ========================================================= */
 
+  // eslint-disable-next-line no-unused-vars -- its button is temporarily hidden (see the JSX below)
   const handleAddFamily = () => {
     if (!canManageFamily) {
       notifyWarning(PROFILE_MESSAGES.FAMILY_UPDATE_CLOSED);
@@ -817,6 +818,7 @@ const FamilyDetailsTab = ({ profile, setProfile }) => {
             placeholder="Search..."
           />
 
+          {/* TEMPORARILY HIDDEN: the authorization flow for this change is being redesigned. Uncomment to show the button again.
           {canManageFamily && (
             <button
               type="button"
@@ -828,6 +830,7 @@ const FamilyDetailsTab = ({ profile, setProfile }) => {
               <span>Add Family Member</span>
             </button>
           )}
+          */}
         </div>
 
         {/* FAMILY TABLE */}

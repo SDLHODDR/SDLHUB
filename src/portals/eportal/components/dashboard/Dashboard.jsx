@@ -49,6 +49,11 @@ const Dashboard = () => {
         }
       } catch (err) {
         handleError(err, { context: "Load dashboard", fallback: "Unable to load the dashboard." });
+        // Show the page (widgets empty) instead of "Loading dashboard..." forever.
+        setData((prev) => prev || {
+          dashAccessData: {}, attendanceLog: {}, workSummary: {}, leaveSummary: [],
+          birthdays: {}, itRemarks: undefined, alerts: [], meetings: [],
+        });
       }
     };
 

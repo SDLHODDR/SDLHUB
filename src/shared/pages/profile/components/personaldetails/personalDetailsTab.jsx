@@ -212,6 +212,7 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated }) => {
      OPEN ADDRESS MODAL
   ======================================================= */
 
+  // eslint-disable-next-line no-unused-vars -- its button is temporarily hidden (see the JSX below)
   const openAddressModal = () => {
     setAddressForm({
       address: employee?.ADDRESS || "",
@@ -838,9 +839,10 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated }) => {
           <h6 className="mb-0 fw-semibold">Personal Information</h6>
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn btn-primary d-inline-flex align-items-center"
             onClick={openContactModal}
           >
+            <i className="ti ti-user-edit me-2" aria-hidden="true" />
             Edit Contact Details
           </button>
         </div>
@@ -866,13 +868,16 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated }) => {
       <div>
         <div className="d-flex justify-content-between align-items-center mb-2">
           <h6 className="mb-0 fw-semibold">Address</h6>
+          {/* TEMPORARILY HIDDEN: the authorization flow for this change is being redesigned. Uncomment to show the button again.
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn btn-primary d-inline-flex align-items-center"
             onClick={openAddressModal}
           >
+            <i className="ti ti-map-pin me-2" aria-hidden="true" />
             Edit Address
           </button>
+          */}
         </div>
 
         <hr className="mt-0 mb-3" />
@@ -1034,9 +1039,7 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated }) => {
                                 Sending OTP...
                               </>
                             ) : (
-                              <>
-                                <i className="ti ti-send me-1"></i> Send OTP
-                              </>
+                              "Send OTP"
                             )}
                           </button>
                         </div>

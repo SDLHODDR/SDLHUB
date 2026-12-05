@@ -15,6 +15,7 @@ const ForgotPassword = () => {
   const [empCode, setEmpCode] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [maskedEmail, setMaskedEmail] = useState(""); // e.g. "sa****@gmail.com", from the server
 
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -76,7 +77,8 @@ const ForgotPassword = () => {
       }
 
       setOtpValues(Array(6).fill("")); // Clear previous OTP
-      setMessage("OTP sent to your registered mobile number.");
+      setMaskedEmail(res?.data?.email || "");
+      setMessage(res?.message || "OTP sent to your official email.");
       setStep(2);
       setTimer(60);
 
@@ -158,6 +160,7 @@ const ForgotPassword = () => {
 
       const res = await resetPassword({
         emp_code: empCode.trim(),
+        otp: otpValues.join(""), // the server checks the OTP again before changing the password
         password: newPassword,
       });
 
@@ -220,14 +223,20 @@ const ForgotPassword = () => {
                       {step === 1 && (
                         <>
                           <h3>Forgot Password?</h3>
-                          <h4>Enter your employee code to receive OTP</h4>
+                          <h4>Enter your employee code to receive an OTP on your official email</h4>
                         </>
                       )}
 
                       {step === 2 && (
                         <>
                           <h3>Verify OTP</h3>
-                          <h4>Enter OTP sent to your registered mobile</h4>
+                          <h4>
+                            Enter the OTP sent to{" "}
+                            {maskedEmail ? <strong>{maskedEmail}</strong> : "your official email"}
+                          </h4>
+                          <p className="text-muted small mb-0">
+                            The email may take a minute to arrive. Please also check your spam folder.
+                          </p>
                         </>
                       )}
 

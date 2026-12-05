@@ -262,6 +262,7 @@ const bankDetailsTab = ({ profile }) => {
      EDIT BANK
   ========================================================= */
 
+  // eslint-disable-next-line no-unused-vars -- its button is temporarily hidden (see the JSX below)
   const handleEditBank = () => {
     const currentBank = {
       bank_name: normalizeBankName(emp?.BANK_NAME),
@@ -487,13 +488,16 @@ const bankDetailsTab = ({ profile }) => {
           </small>
         </div>
 
+        {/* TEMPORARILY HIDDEN: the authorization flow for this change is being redesigned. Uncomment to show the button again.
         <button
           type="button"
-          className="btn btn-primary"
+          className="btn btn-primary d-inline-flex align-items-center"
           onClick={handleEditBank}
         >
+          <i className="ti ti-building-bank me-2" aria-hidden="true" />
           Update
         </button>
+        */}
       </div>
 
       {/* =====================================================
@@ -810,10 +814,7 @@ const bankDetailsTab = ({ profile }) => {
                         Submitting...
                       </>
                     ) : (
-                      <>
-                        <i className="ti ti-check me-1"></i>
-                        Update
-                      </>
+                      "Update"
                     )}
                   </button>
 
