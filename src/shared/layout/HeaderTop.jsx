@@ -427,7 +427,7 @@ const HeaderTop = () => {
                 </div>
               </div>
 
-              <Link className="dropdown-item" to="eportal/my-profile">
+              <Link className="dropdown-item" to="/eportal/my-profile">
                 <i className="ti ti-user-circle me-2"></i>MyProfile
               </Link>
               {/*}
@@ -475,7 +475,7 @@ const HeaderTop = () => {
           </a>
 
           <div className="dropdown-menu dropdown-menu-right">
-            <Link className="dropdown-item" to="/profile">
+            <Link className="dropdown-item" to="/eportal/my-profile">
               My Profile
             </Link>
             {/*<Link className="dropdown-item" to="/settings">

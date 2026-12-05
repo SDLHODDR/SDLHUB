@@ -283,8 +283,8 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated }) => {
         error = validatePattern(fieldValue, {
           required: true,
           label: "OTP",
-          pattern: /^\d{5}$/,
-          messages: { invalid: "Please enter a valid 5 digit OTP." },
+          pattern: /^\d{6}$/,
+          messages: { invalid: "Please enter the 6 digit OTP." },
         });
         break;
 
@@ -361,7 +361,7 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated }) => {
     }
 
     if (field === "otp") {
-      newValue = value.replace(/\D/g, "").slice(0, 5);
+      newValue = value.replace(/\D/g, "").slice(0, 6);
     }
 
     setContactForm((prev) => ({
@@ -1025,7 +1025,7 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated }) => {
                       {!otpSent ? (
                         <div className="text-center py-3">
                           <p className="text-muted mb-3" style={{ fontSize: "14px" }}>
-                            Click <strong>"Send OTP"</strong> to receive a 5-digit verification code on your mobile number (<strong>{contactForm.mobile}</strong>).
+                            Click <strong>"Send OTP"</strong> to receive a 6-digit verification code by SMS on <strong>{contactForm.mobile}</strong>.
                           </p>
                           <button
                             type="button"
@@ -1046,16 +1046,17 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated }) => {
                       ) : (
                         <div className="mb-3">
                           <label className="form-label">
-                            Enter 5-Digit OTP <span className="text-danger ms-1">*</span>
+                            Enter 6-Digit OTP <span className="text-danger ms-1">*</span>
                           </label>
                           <div className="input-group">
                             <input name="otp"
                               type="text"
                               className={`${getContactInputClass("otp")} text-start`}
                               value={contactForm.otp}
-                              maxLength={5}
+                              maxLength={6}
                               inputMode="numeric"
-                              placeholder="Enter 5 digit OTP"
+                              autoComplete="one-time-code"
+                              placeholder="Enter 6 digit OTP"
                               disabled={otpVerified}
                               onChange={(e) => handleContactChange("otp", e.target.value)}
                             />

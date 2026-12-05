@@ -2717,3 +2717,12 @@ textarea {
 .page-wrapper .content .card:not(.card .card) > .card-header {
   border-bottom: 1px solid #eceff3 !important;
 }
+
+/* Calendar header: month / year buttons without the browser's grey button background
+   (saga-blue used to hide it; only lara-light-blue is loaded now). */
+.p-datepicker .p-datepicker-header .p-datepicker-title .p-datepicker-month,
+.p-datepicker .p-datepicker-header .p-datepicker-title .p-datepicker-year {
+  background: transparent;
+  border: 0 none;
+  border-radius: 4px;
+}

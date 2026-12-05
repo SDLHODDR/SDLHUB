@@ -66,7 +66,6 @@ export const EPORTAL_API = {
   },
   DASHBOARD: {
     ATTENDANCE_LOG: "/dashboard/attendanceLog.php",
-    ATTENDANCE_LOG1: "/dashboard/attendanceLog1.php",
     ATTENDANCE_10_DAYS: "/dashboard/attendanceLast10Days.php",
     LEAVE_SUMMARY: "/dashboard/leaveSummary.php",
     WORK_SUMMARY: "/dashboard/workSummary.php",
@@ -117,7 +116,6 @@ export const EPORTAL_API = {
     REJECTLEAVEData: "/leaverequest/lr_auth.php",
     CHECKCLDATA: "/leaverequest/lr_validate.php",
     CHECKOLDATA: "/leaverequest/lr_validate.php",
-    LRSWIPEDATA: "/leaverequest/lr_list_swipper_new.php",
     // Leaves Authorization: checks per request (list / popup) and bulk approve or reject.
     AUTH_INSIGHTS: "/leaverequest/lr_auth_insights.php",
     AUTH_BULK: "/leaverequest/lr_auth_bulk.php"
