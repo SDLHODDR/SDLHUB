@@ -4,33 +4,9 @@
   border-bottom: 1px solid #eef0f4;
 }
 
-.epp-dev-tabs {
-  display: flex;
-  gap: 4px;
+/* The shared tabs (EppTabs) sit on the toolbar's bottom line here. */
+.epp-dev-toolbar .epp-tabs {
   align-self: flex-end;
-}
-
-.epp-dev-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: -1px;
-  padding: 9px 16px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: transparent;
-  color: #6b7a8c;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.epp-dev-tab:hover {
-  color: #0d2b4d;
-}
-
-.epp-dev-tab.active {
-  border-bottom-color: #ff8c32;
-  color: #ff8c32;
 }
 
 .epp-dev-search {
@@ -148,14 +124,8 @@
 }
 
 @media (max-width: 767.98px) {
-  .epp-dev-tabs,
   .epp-dev-search {
     width: 100%;
-  }
-
-  .epp-dev-tab {
-    flex: 1;
-    justify-content: center;
   }
 
   .epp-dev-get {

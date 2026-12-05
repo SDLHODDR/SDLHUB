@@ -17,7 +17,7 @@ const NEW = null; // `selected` while adding
 
 /** What a field accepts while typing: whole numbers, decimals (up to `scale` places) or text. */
 const typed = (field, text) => {
-  if (field.type === "number") return text.replace(/\D/g, "");
+  if (field.type === "number" || field.format === "pin") return text.replace(/\D/g, "");
   if (field.type === "decimal") {
     const [whole = "", ...rest] = text.replace(/[^\d.]/g, "").split(".");
     if (!rest.length) return whole;
@@ -33,15 +33,26 @@ const emptyForm = (config) => ({
   values: Object.fromEntries((config?.fields || []).map((f) => [f.name, ""])),
 });
 
+/** The fields in their sections, in order: [{title, fields}] (one untitled group when none has a section). */
+const sectionsOf = (fields) =>
+  fields.reduce((list, f) => {
+    const title = f.section || "";
+    const last = list[list.length - 1];
+    if (last && last.title === title) last.fields.push(f);
+    else list.push({ title, fields: [f] });
+    return list;
+  }, []);
+
 /*
- * System > Masters code tables kept one record at a time (old "Maintenance" pages):
- * State, Station and Dist Order A/c Inst. The fields come from the server (getCodeTable.php),
+ * System code tables kept one record at a time (old "Maintenance" pages): State, Station,
+ * Dist Order A/c Inst, Companies, Sites ... The fields come from the server (getCodeTable.php),
  * so one screen serves them all. Pick a record from the dropdown at the top right to change
  * it, or Add New; a typed code is set only when adding, an automatic one (config.autoKey) is
- * never shown. Text is saved in capitals, as before. The page opens
- * empty, with nothing selected.
+ * never shown. Text is saved in capitals, as before (keepCase fields as typed). Fields may sit
+ * under section headings; read-only ones are shown, not saved. `extra({code, record})` adds
+ * a panel below the form for an open record. The page opens empty, with nothing selected.
  */
-const EppCodeTableScreen = ({ kind, entry, defaultTitle }) => {
+const EppCodeTableScreen = ({ kind, entry, defaultTitle, extra }) => {
   const [setup, setSetup] = useState(null); // {config, options, list}
   const [selected, setSelected] = useState(NEW); // record code, NEW = adding
   // The open record: {key: code, data}; loading until key matches.
@@ -109,6 +120,7 @@ const EppCodeTableScreen = ({ kind, entry, defaultTitle }) => {
 
   const config = setup?.config;
   const fields = useMemo(() => config?.fields || [], [config]);
+  const sections = useMemo(() => sectionsOf(fields), [fields]);
   const loading = selected !== NEW && result.key !== selected;
   const record = selected !== NEW && !loading ? result.data : null;
   const values =
@@ -160,7 +172,7 @@ const EppCodeTableScreen = ({ kind, entry, defaultTitle }) => {
     if (isNew && !config.autoKey && !values.code.trim())
       next.code = `Please enter the ${config.keyLabel.toLowerCase()}.`;
     fields.forEach((f) => {
-      if (f.required && !String(values.values[f.name] ?? "").trim()) {
+      if (f.required && !f.readonly && !String(values.values[f.name] ?? "").trim()) {
         next[f.name] = `Please ${f.type === "select" ? "select" : "enter"} the ${f.label.toLowerCase()}.`;
       }
     });
@@ -237,21 +249,32 @@ const EppCodeTableScreen = ({ kind, entry, defaultTitle }) => {
         </>
       );
     }
+    if (f.readonly) {
+      return (
+        <SDLInput
+          id={`epp-ct-${kind}-${f.name}`}
+          label={f.label}
+          value={value}
+          placeholder="None"
+          disabled
+          readOnly
+          title={value}
+        />
+      );
+    }
     return (
       <SDLInput
         id={`epp-ct-${kind}-${f.name}`}
         label={f.label}
         required={f.required}
         value={value}
-        onChange={(event) =>
-          setField(f.name, typed(f, event.target.value))
-        }
+        onChange={(event) => setField(f.name, typed(f, event.target.value))}
         maxLength={f.max || undefined}
         inputMode={f.type === "number" ? "numeric" : f.type === "decimal" ? "decimal" : undefined}
         error={error}
         disabled={busy}
         autoComplete="off"
-        className={isNumeric(f) ? "" : "epp-ct-upper"}
+        className={isNumeric(f) || f.keepCase ? "" : "epp-ct-upper"}
       />
     );
   };
@@ -317,35 +340,46 @@ const EppCodeTableScreen = ({ kind, entry, defaultTitle }) => {
               handleSave();
             }}
           >
-            <div className="row g-3">
-              {!config?.autoKey && (
-                <div className="col-lg-3 col-md-6">
-                  <SDLInput
-                    id={`epp-ct-${kind}-code`}
-                    label={config?.keyLabel || "Code"}
-                    required={selected === NEW}
-                    value={selected === NEW ? values.code : values.code.trim() || "(blank)"}
-                    onChange={(event) => setCode(event.target.value.replace(/\s/g, ""))}
-                    maxLength={config?.keyMax || undefined}
-                    error={errors.code}
-                    disabled={selected !== NEW || busy}
-                    autoComplete="off"
-                    className="epp-ct-upper"
-                  />
+            {(sections.length ? sections : [{ title: "", fields: [] }]).map((section, index) => (
+              <div className="epp-ct-sec" key={section.title || index}>
+                {section.title && (
+                  <h6 className="epp-ct-section">
+                    <i className="ti ti-edit" /> {section.title}
+                  </h6>
+                )}
+                <div className="row g-3">
+                  {index === 0 && !config?.autoKey && (
+                    <div className="col-lg-3 col-md-6">
+                      <SDLInput
+                        id={`epp-ct-${kind}-code`}
+                        label={config?.keyLabel || "Code"}
+                        required={selected === NEW}
+                        value={selected === NEW ? values.code : values.code.trim() || "(blank)"}
+                        onChange={(event) => setCode(event.target.value.replace(/\s/g, ""))}
+                        maxLength={config?.keyMax || undefined}
+                        error={errors.code}
+                        disabled={selected !== NEW || busy}
+                        autoComplete="off"
+                        className="epp-ct-upper"
+                      />
+                    </div>
+                  )}
+                  {section.fields.map((f) => (
+                    <div className={f.wide ? "col-lg-6 col-md-12" : "col-lg-3 col-md-6"} key={f.name}>
+                      {renderField(f)}
+                    </div>
+                  ))}
                 </div>
-              )}
-              {fields.map((f) => (
-                <div className="col-lg-3 col-md-6" key={f.name}>
-                  {renderField(f)}
-                </div>
-              ))}
-            </div>
+              </div>
+            ))}
 
             <div className="d-flex justify-content-center gap-2 mt-4">
               <SaveButton type="submit" onClick={undefined} isSubmitting={saving} disabled={loading || setup.failed} />
               <CancelButton onClick={handleCancel} disabled={busy} />
             </div>
           </form>
+
+          {record && extra && extra({ code: selected, record })}
         </div>
       </div>
     </>

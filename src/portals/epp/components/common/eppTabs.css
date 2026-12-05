@@ -1,0 +1,63 @@
+/* EPP screen tabs (EppTabs), as on the Development Portal: on their own row under the card
+   toolbar (epp-tabs-row), so the toolbar's picker / Add New never squeeze them. */
+.epp-tabs-row {
+  margin-bottom: 18px;
+  border-bottom: 1px solid #eef0f4;
+}
+
+.epp-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.epp-tab {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: -1px;
+  padding: 9px 16px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #212529;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.epp-tab:hover:not(:disabled) {
+  color: #ff8c32;
+}
+
+.epp-tab.active {
+  border-bottom-color: #ff8c32;
+  color: #ff8c32;
+}
+
+.epp-tab:disabled {
+  cursor: not-allowed;
+}
+
+.epp-tab-count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: #f1f3f7;
+  color: #5b6b7f;
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.epp-tab.active .epp-tab-count {
+  background: #fff1e6;
+  color: #ff8c32;
+}
+
+@media (max-width: 767.98px) {
+  .epp-tab {
+    padding: 8px 10px;
+  }
+}

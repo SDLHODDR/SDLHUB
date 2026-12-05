@@ -9,6 +9,8 @@ export const EPP_API = {
   TASKS: {
     SUMMARY: "/tasks/getEppTasks.php",
     LIST: "/tasks/getEppTaskList.php",
+    GET: "/tasks/getEppTask.php",
+    DECIDE: "/tasks/decideEppTask.php",
   },
   DASHBOARD: {
     GET: "/dashboard/getEppDashboard.php",
@@ -32,6 +34,7 @@ export const EPP_API = {
     TABLE: "/system/getAuditTable.php",
     SAVE: "/system/saveAuditColumn.php",
     DELETE: "/system/deleteAuditColumn.php",
+    CHANGES: "/system/getAuditChanges.php",
   },
   SYS_PARAMS: {
     GET: "/system/getSysParams.php",
@@ -46,6 +49,23 @@ export const EPP_API = {
     GET: "/system/getCodeTable.php",
     ROW: "/system/getCodeTableRow.php",
     SAVE: "/system/saveCodeTableRow.php",
+    SITE_REGS: "/system/getSiteRegistrations.php",
+  },
+  CUSTOMER: {
+    SETUP: "/vendor/getCustomerSetup.php",
+    GET: "/vendor/getCustomer.php",
+    OPTIONS: "/vendor/getCustomerOptions.php",
+    SAVE: "/vendor/saveCustomer.php",
+    DELETE: "/vendor/deleteCustomerRow.php",
+  },
+  SITE_REGNO: {
+    GET: "/system/getSiteRegNos.php",
+    SAVE: "/system/saveSiteRegNo.php",
+  },
+  ACCT_PERIOD: {
+    LIST: "/system/getAcctPeriods.php",
+    GET: "/system/getAcctPeriod.php",
+    SAVE: "/system/saveAcctPeriod.php",
   },
   R4_TARGET: {
     GET: "/system/getR4Targets.php",

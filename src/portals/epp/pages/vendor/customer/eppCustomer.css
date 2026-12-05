@@ -1,0 +1,149 @@
+/* EPP > System > Vendor Master > Customer */
+
+/* Toolbar: tabs on the left; customer picker, then Add New (last) on the right. One row: the
+   picker shrinks and the tabs scroll before anything wraps. */
+.epp-cust-actions {
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.epp-cust-picker {
+  flex: 0 1 340px;
+  width: 340px;
+  min-width: 200px;
+}
+
+.epp-cust-actions .epp-add-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* Customer heading: code, status, last change */
+.epp-cust-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #f6f8fb;
+  color: #5b6b7f;
+  font-size: 13px;
+}
+
+.epp-cust-head b {
+  color: #0d2b4d;
+  font-weight: 600;
+}
+
+.epp-cust-code {
+  color: #0d2b4d;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.epp-cust-note {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #fff7e6;
+  color: #8a5300;
+  font-size: 13px;
+}
+
+.epp-cust-note i {
+  margin-top: 2px;
+}
+
+.epp-cust-check {
+  padding-top: 30px;
+}
+
+.epp-cust-sub-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.epp-cust-sub-toolbar h6 {
+  margin: 0;
+  color: #0d2b4d;
+  font-weight: 700;
+}
+
+.epp-cust-strong {
+  color: #0d2b4d;
+  font-weight: 600;
+}
+
+.epp-cust-form-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+/* Approval bar (opened from a task) */
+.epp-cust-approval {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border: 1px solid #ffd8a8;
+  border-radius: 8px;
+  background: #fffaf2;
+  font-size: 13px;
+}
+
+.epp-cust-approval b {
+  color: #0d2b4d;
+}
+
+@media (max-width: 767.98px) {
+  .epp-cust-actions {
+    width: 100%;
+  }
+
+  .epp-cust-picker {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+/* Inline form above the rows (Address, as the old page) */
+.epp-cust-inline-form {
+  margin-bottom: 22px;
+}
+
+.epp-cust-inline-form .epp-cust-check {
+  padding-top: 0;
+}
+
+/* A checkbox inside a row of fields (Email's KYC) lines up with the inputs. */
+.epp-cust-inline-form .row .epp-cust-check {
+  padding-top: 36px;
+}
+
+.epp-cust-editing-note {
+  margin-bottom: 12px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: #eef5ff;
+  color: #2a4d7a;
+  font-size: 13px;
+}
+
+.p-datatable .p-datatable-tbody > tr.epp-cust-editing > td {
+  background: #fffbe9 !important;
+}

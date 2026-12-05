@@ -96,3 +96,48 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Module (group) filter beside the audited tables picker */
+.epp-audit-module {
+  width: 200px;
+}
+
+/* Logged values: long text wraps inside the cell */
+.epp-audit-val {
+  display: inline-block;
+  max-width: 260px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.epp-audit-key {
+  font-family: var(--bs-font-monospace, monospace);
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.epp-audit-history {
+  margin-top: 32px;
+}
+
+.epp-audit-history h6 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.epp-audit-filter-label {
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+
+@media (max-width: 767.98px) {
+  .epp-audit-actions {
+    flex-wrap: wrap;
+  }
+
+  .epp-audit-module {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+}

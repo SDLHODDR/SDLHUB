@@ -1,0 +1,70 @@
+/* EPP > System > FinEnt Master > Site Reg No. */
+/* One row, in order: Company, Site, Search, Add New (last). The filters and the search
+   shrink rather than wrap; only phones stack them (below). */
+.epp-srn-actions {
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.epp-srn-filter {
+  flex: 0 1 180px;
+  min-width: 130px;
+}
+
+.epp-srn-actions .search-set.fixWidth {
+  flex: 0 1 330px;
+  min-width: 170px;
+}
+
+.epp-srn-actions .epp-add-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.epp-srn-strong {
+  color: #0d2b4d;
+  font-weight: 600;
+}
+
+.epp-srn-company {
+  margin-top: 6px;
+  color: #5b6b7f;
+  font-size: 12px;
+}
+
+.epp-srn-company b {
+  color: #0d2b4d;
+}
+
+textarea.form-control.epp-srn-usage {
+  height: auto;
+  min-height: 84px;
+}
+
+.p-datatable .p-datatable-tbody > tr.epp-srn-saved > td {
+  background: #fffbe9 !important;
+}
+
+@media (max-width: 767.98px) {
+  .epp-srn-actions {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .epp-srn-filter {
+    flex: 1 1 calc(50% - 5px);
+    width: auto;
+    min-width: 0;
+  }
+
+  .epp-srn-actions .search-set.fixWidth {
+    flex: 1 1 100%;
+    width: 100% !important;
+  }
+
+  .epp-srn-actions .epp-add-btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}

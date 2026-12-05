@@ -1,6 +1,7 @@
 import EppDashboard from "./components/dashboard/Dashboard";
 import EppScreen, { EppScreenRedirect } from "./pages/EppScreen";
 import EppTaskList from "./pages/EppTaskList";
+import EppTaskOpen from "./pages/tasks/EppTaskOpen";
 
 export const eppRoutes = [
   {
@@ -22,5 +23,10 @@ export const eppRoutes = [
     // Tasks of one task type: auth | rejected | mine (header tasks popup).
     path: "epp/tasks/:kind/:taskId",
     element: EppTaskList,
+  },
+  {
+    // One task (BCS_USER_TASKS.ID) opened from the list: its screen with Authorize / Reject.
+    path: "epp/task/:id",
+    element: EppTaskOpen,
   },
 ];
