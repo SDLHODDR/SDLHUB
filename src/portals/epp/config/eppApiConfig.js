@@ -111,6 +111,7 @@ export const EPP_API = {
     GET: "/grn/getGrnCorrection.php",
     SAVE_LINE: "/grn/saveGrnLine.php",
     PROCESS: "/grn/processGrnCorrection.php",
+  },
   SUPPLIER: {
     SETUP: "/vendor/getSupplierSetup.php",
     GET: "/vendor/getSupplier.php",
