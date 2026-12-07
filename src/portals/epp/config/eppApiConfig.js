@@ -36,6 +36,15 @@ export const EPP_API = {
     DELETE: "/system/deleteAuditColumn.php",
     CHANGES: "/system/getAuditChanges.php",
   },
+  TASK_TRANSFER: {
+    SETUP: "/system/getTaskTransferSetup.php",
+    TASKS: "/system/getTaskTransferTasks.php",
+    SAVE: "/system/saveTaskTransfer.php",
+  },
+  DATA_EDITABLE: {
+    ROWS: "/system/getDataEditableRows.php",
+    SAVE: "/system/saveDataEditableRow.php",
+  },
   SYS_PARAMS: {
     GET: "/system/getSysParams.php",
     SAVE: "/system/saveSysParam.php",
@@ -57,6 +66,51 @@ export const EPP_API = {
     OPTIONS: "/vendor/getCustomerOptions.php",
     SAVE: "/vendor/saveCustomer.php",
     DELETE: "/vendor/deleteCustomerRow.php",
+  },
+  TAX_AUTHORITY: {
+    SETUP: "/tax/getTaxAuthoritySetup.php",
+    GET: "/tax/getTaxAuthority.php",
+    CCTRS: "/tax/getTaxAuthorityCctrs.php",
+    SAVE: "/tax/saveTaxAuthority.php",
+  },
+  TAX_SETUP: {
+    SETUP: "/tax/getTaxSetup.php",
+    ENV: "/tax/getTaxEnv.php",
+    CODE: "/tax/getTaxCode.php",
+    CCTRS: "/tax/getTaxCctrs.php",
+    SAVE: "/tax/saveTaxSetup.php",
+    DELETE: "/tax/deleteTaxRow.php",
+    SEND: "/tax/sendTaxEnvAuth.php",
+  },
+  // Item Type, Item Series, Items, Site Items
+  ITEM: {
+    TYPES: "/item/getItemTypes.php",
+    TYPE_SAVE: "/item/saveItemType.php",
+    SERIES_SETUP: "/item/getItemSeriesSetup.php",
+    SERIES_GET: "/item/getItemSeries.php",
+    SERIES_CCTRS: "/item/getItemCctrs.php",
+    SERIES_SAVE: "/item/saveItemSeries.php",
+    SETUP: "/item/getItemSetup.php",
+    SEARCH: "/item/getItems.php",
+    GET: "/item/getItem.php",
+    SAVE: "/item/saveItem.php",
+    SITE_SETUP: "/item/getSiteItemSetup.php",
+    SITE_SEARCH: "/item/getSiteItems.php",
+    SITE_BOMS: "/item/getSiteItemBoms.php",
+    SITE_GET: "/item/getSiteItem.php",
+    SITE_SAVE: "/item/saveSiteItem.php",
+    SPEC_SAVE: "/item/saveSiteItemSpec.php",
+    SPEC_DELETE: "/item/deleteSiteItemSpec.php",
+    // Unit of Measure / Packing (?screen=uom|packing)
+    CODE_LIST: "/item/getCodeMaster.php",
+    CODE_SAVE: "/item/saveCodeMaster.php",
+  },
+  // System > Data Process > GRN (correction)
+  GRN_CORRECTION: {
+    SETUP: "/grn/getGrnCorrectionSetup.php",
+    GET: "/grn/getGrnCorrection.php",
+    SAVE_LINE: "/grn/saveGrnLine.php",
+    PROCESS: "/grn/processGrnCorrection.php",
   },
   SUPPLIER: {
     SETUP: "/vendor/getSupplierSetup.php",

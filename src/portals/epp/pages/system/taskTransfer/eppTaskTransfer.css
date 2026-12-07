@@ -1,0 +1,181 @@
+/* EPP > System > Data Process > Task Transfer */
+
+.epp-tt-pick {
+  margin-bottom: 14px;
+}
+
+.epp-tt-hint {
+  color: #8a9bb0;
+  font-size: 11.5px;
+  font-weight: 400;
+}
+
+.epp-tt-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 40px 16px;
+  border: 1px dashed #d5deea;
+  border-radius: 10px;
+  background: #fafcfe;
+  color: #5b6b7f;
+  text-align: center;
+}
+
+.epp-tt-empty b {
+  color: #0d2b4d;
+}
+
+.epp-tt-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  border: 1px solid #e3e9f1;
+  border-radius: 10px;
+  background: #f8fafd;
+}
+
+.epp-tt-from {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #7a8899;
+  font-size: 13px;
+}
+
+.epp-tt-from b {
+  color: #0d2b4d;
+  font-size: 14px;
+}
+
+.epp-tt-bulk {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #5b6b7f;
+  font-size: 13px;
+}
+
+.epp-tt-bulk-select {
+  width: 300px;
+}
+
+.epp-tt-table-wrap {
+  overflow-x: auto;
+  border: 1px solid #e3e9f1;
+  border-radius: 10px;
+}
+
+.epp-tt-table {
+  min-width: 900px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.epp-tt-table thead th {
+  background: #f4f7fb;
+  color: #5b6b7f;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-bottom: 1px solid #e3e9f1;
+  padding: 8px 10px;
+  white-space: nowrap;
+}
+
+.epp-tt-table tbody td {
+  padding: 5px 10px;
+  vertical-align: middle;
+  border-color: #edf1f6;
+}
+
+.epp-tt-mod td {
+  background: #0d2b4d !important;
+  color: #fff;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 5px 10px !important;
+}
+
+.epp-tt-grp td {
+  background: #fff6ec;
+  color: #0d2b4d;
+  font-weight: 700;
+}
+
+.epp-tt-grp-n {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: #fe9f43;
+  color: #fff;
+  font-size: 11px;
+  line-height: 18px;
+}
+
+.epp-tt-table tbody tr.is-on td {
+  background: #f1f8f3;
+}
+
+.epp-tt-table tbody tr.is-on td:first-child {
+  box-shadow: inset 3px 0 0 #28a46b;
+}
+
+.epp-tt-code {
+  color: #0d2b4d;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.epp-tt-remarks {
+  margin-top: 2px;
+  color: #dc3545;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.epp-tt-err {
+  margin-top: 2px;
+  color: var(--bs-danger, #dc3545);
+  font-size: 12px;
+}
+
+.epp-tt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.epp-tt-actions .btn {
+  min-width: 120px;
+}
+
+.epp-tt-count {
+  margin-right: auto;
+  color: #5b6b7f;
+  font-size: 13px;
+}
+
+.epp-tt-count b {
+  color: #0d2b4d;
+}
+
+@media (max-width: 767.98px) {
+  .epp-tt-bulk,
+  .epp-tt-bulk-select {
+    width: 100%;
+  }
+}

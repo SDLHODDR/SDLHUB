@@ -63,7 +63,7 @@ const EppTaskApproval = ({ task, onDecided, closeOnly = false }) => {
 
   return (
     <>
-      <div className="epp-cust-approval">
+      <div className="epp-vnd-approval">
         <div>
           <div>
             <b>{task.description || task.tranCode}</b> <Badge text={status[0]} className={`${status[1]} ms-1`} />

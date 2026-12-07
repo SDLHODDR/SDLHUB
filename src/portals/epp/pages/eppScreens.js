@@ -30,6 +30,23 @@ export const EPP_SCREENS = {
   edit_site_regno: lazy(() => import("./system/EppSiteRegNo")),
   // Vendor Master
   customer: lazy(() => import("./vendor/EppCustomer")),
+  // Tax Master
+  tax_authority: lazy(() => import("./tax/EppTaxAuthority")),
+  // Tax Code, Base, Set and Environment in one screen, authorized per environment (the
+  // tax_environments task opens edit_tax_environments.php).
+  tax_environments: lazy(() => import("./tax/EppTaxSetup")),
+  edit_tax_environments: lazy(() => import("./tax/EppTaxSetup")),
+  // Inventory masters. Site Items also opens the "site_items" task (site_item.php).
+  item_type: lazy(() => import("./item/EppItemType")),
+  item_series: lazy(() => import("./item/EppItemSeries")),
+  item: lazy(() => import("./item/EppItem")),
+  site_item: lazy(() => import("./item/EppSiteItem")),
+  uom: lazy(() => import("./item/EppUom")),
+  packing: lazy(() => import("./item/EppPacking")),
+  // Data Process
+  grn_correction: lazy(() => import("./grn/EppGrnCorrection")),
+  data_editable: lazy(() => import("./system/EppDataEditable")),
+  user_task_trf: lazy(() => import("./system/EppTaskTransfer")),
   supplier: lazy(() => import("./vendor/EppSupplier")),
   transporter: lazy(() => import("./vendor/EppTransporter")),
   bank: lazy(() => import("./vendor/EppBank")),
