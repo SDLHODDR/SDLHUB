@@ -111,6 +111,51 @@ export const EPP_API = {
     GET: "/grn/getGrnCorrection.php",
     SAVE_LINE: "/grn/saveGrnLine.php",
     PROCESS: "/grn/processGrnCorrection.php",
+  SUPPLIER: {
+    SETUP: "/vendor/getSupplierSetup.php",
+    GET: "/vendor/getSupplier.php",
+    OPTIONS: "/vendor/getSupplierOptions.php",
+    SAVE: "/vendor/saveSupplier.php",
+  },
+  TRANSPORTER: {
+    SETUP: "/vendor/getTransporterSetup.php",
+    GET: "/vendor/getTransporter.php",
+    OPTIONS: "/vendor/getTransporterOptions.php",
+    SAVE: "/vendor/saveTransporter.php",
+  },
+  BANK: {
+    SETUP: "/vendor/getBankSetup.php",
+    GET: "/vendor/getBank.php",
+    OPTIONS: "/vendor/getBankOptions.php",
+    SAVE: "/vendor/saveBank.php",
+  },
+  EMPLOYEE: {
+    SETUP: "/employee/getEmployeeSetup.php",
+    GET: "/employee/getEmployee.php",
+    SAVE: "/employee/saveEmployee.php",
+  },
+  USERS: {
+    SETUP: "/employee/getUserSetup.php",
+    GET: "/employee/getUser.php",
+    SAVE: "/employee/saveUser.php",
+  },
+  USER_PROFILES: {
+    SETUP: "/employee/getProfileSetup.php",
+    GET: "/employee/getProfile.php",
+    SAVE: "/employee/saveProfile.php",
+    REMOVE_USER: "/employee/removeProfileUser.php",
+  },
+  TERMS: {
+    SETUP: "/terms/getTermSetup.php",
+    GET: "/terms/getTerm.php",
+    OPTIONS: "/terms/getTermOptions.php",
+    SAVE: "/terms/saveTerm.php",
+  },
+  SALES_PERSON: {
+    SETUP: "/vendor/getSalesPersonSetup.php",
+    GET: "/vendor/getSalesPerson.php",
+    OPTIONS: "/vendor/getSalesPersonOptions.php",
+    SAVE: "/vendor/saveSalesPerson.php",
   },
   SITE_REGNO: {
     GET: "/system/getSiteRegNos.php",

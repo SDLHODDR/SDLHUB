@@ -1,13 +1,14 @@
 import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
+import SDLReactMultiSelect from "../../../../../shared/components/form/SDLReactMultiSelect";
 import SDLCalendar from "../../../../../shared/components/calendar/SDLCalendar";
 import { isoToDate, toISODate } from "../../../../../shared/utils/formatUtils";
 
 /*
- * One field of the Customer forms, with its label and error:
- *   type  text (saved in capitals) | email (as typed) | number | select | date | check
- * value is a string ("Y" / "N" for check); onChange(name, value).
+ * One field of the Vendor Master forms (Customer, Supplier, ...), with its label and error:
+ *   type  text (saved in capitals) | textarea (capitals) | email (as typed) | number | select | multi | date | check
+ * value is a string ("Y" / "N" for check; an array for multi); onChange(name, value).
  */
-const CustField = ({
+const VendorField = ({
   type = "text",
   name,
   label,
@@ -19,13 +20,13 @@ const CustField = ({
   disabled = false,
   maxLength,
   isLoading = false,
-  idPrefix = "epp-cust",
+  idPrefix = "epp-vnd",
 }) => {
   const id = `${idPrefix}-${name}`;
 
   if (type === "check") {
     return (
-      <div className="form-check epp-cust-check">
+      <div className="form-check epp-vnd-check">
         <input
           id={id}
           type="checkbox"
@@ -42,7 +43,7 @@ const CustField = ({
   }
 
   const head = (
-    <label className="form-label" htmlFor={type === "select" || type === "date" ? undefined : id}>
+    <label className="form-label" htmlFor={type === "select" || type === "multi" || type === "date" ? undefined : id}>
       {label}
       {required && <span className="text-danger ms-1">*</span>}
     </label>
@@ -57,6 +58,23 @@ const CustField = ({
           value={value}
           options={options || []}
           onChange={(next) => onChange(name, next || "")}
+          isDisabled={disabled}
+          isLoading={isLoading}
+          hasError={Boolean(error)}
+        />
+        {feedback}
+      </>
+    );
+  }
+
+  if (type === "multi") {
+    return (
+      <>
+        {head}
+        <SDLReactMultiSelect
+          value={Array.isArray(value) ? value : []}
+          options={options || []}
+          onChange={(next) => onChange(name, next)}
           isDisabled={disabled}
           isLoading={isLoading}
           hasError={Boolean(error)}
@@ -83,6 +101,25 @@ const CustField = ({
     );
   }
 
+  if (type === "textarea") {
+    return (
+      <>
+        {head}
+        <textarea
+          id={id}
+          className={`form-control epp-ct-upper${error ? " is-invalid" : ""}`}
+          style={{ height: "auto", minHeight: 70 }}
+          rows={3}
+          value={value ?? ""}
+          onChange={(event) => onChange(name, event.target.value)}
+          maxLength={maxLength || undefined}
+          disabled={disabled}
+        />
+        {feedback}
+      </>
+    );
+  }
+
   return (
     <>
       {head}
@@ -102,4 +139,4 @@ const CustField = ({
   );
 };
 
-export default CustField;
+export default VendorField;

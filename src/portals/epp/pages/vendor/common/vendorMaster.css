@@ -1,27 +1,27 @@
-/* EPP > System > Vendor Master > Customer */
+/* EPP > System > Vendor Master pages (Customer, Supplier, ...) */
 
 /* Toolbar: tabs on the left; customer picker, then Add New (last) on the right. One row: the
    picker shrinks and the tabs scroll before anything wraps. */
-.epp-cust-actions {
+.epp-vnd-actions {
   flex: 0 1 auto;
   flex-wrap: nowrap;
   justify-content: flex-end;
   min-width: 0;
 }
 
-.epp-cust-picker {
+.epp-vnd-picker {
   flex: 0 1 340px;
   width: 340px;
   min-width: 200px;
 }
 
-.epp-cust-actions .epp-add-btn {
+.epp-vnd-actions .epp-add-btn {
   flex: 0 0 auto;
   white-space: nowrap;
 }
 
 /* Customer heading: code, status, last change */
-.epp-cust-head {
+.epp-vnd-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -34,18 +34,18 @@
   font-size: 13px;
 }
 
-.epp-cust-head b {
+.epp-vnd-head b {
   color: #0d2b4d;
   font-weight: 600;
 }
 
-.epp-cust-code {
+.epp-vnd-code {
   color: #0d2b4d;
   font-size: 15px;
   font-weight: 700;
 }
 
-.epp-cust-note {
+.epp-vnd-note {
   display: flex;
   gap: 8px;
   align-items: flex-start;
@@ -57,15 +57,15 @@
   font-size: 13px;
 }
 
-.epp-cust-note i {
+.epp-vnd-note i {
   margin-top: 2px;
 }
 
-.epp-cust-check {
+.epp-vnd-check {
   padding-top: 30px;
 }
 
-.epp-cust-sub-toolbar {
+.epp-vnd-sub-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -73,18 +73,18 @@
   margin-bottom: 12px;
 }
 
-.epp-cust-sub-toolbar h6 {
+.epp-vnd-sub-toolbar h6 {
   margin: 0;
   color: #0d2b4d;
   font-weight: 700;
 }
 
-.epp-cust-strong {
+.epp-vnd-strong {
   color: #0d2b4d;
   font-weight: 600;
 }
 
-.epp-cust-form-actions {
+.epp-vnd-form-actions {
   display: flex;
   justify-content: center;
   gap: 8px;
@@ -92,7 +92,7 @@
 }
 
 /* Approval bar (opened from a task) */
-.epp-cust-approval {
+.epp-vnd-approval {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -106,36 +106,36 @@
   font-size: 13px;
 }
 
-.epp-cust-approval b {
+.epp-vnd-approval b {
   color: #0d2b4d;
 }
 
 @media (max-width: 767.98px) {
-  .epp-cust-actions {
+  .epp-vnd-actions {
     width: 100%;
   }
 
-  .epp-cust-picker {
+  .epp-vnd-picker {
     flex: 1 1 auto;
     min-width: 0;
   }
 }
 
 /* Inline form above the rows (Address, as the old page) */
-.epp-cust-inline-form {
+.epp-vnd-inline-form {
   margin-bottom: 22px;
 }
 
-.epp-cust-inline-form .epp-cust-check {
+.epp-vnd-inline-form .epp-vnd-check {
   padding-top: 0;
 }
 
 /* A checkbox inside a row of fields (Email's KYC) lines up with the inputs. */
-.epp-cust-inline-form .row .epp-cust-check {
+.epp-vnd-inline-form .row .epp-vnd-check {
   padding-top: 36px;
 }
 
-.epp-cust-editing-note {
+.epp-vnd-editing-note {
   margin-bottom: 12px;
   padding: 8px 14px;
   border-radius: 8px;
@@ -144,6 +144,44 @@
   font-size: 13px;
 }
 
-.p-datatable .p-datatable-tbody > tr.epp-cust-editing > td {
+.p-datatable .p-datatable-tbody > tr.epp-vnd-editing > td {
   background: #fffbe9 !important;
+}
+
+/* Section title with something beside it (Supplier's "Same as above") */
+.epp-vnd-section {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 24px;
+}
+
+.epp-vnd-section-extra {
+  color: #5b6b7f;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.epp-vnd-section-extra .form-check {
+  margin: 0;
+  padding-top: 0;
+}
+
+/* Supplier Items: filters + buttons on one row */
+.epp-vnd-filter-actions {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  height: 100%;
+  padding-top: 28px;
+}
+
+.epp-vnd-items-table {
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.epp-vnd-filter {
+  flex: 0 1 220px;
+  min-width: 150px;
 }

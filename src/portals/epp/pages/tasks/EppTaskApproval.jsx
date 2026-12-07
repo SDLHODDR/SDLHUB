@@ -18,11 +18,15 @@ const TASK_STATUS = {
  * Approval bar on top of a screen opened from an EPP task: what is to be authorized, who sent
  * it, and Authorize / Reject (reject asks for the reason) when this user may decide.
  * onDecided(task) gets the task reloaded.
+ * closeOnly: the task is only closed (Close Task, no reject), e.g. the employee task.
  */
-const EppTaskApproval = ({ task, onDecided }) => {
+const EppTaskApproval = ({ task, onDecided, closeOnly = false }) => {
   const [busy, setBusy] = useState(false);
   const [reject, setReject] = useState(null); // { remarks, error } while the reject popup is open
-  const status = TASK_STATUS[task.status] || [task.status, "bg-secondary"];
+  const status =
+    closeOnly && task.status !== "X"
+      ? [task.status === "O" ? "Open" : "Closed", task.status === "O" ? "bg-warning" : "bg-success"]
+      : TASK_STATUS[task.status] || [task.status, "bg-secondary"];
 
   const decide = async (decision, remarks = "") => {
     setBusy(true);
@@ -42,7 +46,7 @@ const EppTaskApproval = ({ task, onDecided }) => {
 
   const handleAuthorize = async () => {
     if (busy) return;
-    const ok = await confirmAction("Authorize?", task.description || task.tranCode, {
+    const ok = await confirmAction(closeOnly ? "Close task?" : "Authorize?", task.description || task.tranCode, {
       confirmButtonClass: "dreampos-btn-primary",
     });
     if (ok) decide("C");
@@ -70,21 +74,28 @@ const EppTaskApproval = ({ task, onDecided }) => {
             {task.status !== "O" && task.authByName && (
               <>
                 {" "}
-                · {task.status === "C" ? "Authorized" : "Rejected"} by <b>{task.authByName}</b>
+                · {task.status === "C" ? (closeOnly ? "Closed" : "Authorized") : "Rejected"} by <b>{task.authByName}</b>
                 {task.authOn && <> on {task.authOn}</>}
               </>
             )}
             {task.remarks && <> · Remarks: {task.remarks}</>}
           </div>
         </div>
-        {task.canDecide ? (
+        {task.canDecide && closeOnly ? (
+          <button type="button" className="btn btn-warning" onClick={handleAuthorize} disabled={busy}>
+            <i className="ti ti-circle-check me-1" />
+            Close Task
+          </button>
+        ) : task.canDecide ? (
           <SDLAuthorizationActionButtons
             onAuthorize={handleAuthorize}
             onReject={() => setReject({ remarks: "", error: "" })}
             loading={busy}
           />
         ) : (
-          task.status === "O" && <span className="text-muted small">You can't authorize this task.</span>
+          task.status === "O" && (
+            <span className="text-muted small">You can't {closeOnly ? "close" : "authorize"} this task.</span>
+          )
         )}
       </div>
 
