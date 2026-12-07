@@ -92,6 +92,42 @@ export const EPP_API = {
     SAVE: "/employee/saveProfile.php",
     REMOVE_USER: "/employee/removeProfileUser.php",
   },
+  AD_SLABS: {
+    SETUP: "/admin/getAdSlabSetup.php",
+    GET: "/admin/getAdSlabs.php",
+    SAVE: "/admin/saveAdSlab.php",
+    DELETE: "/admin/deleteAdSlab.php",
+  },
+  CADRE_AD: {
+    SETUP: "/admin/getCadreAdSetup.php",
+    GET: "/admin/getCadreAds.php",
+    SAVE: "/admin/saveCadreAd.php",
+    DELETE: "/admin/deleteCadreAd.php",
+    COPY_GET: "/admin/getCadreAdCopy.php",
+    COPY: "/admin/copyCadreAd.php",
+  },
+  HOLIDAY: {
+    SETUP: "/admin/getHolidaySetup.php",
+    GET: "/admin/getHolidays.php",
+    SAVE: "/admin/saveHolidays.php",
+    UPDATE: "/admin/updateHoliday.php",
+  },
+  HOLIDAY_RULES: {
+    SETUP: "/admin/getHolidayRuleSetup.php",
+    SAVE: "/admin/saveHolidayRule.php",
+    DELETE: "/admin/deleteHolidayRule.php",
+  },
+  IT_SETUP: {
+    GET: "/admin/getItSetup.php",
+    HEADS: "/admin/getItHeads.php",
+    SAVE: "/admin/saveItSetup.php",
+    LIMITS: "/admin/saveItLimits.php",
+  },
+  SHIFT_ROTA: {
+    SETUP: "/admin/getShiftRotaSetup.php",
+    GET: "/admin/getShiftRota.php",
+    SAVE: "/admin/saveShiftRota.php",
+  },
   TERMS: {
     SETUP: "/terms/getTermSetup.php",
     GET: "/terms/getTerm.php",

@@ -114,14 +114,6 @@ const HeaderTop = () => {
 
   const config = authorizationConfig[activePortal.key];
 
-  const isEpp = activePortal.key === "epp";
-  const welcome = (
-    <span className={`header-welcome${isEpp ? " header-welcome-end" : ""}`}>
-      <span className="welcome-text">Welcome,</span>
-      <span className="welcome-user">{user?.name || "Guest User"}</span>
-    </span>
-  );
-
   const AuthorizationComponent = config?.Component;
   const showAuthorization = config?.success;
 
@@ -174,9 +166,6 @@ const HeaderTop = () => {
 
           <PortalSwitcher />
 
-          {/* EPP shows the welcome next to the profile picture, after the icons. */}
-          {!isEpp && welcome}
-
           {/* Birthday wishes received (ePortal only; hidden when there are none) */}
           {activePortal.key === "eportal" && (
             <li className="nav-item nav-item-box">
@@ -210,7 +199,11 @@ const HeaderTop = () => {
             </li>
             */}
 
-          {isEpp && welcome}
+          {/* Same for every portal: the welcome sits right before the profile picture. */}
+          <span className="header-welcome header-welcome-end">
+            <span className="welcome-text">Welcome,</span>
+            <span className="welcome-user">{user?.name || "Guest User"}</span>
+          </span>
 
           {/* Profile Dropdown */}
           <li className="nav-item dropdown has-arrow main-drop profile-nav">

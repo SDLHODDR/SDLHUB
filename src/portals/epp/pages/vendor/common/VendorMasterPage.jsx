@@ -38,6 +38,7 @@ const STATUS = {
  *   newNote      text shown above an empty new-record form
  *   renderTab    ({ tab, record, isNew, setup, readOnly, onChanged(record, list), onCancel }) => content
  *                (onCancel: close the record, back to the empty form / picker, as the old Cancel)
+ *   hideAdd      no Add New button (the empty form's Save adds; Cancel goes back to it)
  */
 const VendorMasterPage = ({
   entry,
@@ -51,6 +52,7 @@ const VendorMasterPage = ({
   tabs,
   newNote,
   renderTab,
+  hideAdd = false,
 }) => {
   const taskMode = Boolean(task);
   const lower = noun.toLowerCase();
@@ -182,7 +184,9 @@ const VendorMasterPage = ({
                     isDisabled={setup.failed}
                   />
                 </div>
-                {setup.canEdit && <EppAddButton onClick={() => open(VENDOR_NEW)} disabled={setup.failed || isNew} />}
+                {setup.canEdit && !hideAdd && (
+                  <EppAddButton onClick={() => open(VENDOR_NEW)} disabled={setup.failed || isNew} />
+                )}
               </div>
             )}
           </div>

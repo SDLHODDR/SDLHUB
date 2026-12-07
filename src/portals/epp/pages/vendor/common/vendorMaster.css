@@ -20,6 +20,17 @@
   white-space: nowrap;
 }
 
+/* A toolbar button next to the pickers (e.g. Get Data): as tall as the dropdowns, kept on top
+   when a picker shows an error under it. */
+.epp-vnd-actions .epp-vnd-btn {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
 /* Customer heading: code, status, last change */
 .epp-vnd-head {
   display: flex;

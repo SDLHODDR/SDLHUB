@@ -5,7 +5,8 @@ import { isoToDate, toISODate } from "../../../../../shared/utils/formatUtils";
 
 /*
  * One field of the Vendor Master forms (Customer, Supplier, ...), with its label and error:
- *   type  text (saved in capitals) | textarea (capitals) | email (as typed) | number | select | multi | date | check
+ *   type  text (saved in capitals) | textarea (capitals) | email (as typed) | formula (as typed) | number |
+ *         select | multi | date | check
  * value is a string ("Y" / "N" for check; an array for multi); onChange(name, value).
  */
 const VendorField = ({

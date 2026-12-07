@@ -42,6 +42,17 @@ export const EPP_SCREENS = {
   interest_terms: lazy(() => import("./terms/EppInterestTerms")),
   credit_terms: lazy(() => import("./terms/EppCreditTerms")),
   site_declaration: lazy(() => import("./terms/EppDeclaration")),
+  // Admin > Masters
+  allow_dedctn: lazy(() => import("./admin/EppAdCode")),
+  ad_slabs: lazy(() => import("./admin/EppAdSlabs")),
+  cadre_allw_dedn: lazy(() => import("./admin/EppCadreAdCode")),
+  grade: lazy(() => import("./admin/EppGrade")),
+  leaves: lazy(() => import("./admin/EppLeave")),
+  holiday_cal: lazy(() => import("./admin/EppHolidayCalendar")),
+  holiday: lazy(() => import("./admin/EppHolidayRules")),
+  it_return_setup: lazy(() => import("./admin/EppItReturnSetup")),
+  emp_shift_rota: lazy(() => import("./admin/EppShiftRota")),
+  loan_schemes: lazy(() => import("./admin/EppLoanSchemes")),
 };
 
 /** "master.php?x=1" / "path/master.php" -> "master". */
