@@ -1,0 +1,48 @@
+/* EPP > System > Tax Master > Tax Environments */
+
+/* Tax code picker above the Tax Code / Base / Set tabs */
+.epp-tax-subbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.epp-tax-subbar-label {
+  color: #0d2b4d;
+  font-weight: 700;
+}
+
+.epp-tax-caption {
+  margin-bottom: 14px;
+  color: #5b6b7f;
+  font-size: 13px;
+}
+
+.epp-tax-caption b {
+  color: #0d2b4d;
+}
+
+/* Save / Cancel at the end of the environment row, level with the inputs */
+.epp-tax-inline-actions {
+  display: flex;
+  gap: 8px;
+  padding-top: 29px;
+}
+
+.epp-tax-code-link {
+  font-size: inherit;
+  font-weight: 600;
+}
+
+@media (max-width: 767.98px) {
+  .epp-tax-subbar .epp-cust-picker {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .epp-tax-inline-actions {
+    padding-top: 0;
+  }
+}

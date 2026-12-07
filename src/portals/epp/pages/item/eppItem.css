@@ -1,0 +1,111 @@
+/* EPP > Inventory masters: Item Type, Item Series, Items, Site Items */
+
+/* Site grids: one row per site, inputs kept compact */
+.epp-item-grid-wrap {
+  overflow-x: auto;
+}
+
+.epp-item-grid {
+  width: 100%;
+  min-width: 720px;
+  margin-bottom: 0;
+}
+
+.epp-item-grid th {
+  background: #f4f7fb;
+  color: #0d2b4d;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.epp-item-grid td {
+  vertical-align: middle;
+}
+
+.epp-item-grid .form-check-input {
+  margin: 0;
+}
+
+.epp-item-grid .epp-item-loc {
+  min-width: 150px;
+}
+
+.epp-item-grid tr.epp-item-group td {
+  background: #eef3f9;
+  color: #0d2b4d;
+  font-weight: 700;
+}
+
+.epp-item-grid tr.is-on td {
+  background: #f7fbf4;
+}
+
+.epp-item-grid .epp-item-err {
+  color: var(--bs-danger, #dc3545);
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+/* "Month" / "Days" after a number box */
+.epp-item-unit {
+  display: flex;
+  align-items: stretch;
+}
+
+.epp-item-unit .form-control {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  text-align: right;
+}
+
+.epp-item-unit span {
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-left: 0;
+  border-radius: 0 6px 6px 0;
+  background: #f4f7fb;
+  color: #5b6b7f;
+  font-size: 13px;
+}
+
+.epp-item-readonly {
+  color: #0d2b4d;
+  font-weight: 600;
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+}
+
+/* Specifications: add / change form above the list */
+.epp-item-spec-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.epp-item-spec-form .epp-item-spec-text {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.epp-item-spec-form .epp-item-spec-print {
+  flex: 0 0 150px;
+}
+
+.epp-item-spec-form .epp-item-spec-actions {
+  display: flex;
+  gap: 8px;
+  padding-top: 29px;
+}
+
+@media (max-width: 767.98px) {
+  .epp-item-spec-form .epp-item-spec-actions {
+    padding-top: 0;
+  }
+}
