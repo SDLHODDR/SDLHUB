@@ -102,7 +102,7 @@ const TaxSectionForm = ({
   const optionsFor = (key) => (key === "cctr" ? cctr : setup.options?.[key] || []);
 
   const actions = !readOnly && (
-    <div className={inlineActions ? "epp-tax-inline-actions" : "epp-cust-form-actions"}>
+    <div className={inlineActions ? "epp-tax-inline-actions" : "epp-vnd-form-actions"}>
       <SaveButton type="submit" onClick={undefined} isSubmitting={saving} isEditing={!addRow && !isNew}>
         {addRow ? "Add" : undefined}
       </SaveButton>
@@ -114,7 +114,7 @@ const TaxSectionForm = ({
     <form
       ref={formRef}
       noValidate
-      className={addRow ? "epp-cust-inline-form" : undefined}
+      className={addRow ? "epp-vnd-inline-form" : undefined}
       onSubmit={(event) => {
         event.preventDefault();
         handleSave();

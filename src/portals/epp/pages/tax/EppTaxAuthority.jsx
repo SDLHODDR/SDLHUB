@@ -10,7 +10,7 @@ import { notifySuccess } from "../../../../shared/services/alertService";
 import { focusFirstInvalid } from "../../../../shared/utils/focusFirstInvalid";
 import { EPP_HOME } from "../../menu/eppMenuData";
 import EppAddButton from "../../components/common/EppAddButton";
-import CustField from "../vendor/customer/CustField";
+import VendorField from "../vendor/common/VendorField";
 import {
   getTaxAuthority,
   getTaxAuthorityCctrs,
@@ -19,7 +19,7 @@ import {
 } from "../../services/eppTaxAuthorityService";
 import "../../components/common/eppPickerLayout.css";
 import "../system/codeTable/eppCodeTable.css";
-import "../vendor/customer/eppCustomer.css";
+import "../vendor/common/vendorMaster.css";
 
 const NEW = "__new__";
 const STATUS = { A: ["Active", "bg-success"], N: ["Inactive", "bg-secondary"] };
@@ -167,7 +167,7 @@ const TaxAuthorityForm = ({ authority, setup, onSaved }) => {
           <div className="row g-3">
             {section.fields.map(([name, label, type, optionsKey, required, col]) => (
               <div className={col || COL} key={name}>
-                <CustField
+                <VendorField
                   key={`${name}-${cancelKey}`}
                   idPrefix="epp-tauth"
                   type={type}
@@ -188,7 +188,7 @@ const TaxAuthorityForm = ({ authority, setup, onSaved }) => {
         </div>
       ))}
 
-      <div className="epp-cust-form-actions">
+      <div className="epp-vnd-form-actions">
         <SaveButton type="submit" onClick={undefined} isSubmitting={saving} isEditing={!isNew} />
         <CancelButton
           onClick={() => {
@@ -290,8 +290,8 @@ const EppTaxAuthority = ({ entry }) => {
         <div className="card-body">
           <div className="epp-mst-toolbar">
             <h5 className="epp-mst-title">{isNew ? "New Tax Authority" : "Tax Authority Details"}</h5>
-            <div className="epp-mst-actions epp-cust-actions">
-              <div className="epp-cust-picker">
+            <div className="epp-mst-actions epp-vnd-actions">
+              <div className="epp-vnd-picker">
                 <SDLReactSelect
                   value={isNew ? "" : selected}
                   options={authorities}
@@ -312,8 +312,8 @@ const EppTaxAuthority = ({ entry }) => {
           )}
 
           {authority && (
-            <div className="epp-cust-head">
-              <span className="epp-cust-code">
+            <div className="epp-vnd-head">
+              <span className="epp-vnd-code">
                 {authority.code}
                 {authority.values?.TAUTH_NAME && <> - {authority.values.TAUTH_NAME}</>}
               </span>

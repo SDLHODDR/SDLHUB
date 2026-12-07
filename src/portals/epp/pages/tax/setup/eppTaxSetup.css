@@ -37,7 +37,7 @@
 }
 
 @media (max-width: 767.98px) {
-  .epp-tax-subbar .epp-cust-picker {
+  .epp-tax-subbar .epp-vnd-picker {
     flex: 1 1 auto;
     min-width: 0;
   }

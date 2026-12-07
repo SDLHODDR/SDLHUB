@@ -1,16 +1,16 @@
-import CustField from "../vendor/customer/CustField";
+import VendorField from "../vendor/common/VendorField";
 import { cleanNumber } from "./itemConfig";
 
 /*
  * One field of the item screens, with its label and inline error:
  *   num / int   number box (int = digits only), right-aligned, with an optional unit after it
- *   anything else as CustField (text in capitals, select, check, ...)
+ *   anything else as VendorField (text in capitals, select, check, ...)
  * onChange(name, value).
  */
 const ItemField = ({ type = "text", name, label, value, onChange, required, error, disabled, maxLength, unit, idPrefix, ...rest }) => {
   if (type !== "num" && type !== "int") {
     return (
-      <CustField
+      <VendorField
         type={type}
         idPrefix={idPrefix}
         name={name}

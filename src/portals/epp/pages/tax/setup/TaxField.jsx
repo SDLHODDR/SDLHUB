@@ -1,10 +1,10 @@
 import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import SDLReactMultiSelect from "../../../../../shared/components/form/SDLReactMultiSelect";
-import CustField from "../../vendor/customer/CustField";
+import VendorField from "../../vendor/common/VendorField";
 
 /*
  * One field of the tax set-up forms (types: see taxSetupConfig.js). Plain fields use the
- * Customer screen's CustField; "group" (pick or type a tax group) and "multi" are here.
+ * Customer screen's VendorField; "group" (pick or type a tax group) and "multi" are here.
  * onChange(name, value): value is a string, or an array for "multi".
  */
 const TaxField = ({ type, name, label, value, onChange, options = [], required, error, disabled, maxLength, isLoading }) => {
@@ -58,7 +58,7 @@ const TaxField = ({ type, name, label, value, onChange, options = [], required, 
 
   const numeric = type === "num" || type === "int";
   return (
-    <CustField
+    <VendorField
       idPrefix="epp-tax"
       type={type === "key" ? "text" : numeric ? "number" : type}
       name={name}

@@ -14,7 +14,7 @@ import {
 } from "../../services/eppGrnCorrectionService";
 import "../../components/common/eppPickerLayout.css";
 import "../system/codeTable/eppCodeTable.css";
-import "../vendor/customer/eppCustomer.css";
+import "../vendor/common/vendorMaster.css";
 import "./eppGrnCorrection.css";
 
 const money = (v) => (v === "" || v == null ? "" : Number(v).toFixed(2));
@@ -210,8 +210,8 @@ const EppGrnCorrection = ({ entry }) => {
               {grn ? "GRN Details" : "GRN Correction"}
               <span className="epp-mst-count">{setup.grns.length}</span>
             </h5>
-            <div className="epp-mst-actions epp-cust-actions">
-              <div className="epp-cust-picker epp-grn-picker">
+            <div className="epp-mst-actions epp-vnd-actions">
+              <div className="epp-vnd-picker epp-grn-picker">
                 <SDLReactSelect
                   value={selected}
                   options={setup.grns}

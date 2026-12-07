@@ -15,7 +15,7 @@ import TaxRowsSection from "./setup/TaxRowsSection";
 import { STATUS_BADGE } from "./setup/taxSetupConfig";
 import "../../components/common/eppPickerLayout.css";
 import "../system/codeTable/eppCodeTable.css";
-import "../vendor/customer/eppCustomer.css";
+import "../vendor/common/vendorMaster.css";
 import "./setup/eppTaxSetup.css";
 
 const NEW = "__new__";
@@ -190,7 +190,7 @@ const EppTaxSetup = ({ entry, task, onTaskChange }) => {
   const codePicker = (
     <div className="epp-tax-subbar">
       <span className="epp-tax-subbar-label">Tax Code</span>
-      <div className="epp-cust-picker">
+      <div className="epp-vnd-picker">
         <SDLReactSelect
           value={codeIsNew ? "" : codeSel}
           options={codeOptions}
@@ -205,8 +205,8 @@ const EppTaxSetup = ({ entry, task, onTaskChange }) => {
   );
 
   const codeHead = code && (
-    <div className="epp-cust-head">
-      <span className="epp-cust-code">
+    <div className="epp-vnd-head">
+      <span className="epp-vnd-code">
         {code.code} - {code.descr}
       </span>
       <Badge text={codeStatus[0]} className={codeStatus[1]} />
@@ -228,7 +228,7 @@ const EppTaxSetup = ({ entry, task, onTaskChange }) => {
   );
 
   const codePendingNote = code && !taskMode && code.status === "T" && code.usedIn.length === 0 && (
-    <div className="epp-cust-note">
+    <div className="epp-vnd-note">
       <i className="ti ti-alert-triangle" />
       <span>
         This tax code is pending and isn&apos;t in any environment yet. Add it to an environment&apos;s Tax Environment
@@ -466,8 +466,8 @@ const EppTaxSetup = ({ entry, task, onTaskChange }) => {
           <div className="epp-mst-toolbar">
             <h5 className="epp-mst-title">{envIsNew ? "New Tax Environment" : "Tax Environment"}</h5>
             {!taskMode && (
-              <div className="epp-mst-actions epp-cust-actions">
-                <div className="epp-cust-picker">
+              <div className="epp-mst-actions epp-vnd-actions">
+                <div className="epp-vnd-picker">
                   <SDLReactSelect
                     value={envIsNew ? "" : envSel}
                     options={envOptions}
@@ -499,8 +499,8 @@ const EppTaxSetup = ({ entry, task, onTaskChange }) => {
           )}
 
           {env && (
-            <div className="epp-cust-head mt-3">
-              <span className="epp-cust-code">{env.code}</span>
+            <div className="epp-vnd-head mt-3">
+              <span className="epp-vnd-code">{env.code}</span>
               <Badge text={envStatus[0]} className={envStatus[1]} />
               {env.expired && <Badge text="Expired" className="bg-danger" />}
               <span>
@@ -540,7 +540,7 @@ const EppTaxSetup = ({ entry, task, onTaskChange }) => {
           )}
 
           {env && (env.openTask || env.pending.length > 0) && (
-            <div className="epp-cust-note">
+            <div className="epp-vnd-note">
               <i className={env.openTask ? "ti ti-clock" : "ti ti-info-circle"} />
               <span>
                 {env.openTask

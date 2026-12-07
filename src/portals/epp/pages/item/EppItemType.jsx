@@ -10,12 +10,12 @@ import { notifySuccess } from "../../../../shared/services/alertService";
 import { focusFirstInvalid } from "../../../../shared/utils/focusFirstInvalid";
 import { EPP_HOME } from "../../menu/eppMenuData";
 import EppAddButton from "../../components/common/EppAddButton";
-import CustField from "../vendor/customer/CustField";
+import VendorField from "../vendor/common/VendorField";
 import { getItemTypes, saveItemType } from "../../services/eppItemService";
 import { ITEM_STATUS_BADGE, ITEM_STATUS_OPTIONS } from "./itemConfig";
 import "../../components/common/eppPickerLayout.css";
 import "../system/codeTable/eppCodeTable.css";
-import "../vendor/customer/eppCustomer.css";
+import "../vendor/common/vendorMaster.css";
 
 const NEW = "__new__";
 
@@ -66,7 +66,7 @@ const ItemTypeForm = ({ type, sizes, onSaved }) => {
   };
 
   const field = (name, label, props) => (
-    <CustField
+    <VendorField
       key={`${name}-${cancelKey}`}
       idPrefix="epp-itype"
       name={name}
@@ -97,7 +97,7 @@ const ItemTypeForm = ({ type, sizes, onSaved }) => {
           {field("STATUS", "Status", { type: "select", options: ITEM_STATUS_OPTIONS })}
         </div>
       </div>
-      <div className="epp-cust-form-actions">
+      <div className="epp-vnd-form-actions">
         <SaveButton type="submit" onClick={undefined} isSubmitting={saving} isEditing={Boolean(type)} />
         <CancelButton
           onClick={() => {
@@ -170,8 +170,8 @@ const EppItemType = ({ entry }) => {
         <div className="card-body">
           <div className="epp-mst-toolbar">
             <h5 className="epp-mst-title">{isNew ? "New Item Type" : "Item Type Details"}</h5>
-            <div className="epp-mst-actions epp-cust-actions">
-              <div className="epp-cust-picker">
+            <div className="epp-mst-actions epp-vnd-actions">
+              <div className="epp-vnd-picker">
                 <SDLReactSelect
                   value={isNew ? "" : selected}
                   options={options}
@@ -186,8 +186,8 @@ const EppItemType = ({ entry }) => {
           </div>
 
           {type && (
-            <div className="epp-cust-head">
-              <span className="epp-cust-code">
+            <div className="epp-vnd-head">
+              <span className="epp-vnd-code">
                 {type.code}
                 {type.descr && <> - {type.descr}</>}
               </span>

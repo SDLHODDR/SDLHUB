@@ -15,7 +15,7 @@ import { ITEM_STATUS_BADGE, maxLengthOf, requiredMessage } from "./itemConfig";
 import { getCodeMaster, saveCodeMaster } from "../../services/eppItemService";
 import "../../components/common/eppPickerLayout.css";
 import "../system/codeTable/eppCodeTable.css";
-import "../vendor/customer/eppCustomer.css";
+import "../vendor/common/vendorMaster.css";
 import "./eppItem.css";
 
 const NEW = "__new__";
@@ -95,7 +95,7 @@ const CodeMasterForm = ({ screen, what, fields, row, setup, onSaved }) => {
           </div>
         ))}
       </div>
-      <div className="epp-cust-form-actions">
+      <div className="epp-vnd-form-actions">
         <SaveButton type="submit" onClick={undefined} isSubmitting={saving} isEditing={Boolean(row)} />
         <CancelButton
           onClick={() => {
@@ -165,8 +165,8 @@ const EppCodeMaster = ({ entry, screen, title, what, fields }) => {
         <div className="card-body">
           <div className="epp-mst-toolbar">
             <h5 className="epp-mst-title">{isNew ? `New ${what}` : `${what} Details`}</h5>
-            <div className="epp-mst-actions epp-cust-actions">
-              <div className="epp-cust-picker">
+            <div className="epp-mst-actions epp-vnd-actions">
+              <div className="epp-vnd-picker">
                 <SDLReactSelect
                   value={isNew ? "" : selected}
                   options={options}
@@ -181,8 +181,8 @@ const EppCodeMaster = ({ entry, screen, title, what, fields }) => {
           </div>
 
           {row && (
-            <div className="epp-cust-head">
-              <span className="epp-cust-code">
+            <div className="epp-vnd-head">
+              <span className="epp-vnd-code">
                 {row.code}
                 {row.values?.DESCR && <> - {row.values.DESCR}</>}
               </span>

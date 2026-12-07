@@ -16,7 +16,7 @@ import { ITEM_STATUS_BADGE, maxLengthOf, requiredMessage, withGroups } from "./i
 import { getItem, getItemSetup, saveItem, searchItems } from "../../services/eppItemService";
 import "../../components/common/eppPickerLayout.css";
 import "../system/codeTable/eppCodeTable.css";
-import "../vendor/customer/eppCustomer.css";
+import "../vendor/common/vendorMaster.css";
 import "./eppItem.css";
 
 const NEW = "__new__";
@@ -180,7 +180,7 @@ const ItemForm = ({ item, setup, onSaved }) => {
           Site Item
           <span className="epp-mst-count ms-2">{Object.keys(sites).length}</span>
         </div>
-        <div className="epp-cust-note mb-2">
+        <div className="epp-vnd-note mb-2">
           <i className="ti ti-info-circle" />
           <span>
             Tick the sites that keep this item and choose its item series there. A site added (or given another series)
@@ -273,7 +273,7 @@ const ItemForm = ({ item, setup, onSaved }) => {
         </div>
       </div>
 
-      <div className="epp-cust-form-actions">
+      <div className="epp-vnd-form-actions">
         <SaveButton type="submit" onClick={undefined} isSubmitting={saving} isEditing={Boolean(item)} />
         <CancelButton
           onClick={() => {
@@ -363,8 +363,8 @@ const EppItem = ({ entry }) => {
         <div className="card-body">
           <div className="epp-mst-toolbar">
             <h5 className="epp-mst-title">{isNew ? "New Item" : "Item Details"}</h5>
-            <div className="epp-mst-actions epp-cust-actions">
-              <div className="epp-cust-picker">
+            <div className="epp-mst-actions epp-vnd-actions">
+              <div className="epp-vnd-picker">
                 <EppSearchSelect
                   value={isNew ? "" : selected.value}
                   current={isNew ? null : selected}
@@ -383,8 +383,8 @@ const EppItem = ({ entry }) => {
           {!isNew && !loading && !item && <div className="text-center text-muted py-5">Unable to load this item.</div>}
 
           {item && (
-            <div className="epp-cust-head">
-              <span className="epp-cust-code">
+            <div className="epp-vnd-head">
+              <span className="epp-vnd-code">
                 {item.code}
                 {item.values?.DESCR && <> - {item.values.DESCR}</>}
               </span>
@@ -409,7 +409,7 @@ const EppItem = ({ entry }) => {
           )}
 
           {isNew && (
-            <div className="epp-cust-note">
+            <div className="epp-vnd-note">
               <i className="ti ti-info-circle" />
               <span>
                 The item code is generated for your EPP site ({setup.site || "not chosen"}) from the first letter of the

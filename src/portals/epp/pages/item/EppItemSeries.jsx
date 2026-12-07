@@ -15,7 +15,7 @@ import { ITEM_STATUS_BADGE, maxLengthOf, requiredMessage, withGroups } from "./i
 import { getItemCctrs, getItemSeries, getItemSeriesSetup, saveItemSeries } from "../../services/eppItemService";
 import "../../components/common/eppPickerLayout.css";
 import "../system/codeTable/eppCodeTable.css";
-import "../vendor/customer/eppCustomer.css";
+import "../vendor/common/vendorMaster.css";
 import "./eppItem.css";
 
 const NEW = "__new__";
@@ -195,7 +195,7 @@ const ItemSeriesForm = ({ series, setup, onSaved }) => {
           <i className="ti ti-building-warehouse" />
           Site Item Series
         </div>
-        <div className="epp-cust-note mb-2">
+        <div className="epp-vnd-note mb-2">
           <i className="ti ti-info-circle" />
           <span>
             What this series' items are at each site, and their default locations. Site Items take these when an item
@@ -278,7 +278,7 @@ const ItemSeriesForm = ({ series, setup, onSaved }) => {
         </div>
       </div>
 
-      <div className="epp-cust-form-actions">
+      <div className="epp-vnd-form-actions">
         <SaveButton type="submit" onClick={undefined} isSubmitting={saving} isEditing={Boolean(series)} />
         <CancelButton
           onClick={() => {
@@ -372,8 +372,8 @@ const EppItemSeries = ({ entry }) => {
         <div className="card-body">
           <div className="epp-mst-toolbar">
             <h5 className="epp-mst-title">{isNew ? "New Item Series" : "Item Series Details"}</h5>
-            <div className="epp-mst-actions epp-cust-actions">
-              <div className="epp-cust-picker">
+            <div className="epp-mst-actions epp-vnd-actions">
+              <div className="epp-vnd-picker">
                 <SDLReactSelect
                   value={isNew ? "" : selected}
                   options={options}
@@ -394,8 +394,8 @@ const EppItemSeries = ({ entry }) => {
           )}
 
           {series && (
-            <div className="epp-cust-head">
-              <span className="epp-cust-code">
+            <div className="epp-vnd-head">
+              <span className="epp-vnd-code">
                 {series.code}
                 {series.values?.DESCR && <> - {series.values.DESCR}</>}
               </span>

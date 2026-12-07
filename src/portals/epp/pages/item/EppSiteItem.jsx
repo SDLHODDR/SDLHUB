@@ -22,7 +22,7 @@ import {
 } from "../../services/eppItemService";
 import "../../components/common/eppPickerLayout.css";
 import "../system/codeTable/eppCodeTable.css";
-import "../vendor/customer/eppCustomer.css";
+import "../vendor/common/vendorMaster.css";
 import "./eppItem.css";
 
 const C3 = "col-xl-3 col-md-4 col-sm-6";
@@ -238,7 +238,7 @@ const SiteItemForm = ({ item, setup, readOnly, onSaved }) => {
         ["LOC_CODE_APRV", "LOC_CODE_INSP", "LOC_CODE_REJ", "LOC_CODE_WIP", "LOC_CODE_LOSS"].map((n) => field(n)),
       )}
       {!readOnly && Object.values(item.locations || {}).every((l) => !l.length) && (
-        <div className="epp-cust-note">
+        <div className="epp-vnd-note">
           <i className="ti ti-alert-triangle" />
           <span>
             Item series {series?.code} has no locations for site {item.site}. Set them on the Item Series screen.
@@ -247,7 +247,7 @@ const SiteItemForm = ({ item, setup, readOnly, onSaved }) => {
       )}
 
       {!readOnly && (
-        <div className="epp-cust-form-actions">
+        <div className="epp-vnd-form-actions">
           <SaveButton type="submit" onClick={undefined} isSubmitting={saving} isEditing />
           <CancelButton
             onClick={() => {
@@ -366,8 +366,8 @@ const EppSiteItem = ({ entry, task, onTaskChange }) => {
               )}
             </h5>
             {!taskMode && (
-              <div className="epp-mst-actions epp-cust-actions">
-                <div className="epp-cust-picker">
+              <div className="epp-mst-actions epp-vnd-actions">
+                <div className="epp-vnd-picker">
                   <EppSearchSelect
                     value={selected?.value || ""}
                     current={selected}
@@ -395,8 +395,8 @@ const EppSiteItem = ({ entry, task, onTaskChange }) => {
 
           {item && (
             <>
-              <div className="epp-cust-head">
-                <span className="epp-cust-code">
+              <div className="epp-vnd-head">
+                <span className="epp-vnd-code">
                   {item.code}
                   {item.descr && <> - {item.descr}</>}
                 </span>
@@ -415,7 +415,7 @@ const EppSiteItem = ({ entry, task, onTaskChange }) => {
               </div>
 
               {!taskMode && item.openTask && (
-                <div className="epp-cust-note">
+                <div className="epp-vnd-note">
                   <i className="ti ti-clock" />
                   <span>
                     This site item is awaiting authorization. You can still change it; further changes go into the same
@@ -424,7 +424,7 @@ const EppSiteItem = ({ entry, task, onTaskChange }) => {
                 </div>
               )}
               {!taskMode && !item.openTask && item.status === "T" && (
-                <div className="epp-cust-note">
+                <div className="epp-vnd-note">
                   <i className="ti ti-alert-triangle" />
                   <span>This site item isn't authorized yet. Complete its details and save to send it for authorization.</span>
                 </div>
