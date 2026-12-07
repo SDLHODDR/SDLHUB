@@ -60,6 +60,15 @@ export const EPP_SCREENS = {
   interest_terms: lazy(() => import("./terms/EppInterestTerms")),
   credit_terms: lazy(() => import("./terms/EppCreditTerms")),
   site_declaration: lazy(() => import("./terms/EppDeclaration")),
+  // Admin > Attendance. Leave Balance also opens the "emp_leaves" task (leave_balance.php).
+  leave_balance: lazy(() => import("./attendance/EppLeaveBalance")),
+  attd_compoff: lazy(() => import("./attendance/EppCompOff")),
+  emp_attendance_day: lazy(() => import("./attendance/EppDailyAttendance")),
+  emp_attendance: lazy(() => import("./attendance/EppEmployeeAttendance")),
+  emp_attendance_leave: lazy(() => import("./attendance/EppFieldLeave")),
+  attendance_regularize: lazy(() => import("./attendance/EppAttendanceRegularize")),
+  new_year_leaves: lazy(() => import("./attendance/EppNewYearLeaves")),
+  attendance: lazy(() => import("./attendance/EppFieldUpload")),
 };
 
 /** "master.php?x=1" / "path/master.php" -> "master". */

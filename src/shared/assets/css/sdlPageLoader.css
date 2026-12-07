@@ -48,3 +48,9 @@
   z-index: 5;
   background: #fff;
 }
+
+/* One loader at a time: while a page / data loader is up, the route change loader stays hidden
+   (both showed on opening a page that loads its data: two spinners at different places). */
+body:has(.sdl-page-loader:not(.sdl-route-loader)) .sdl-route-loader {
+  display: none;
+}
