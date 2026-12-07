@@ -1,0 +1,82 @@
+/* EPP > System > Data Process > Despatch (builds on the GRN screen's styles) */
+
+.epp-dsp-picker {
+  min-width: 420px;
+}
+
+.epp-dsp-was {
+  color: #7a8899 !important;
+  font-weight: 500 !important;
+}
+
+.epp-dsp-warn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  background: #fff3dc;
+  color: #a5610a;
+  font-size: 12.5px;
+}
+
+.epp-dsp-table {
+  min-width: 1100px;
+}
+
+.epp-dsp-saved {
+  color: #9fb0c5;
+  font-size: 11px;
+}
+
+.epp-dsp-scheme {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: #eef3f9;
+  color: #34506f;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+/* A changed line and its new values */
+.epp-dsp-table tbody tr.is-changed td:first-child {
+  box-shadow: inset 3px 0 0 #fe9f43;
+}
+
+.epp-dsp-table .form-control.is-changed {
+  border-color: #fe9f43;
+  background: #fffaf3;
+}
+
+.epp-dsp-table .epp-grn-amt.is-new {
+  outline: 2px solid #fe9f43;
+  outline-offset: -2px;
+}
+
+.epp-dsp-status {
+  color: #a5610a;
+  font-size: 12.5px;
+}
+
+.epp-dsp-pending {
+  margin-left: 8px;
+  color: #a5610a;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.epp-dsp-strong span,
+.epp-dsp-strong b {
+  color: #0d2b4d;
+  font-weight: 700;
+}
+
+@media (max-width: 767.98px) {
+  .epp-dsp-picker {
+    min-width: 0;
+  }
+}

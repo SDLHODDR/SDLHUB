@@ -45,6 +45,7 @@ export const EPP_SCREENS = {
   packing: lazy(() => import("./item/EppPacking")),
   // Data Process
   grn_correction: lazy(() => import("./grn/EppGrnCorrection")),
+  despatch_correction: lazy(() => import("./despatch/EppDespatchCorrection")),
   data_editable: lazy(() => import("./system/EppDataEditable")),
   user_task_trf: lazy(() => import("./system/EppTaskTransfer")),
   supplier: lazy(() => import("./vendor/EppSupplier")),

@@ -105,6 +105,13 @@ export const EPP_API = {
     CODE_LIST: "/item/getCodeMaster.php",
     CODE_SAVE: "/item/saveCodeMaster.php",
   },
+  // System > Data Process > Despatch (correction)
+  DESPATCH_CORRECTION: {
+    SETUP: "/despatch/getDespatchCorrectionSetup.php",
+    GET: "/despatch/getDespatchCorrection.php",
+    PREVIEW: "/despatch/previewDespatchLine.php",
+    SAVE: "/despatch/saveDespatchCorrection.php",
+  },
   // System > Data Process > GRN (correction)
   GRN_CORRECTION: {
     SETUP: "/grn/getGrnCorrectionSetup.php",
