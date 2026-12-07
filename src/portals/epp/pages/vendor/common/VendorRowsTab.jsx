@@ -6,16 +6,18 @@ import SaveButton from "../../../../../shared/components/buttons/SaveButton";
 import CancelButton from "../../../../../shared/components/buttons/CancelButton";
 import { handleError } from "../../../../../shared/services/errorHandler";
 import { confirmAction, notifySuccess } from "../../../../../shared/services/alertService";
-import { deleteCustomerRow, saveCustomer } from "../../../services/eppCustomerService";
 import EppModal from "../../../components/common/EppModal";
 import EppAddButton from "../../../components/common/EppAddButton";
 
 /*
- * A list tab of the Customer page (Address, Site Customer, Email, SO-PO-SO): the rows, Add
- * New / Edit in a popup and (when `canDelete`) Delete. Every change sends the customer for
- * authorization; onChanged(customer) gets it reloaded.
+ * A list tab of a Vendor Master page (Customer's Address / Site Customer / Email / SO-PO-SO,
+ * Supplier's Site Supplier, ...): the rows, Add / Edit (inline above the rows, or in a popup)
+ * and (when `canDelete`) Delete. Every change sends the record for authorization;
+ * onChanged(record) gets it reloaded.
  *
- *   section      saveCustomer / deleteCustomerRow section
+ *   save         row => service promise (row has `id`: '' to add)
+ *   remove       id => service promise (when canDelete)
+ *   recordOf     response data => the reloaded record
  *   noun         "Address", "Site", ... (popup titles, messages)
  *   columns      SDLDataTable columns (the Action column is added here)
  *   emptyRow     values of a new row
@@ -25,10 +27,11 @@ import EppAddButton from "../../../components/common/EppAddButton";
  *   inline       the form sits above the rows (as the old pages), not in a popup
  *   headerGroup  (withAction) => PrimeReact ColumnGroup, for two-level headers
  */
-const CustomerRowsTab = ({
-  code,
+const VendorRowsTab = ({
   rows,
-  section,
+  save,
+  remove,
+  recordOf,
   noun,
   title,
   columns,
@@ -78,17 +81,17 @@ const CustomerRowsTab = ({
     if (Object.keys(next).length) return;
     setSaving(true);
     try {
-      const res = await saveCustomer(section, code, { ...values, id: modal?.row?.id || "" });
+      const res = await save({ ...values, id: modal?.row?.id || "" });
       if (!res?.status) throw Object.assign(new Error(res?.message || "Unable to save."), { data: res });
       notifySuccess(res.message || "Saved.");
       if (inline) {
         setValues({ ...emptyRow });
         setModal({ row: null });
       } else setModal(null);
-      onChanged(res.data.customer);
+      onChanged(recordOf(res.data));
     } catch (error) {
       if (error?.data?.errors && Object.keys(error.data.errors).length) setErrors(error.data.errors);
-      else handleError(error, { context: `Save customer ${noun.toLowerCase()}`, fallback: "Unable to save." });
+      else handleError(error, { context: `Save ${noun.toLowerCase()}`, fallback: "Unable to save." });
     } finally {
       setSaving(false);
     }
@@ -97,19 +100,19 @@ const CustomerRowsTab = ({
   const handleDelete = async (row) => {
     if (deleting) return;
     const ok = await confirmAction(`Delete this ${noun.toLowerCase()}?`, describe ? describe(row) : "", {
-      note: "The customer will be sent for authorization.",
+      note: "The record will be sent for authorization.",
       confirmButtonClass: "dreampos-btn-danger",
     });
     if (!ok) return;
     setDeleting(row.id);
     try {
-      const res = await deleteCustomerRow(section, code, row.id);
+      const res = await remove(row.id);
       if (!res?.status) throw new Error(res?.message || "Unable to delete.");
       notifySuccess(res.message || "Deleted.");
       if (inline && modal?.row?.id === row.id) open(null);
-      onChanged(res.data.customer);
+      onChanged(recordOf(res.data));
     } catch (error) {
-      handleError(error, { context: `Delete customer ${noun.toLowerCase()}`, fallback: "Unable to delete." });
+      handleError(error, { context: `Delete ${noun.toLowerCase()}`, fallback: "Unable to delete." });
     } finally {
       setDeleting("");
     }
@@ -149,7 +152,7 @@ const CustomerRowsTab = ({
       dataKey="id"
       paginator={rows.length > 25}
       rows={25}
-      rowClassName={(row) => (inline && modal?.row?.id === row.id ? "epp-cust-editing" : "")}
+      rowClassName={(row) => (inline && modal?.row?.id === row.id ? "epp-vnd-editing" : "")}
       headerColumnGroup={headerGroup ? headerGroup(!readOnly) : undefined}
       tableStyle={{ minWidth: "900px" }}
       emptyMessage={`No ${title.toLowerCase()}${readOnly ? "" : " yet"}.`}
@@ -164,14 +167,14 @@ const CustomerRowsTab = ({
           <form
             ref={formRef}
             noValidate
-            className="epp-cust-inline-form"
+            className="epp-vnd-inline-form"
             onSubmit={(event) => {
               event.preventDefault();
               handleSave();
             }}
           >
             {modal?.row && (
-              <div className="epp-cust-editing-note">
+              <div className="epp-vnd-editing-note">
                 <i className="ti ti-pencil" /> Editing {noun.toLowerCase()}
                 {describe ? <b> {describe(modal.row)}</b> : null}. Cancel to add a new one instead.
               </div>
@@ -185,7 +188,7 @@ const CustomerRowsTab = ({
               row={modal?.row}
               {...formProps}
             />
-            <div className="epp-cust-form-actions">
+            <div className="epp-vnd-form-actions">
               <SaveButton type="submit" onClick={undefined} isSubmitting={saving} isEditing={Boolean(modal?.row)} />
               <CancelButton onClick={close} disabled={saving} />
             </div>
@@ -198,7 +201,7 @@ const CustomerRowsTab = ({
 
   return (
     <>
-      <div className="epp-cust-sub-toolbar">
+      <div className="epp-vnd-sub-toolbar">
         <h6>
           {title}
           <span className="epp-mst-count ms-2">{rows.length}</span>
@@ -248,4 +251,4 @@ const CustomerRowsTab = ({
   );
 };
 
-export default CustomerRowsTab;
+export default VendorRowsTab;

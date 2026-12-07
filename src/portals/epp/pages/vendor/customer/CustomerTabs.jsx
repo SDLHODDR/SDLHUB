@@ -3,41 +3,13 @@ import { ColumnGroup } from "primereact/columngroup";
 import { Row } from "primereact/row";
 import { Column } from "primereact/column";
 import Badge from "../../../../../shared/components/Badge";
-import { getCustomerOptions } from "../../../services/eppCustomerService";
-import CustomerRowsTab from "./CustomerRowsTab";
-import CustField from "./CustField";
+import { deleteCustomerRow, getCustomerOptions, saveCustomer } from "../../../services/eppCustomerService";
+import VendorRowsTab from "../common/VendorRowsTab";
+import VendorField from "../common/VendorField";
+import Grid from "../common/VendorGrid";
+import { dash, labelOf, required, show } from "../common/vendorHelpers";
 
 /* The list tabs of the Customer page: Address, Site Customer, Email and SO-PO-SO. */
-
-const dash = <span className="text-muted">-</span>;
-const show = (v) => (v ? v : dash);
-const labelOf = (options, value) => options?.find((o) => o.value === value)?.label || value;
-const required = (values, list) =>
-  Object.fromEntries(list.filter(([name]) => !String(values[name] || "").trim()).map(([name, msg]) => [name, msg]));
-
-/** Renders [name, label, type, options, required, col] fields in a grid. */
-const Grid = ({ fields, values, setField, errors, disabled, sizes, idPrefix }) => (
-  <div className="row g-3">
-    {fields.map(([name, label, type, options, isRequired, col, extra]) => (
-      <div className={col || "col-md-4 col-sm-6"} key={name}>
-        <CustField
-          type={type}
-          name={name}
-          label={label}
-          value={values[name]}
-          onChange={setField}
-          options={options}
-          required={isRequired}
-          error={errors[name]}
-          disabled={disabled || extra?.disabled}
-          isLoading={extra?.loading}
-          maxLength={sizes?.[name]}
-          idPrefix={idPrefix}
-        />
-      </div>
-    ))}
-  </div>
-);
 
 /* ---------- Address (BCS_CUSTOMER_ADDR) ---------- */
 
@@ -65,7 +37,7 @@ const AddressForm = ({ values, setField, errors, disabled, setup }) => {
   return (
     <>
       <Grid
-        idPrefix="epp-cust-addr"
+        idPrefix="epp-vnd-addr"
         sizes={setup.sizes?.BCS_CUSTOMER_ADDR}
         values={values}
         setField={setField}
@@ -86,14 +58,14 @@ const AddressForm = ({ values, setField, errors, disabled, setup }) => {
         ]}
       />
       <div className="mt-3">
-        <CustField
+        <VendorField
           type="check"
           name="BILL_ADDR_FLAG"
           label="Billing Address"
           value={values.BILL_ADDR_FLAG}
           onChange={setField}
           disabled={disabled}
-          idPrefix="epp-cust-addr"
+          idPrefix="epp-vnd-addr"
         />
       </div>
     </>
@@ -102,10 +74,11 @@ const AddressForm = ({ values, setField, errors, disabled, setup }) => {
 
 export const AddressTab = ({ customer, setup, readOnly, onChanged }) => {
   return (
-    <CustomerRowsTab
-      code={customer.code}
+    <VendorRowsTab
       rows={customer.addresses}
-      section="address"
+      save={(row) => saveCustomer("address", customer.code, row)}
+      remove={(id) => deleteCustomerRow("address", customer.code, id)}
+      recordOf={(data) => data.customer}
       noun="Address"
       title="Addresses"
       readOnly={readOnly}
@@ -171,7 +144,7 @@ const SiteForm = ({ values, setField, errors, disabled, isNew, setup, customer }
   return (
     <>
       <Grid
-        idPrefix="epp-cust-site"
+        idPrefix="epp-vnd-site"
         sizes={setup.sizes?.BCS_SITE_CUSTOMER}
         values={values}
         setField={setField}
@@ -197,14 +170,14 @@ const SiteForm = ({ values, setField, errors, disabled, isNew, setup, customer }
         ]}
       />
       <div className="mt-3">
-        <CustField
+        <VendorField
           type="check"
           name="PDC_APPL"
           label="PDC applicable"
           value={values.PDC_APPL}
           onChange={setField}
           disabled={disabled}
-          idPrefix="epp-cust-site"
+          idPrefix="epp-vnd-site"
         />
       </div>
     </>
@@ -214,10 +187,11 @@ const SiteForm = ({ values, setField, errors, disabled, isNew, setup, customer }
 export const SitesTab = ({ customer, setup, readOnly, onChanged }) => {
   const o = setup.options;
   return (
-    <CustomerRowsTab
-      code={customer.code}
+    <VendorRowsTab
       rows={customer.sites}
-      section="site"
+      save={(row) => saveCustomer("site", customer.code, row)}
+      remove={(id) => deleteCustomerRow("site", customer.code, id)}
+      recordOf={(data) => data.customer}
       noun="Site"
       title="Sites"
       canDelete={false}
@@ -231,7 +205,7 @@ export const SitesTab = ({ customer, setup, readOnly, onChanged }) => {
       columns={[
         {
           header: "Site",
-          body: (r) => <span className="epp-cust-strong">{labelOf(o.sites, r.SITE_CODE)}</span>,
+          body: (r) => <span className="epp-vnd-strong">{labelOf(o.sites, r.SITE_CODE)}</span>,
           style: { minWidth: "180px" },
         },
         { header: "Tax Class", body: (r) => show(r.TAX_CLASS), style: { width: "100px" } },
@@ -254,7 +228,7 @@ const EMAIL_EMPTY = { DIVSN: "", DIVSN_STATE_CODE: "", EMAIL_ID: "", KYC_FLAG: "
 // As the old page: Division, State Code, Email Id (and KYC) on one row.
 const EmailForm = ({ values, setField, errors, disabled, setup }) => (
   <Grid
-    idPrefix="epp-cust-mail"
+    idPrefix="epp-vnd-mail"
     sizes={setup.sizes?.BCS_SUNDRY_EMAIL}
     values={values}
     setField={setField}
@@ -272,10 +246,11 @@ const EmailForm = ({ values, setField, errors, disabled, setup }) => (
 export const EmailsTab = ({ customer, setup, readOnly, onChanged }) => {
   const o = setup.options;
   return (
-    <CustomerRowsTab
-      code={customer.code}
+    <VendorRowsTab
       rows={customer.emails}
-      section="email"
+      save={(row) => saveCustomer("email", customer.code, row)}
+      remove={(id) => deleteCustomerRow("email", customer.code, id)}
+      recordOf={(data) => data.customer}
       noun="Email"
       title="Emails"
       readOnly={readOnly}
@@ -363,7 +338,7 @@ const LinkForm = ({ values, setField, errors, disabled, customer, setup }) => {
       setField={change}
       errors={errors}
       disabled={disabled}
-      idPrefix="epp-cust-link"
+      idPrefix="epp-vnd-link"
     />
   );
 
@@ -491,10 +466,11 @@ export const LinksTab = ({ customer, setup, readOnly, onChanged }) => {
   const o = setup.options;
 
   return (
-    <CustomerRowsTab
-      code={customer.code}
+    <VendorRowsTab
       rows={customer.links}
-      section="link"
+      save={(row) => saveCustomer("link", customer.code, row)}
+      remove={(id) => deleteCustomerRow("link", customer.code, id)}
+      recordOf={(data) => data.customer}
       noun="SO-PO-SO"
       title="SO-PO-SO"
       readOnly={readOnly}

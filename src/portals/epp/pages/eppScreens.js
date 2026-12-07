@@ -30,6 +30,18 @@ export const EPP_SCREENS = {
   edit_site_regno: lazy(() => import("./system/EppSiteRegNo")),
   // Vendor Master
   customer: lazy(() => import("./vendor/EppCustomer")),
+  supplier: lazy(() => import("./vendor/EppSupplier")),
+  transporter: lazy(() => import("./vendor/EppTransporter")),
+  bank: lazy(() => import("./vendor/EppBank")),
+  sales_person: lazy(() => import("./vendor/EppSalesPerson")),
+  employee: lazy(() => import("./employee/EppEmployee")),
+  users: lazy(() => import("./employee/EppUsers")),
+  user_rights: lazy(() => import("./employee/EppUserProfiles")),
+  purchase_terms: lazy(() => import("./terms/EppPurchaseTerms")),
+  delivery_terms: lazy(() => import("./terms/EppDeliveryTerms")),
+  interest_terms: lazy(() => import("./terms/EppInterestTerms")),
+  credit_terms: lazy(() => import("./terms/EppCreditTerms")),
+  site_declaration: lazy(() => import("./terms/EppDeclaration")),
 };
 
 /** "master.php?x=1" / "path/master.php" -> "master". */
