@@ -70,6 +70,21 @@ export const EPP_SCREENS = {
   it_return_setup: lazy(() => import("./admin/EppItReturnSetup")),
   emp_shift_rota: lazy(() => import("./admin/EppShiftRota")),
   loan_schemes: lazy(() => import("./admin/EppLoanSchemes")),
+  // Admin > Payroll. Also opens the "emp_ad" task (employee_ad.php).
+  employee_ad: lazy(() => import("./payroll/EppSalaryStructure")),
+  // Also opens the "loans" task (loans.php).
+  loans: lazy(() => import("./payroll/EppLoans")),
+  upload_adcode_data: lazy(() => import("./payroll/EppMonthAdUpload")),
+  // Also opens the "month_ad" task (emp_month_ad.php).
+  emp_month_ad: lazy(() => import("./payroll/EppMonthlyAd")),
+  pf_contribution: lazy(() => import("./payroll/EppPfCalculation")),
+  emp_attd_del: lazy(() => import("./payroll/EppAttdPayrollDelete")),
+  // Admin > Payroll Process.
+  attd_summery: lazy(() => import("./payroll/EppAttdCalculation")),
+  salary_cal: lazy(() => import("./payroll/EppSalaryCalculation")),
+  salary_voucher: lazy(() => import("./payroll/EppSalaryVoucher")),
+  yearly_process: lazy(() => import("./payroll/EppYearlyProcess")),
+  payslip_gen: lazy(() => import("./payroll/EppPayslipGenerate")),
 };
 
 /** "master.php?x=1" / "path/master.php" -> "master". */
