@@ -179,6 +179,12 @@ const TimesheetReport = () => {
       style: { width: "170px" },
     },
     {
+      field: "timeText",
+      header: "Time",
+      body: (row) => row.timeText || <span className="text-muted">-</span>,
+      style: { width: "85px" },
+    },
+    {
       field: "taskStatus",
       header: "Task Status",
       sortable: true,

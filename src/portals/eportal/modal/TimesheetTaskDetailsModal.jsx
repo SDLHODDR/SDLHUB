@@ -71,6 +71,7 @@ const TimesheetTaskDetailsModal = ({ task, onClose }) => {
               <Detail label="Task Status">
                 <Badge text={task.taskStatusText} className={TS_TASK_STATUS_BADGE[task.taskStatus]} />
               </Detail>
+              <Detail label="Time Taken">{orDash(task.timeText)}</Detail>
 
               <Detail label="Task" wide>
                 <span className="fw-semibold">{task.title}</span>

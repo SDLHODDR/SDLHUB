@@ -156,3 +156,9 @@
   background: linear-gradient(135deg, #c9f0d8 50%, #d4e6fb 50%);
   border: 1px solid #9cc7c0;
 }
+
+/* Column headers wrap only between words ("Project", "Category" never break mid-word). */
+.timesheet-page .eportal-fit-table .p-datatable-thead > tr > th {
+  overflow-wrap: normal !important;
+  word-break: normal;
+}

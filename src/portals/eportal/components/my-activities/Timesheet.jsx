@@ -32,6 +32,8 @@ import "../../assets/css/timesheet.css";
  * status, optional document), then submit the day. A submitted day is read-only.
  * Past days are view-only: click a task to see its details. Calendar days are coloured
  * by their tasks' status (all / some / none completed).
+ * In Progress / On Hold tasks are carried forward to the next working day (done by
+ * the server when today's timesheet is opened) until they are marked Completed.
  */
 
 const TS_LEGEND = Object.values(TS_DAY_MARK).map((mark) => ({ label: mark.legend, className: mark.className }));
@@ -134,7 +136,21 @@ const Timesheet = () => {
 
   /* ---------------- actions ---------------- */
   const handleDelete = async (task) => {
-    const confirmed = await confirmAction("Delete Task", `Delete "${task.title}"?`);
+    // A task that isn't Completed gets a warning: deleting it also stops it being carried forward.
+    const notCompleted = task.taskStatus !== "C";
+    const confirmed = await confirmAction(
+      "Delete Task",
+      notCompleted
+        ? `"${task.title}" is not completed yet (${task.taskStatusText}). Do you still want to delete it?`
+        : `Delete "${task.title}"?`,
+      notCompleted
+        ? {
+            note: task.carriedFrom
+              ? "This task was carried forward from an earlier day. Once deleted, it will no longer be carried forward. To keep it, mark it as Completed when it's done instead."
+              : "Once deleted, it will not be carried forward to the next working day.",
+          }
+        : {},
+    );
     if (!confirmed) return;
 
     try {
@@ -181,20 +197,33 @@ const Timesheet = () => {
     {
       header: "#",
       body: (row, options) => options.rowIndex + 1,
-      style: { width: "50px" },
+      style: { width: "40px" },
     },
-    { field: "project", header: "Project", sortable: true, body: (row) => row.project || "-", style: { width: "100px" } },
-    { field: "category", header: "Category", sortable: true, style: { width: "130px" } },
+    // Short columns have fixed widths (header + sort icon fit), Task / Document share the width in %,
+    // and Description takes the rest.
+    { field: "project", header: "Project", sortable: true, body: (row) => row.project || "-", style: { width: "110px" } },
+    { field: "category", header: "Category", sortable: true, style: { width: "120px" } },
     {
       field: "title",
       header: "Task",
-      body: (row) => <div className="timesheet-text-cell fw-semibold">{row.title}</div>,
-      style: { width: "24%" },
+      body: (row) => (
+        <div className="timesheet-text-cell">
+          <span className="fw-semibold">{row.title}</span>
+          {row.carriedFrom && (
+            <div className="small text-muted">
+              <i className="ti ti-arrow-forward-up me-1" />
+              Carried forward from {row.carriedFromDate ? toDMYDate(isoToDate(row.carriedFromDate)) : "an earlier day"}
+            </div>
+          )}
+        </div>
+      ),
+      style: { width: "17%" },
     },
     {
       // Takes the remaining width; one line with "..." and the full text on hover.
       field: "description",
       header: "Description",
+      style: { minWidth: "120px" },
       body: (row) =>
         row.descriptionText ? (
           <OverlayTrigger
@@ -226,14 +255,23 @@ const Timesheet = () => {
         ) : (
           <span className="text-muted">-</span>
         ),
-      style: { width: "130px" },
+      style: { width: "10%" },
+    },
+    {
+      // Missing on carried-forward tasks until the employee edits them.
+      field: "timeMinutes",
+      header: "Time",
+      sortable: true,
+      body: (row) =>
+        row.timeText ? row.timeText : <span className={editable ? "text-danger small" : "text-muted"}>{editable ? "Not entered" : "-"}</span>,
+      style: { width: "80px" },
     },
     {
       field: "taskStatus",
       header: "Status",
       sortable: true,
       body: (row) => <Badge text={row.taskStatusText} className={TS_TASK_STATUS_BADGE[row.taskStatus]} />,
-      style: { width: "105px" },
+      style: { width: "95px" },
     },
     ...(editable
       ? [
@@ -248,7 +286,7 @@ const Timesheet = () => {
                 ]}
               />
             ),
-            style: { width: "110px" },
+            style: { width: "90px" },
           },
         ]
       : []),
@@ -291,7 +329,9 @@ const Timesheet = () => {
             </span>
           }
           subtitle={
-            isSubmitted && day?.submittedOn ? `${tasks.length} task(s) · submitted on ${day.submittedOn}` : `${tasks.length} task(s)`
+            `${tasks.length} task(s)` +
+            (dayData?.totalTime ? ` · ${dayData.totalTime}` : "") +
+            (isSubmitted && day?.submittedOn ? ` · submitted on ${day.submittedOn}` : "")
           }
           actions={
             editable && (
@@ -329,6 +369,12 @@ const Timesheet = () => {
             <i className="ti ti-clock me-1" />
             You can add, edit and submit today's tasks until {cutoff}
             {isSubmitted ? "; any change will need to be submitted again." : "."}
+          </div>
+        )}
+        {editable && dayData?.carried > 0 && (
+          <div className="alert alert-info py-2 mb-3">
+            {dayData.carried} unfinished task(s) from your last working day were carried forward. Update their status
+            and submit the timesheet.
           </div>
         )}
         {day?.authRemarks && <div className="alert alert-warning py-2 mb-3">Remarks: {day.authRemarks}</div>}
