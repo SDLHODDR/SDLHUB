@@ -44,6 +44,7 @@ export const EPP_API = {
   DATA_EDITABLE: {
     ROWS: "/system/getDataEditableRows.php",
     SAVE: "/system/saveDataEditableRow.php",
+    LOG: "/system/getDataEditableLog.php",
   },
   SYS_PARAMS: {
     GET: "/system/getSysParams.php",
@@ -215,5 +216,47 @@ export const EPP_API = {
     FIELD_UPLOAD: "/attendance/getFieldUpload.php",
     FIELD_UPLOAD_FETCH: "/attendance/fetchFieldUpload.php",
     FIELD_UPLOAD_PROCESS: "/attendance/processFieldUpload.php",
+  },
+  VISITOR_LOG: {
+    GET: "/visitorLog/getVisitorLog.php",
+    SAVE: "/visitorLog/saveVisitorLog.php",
+    OUT: "/visitorLog/saveVisitorOut.php",
+  },
+  CAR_FUEL: {
+    GET: "/carFuel/getCarFuel.php",
+    SAVE: "/carFuel/saveCarFuel.php",
+    DELETE: "/carFuel/deleteCarFuel.php",
+    REPORT: "/carFuel/getCarFuelReport.php",
+  },
+  INWARD: {
+    OPTIONS: "/inward/getInwardOptions.php",
+    LIST: "/inward/getInwardList.php",
+    SAVE: "/inward/saveInward.php",
+    DELETE: "/inward/deleteInward.php",
+    DELETE_DOC: "/inward/deleteInwardDoc.php",
+    DOCUMENT: "/inward/viewInwardDocument.php",
+  },
+  OUTWARD: {
+    OPTIONS: "/outward/getOutwardOptions.php",
+    REFS: "/outward/getOutwardRefs.php",
+    LIST: "/outward/getOutwardList.php",
+    RECEIPTS: "/outward/getOutwardReceipts.php",
+    SAVE: "/outward/saveOutward.php",
+    SAVE_RECEIPTS: "/outward/saveOutwardReceipts.php",
+    DELETE: "/outward/deleteOutward.php",
+    DELETE_DOC: "/outward/deleteOutwardDoc.php",
+    DOCUMENT: "/outward/viewOutwardDocument.php",
+  },
+  OUTWARD_REF: {
+    OPTIONS: "/outwardRef/getOutwardRefOptions.php",
+    EMPS: "/outwardRef/getOutwardRefEmps.php",
+    LIST: "/outwardRef/getOutwardRefList.php",
+    SAVE: "/outwardRef/saveOutwardRef.php",
+    DELETE_DOC: "/outwardRef/deleteOutwardRefDoc.php",
+    DOCUMENT: "/outwardRef/viewOutwardRefDocument.php",
+  },
+  FILE_BIN: {
+    GET: "/fileBin/getFileBinTransfer.php",
+    TRANSFER: "/fileBin/saveFileBinTransfer.php",
   },
 };

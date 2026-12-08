@@ -1,0 +1,61 @@
+/* EPP > Admin > Transaction > Visitor Log */
+
+.epp-vl-form .form-control {
+  text-transform: uppercase;
+}
+
+.epp-vl-btns {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.epp-vl-list {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #eef2f7;
+}
+
+.epp-vl-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.epp-vl-list-title {
+  color: #34506f;
+}
+
+.epp-vl-list-title b {
+  color: #0d2b4d;
+}
+
+.epp-vl-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.epp-vl-date {
+  width: 200px;
+  max-width: 100%;
+}
+
+.epp-vl-in {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #e7f6ec;
+  color: #1e7b43;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.epp-vl-act {
+  width: 96px;
+}

@@ -1,0 +1,101 @@
+/* EPP > Admin > Transaction > Inward */
+
+.epp-inw-form .form-control {
+  text-transform: uppercase;
+}
+
+.epp-inw-note {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #fff7ec;
+  color: #8a5a12;
+  font-size: 13px;
+}
+
+.epp-inw-btns {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+/* Documents already attached (editing) */
+.epp-inw-docs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.epp-inw-doc {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 5px 10px;
+  border: 1px solid #d5deea;
+  border-radius: 8px;
+  background: #fafcfe;
+}
+
+.epp-inw-doc-name {
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #0d2b4d;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.epp-inw-doc-name:hover {
+  text-decoration: underline;
+}
+
+.epp-inw-doc-x {
+  color: #b42318;
+  line-height: 1;
+}
+
+/* List tab */
+.epp-inw-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.epp-inw-range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.epp-inw-range-field {
+  width: 220px;
+  max-width: 100%;
+}
+
+.epp-inw-count {
+  margin-bottom: 8px;
+  color: #5b6b7f;
+  font-size: 13px;
+}
+
+.epp-inw-count b {
+  color: #0d2b4d;
+}
+
+.epp-inw-dt .p-datatable-tbody > tr > td {
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+
+.epp-inw-doc-icons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  font-size: 18px;
+}

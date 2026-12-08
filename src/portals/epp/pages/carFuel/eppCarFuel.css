@@ -1,0 +1,80 @@
+/* EPP > Admin > Transaction > Fuel Log */
+
+.epp-cf-note {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #fff7ec;
+  color: #8a5a12;
+  font-size: 13px;
+}
+
+.epp-cf-amount {
+  margin-top: 10px;
+  text-align: right;
+  color: #34506f;
+  font-weight: 600;
+}
+
+.epp-cf-btns {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.epp-cf-list {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #eef2f7;
+}
+
+.epp-cf-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.epp-cf-list-title {
+  color: #34506f;
+}
+
+.epp-cf-list-title b {
+  color: #0d2b4d;
+}
+
+.epp-cf-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.epp-cf-report-btn {
+  white-space: nowrap;
+}
+
+.epp-cf-empty {
+  padding: 32px 16px;
+  border: 1px dashed #d5deea;
+  border-radius: 10px;
+  background: #fafcfe;
+  color: #5b6b7f;
+  text-align: center;
+}
+
+.epp-cf-num-head .p-column-header-content {
+  justify-content: flex-end;
+}
+
+.epp-cf-ctr-head .p-column-header-content {
+  justify-content: center;
+}
+
+/* Numbers end a little before the column edge, away from the next column. */
+.epp-cf-list td.text-end,
+.epp-cf-list th.epp-cf-num-head {
+  padding-right: 28px;
+}

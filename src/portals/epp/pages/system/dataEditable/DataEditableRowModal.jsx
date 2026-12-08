@@ -164,7 +164,7 @@ const DataEditableRowModal = ({ query, meta, row, focusColumn, onClose, onSaved 
               )}
               {error && <div className="invalid-feedback d-block">{error}</div>}
               {isChanged && !error && (
-                <div className="epp-de-was">was: {row[c.name] === "" ? "(empty)" : row[c.name]}</div>
+                <div className="epp-de-was">was: {row[c.name] == null || row[c.name] === "" ? "(empty)" : row[c.name]}</div>
               )}
             </div>
           );

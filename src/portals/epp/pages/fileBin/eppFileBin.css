@@ -1,0 +1,23 @@
+/* EPP > Admin > Transaction > Bin-Bin Transfer */
+
+.epp-fbn-count {
+  margin: 16px 0 8px;
+  color: #5b6b7f;
+  font-size: 13px;
+}
+
+.epp-fbn-count b {
+  color: #0d2b4d;
+}
+
+.epp-fbn-sel {
+  color: #b54708;
+  font-weight: 600;
+}
+
+.epp-fbn-btns {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+}

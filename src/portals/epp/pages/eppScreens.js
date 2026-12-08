@@ -66,9 +66,17 @@ export const EPP_SCREENS = {
   emp_attendance_day: lazy(() => import("./attendance/EppDailyAttendance")),
   emp_attendance: lazy(() => import("./attendance/EppEmployeeAttendance")),
   emp_attendance_leave: lazy(() => import("./attendance/EppFieldLeave")),
-  attendance_regularize: lazy(() => import("./attendance/EppAttendanceRegularize")),
+  attendance_regularize: lazy(
+    () => import("./attendance/EppAttendanceRegularize"),
+  ),
   new_year_leaves: lazy(() => import("./attendance/EppNewYearLeaves")),
   attendance: lazy(() => import("./attendance/EppFieldUpload")),
+  visitor_log: lazy(() => import("./visitorLog/EppVisitorLog")),
+  car_fuel: lazy(() => import("./carFuel/EppCarFuel")),
+  inward: lazy(() => import("./inward/EppInward")),
+  outward: lazy(() => import("./outward/EppOutward")),
+  outward_ref: lazy(() => import("./outwardRef/EppOutwardRef")),
+  file_bin_transfer: lazy(() => import("./fileBin/EppFileBinTransfer")),
 };
 
 /** "master.php?x=1" / "path/master.php" -> "master". */

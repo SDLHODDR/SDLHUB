@@ -1,0 +1,115 @@
+/* EPP > Admin > Transaction > Outward Reference */
+
+.epp-orf-form .form-control {
+  text-transform: uppercase;
+}
+
+.epp-orf-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #fff7ec;
+  color: #8a5a12;
+  font-size: 13px;
+}
+
+.epp-orf-note b {
+  color: #0d2b4d;
+}
+
+.epp-orf-note-cancel {
+  background: #fdecea;
+  color: #b42318;
+}
+
+.epp-orf-switch {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding-left: 0;
+}
+
+.epp-orf-switch .form-check-input {
+  width: 3em;
+  height: 1.5em;
+  margin: 0;
+  float: none;
+  cursor: pointer;
+}
+
+.epp-orf-btns {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.epp-orf-docs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.epp-orf-doc {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 5px 10px;
+  border: 1px solid #d5deea;
+  border-radius: 8px;
+  background: #fafcfe;
+}
+
+.epp-orf-doc-name {
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #0d2b4d;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.epp-orf-doc-x {
+  color: #b42318;
+  line-height: 1;
+}
+
+.epp-orf-count {
+  margin-bottom: 8px;
+  color: #5b6b7f;
+  font-size: 13px;
+}
+
+.epp-orf-count b {
+  color: #0d2b4d;
+}
+
+.epp-orf-dt .p-datatable-tbody > tr > td {
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+
+/* Cancelled references in red, as the old list */
+.epp-orf-dt .p-datatable-tbody > tr.epp-orf-row-cancel > td {
+  color: #b42318;
+}
+
+.epp-orf-cancel-tag {
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.epp-orf-doc-icons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  font-size: 18px;
+}

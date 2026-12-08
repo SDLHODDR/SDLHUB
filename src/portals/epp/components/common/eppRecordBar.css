@@ -1,0 +1,42 @@
+/* EppRecordBar: list filters + search on the left, table toggle + record dropdown on the right. */
+
+.epp-rbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.epp-rbar-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  min-width: 0;
+}
+
+.epp-rbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.epp-rbar-search {
+  width: 300px;
+  max-width: 100%;
+}
+
+/* A filter field in the bar (e.g. a date) */
+.epp-rbar-field {
+  width: 200px;
+  max-width: 100%;
+}
+
+@media (max-width: 576px) {
+  .epp-rbar-right {
+    width: 100%;
+  }
+}

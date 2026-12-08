@@ -1,0 +1,166 @@
+/* EPP > Admin > Transaction > Outward */
+
+.epp-out-form .form-control,
+.epp-out-upper {
+  text-transform: uppercase;
+}
+
+.epp-out-note {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #fff7ec;
+  color: #8a5a12;
+  font-size: 13px;
+}
+
+.epp-out-section {
+  display: flex;
+  align-items: center;
+  margin: 24px 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e3e8ef;
+  color: #0d2b4d;
+  font-weight: 600;
+}
+
+.epp-out-btns {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+/* Documents already attached (editing) */
+.epp-out-docs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.epp-out-doc {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 5px 10px;
+  border: 1px solid #d5deea;
+  border-radius: 8px;
+  background: #fafcfe;
+}
+
+.epp-out-doc-name {
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #0d2b4d;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.epp-out-doc-name:hover {
+  text-decoration: underline;
+}
+
+.epp-out-doc-x {
+  color: #b42318;
+  line-height: 1;
+}
+
+/* Receipt and List tabs */
+.epp-out-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.epp-out-range {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.epp-out-range-field {
+  width: 200px;
+  max-width: 100%;
+}
+
+.epp-out-emp-field {
+  width: 280px;
+}
+
+.epp-out-check .form-check {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding-left: 0;
+}
+
+/* Bigger switch than the Bootstrap default */
+.epp-out-check .form-check-input {
+  width: 3em;
+  height: 1.5em;
+  margin: 0;
+  float: none;
+  cursor: pointer;
+}
+
+.epp-out-check .form-check-label {
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.epp-out-count {
+  margin-bottom: 8px;
+  color: #5b6b7f;
+  font-size: 13px;
+}
+
+.epp-out-count b {
+  color: #0d2b4d;
+}
+
+.epp-out-dirty {
+  color: #b54708;
+  font-weight: 600;
+}
+
+.epp-out-dt .p-datatable-tbody > tr > td {
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+
+.epp-out-doc-icons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  font-size: 18px;
+}
+
+.epp-out-status {
+  display: inline-block;
+  margin-top: 2px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #eef2f6;
+  color: #475467;
+}
+
+.epp-out-status-D {
+  background: #e7f6ec;
+  color: #067647;
+}
+
+.epp-out-status-N {
+  background: #fdecea;
+  color: #b42318;
+}

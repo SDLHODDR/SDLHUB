@@ -1,9 +1,14 @@
 import { useEffect, useRef, useState } from "react";
+import { OverlayTrigger, Tooltip } from "react-bootstrap";
 import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import EditButton from "../../../../shared/components/buttons/EditButton";
+import SDLDataTable from "../../../../shared/components/datatable/SDLDataTable";
+import SDLSearch from "../../../../shared/components/datatable/SDLSearch";
 import { handleError } from "../../../../shared/services/errorHandler";
 import { EPP_HOME } from "../../menu/eppMenuData";
 import { getDataEditableRows } from "../../services/eppDataEditableService";
+import DataEditableChangeLogModal from "./dataEditable/DataEditableChangeLogModal";
+import DataEditableLogModal from "./dataEditable/DataEditableLogModal";
 import DataEditableRowModal from "./dataEditable/DataEditableRowModal";
 import { typeLabel } from "./dataEditable/dataEditableUtils";
 import "../../components/common/eppPickerLayout.css";
@@ -13,19 +18,14 @@ import "./dataEditable/eppDataEditable.css";
 const PAGE_SIZES = [10, 25, 50, 100];
 const SAMPLE = "SELECT * FROM BCS_WORK_ORDER WHERE SITE_CODE = 'OPLBG'";
 
-/** Page numbers around the current one: [1, "…", 4, 5, 6, "…", 20]. */
-const pageList = (current, count) => {
-  const pages = new Set([1, count, current - 1, current, current + 1].filter((p) => p >= 1 && p <= count));
-  const sorted = [...pages].sort((a, b) => a - b);
-  return sorted.flatMap((p, i) => (i && p - sorted[i - 1] > 1 ? ["…", p] : [p]));
-};
-
 /*
  * EPP > System > Data Process > Editable (old data_editable.php): type a SELECT on an EPP
  * table, browse its rows (paged, searched and sorted on the server) and correct a row in a
  * popup (Edit, or double-click a row). Rows can be changed only when the query reads one
  * table with its primary key; the server says why not otherwise. Password / OTP columns are
- * never shown. Every change is logged (BCS_INLINE_LOG).
+ * never shown. Every change is logged (BCS_INLINE_LOG) with the row's key: "Change History"
+ * shows the table's log; "Change Log" all tables' changes by date and user. Paging, sorting and search run on the server (standard SDLDataTable
+ * paging bar and SDLSearch box).
  */
 const EppDataEditable = ({ entry }) => {
   const [text, setText] = useState("");
@@ -36,6 +36,8 @@ const EppDataEditable = ({ entry }) => {
   const [result, setResult] = useState(null); // server answer for `run` + `view`
   const [loading, setLoading] = useState(false);
   const [modal, setModal] = useState(null); // { row, index, focusColumn }
+  const [log, setLog] = useState(false); // Change History open
+  const [allLog, setAllLog] = useState(false); // Change Log (all tables) open
   const [flash, setFlash] = useState(-1); // index of the row just saved
   const textRef = useRef(null);
 
@@ -112,13 +114,10 @@ const EppDataEditable = ({ entry }) => {
     setView((prev) => ({ ...prev, ...patch }));
   };
 
-  const sortBy = (name) =>
+  // PrimeReact sort: 1 ascending, -1 descending, 0 / null off (removableSort).
+  const onSort = (event) =>
     changeView(
-      view.sortField !== name
-        ? { sortField: name, sortDesc: false, first: 0 }
-        : view.sortDesc
-          ? { sortField: "", sortDesc: false, first: 0 }
-          : { sortDesc: true, first: 0 },
+      event.sortOrder ? { sortField: event.sortField, sortDesc: event.sortOrder === -1, first: 0 } : { sortField: "", sortDesc: false, first: 0 },
     );
 
   const onSaved = (row) => {
@@ -132,10 +131,48 @@ const EppDataEditable = ({ entry }) => {
 
   const pageTitle = entry?.screen.name || "Editable";
   const meta = result;
-  const pageCount = meta ? Math.max(1, Math.ceil(meta.filtered / view.rows)) : 1;
-  const currentPage = Math.floor(view.first / view.rows) + 1;
-  const from = meta?.filtered ? view.first + 1 : 0;
-  const to = meta ? Math.min(view.first + view.rows, meta.filtered) : 0;
+
+  const cellBody = (c) => (row) => {
+    const v = row[c.name];
+    if (c.secret) return <span className="epp-de-null">hidden</span>;
+    if (v === "" || v == null) return <span className="epp-de-null">—</span>;
+    const text = c.type === "DATE" && v.endsWith(" 00:00:00") ? v.slice(0, 10) : v;
+    return <span title={v.length > 30 ? v : undefined}>{text}</span>;
+  };
+  const columns = meta
+    ? [
+        ...(meta.editable
+          ? [
+              {
+                key: "__edit",
+                header: "",
+                frozen: true,
+                className: "epp-de-act",
+                headerClassName: "epp-de-act",
+                body: (row) => (
+                  <EditButton
+                    onClick={() => setModal({ row, index: meta.rows.indexOf(row), focusColumn: "" })}
+                    ariaLabel={`Edit row ${view.first + meta.rows.indexOf(row) + 1}`}
+                  />
+                ),
+              },
+            ]
+          : []),
+        ...meta.columns.map((c) => ({
+          field: c.name,
+          header: (
+            <span title={`${c.name} · ${typeLabel(c)}`}>
+              {c.key && <i className="ti ti-key me-1" />}
+              {c.name}
+            </span>
+          ),
+          sortable: !c.secret,
+          body: cellBody(c),
+          className: `${["NUMBER", "FLOAT"].includes(c.type) ? "text-end" : ""}${c.key ? " is-key" : ""}`,
+          headerClassName: ["NUMBER", "FLOAT"].includes(c.type) ? "epp-de-num-head" : "",
+        })),
+      ]
+    : [];
 
   return (
     <>
@@ -172,7 +209,7 @@ const EppDataEditable = ({ entry }) => {
                 id="epp-de-sql"
                 ref={textRef}
                 className={`form-control epp-de-sql${queryError ? " is-invalid" : ""}`}
-                rows={3}
+                rows={2}
                 spellCheck={false}
                 placeholder={SAMPLE}
                 value={text}
@@ -196,6 +233,16 @@ const EppDataEditable = ({ entry }) => {
               <button type="button" className="btn btn-secondary" onClick={clearAll} disabled={loading}>
                 Clear
               </button>
+              <OverlayTrigger placement="top" overlay={<Tooltip id="epp-de-changelog-tip">Change Log</Tooltip>}>
+                <button
+                  type="button"
+                  className="btn epp-de-log-btn epp-de-icon-btn"
+                  onClick={() => setAllLog(true)}
+                  aria-label="Change Log"
+                >
+                  <i className="ti ti-history" />
+                </button>
+              </OverlayTrigger>
             </div>
           </form>
 
@@ -217,159 +264,62 @@ const EppDataEditable = ({ entry }) => {
                 </span>
                 <span className="epp-mst-count">{meta.total.toLocaleString()}</span>
                 {meta.editable ? (
-                  <span className="epp-de-badge is-ok">
-                    Editable · key {meta.keys.join(", ")}
-                  </span>
+                  <span className="epp-de-badge is-ok">Editable · key {meta.keys.join(", ")}</span>
                 ) : (
                   <span className="epp-de-badge is-view" title={meta.reason}>
                     View only · {meta.reason}
                   </span>
                 )}
+                <button type="button" className="btn btn-sm epp-de-log-btn" onClick={() => setLog(true)}>
+                  <i className="ti ti-history me-1" />
+                  Change History
+                </button>
                 <div className="epp-de-tools">
-                  <label className="epp-de-size">
-                    Show
-                    <select
-                      className="form-select form-select-sm"
-                      value={view.rows}
-                      onChange={(event) => changeView({ rows: Number(event.target.value), first: 0 })}
-                    >
-                      {PAGE_SIZES.map((n) => (
-                        <option key={n} value={n}>
-                          {n}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <input
-                    type="search"
-                    className="form-control form-control-sm epp-de-search"
-                    placeholder="Search in these rows..."
-                    value={searchText}
-                    onChange={(event) => setSearchText(event.target.value)}
-                    aria-label="Search"
-                  />
+                  <SDLSearch value={searchText} onChange={setSearchText} placeholder="Search in these rows..." className="mb-0" />
                 </div>
               </div>
 
-              <div className={`epp-de-table-wrap${loading ? " is-loading" : ""}`}>
-                <table className="table epp-de-grid">
-                  <thead>
-                    <tr>
-                      {meta.editable && <th className="epp-de-act" aria-label="Edit" />}
-                      {meta.columns.map((c) => {
-                        const sorted = view.sortField === c.name;
-                        return (
-                          <th key={c.name} title={`${c.name} · ${typeLabel(c)}`} aria-sort={sorted ? (view.sortDesc ? "descending" : "ascending") : "none"}>
-                            <button type="button" className="epp-de-sort" onClick={() => !c.secret && sortBy(c.name)} disabled={c.secret}>
-                              {c.key && <i className="ti ti-key me-1" />}
-                              {c.name}
-                              <i
-                                className={`ti ms-1 ${sorted ? (view.sortDesc ? "ti-arrow-down" : "ti-arrow-up") : "ti-arrows-sort epp-de-sort-idle"}`}
-                              />
-                            </button>
-                          </th>
-                        );
-                      })}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {meta.rows.map((row, index) => (
-                      <tr
-                        key={`${view.first}-${index}`}
-                        className={index === flash ? "is-flash" : ""}
-                        onDoubleClick={(event) =>
-                          meta.editable &&
-                          setModal({ row, index, focusColumn: event.target.closest("td")?.dataset.col || "" })
-                        }
-                      >
-                        {meta.editable && (
-                          <td className="epp-de-act">
-                            <EditButton
-                              onClick={() => setModal({ row, index, focusColumn: "" })}
-                              ariaLabel={`Edit row ${view.first + index + 1}`}
-                            />
-                          </td>
-                        )}
-                        {meta.columns.map((c) => {
-                          const v = row[c.name];
-                          const numeric = ["NUMBER", "FLOAT"].includes(c.type);
-                          return (
-                            <td
-                              key={c.name}
-                              data-col={c.name}
-                              className={`${numeric ? "text-end" : ""}${c.key ? " is-key" : ""}`}
-                              title={v && v.length > 30 ? v : undefined}
-                            >
-                              {c.secret ? (
-                                <span className="epp-de-null">hidden</span>
-                              ) : v === "" || v == null ? (
-                                <span className="epp-de-null">—</span>
-                              ) : c.type === "DATE" && v.endsWith(" 00:00:00") ? (
-                                v.slice(0, 10)
-                              ) : (
-                                v
-                              )}
-                            </td>
-                          );
-                        })}
-                      </tr>
-                    ))}
-                    {!meta.rows.length && (
-                      <tr>
-                        <td colSpan={meta.columns.length + 1} className="text-center text-muted py-4">
-                          {view.search ? "No rows match the search." : "The query returned no rows."}
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-
-              <div className="epp-de-pager">
-                <span>
-                  Showing {from.toLocaleString()} to {to.toLocaleString()} of {meta.filtered.toLocaleString()} rows
-                  {meta.filtered !== meta.total && ` (filtered from ${meta.total.toLocaleString()})`}
-                </span>
-                <nav aria-label="Pages">
-                  <button
-                    type="button"
-                    className="btn btn-sm"
-                    disabled={currentPage <= 1 || loading}
-                    onClick={() => changeView({ first: view.first - view.rows })}
-                  >
-                    Previous
-                  </button>
-                  {pageList(currentPage, pageCount).map((p, i) =>
-                    p === "…" ? (
-                      <span key={`gap-${i}`} className="epp-de-gap">
-                        …
-                      </span>
-                    ) : (
-                      <button
-                        key={p}
-                        type="button"
-                        className={`btn btn-sm${p === currentPage ? " is-current" : ""}`}
-                        disabled={loading}
-                        onClick={() => p !== currentPage && changeView({ first: (p - 1) * view.rows })}
-                      >
-                        {p.toLocaleString()}
-                      </button>
-                    ),
-                  )}
-                  <button
-                    type="button"
-                    className="btn btn-sm"
-                    disabled={currentPage >= pageCount || loading}
-                    onClick={() => changeView({ first: view.first + view.rows })}
-                  >
-                    Next
-                  </button>
-                </nav>
-              </div>
+              <SDLDataTable
+                data={meta.rows}
+                columns={columns}
+                loading={loading}
+                lazy
+                paginator
+                totalRecords={meta.filtered}
+                first={view.first}
+                rows={view.rows}
+                rowsPerPageOptions={PAGE_SIZES}
+                onPage={(event) => changeView({ first: event.first, rows: event.rows })}
+                sortField={view.sortField || undefined}
+                sortOrder={view.sortField ? (view.sortDesc ? -1 : 1) : 0}
+                onSort={onSort}
+                removableSort
+                scrollHeight="calc(100vh - 380px)"
+                tableStyle={{ minWidth: "900px" }}
+                rowClassName={(row) => (meta.rows.indexOf(row) === flash ? "is-flash" : "")}
+                onRowDoubleClick={(event) =>
+                  meta.editable &&
+                  setModal({
+                    row: event.data,
+                    index: meta.rows.indexOf(event.data),
+                    focusColumn: "",
+                  })
+                }
+                emptyMessage={view.search ? "No rows match the search." : "The query returned no rows."}
+                className="epp-de-dt"
+              />
+              {meta.filtered !== meta.total && (
+                <div className="epp-de-filtered">
+                  {meta.filtered.toLocaleString()} of {meta.total.toLocaleString()} rows match the search.
+                </div>
+              )}
             </>
           )}
         </div>
       </div>
+
+      {log && meta && <DataEditableLogModal table={meta.table} onClose={() => setLog(false)} />}
+      {allLog && <DataEditableChangeLogModal onClose={() => setAllLog(false)} />}
 
       {modal && meta && (
         <DataEditableRowModal

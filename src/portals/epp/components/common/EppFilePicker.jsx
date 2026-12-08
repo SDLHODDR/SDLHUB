@@ -2,7 +2,9 @@ import { useId, useRef } from "react";
 import "./eppFilePicker.css";
 
 const formatSize = (bytes) =>
-  bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  bytes >= 1024 * 1024
+    ? `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+    : `${Math.max(1, Math.round(bytes / 1024))} KB`;
 
 /*
  * Several documents for an EPP form (the old "Document" + "Add More"): a button to choose
@@ -11,6 +13,7 @@ const formatSize = (bytes) =>
  *   max                      most files allowed (the button hides at the limit)
  *   accept                   input accept list
  *   maxBytes                 files larger than this are refused (onReject(message))
+ *   maxTotalBytes            optional: files that would take the total over this are refused
  */
 const EppFilePicker = ({
   label = "Documents",
@@ -19,6 +22,7 @@ const EppFilePicker = ({
   max = 5,
   accept = ".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png",
   maxBytes = 2 * 1024 * 1024,
+  maxTotalBytes = null,
   hint = "PDF, Word, Excel, JPG or PNG, up to 2 MB each.",
   error,
   onReject,
@@ -31,11 +35,31 @@ const EppFilePicker = ({
     const picked = Array.from(event.target.files || []);
     event.target.value = ""; // the same file can be picked again after removing it
     const tooBig = picked.filter((file) => file.size > maxBytes);
-    const ok = picked.filter((file) => file.size <= maxBytes);
     const room = Math.max(0, max - files.length);
-    if (tooBig.length) onReject?.(`${tooBig.map((f) => f.name).join(", ")}: larger than ${formatSize(maxBytes)}.`);
-    else if (ok.length > room) onReject?.(`You can attach at most ${max} documents.`);
-    if (ok.length) onChange([...files, ...ok.slice(0, room)]);
+    const fits = picked.filter((file) => file.size <= maxBytes);
+    // Within the total size: files are taken in order while they still fit.
+    let total = files.reduce((sum, file) => sum + file.size, 0);
+    const ok = [];
+    const overTotal = [];
+    fits.slice(0, room).forEach((file) => {
+      if (maxTotalBytes && total + file.size > maxTotalBytes)
+        overTotal.push(file);
+      else {
+        ok.push(file);
+        total += file.size;
+      }
+    });
+    if (tooBig.length)
+      onReject?.(
+        `${tooBig.map((f) => f.name).join(", ")}: larger than ${formatSize(maxBytes)}.`,
+      );
+    else if (overTotal.length)
+      onReject?.(
+        `${overTotal.map((f) => f.name).join(", ")}: not added, all documents together can be at most ${formatSize(maxTotalBytes)}.`,
+      );
+    else if (fits.length > room)
+      onReject?.(`You can attach at most ${max} documents.`);
+    if (ok.length) onChange([...files, ...ok]);
   };
 
   const remove = (index) => onChange(files.filter((_, i) => i !== index));
@@ -92,7 +116,15 @@ const EppFilePicker = ({
         </button>
       )}
       <div className="epp-files-hint">
-        {hint} {max > 1 && `Up to ${max} files.`}
+        {hint} {max > 1 && `Up to ${max} files`}
+        {maxTotalBytes ? `, ${formatSize(maxTotalBytes)} in total` : ""}
+        {max > 1 && "."}
+        {maxTotalBytes && files.length > 0 && (
+          <span className="epp-files-total">
+            {" "}
+            Chosen: {formatSize(files.reduce((sum, f) => sum + f.size, 0))}.
+          </span>
+        )}
       </div>
       {error && <div className="invalid-feedback d-block">{error}</div>}
     </div>
