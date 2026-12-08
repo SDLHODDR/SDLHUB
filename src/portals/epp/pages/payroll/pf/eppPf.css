@@ -1,0 +1,43 @@
+/* EPP > Admin > Payroll > PF Calculation */
+
+/* Opening / PF (For Month) at the end of the employee bar. */
+.epp-pf-links {
+  display: inline-flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* Yearly opening rows, shaded as the old page. */
+.epp-pf-table .epp-pf-opening > td {
+  background: #f1f3f6;
+}
+
+.epp-pf-table .p-datatable-tfoot > tr > td {
+  font-weight: 700;
+  color: #0d2b4d;
+}
+
+/* Period Upto + Calculate / Recalculate, centred under the ledger. */
+.epp-pf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.epp-pf-upto-label {
+  color: #0d2b4d;
+  font-weight: 600;
+}
+
+.epp-pf-upto {
+  width: 200px;
+}
+
+.epp-pf-subhead {
+  margin: 16px 0 8px;
+  color: #0d2b4d;
+  font-weight: 700;
+}
