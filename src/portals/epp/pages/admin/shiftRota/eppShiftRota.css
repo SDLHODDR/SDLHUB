@@ -1,0 +1,155 @@
+/* EPP > Admin > Masters > Emp. Shifts Rota */
+
+.epp-rota-get {
+  display: flex;
+  gap: 8px;
+  padding-top: 28px; /* in line with the fields (below their labels) */
+}
+
+.epp-rota-get .btn {
+  height: 38px;
+}
+
+@media (max-width: 1199.98px) {
+  .epp-rota-get {
+    padding-top: 0;
+    justify-content: center;
+  }
+}
+
+.epp-rota-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 16px 0 8px;
+  font-size: 12px;
+  color: #6c757d;
+}
+
+.epp-rota-legend i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  margin-right: 6px;
+  vertical-align: -1px;
+  border: 1px solid #dee2e6;
+}
+
+.epp-rota-legend i.is-leave,
+.epp-rota td.is-leave {
+  background: #fdecec;
+}
+
+.epp-rota-legend i.is-locked,
+.epp-rota td.is-locked {
+  background: #f1f3f5;
+}
+
+.epp-rota-legend i.is-changed,
+.epp-rota td.is-changed {
+  background: #fff3e8;
+}
+
+/* The grid: header and the first columns stay in view */
+.epp-rota-wrap {
+  max-height: 70vh;
+  overflow: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.epp-rota {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  table-layout: fixed; /* the colgroup widths hold, so the sticky offsets below stay right */
+  font-size: 12px;
+}
+
+.epp-rota th,
+.epp-rota td {
+  box-sizing: border-box;
+  border-right: 1px solid #eef0f3;
+  border-bottom: 1px solid #eef0f3;
+  padding: 5px 6px;
+  vertical-align: middle;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
+.epp-rota thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #0d2b4d;
+  color: #fff;
+  text-align: center;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.epp-rota-weekday {
+  font-weight: 400;
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+.epp-rota .c-no,
+.epp-rota .c-code {
+  text-align: center;
+}
+
+.epp-rota .c-day {
+  text-align: center;
+}
+
+/* Sticky employee columns (#, code, name) */
+.epp-rota .c-no,
+.epp-rota .c-code,
+.epp-rota .c-name {
+  position: sticky;
+  z-index: 1;
+}
+
+.epp-rota .c-no {
+  left: 0;
+}
+
+/* = the widths of the columns before (colgroup: 44, 76) */
+.epp-rota .c-code {
+  left: 44px;
+}
+
+.epp-rota .c-name {
+  left: 120px;
+  box-shadow: 2px 0 0 #e5e7eb;
+}
+
+.epp-rota thead .c-no,
+.epp-rota thead .c-code,
+.epp-rota thead .c-name {
+  z-index: 3;
+}
+
+.epp-rota-group td {
+  background: #f8f9fb;
+  font-weight: 600;
+  color: #0d2b4d;
+}
+
+.epp-rota td.is-leave {
+  color: #dc3545;
+  font-weight: 600;
+}
+
+.epp-rota-time {
+  font-size: 10px;
+  color: #6c757d;
+}
+
+.epp-rota .form-select-sm {
+  font-size: 11px;
+  width: 100%;
+  min-width: 0;
+}

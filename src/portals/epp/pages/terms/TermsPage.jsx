@@ -6,7 +6,7 @@ import VendorBasicForm from "../vendor/common/VendorBasicForm";
 const TABS = [["basic", "Details", "ti ti-id"]]; // one form, as the old pages
 
 /*
- * The frame of a System > Terms page: picker + Add New, one form laid out by `sections`
+ * The frame of a single-form code page (System > Terms, Admin > AD Code): picker + Add New, one form laid out by `sections`
  * (VendorBasicForm), the code (`codeField`) entered only when adding (none: the server numbers it). `kind` names the page
  * on the server (terms/termsCommon.php). cctr: { ACCT_FIELD: [CCTR_FIELD, listKey] } (cost
  * centres of the chosen account). `task` / onTaskChange: opened from a task.
@@ -23,6 +23,7 @@ const TermsPage = ({
   sizesTable,
   newNote,
   cctr,
+  hideAdd,
 }) => {
   const loadSetup = useCallback(() => getTermSetup(kind), [kind]);
   const loadRecord = useCallback((code) => getTerm(kind, code), [kind]);
@@ -39,6 +40,7 @@ const TermsPage = ({
       nameField={nameField}
       tabs={TABS}
       newNote={newNote}
+      hideAdd={hideAdd}
       renderTab={({ record, isNew, setup, readOnly, onChanged, onCancel }) => (
         <VendorBasicForm
           key={isNew ? "new" : `${record.code}/${record.changedOn}/${record.status}`}

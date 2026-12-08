@@ -26,6 +26,10 @@ import EppAddButton from "../../../components/common/EppAddButton";
  *   describe     row => short text for the delete question / popup subtitle
  *   inline       the form sits above the rows (as the old pages), not in a popup
  *   headerGroup  (withAction) => PrimeReact ColumnGroup, for two-level headers
+ *   canEditRow   row => false hides the row's Edit / Delete (e.g. expired AD slabs)
+ *   canDeleteRow row => false hides just the row's Delete (e.g. confirmed cadre AD codes)
+ *   deleteNote   note of the delete question (default: sent for authorization)
+ *   onCancelNew  inline: Cancel on the empty add form calls it (e.g. to close the parent record)
  */
 const VendorRowsTab = ({
   rows,
@@ -46,6 +50,10 @@ const VendorRowsTab = ({
   formProps,
   inline = false,
   headerGroup,
+  canEditRow,
+  canDeleteRow,
+  deleteNote = "The record will be sent for authorization.",
+  onCancelNew,
 }) => {
   // The row being added / edited: { row } (row null = add). Inline, the form is always there.
   const [modal, setModal] = useState(inline ? { row: null } : null);
@@ -64,7 +72,8 @@ const VendorRowsTab = ({
   // Popup: closes. Inline: back to an empty "add" form.
   const close = () => {
     if (saving) return;
-    if (inline) open(null);
+    if (inline && !modal?.row && onCancelNew) onCancelNew();
+    else if (inline) open(null);
     else setModal(null);
   };
 
@@ -100,7 +109,7 @@ const VendorRowsTab = ({
   const handleDelete = async (row) => {
     if (deleting) return;
     const ok = await confirmAction(`Delete this ${noun.toLowerCase()}?`, describe ? describe(row) : "", {
-      note: "The record will be sent for authorization.",
+      note: deleteNote,
       confirmButtonClass: "dreampos-btn-danger",
     });
     if (!ok) return;
@@ -127,19 +136,20 @@ const VendorRowsTab = ({
           {
             header: "Action",
             alignHeader: "center",
-            body: (row) => (
-              <div className="d-flex justify-content-center gap-1">
-                <EditButton onClick={() => open(row)} ariaLabel={`Edit ${noun.toLowerCase()}`} />
-                {canDelete && (
-                  <DeleteButton
-                    onClick={() => handleDelete(row)}
-                    loading={deleting === row.id}
-                    disabled={Boolean(deleting)}
-                    ariaLabel={`Delete ${noun.toLowerCase()}`}
-                  />
-                )}
-              </div>
-            ),
+            body: (row) =>
+              canEditRow && !canEditRow(row) ? null : (
+                <div className="d-flex justify-content-center gap-1">
+                  <EditButton onClick={() => open(row)} ariaLabel={`Edit ${noun.toLowerCase()}`} />
+                  {canDelete && (!canDeleteRow || canDeleteRow(row)) && (
+                    <DeleteButton
+                      onClick={() => handleDelete(row)}
+                      loading={deleting === row.id}
+                      disabled={Boolean(deleting)}
+                      ariaLabel={`Delete ${noun.toLowerCase()}`}
+                    />
+                  )}
+                </div>
+              ),
             style: { width: canDelete ? "100px" : "70px", textAlign: "center" },
           },
         ]),

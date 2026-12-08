@@ -114,14 +114,6 @@ const HeaderTop = () => {
 
   const config = authorizationConfig[activePortal.key];
 
-  const isEpp = activePortal.key === "epp";
-  const welcome = (
-    <span className={`header-welcome${isEpp ? " header-welcome-end" : ""}`}>
-      <span className="welcome-text">Welcome,</span>
-      <span className="welcome-user">{user?.name || "Guest User"}</span>
-    </span>
-  );
-
   const AuthorizationComponent = config?.Component;
   const showAuthorization = config?.success;
 
@@ -193,6 +185,19 @@ const HeaderTop = () => {
               <AuthorizationComponent />
             )}
           </li>
+          {/*
+      			<li className="nav-item nav-item-box">
+              <Link
+                to="#"
+                id="btnFullscreen"
+                onClick={() => toggleFullscreen()}
+                className={isFullscreen ? "Exit Fullscreen" : "Go Fullscreen"}>
+
+                {/* <i data-feather="maximize" /> *}
+                <i className="ti ti-maximize"></i>
+              </Link>
+            </li>
+            */}
 
           {/* Same for every portal: the welcome sits right before the profile picture. */}
           <span className="header-welcome header-welcome-end">

@@ -1,0 +1,354 @@
+/* EPP > Admin > Masters > Holiday Calendar */
+
+/* Month of day checkboxes */
+.epp-hol-month {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.epp-hol-month-head,
+.epp-hol-year-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 8px;
+  background: #f8f9fb;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.epp-hol-year-head {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.epp-hol-nav {
+  border: 0;
+  background: transparent;
+  color: #fe9f43;
+  font-size: 20px;
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.epp-hol-nav:hover {
+  background: #fff3e8;
+}
+
+.epp-hol-grid {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.epp-hol-grid th {
+  background: #0d2b4d;
+  text-align: center;
+  padding: 0;
+}
+
+.epp-hol-grid th button {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-weight: 600;
+  font-size: 13px;
+  padding: 6px 0;
+}
+
+.epp-hol-grid th.is-sun button {
+  color: #ffb36b;
+}
+
+.epp-hol-grid th button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.epp-hol-grid td {
+  border: 1px solid #eef0f3;
+  padding: 0;
+  height: 36px;
+}
+
+.epp-hol-grid td.is-empty {
+  background: #fafafa;
+}
+
+.epp-hol-grid td.is-on {
+  background: #fff3e8;
+}
+
+.epp-hol-day {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0 8px;
+  cursor: pointer;
+  color: #212529;
+  font-size: 13px;
+}
+
+.epp-hol-day .form-check-input,
+.epp-hol-check .form-check-input {
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+.epp-hol-picked {
+  margin: 8px 0 12px;
+  font-size: 13px;
+}
+
+/* Group checklist: two columns, scrolls */
+.epp-hol-groups-head,
+.epp-hol-list-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: #f8f9fb;
+  border: 1px solid #e5e7eb;
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+}
+
+.epp-hol-groups-head .epp-mst-count,
+.epp-hol-list-head .epp-mst-count {
+  margin-right: auto;
+}
+
+.epp-hol-groups-head .search-set,
+.epp-hol-list-head .search-set {
+  width: 220px;
+  max-width: 50%;
+}
+
+.epp-hol-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-height: 400px;
+  overflow-y: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 0 0 8px 8px;
+}
+
+.epp-hol-groups.is-invalid {
+  border-color: #dc3545;
+}
+
+.epp-hol-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 10px;
+  border-bottom: 1px solid #f1f3f5;
+  font-size: 12px;
+  color: #212529;
+  cursor: pointer;
+}
+
+.epp-hol-groups-head .epp-hol-check {
+  padding: 0;
+  border: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.epp-hol-check.is-on {
+  background: #fff3e8;
+}
+
+@media (max-width: 1199.98px) {
+  .epp-hol-list-items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 575.98px) {
+  .epp-hol-groups,
+  .epp-hol-list-items {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Groups list with View */
+.epp-hol-list-items {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-height: 420px;
+  overflow-y: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 0 0 8px 8px;
+}
+
+.epp-hol-list-items button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid #f1f3f5;
+  background: #fff;
+  padding: 7px 12px;
+  text-align: left;
+  font-size: 12px;
+  color: #212529;
+}
+
+.epp-hol-list-items button i {
+  color: #fe9f43;
+  font-size: 16px;
+}
+
+.epp-hol-list-items button:hover {
+  background: #fff3e8;
+}
+
+/* Year popup */
+.epp-hol-legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 24px;
+  font-size: 12px;
+  color: #6c757d;
+}
+
+.epp-hol-legend i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  margin-left: 8px;
+}
+
+.epp-hol-legend i.is-w,
+.epp-hol-year td.is-w {
+  background: #fdecec;
+}
+
+.epp-hol-legend i.is-h,
+.epp-hol-year td.is-h {
+  background: #e8f5ee;
+}
+
+.epp-hol-legend i.is-o,
+.epp-hol-year td.is-o {
+  background: #e8f0fb;
+}
+
+.epp-hol-year-wrap {
+  max-height: 60vh;
+  overflow: auto;
+}
+
+.epp-hol-year {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 11px;
+}
+
+.epp-hol-year th {
+  position: sticky;
+  top: 0;
+  background: #0d2b4d;
+  color: #fff;
+  text-align: center;
+  padding: 5px 2px;
+  font-weight: 600;
+}
+
+.epp-hol-year tbody th {
+  position: static;
+  width: 46px;
+  background: #f8f9fb;
+  color: #212529;
+}
+
+.epp-hol-year thead th:first-child {
+  width: 46px;
+}
+
+.epp-hol-year td {
+  border: 1px solid #eef0f3;
+  padding: 3px 4px;
+  height: 24px;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.epp-hol-year td.is-w {
+  color: #dc3545;
+}
+
+.epp-hol-year td.is-none {
+  background: #f3f4f6;
+}
+
+.epp-hol-year td.is-click {
+  cursor: pointer;
+}
+
+.epp-hol-year td.is-click:hover,
+.epp-hol-year td.is-picked {
+  outline: 2px solid #fe9f43;
+  outline-offset: -2px;
+}
+
+.epp-hol-edit {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px;
+  margin-bottom: 12px;
+  background: #fff8f1;
+  border: 1px solid #ffe0c2;
+  border-radius: 8px;
+}
+
+.epp-hol-edit-date {
+  align-self: center;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.epp-hol-edit-field {
+  flex: 1 1 240px;
+}
+
+/* Holiday Rules: the instructions editor and the list's text */
+.epp-hrl-editor .ck-editor__editable_inline {
+  min-height: 260px;
+}
+
+.epp-hrl-editor.is-invalid .ck.ck-editor__main > .ck-editor__editable,
+.epp-hrl-editor.is-invalid .ck.ck-toolbar {
+  border-color: #dc3545;
+}
+
+.epp-hrl-editor .ck-content ul,
+.epp-hrl-editor .ck-content ol {
+  padding-left: 1.5rem;
+}
+
+.epp-hrl-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: normal;
+}
