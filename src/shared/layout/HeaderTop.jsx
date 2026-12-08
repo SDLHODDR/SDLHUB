@@ -174,9 +174,6 @@ const HeaderTop = () => {
 
           <PortalSwitcher />
 
-          {/* EPP shows the welcome next to the profile picture, after the icons. */}
-          {!isEpp && welcome}
-
           {/* Birthday wishes received (ePortal only; hidden when there are none) */}
           {activePortal.key === "eportal" && (
             <li className="nav-item nav-item-box">
@@ -196,21 +193,12 @@ const HeaderTop = () => {
               <AuthorizationComponent />
             )}
           </li>
-          {/*
-      			<li className="nav-item nav-item-box">
-              <Link
-                to="#"
-                id="btnFullscreen"
-                onClick={() => toggleFullscreen()}
-                className={isFullscreen ? "Exit Fullscreen" : "Go Fullscreen"}>
 
-                {/* <i data-feather="maximize" /> *}
-                <i className="ti ti-maximize"></i>
-              </Link>
-            </li>
-            */}
-
-          {isEpp && welcome}
+          {/* Same for every portal: the welcome sits right before the profile picture. */}
+          <span className="header-welcome header-welcome-end">
+            <span className="welcome-text">Welcome,</span>
+            <span className="welcome-user">{user?.name || "Guest User"}</span>
+          </span>
 
           {/* Profile Dropdown */}
           <li className="nav-item dropdown has-arrow main-drop profile-nav">
