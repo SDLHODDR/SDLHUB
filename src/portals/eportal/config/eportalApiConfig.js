@@ -103,6 +103,7 @@ export const EPORTAL_API = {
     SENDAUTHTBData: "/ticketbooking/tb_auth.php",
     RESENDAUTHTBData: "/ticketbooking/tb_auth.php",
     AUTHTBData: "/ticketbooking/tb_svauth.php",
+    AUTH_BULK_TB: "/ticketbooking/tb_svauth_bulk.php",
     REJECTTBData: "/ticketbooking/tb_svauth.php",
     CLOSETBData: "/ticketbooking/tb_save.php"
   },
