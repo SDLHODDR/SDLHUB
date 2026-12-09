@@ -18,7 +18,11 @@ const OutdoorDutyModal = ({
     onSuccess,
 }) => {
     const { mode } = formSettings;
-    const MAX_POST_REMARKS_BYTES = 3500;
+    // EPT_EMPLOYEE_GPASS.REMARKS is VARCHAR2(500 BYTE); POST_REMARKS is VARCHAR2(4000 BYTE)
+    // and holds the text plus the editor's formatting tags.
+    const MAX_REMARKS_BYTES = 500;
+    const MAX_POST_REMARKS_BYTES = 3000;                         // typed text
+    const MAX_POST_REMARKS_HTML_BYTES = 4000;                    // text + formatting tags (column size)
     // --- File upload config ---
     const MAX_FILE_SIZE_MB = 1;
     const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
@@ -87,6 +91,15 @@ const OutdoorDutyModal = ({
       const plainText = stripHtmlToText(html);
       const byteLength = getByteLength(plainText);
 
+      if (getByteLength(html) > MAX_POST_REMARKS_HTML_BYTES) {
+        setPostRemarksKey((k) => k + 1);
+        setErrors((prev) => ({
+          ...prev,
+          POST_REMARKS: "Too much formatting. Please remove some formatting to add more text.",
+        }));
+        return;
+      }
+
       if (byteLength > MAX_POST_REMARKS_BYTES) {
         // formData.POST_REMARKS is left untouched (last valid value);
         // bump key to force the editor to remount and re-sync its DOM to that value
@@ -114,7 +127,8 @@ const OutdoorDutyModal = ({
 
       const basePayload = {
         ...cleanFormData,
-        POST_REMARKS: stripHtmlToText(formData.POST_REMARKS) ?? "",
+        // keep the formatting: the server cleans the HTML and stores it (up to 4000 bytes)
+        POST_REMARKS: stripHtmlToText(formData.POST_REMARKS || "").trim() ? formData.POST_REMARKS : "",
         ...extraFields,
       };
 
@@ -343,8 +357,10 @@ const OutdoorDutyModal = ({
             const encoder = new TextEncoder();
             let bytes = encoder.encode(newValue);
 
-            if (bytes.length > 200) {
-                newValue = newValue.slice(0, 200); // simple cut
+            // The columns are 500 BYTES: cut by bytes, not characters (₹, é ... take 2-3 bytes).
+            while (bytes.length > MAX_REMARKS_BYTES) {
+                newValue = Array.from(newValue).slice(0, -1).join("");
+                bytes = encoder.encode(newValue);
             }
         }
 
@@ -376,9 +392,9 @@ const OutdoorDutyModal = ({
         if (isPostRemarkNwMode) {
           const plainPostRemarks = stripHtmlToText(formData.POST_REMARKS).trim();
           if (!plainPostRemarks) {
-              newErrors.POST_REMARKS = "Post Remarks is required";
+              newErrors.POST_REMARKS = "Post Meeting Remarks is required";
           } else if (getByteLength(plainPostRemarks) > MAX_POST_REMARKS_BYTES) {
-              newErrors.POST_REMARKS = `Post Remarks exceeds ${MAX_POST_REMARKS_BYTES} characters`;
+              newErrors.POST_REMARKS = `Post Meeting Remarks exceeds ${MAX_POST_REMARKS_BYTES} characters`;
           }
         }
 
@@ -485,9 +501,9 @@ const OutdoorDutyModal = ({
                       {!isPostRemarkNwMode && (
                         <div
                           className="text-end small mt-1"
-                          style={{ color: getByteLength(formData.REMARKS || "") > 180 ? "red" : "#666" }}
+                          style={{ color: getByteLength(formData.REMARKS || "") > MAX_REMARKS_BYTES - 20 ? "red" : "#666" }}
                         >
-                          {getByteLength(formData.REMARKS || "")} / 200
+                          {getByteLength(formData.REMARKS || "")} / {MAX_REMARKS_BYTES}
                         </div>
                       )}
                     </div>
@@ -498,21 +514,21 @@ const OutdoorDutyModal = ({
                 <div className="row">
                   <div className="col-12">
                     <div className="mb-3">
-                      <label className="form-label">Post Remarks <span className="text-danger">*</span></label>
+                      <label className="form-label">Post Meeting Remarks <span className="text-danger">*</span></label>
 
                       <SDLtextEditor
                         key={postRemarksKey}
                         value={formData.POST_REMARKS || ""}
                         onChange={handlePostRemarksChange}
                         disabled={isSubmitting}
-                        placeholder="Enter post remarks"
+                        placeholder="Enter post meeting remarks"
                       />
 
                       {errors.POST_REMARKS && (
                         <div className="invalid-feedback d-block">{errors.POST_REMARKS}</div>
                       )}
                       <div className="char-counter">
-                        {getByteLength(formData.POST_REMARKS || "")} / {MAX_POST_REMARKS_BYTES}
+                        {getByteLength(stripHtmlToText(formData.POST_REMARKS || ""))} / {MAX_POST_REMARKS_BYTES}
                       </div>
                     </div>
 

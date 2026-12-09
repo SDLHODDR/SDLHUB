@@ -6,6 +6,10 @@ import SDLAuthorizationActionButtons from "../../../shared/components/buttons/SD
 import AttendanceLogForOD from "./AttendanceLogForOD";
 import { DOC_FOLDERS, downloadUrl } from "../../../shared/config/documentPaths";
 import { handleError } from "../../../shared/services/errorHandler";
+import { sanitizeHtml } from "../../../shared/utils/safeHtml";
+
+// Auth remarks are saved in EPT_USER_TASKS / EPT_USER_TASKS_LOG.REMARKS (500 BYTE).
+const MAX_AUTH_REMARKS_BYTES = 500;
 
 const OutdoorDutyAuthorizationModal = ({
   outddorduty,
@@ -26,7 +30,8 @@ const OutdoorDutyAuthorizationModal = ({
   const location = useLocation();
   const segments = location.pathname.split("/").filter(Boolean);
   const currentTaskId = segments[segments.length - 1]; // "21" or "349"
-  const isPostRemarksView = currentTaskId === "21"; // read-only view mode
+  // read-only review of the post meeting remarks (task 21, also listed on the 349 page)
+  const isPostRemarksView = currentTaskId === "21" || String(outddorduty?.TASK_ID) === "21";
 
   const [gpAttdData, setGPAttdData] = useState({});
 
@@ -81,10 +86,11 @@ const OutdoorDutyAuthorizationModal = ({
     const { name, value } = e.target;
     let newValue = value;
 
+    // Auth remarks: EPT_USER_TASKS / EPT_USER_TASKS_LOG.REMARKS are 500 BYTES - cut by bytes.
     if (["REMARKS", "POST_REMARKS", "AUTH_REMARKS"].includes(name)) {
-      const bytes = new TextEncoder().encode(newValue);
-      if (bytes.length > 200) {
-        newValue = newValue.slice(0, 200);
+      const encoder = new TextEncoder();
+      while (encoder.encode(newValue).length > MAX_AUTH_REMARKS_BYTES) {
+        newValue = Array.from(newValue).slice(0, -1).join("");
       }
     }
 
@@ -92,6 +98,19 @@ const OutdoorDutyAuthorizationModal = ({
       ...prev,
       [name]: newValue,
     }));
+  };
+
+  /*
+   * Server refusals carry a useful message ("already approved", "not pending with
+   * you" ...). A 409 means the row is stale: close the popup and reload the list
+   * so it disappears.
+   */
+  const handleActionError = (err, context, fallback) => {
+    handleError(err, { context, fallback });
+    if (err?.status === 409) {
+      onClose?.();
+      onSuccess?.();
+    }
   };
 
   const handleReject = async () => {
@@ -103,7 +122,7 @@ const OutdoorDutyAuthorizationModal = ({
       });
 
       if (!response?.status) {
-        notifyError("Error Occurred");
+        notifyError(response?.message || "Unable to reject the request.");
         return;
       }
 
@@ -111,7 +130,7 @@ const OutdoorDutyAuthorizationModal = ({
       notifySuccess("Request rejected successfully");
       onSuccess?.();
     } catch (err) {
-      handleError(err, { context: "Reject outdoor duty request", fallback: "Unable to reject the request." });
+      handleActionError(err, "Reject outdoor duty request", "Unable to reject the request.");
     }
   };
 
@@ -124,15 +143,14 @@ const OutdoorDutyAuthorizationModal = ({
       });
 
       if (!response?.status) {
-        notifyError("Error Occurred!");
+        notifyError(response?.message || "Unable to authorize the request.");
         return;
       }
       onClose?.();
       notifySuccess("Request authorized successfully");
       onSuccess?.();
     } catch (err) {
-      console.error(err);
-      notifyError("Something went wrong");
+      handleActionError(err, "Authorize outdoor duty request", "Unable to authorize the request.");
     }
   };
 
@@ -144,15 +162,14 @@ const OutdoorDutyAuthorizationModal = ({
       });
 
       if (!response?.status) {
-        notifyError("Error Occurred!");
+        notifyError(response?.message || "Unable to close the request.");
         return;
       }
       onClose?.();
-      notifySuccess("Request closed successfully");
+      notifySuccess(response?.message || "Marked as read.");
       onSuccess?.();
     } catch (err) {
-      console.error(err);
-      notifyError("Something went wrong");
+      handleActionError(err, "Close outdoor duty review", "Unable to close the request.");
     }
   };
 
@@ -176,14 +193,15 @@ const OutdoorDutyAuthorizationModal = ({
         role="dialog"
         style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
       >
-        <div className="modal-dialog modal-dialog-centered modal-lg">
+        {/* wide for the post meeting remarks review; standard for approve / reject */}
+        <div className={`modal-dialog modal-dialog-centered${isPostRemarksView ? " modal-lg" : ""}`}>
           <div className="modal-content">
             <div className="modal-header">
               <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                 <h4 className="modal-title">
                   <div>
                     {formData.TabId == 21
-                      ? "Post Remarks Review Request for "
+                      ? "Post Meeting Remarks Review Request for "
                       : "OutDoor Duty Request for "}
                     &nbsp;
                     <span className="fw-semibold">{formData.empName ?? ""}</span>
@@ -230,8 +248,11 @@ const OutdoorDutyAuthorizationModal = ({
                       <div className="row">
                         <div className="col-md-12">
                           <div className="mb-3">
-                            <label className="form-label fw-semibold">Post Remarks :</label>
-                            <span className="ms-2">{formData.POST_REMARKS}</span>
+                            <label className="form-label fw-semibold">Post Meeting Remarks :</label>
+                            <div
+                              className="od-view-html mt-1"
+                              dangerouslySetInnerHTML={{ __html: sanitizeHtml(formData.POST_REMARKS) }}
+                            />
                           </div>
                         </div>
                       </div>
@@ -284,7 +305,7 @@ const OutdoorDutyAuthorizationModal = ({
                             onChange={handleChange}
                           />
                           <div className="char-counter">
-                            {getByteLength(formData.AUTH_REMARKS || "")} / 200
+                            {getByteLength(formData.AUTH_REMARKS || "")} / {MAX_AUTH_REMARKS_BYTES}
                           </div>
                         </div>
                       </div>
@@ -309,11 +330,12 @@ const OutdoorDutyAuthorizationModal = ({
                 {isPostRemarksView ? (
                   <button
                     type="button"
-                    className="btn btn-secondary"
-                    onClick={handleCloseTask} 
+                    className="btn btn-success"
+                    onClick={handleCloseTask}
                     disabled={!formData.POST_REMARKS?.trim()}
                   >
-                    Close Ticket
+                    <i className="ti ti-checks me-1" />
+                    Mark as Read
                   </button>
                 ) : (
                   <SDLAuthorizationActionButtons

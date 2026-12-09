@@ -11,6 +11,9 @@ import {
 import { notifyError, notifySuccess } from "../../../shared/services/alertService";
 import { handleError } from "../../../shared/services/errorHandler";
 
+// EPT_USER_TASKS.REMARKS (see sql/eportal/2026-12-09_conference_remarks_sizes.sql)
+const AUTH_REMARKS_MAX_BYTES = 500;
+
 const getByteLength = (value) =>
   new TextEncoder().encode(value || "").length;
 
@@ -134,6 +137,13 @@ const createFormData = (booking = {}) => ({
 /* ==========================================================
    FORMAT TIME
 ========================================================== */
+
+// Conference booking status codes, shown as words in the availability list.
+const BOOKING_STATUS = {
+  A: { label: "Approved", cls: "is-ok" },
+  T: { label: "Pending", cls: "is-warn" },
+  N: { label: "Not sent", cls: "" },
+};
 
 const formatTime = (value) => {
 
@@ -506,7 +516,7 @@ const AuthCFRModal = ({
       event.target.value;
 
     while (
-      getByteLength(remarks) > 200
+      getByteLength(remarks) > AUTH_REMARKS_MAX_BYTES
     ) {
       remarks =
         remarks.slice(0, -1);
@@ -648,7 +658,7 @@ const AuthCFRModal = ({
         aria-modal="true"
       >
 
-        <div className="modal-dialog modal-dialog-centered modal-lg">
+        <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
 
           <div className="modal-content">
 
@@ -985,246 +995,111 @@ const AuthCFRModal = ({
               ================================================== */}
 
               {selectedRoom && (
-
-                <div className="border rounded p-3 mb-3 bg-light">
-
-                  <div className="row">
-
-                    {/* CAPACITY */}
-
-                    <div className="col-md-4">
-
-                      <small className="text-muted d-block">
-                        Room Capacity
-                      </small>
-
-                      <strong
-                        className={
-                          capacityExceeded
-                            ? "text-danger"
-                            : ""
-                        }
-                      >
-                        {selectedRoom.ROOM_CAPACITY}
-                        {" "}Persons
-                      </strong>
-
-                    </div>
-
-                    {/* LOCATION */}
-
-                    <div className="col-md-4">
-
-                      <small className="text-muted d-block">
-                        Location
-                      </small>
-
-                      <strong>
-                        {selectedRoom.ROOM_LOCATION ||
-                          "-"}
-                      </strong>
-
-                    </div>
-
-                    {/* FACILITIES */}
-
-                    <div className="col-md-4">
-
-                      <small className="text-muted d-block">
-                        Room Facilities
-                      </small>
-
-                      {selectedRoom.FACILITIES?.length ? (
-
-                        <div className="mt-1">
-
-                          {selectedRoom.FACILITIES.map(
-                            (facility, index) => (
-
-                              <span
-                                key={`${facility}-${index}`}
-                                className="badge bg-secondary me-1 mb-1"
-                              >
-                                {facility}
-                              </span>
-
-                            )
-                          )}
-
-                        </div>
-
-                      ) : (
-                        <span className="text-muted">
-                          No facilities
+                <div className="cfr-room-card mb-3">
+                  {/* Room, floor, facilities and capacity on one row */}
+                  <div className="cfr-room-head">
+                    <div className="cfr-room-title">
+                      <i className="ti ti-door me-1" aria-hidden="true" />
+                      {selectedRoom.ROOM_LABEL}
+                      {selectedRoom.ROOM_LOCATION && (
+                        <span className="cfr-room-floor">
+                          {selectedRoom.ROOM_LOCATION}
                         </span>
                       )}
-
                     </div>
-
+                    <div className="cfr-chips">
+                      {selectedRoom.FACILITIES?.length ? (
+                        selectedRoom.FACILITIES.map((facility, index) => (
+                          <span key={`${facility}-${index}`} className="cfr-chip">
+                            {facility}
+                          </span>
+                        ))
+                      ) : (
+                        <span className="text-muted small">No facilities listed</span>
+                      )}
+                    </div>
+                    <span
+                      className={`cfr-cap-pill ms-auto ${capacityExceeded ? "is-over" : "is-ok"}`}
+                      title={
+                        capacityExceeded
+                          ? `Capacity exceeded: room holds ${roomCapacity}, booking is for ${attendeeCount}`
+                          : "Attendees / room capacity"
+                      }
+                    >
+                      <i className="ti ti-users me-1" aria-hidden="true" />
+                      {attendeeCount || 0} / {selectedRoom.ROOM_CAPACITY || "-"}
+                      {capacityExceeded && <span className="ms-1">· over capacity</span>}
+                    </span>
                   </div>
 
-                  {/* CAPACITY WARNING */}
-
-                  {capacityExceeded && (
-
-                    <div className="alert alert-danger py-2 mt-3 mb-0">
-
-                      <strong>
-                        Capacity exceeded:
-                      </strong>{" "}
-
-                      This room can accommodate only{" "}
-                      {roomCapacity} persons, but the
-                      booking is for{" "}
-                      {attendeeCount} persons.
-
-                    </div>
-
-                  )}
-
-                </div>
-
-              )}
-
-              {/* ==================================================
-                  ROOM AVAILABILITY
-              ================================================== */}
-
-              {selectedRoom && (
-
-                <div className="mb-3">
-
-                  <div className="d-flex justify-content-between align-items-center mb-2">
-
-                    <label className="form-label mb-0 fw-semibold">
-                      Room Availability
-                    </label>
-
-                    {loadingAvailability && (
-
-                      <span className="text-muted small">
-
+                  {/* Availability: one line, plus a small list only when there are other bookings */}
+                  <div className="cfr-room-foot">
+                    {loadingAvailability ? (
+                      <div className="text-muted small">
                         <span
                           className="spinner-border spinner-border-sm me-1"
                           role="status"
                         />
-
                         Checking availability...
-
-                      </span>
-
-                    )}
-
-                  </div>
-
-                  {!loadingAvailability &&
-                    roomAvailability.length === 0 && (
-
-                      <div className="alert alert-success py-2 mb-0">
-
-                        <strong>
-                          Room available
-                        </strong>
-
-                        <div className="small">
-                          No other booking found for{" "}
-                          {formData.date || "this date"}.
-                        </div>
-
                       </div>
-
-                    )}
-
-                  {!loadingAvailability &&
-                    roomAvailability.length > 0 && (
-
-                      <div className="border rounded">
-
-                        <div className="table-responsive">
-
-                          <table className="table table-sm table-bordered mb-0">
-
-                            <thead className="table-light">
-
+                    ) : roomAvailability.length === 0 ? (
+                      <div className="cfr-note is-ok">
+                        <i className="ti ti-circle-check me-1" aria-hidden="true" />
+                        <span>
+                          <strong>Room is free</strong> on {formData.date || "this date"}.
+                        </span>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="cfr-note is-warn">
+                          <i className="ti ti-calendar-event me-1" aria-hidden="true" />
+                          <span>
+                            <strong>
+                              {roomAvailability.length} other booking
+                              {roomAvailability.length > 1 ? "s" : ""}
+                            </strong>{" "}
+                            on {formData.date || "this date"}. Check for a time clash.
+                          </span>
+                        </div>
+                        <div className="table-responsive mt-2">
+                          <table className="table table-sm cfr-avail-table mb-0">
+                            <thead>
                               <tr>
-
-                                <th>
-                                  From
-                                </th>
-
-                                <th>
-                                  To
-                                </th>
-
-                                <th>
-                                  Attendees
-                                </th>
-
-                                <th>
-                                  Booking By
-                                </th>
-
-                                <th>
-                                  Status
-                                </th>
-
+                                <th>Time</th>
+                                <th>Attendees</th>
+                                <th>Booked By</th>
+                                <th>Status</th>
                               </tr>
-
                             </thead>
-
                             <tbody>
-
-                              {roomAvailability.map(
-                                (booking) => (
-
-                                  <tr
-                                    key={booking.ID}
-                                  >
-
-                                    <td>
-                                      {formatTime(
-                                        booking.START_TIME
-                                      )}
+                              {roomAvailability.map((booking) => {
+                                const st = BOOKING_STATUS[booking.STATUS] || {
+                                  label: booking.STATUS || "-",
+                                  cls: "",
+                                };
+                                return (
+                                  <tr key={booking.ID}>
+                                    <td className="text-nowrap">
+                                      {formatTime(booking.START_TIME)} –{" "}
+                                      {formatTime(booking.END_TIME)}
                                     </td>
-
+                                    <td>{booking.NOOF_ATTD || "-"}</td>
+                                    <td>{booking.BOOK_BY_EMP || "-"}</td>
                                     <td>
-                                      {formatTime(
-                                        booking.END_TIME
-                                      )}
+                                      <span className={`cfr-status ${st.cls}`}>
+                                        {st.label}
+                                      </span>
                                     </td>
-
-                                    <td>
-                                      {booking.NOOF_ATTD ||
-                                        "-"}
-                                    </td>
-
-                                    <td>
-                                      {booking.BOOK_BY_EMP ||
-                                        "-"}
-                                    </td>
-
-                                    <td>
-                                      {booking.STATUS ||
-                                        "-"}
-                                    </td>
-
                                   </tr>
-
-                                )
-                              )}
-
+                                );
+                              })}
                             </tbody>
-
                           </table>
-
                         </div>
-
-                      </div>
-
+                      </>
                     )}
-
+                  </div>
                 </div>
-
               )}
 
               {/* ==================================================
@@ -1255,7 +1130,7 @@ const AuthCFRModal = ({
                   {getByteLength(
                     formData.AUTH_REMARKS
                   )}{" "}
-                  / 200
+                  / {AUTH_REMARKS_MAX_BYTES}
                 </small>
 
               </div>

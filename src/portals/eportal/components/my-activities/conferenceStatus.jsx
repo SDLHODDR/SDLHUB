@@ -63,6 +63,19 @@ export const useBookingTooltip = () => {
   const show = useCallback((el, booking) => {
     if (!el || !booking) return;
     const r = el.getBoundingClientRect();
+
+    // Inside the calendar's "+N more" popup: open beside the popup, so the
+    // card does not cover the other bookings listed in it.
+    const pop = el.closest(".fc-popover");
+    if (pop) {
+      const p = pop.getBoundingClientRect();
+      const roomRight = window.innerWidth - p.right - 8 >= TIP_W;
+      const left = roomRight ? p.right + 8 : Math.max(8, p.left - TIP_W - 8);
+      const top = Math.min(Math.max(8, r.top), window.innerHeight - 190);
+      setTip({ booking, left, top, above: false });
+      return;
+    }
+
     const left = Math.min(Math.max(8, r.left), window.innerWidth - TIP_W - 8);
     const below = window.innerHeight - r.bottom > 190;
     setTip({ booking, left, top: below ? r.bottom + 6 : r.top - 6, above: !below });
@@ -106,7 +119,7 @@ const BookingCard = ({ booking: b, left, top, above }) => {
       )}
       <style>{`
         .bk-tip {
-          position: fixed; z-index: 2000; pointer-events: none;
+          position: fixed; z-index: 10000; pointer-events: none; /* above FullCalendar's "+more" popup (9999) */
           background: #fff; color: #374151; border: 1px solid #e5e7eb;
           border-top: 3px solid var(--bk-accent); border-radius: 10px;
           box-shadow: 0 10px 28px rgba(16, 24, 40, .16), 0 2px 6px rgba(16, 24, 40, .08);

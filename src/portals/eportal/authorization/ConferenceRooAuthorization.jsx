@@ -88,7 +88,11 @@ const ConferenceRoomAuthorization = () => {
             original: item,
             details: details,
             taskIdAuth: item?.ID || null,
-            room: details?.ROOM_LABEL || "-",
+            room: details?.ROOM_LABEL
+              ? `${details.ROOM_LABEL}${details.ROOM_LOCATION ? ` (${details.ROOM_LOCATION})` : ""}`
+              : "-",
+            siteCode: item.SITE_CODE || "-",
+            startTime: details?.STARTTIME || "-",
             noofattd: details?.NOOF_ATTD || "-",
             date: details?.ASON_DATE || "-",
             duration: calculateDuration(details?.STARTTIME, details?.ENDTIME),
@@ -112,6 +116,8 @@ const ConferenceRoomAuthorization = () => {
     return listData.filter(
       (item) =>
         (item.room || "").toLowerCase().includes(query) ||
+        (item.empName || "").toLowerCase().includes(query) ||
+        (item.siteCode || "").toLowerCase().includes(query) ||
         (item.REMARKS || "").toLowerCase().includes(query) ||
         (item.remarks || "").toLowerCase().includes(query) ||
         (item.CREATED_BY || "").toLowerCase().includes(query),

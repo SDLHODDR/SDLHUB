@@ -96,7 +96,7 @@ const ReceivedWishes = () => {
                         width={48}
                         height={48}
                         className="rounded-circle flex-shrink-0"
-                        style={{ objectFit: "cover" }}
+                        style={{ width: 48, height: 48, objectFit: "cover", alignSelf: "flex-start" }}
                         onError={(e) => {
                           if (e.currentTarget.src !== DEFAULT_AVATAR) {
                             e.currentTarget.src = DEFAULT_AVATAR;

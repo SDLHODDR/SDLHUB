@@ -297,7 +297,9 @@ const DailyAttendanceInfo = () => {
                             className="adaily-attendance-grid eportal-fit-table"
                             tableStyle={{ width: "100%", minWidth: "100%", tableLayout: "fixed" }}
                             scrollable={false}
-                            rows={10}
+                            // The whole month on one page (up to 31 days), no paging.
+                            rows={31}
+                            paginator={false}
                             rowClassName={rowClass}
                         />
                     </div>

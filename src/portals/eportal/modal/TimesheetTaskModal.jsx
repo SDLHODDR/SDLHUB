@@ -16,7 +16,23 @@ const EMPTY_TASK = {
   taskStatus: "C",
   remarks: "",
   reportTo: "",
+  timeHours: "",
+  timeMinutes: "",
 };
+
+/* Time taken: hours + minutes, sent as total minutes (1 minute to 24 hours, as the backend checks). */
+const TS_TIME_MAX_MINUTES = 24 * 60;
+const totalMinutes = (form) => Number(form.timeHours || 0) * 60 + Number(form.timeMinutes || 0);
+const checkTime = (form) => {
+  if (form.timeHours === "" && form.timeMinutes === "") return "Please enter the time taken.";
+  if (Number(form.timeMinutes || 0) > 59) return "Minutes must be between 0 and 59.";
+  const total = totalMinutes(form);
+  if (total <= 0) return "Please enter the time taken.";
+  if (total > TS_TIME_MAX_MINUTES) return "Time taken can't be more than 24 hours.";
+  return "";
+};
+/* Whole numbers only, at most 2 digits. */
+const digits = (value) => value.replace(/\D/g, "").slice(0, 2);
 
 /* Editor toolbar: font, size, simple formatting and lists (the server keeps only these). */
 const EDITOR_TOOLBAR = ["fontName", "fontSize", "separator", "bold", "italic", "underline", "separator", "numberedList", "bulletList"];
@@ -62,6 +78,9 @@ const TimesheetTaskModal = ({ date, task, projects = [], categories = [], manage
           taskStatus: task.taskStatus,
           remarks: task.remarks || "",
           reportTo: task.reportTo || managers.defaultCode || "",
+          // Empty for tasks saved before the field existed and for carried-forward tasks.
+          timeHours: task.timeMinutes ? String(Math.floor(task.timeMinutes / 60)) : "",
+          timeMinutes: task.timeMinutes ? String(task.timeMinutes % 60) : "",
         }
       : { ...EMPTY_TASK, reportTo: managers.defaultCode || "" },
   );
@@ -75,6 +94,11 @@ const TimesheetTaskModal = ({ date, task, projects = [], categories = [], manage
   const setField = (name, value) => {
     setForm((current) => ({ ...current, [name]: value }));
     setErrors((current) => ({ ...current, [name]: "" }));
+  };
+
+  const setTime = (name, value) => {
+    setForm((current) => ({ ...current, [name]: digits(value) }));
+    setErrors((current) => ({ ...current, timeTaken: "" }));
   };
 
   const handleFileChange = (event) => {
@@ -91,8 +115,8 @@ const TimesheetTaskModal = ({ date, task, projects = [], categories = [], manage
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
-  const validate = () =>
-    validateFields(form, {
+  const validate = () => ({
+    ...validateFields(form, {
       projectId: [validateRequired, { message: "Please select a project." }],
       categoryId: [validateRequired, { message: "Please select a category." }],
       title: [
@@ -103,7 +127,9 @@ const TimesheetTaskModal = ({ date, task, projects = [], categories = [], manage
       taskStatus: [validateRequired, { message: "Please select the task status." }],
       reportTo: [validateRequired, { message: "Please select the reporting manager." }],
       remarks: htmlMax(TS_LIMITS.REMARKS, "Remarks"),
-    });
+    }),
+    timeTaken: checkTime(form),
+  });
 
   const handleSave = async (event) => {
     event.preventDefault();
@@ -115,8 +141,10 @@ const TimesheetTaskModal = ({ date, task, projects = [], categories = [], manage
 
     try {
       setSaving(true);
+      const { timeHours, timeMinutes, ...fields } = form;
       const res = await saveTimesheetTask({
-        ...form,
+        ...fields,
+        timeMinutes: totalMinutes({ timeHours, timeMinutes }),
         id: task?.id,
         date,
         document: chosenFile,
@@ -224,7 +252,7 @@ const TimesheetTaskModal = ({ date, task, projects = [], categories = [], manage
                   )}
                 </div>
 
-                <div className="col-12">
+                <div className="col-md-8">
                   <label className="form-label" htmlFor="ts-title">
                     Task <span className="text-danger">*</span>
                   </label>
@@ -239,6 +267,36 @@ const TimesheetTaskModal = ({ date, task, projects = [], categories = [], manage
                     onChange={(e) => setField("title", e.target.value)}
                   />
                   {fieldError("title")}
+                </div>
+
+                <div className="col-md-4">
+                  <label className="form-label" htmlFor="ts-time-hours">
+                    Time Taken <span className="text-danger">*</span>
+                  </label>
+                  <div className={`input-group ${errors.timeTaken ? "is-invalid" : ""}`}>
+                    <input
+                      id="ts-time-hours"
+                      type="text"
+                      inputMode="numeric"
+                      className={`form-control ${errors.timeTaken ? "is-invalid" : ""}`}
+                      value={form.timeHours}
+                      placeholder="0"
+                      aria-label="Hours"
+                      onChange={(e) => setTime("timeHours", e.target.value)}
+                    />
+                    <span className="input-group-text">hrs</span>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      className={`form-control ${errors.timeTaken ? "is-invalid" : ""}`}
+                      value={form.timeMinutes}
+                      placeholder="0"
+                      aria-label="Minutes"
+                      onChange={(e) => setTime("timeMinutes", e.target.value)}
+                    />
+                    <span className="input-group-text">min</span>
+                  </div>
+                  {fieldError("timeTaken")}
                 </div>
 
                 <div className="col-12">

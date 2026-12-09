@@ -44,12 +44,35 @@ export const outdoorDutyColumns = (handlers) => {
       header: "Status",
       body: (rowData) => {
         const hasAuthRemark = rowData?.status === "R" && rowData?.authremarks;
-        return hasAuthRemark ? (
+        const badge = hasAuthRemark ? (
           <IconWithTooltip text={rowData.authremarks}>
             <Badge text={rowData.statusText} className={`badge-${rowData.statusColor}`} />
           </IconWithTooltip>
         ) : (
           <Badge text={rowData.statusText} className={`badge-${rowData.statusColor}`} />
+        );
+
+        // Post meeting remarks progress (approved requests)
+        let note = null;
+        if (rowData?.status === "A") {
+          if (!rowData.postremarks) {
+            // Post meeting remarks open on the duty date (Update Remarks button)
+            const notYet = Number.isFinite(rowData.dateTimePass) && rowData.dateTimePass > 0;
+            note = notYet
+              ? { text: `Post remarks from ${formatDashDate(rowData.asonDate)}`, cls: "text-muted" }
+              : { text: "Post remarks pending", cls: "text-warning" };
+          }
+          else if (rowData.reviewStatus === "pending") note = { text: "Awaiting manager review", cls: "text-info" };
+          else if (rowData.reviewStatus === "read" && rowData.postTaskOpen)
+            note = { text: `Read by manager${rowData.readOn ? ` on ${rowData.readOn}` : ""}`, cls: "text-success" };
+          else if (rowData.reviewStatus === "read" || rowData.postTaskClosed) note = { text: "Task closed", cls: "text-muted" };
+        }
+
+        return (
+          <div>
+            {badge}
+            {note && <div className={`small mt-1 ${note.cls}`}>{note.text}</div>}
+          </div>
         );
       },
     },
@@ -61,17 +84,18 @@ export const outdoorDutyColumns = (handlers) => {
         const visibleActions = actions.filter((a) => !a.show || a.show(rowData));
 
         return (
-            <div className="d-flex align-items-center justify-content-center gap-2" style={{ minWidth: "90px" }}>
+            <div className="d-flex align-items-center justify-content-start gap-2" style={{ minWidth: "90px" }}>
                 {visibleActions.length > 0 ? (
-                <SDLActionButtons row={rowData} actions={actions} />
+                <SDLActionButtons row={rowData} actions={actions} align="start" />
                 ) : (
                 <span className="text-muted">-</span>
                 )}
             </div>
         );
       },
-      style: { width: "120px", textAlign: "center" },
-      bodyStyle: { textAlign: "center" },
+      // left-aligned: the first button sits in the same place on every row
+      style: { width: "120px", textAlign: "left" },
+      bodyStyle: { textAlign: "left" },
     },
   ];
 };

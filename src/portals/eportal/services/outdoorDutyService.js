@@ -94,3 +94,19 @@ export const bulkGPAuth = (payload = {}) =>
     method: "POST",
     data: payload,
   });
+
+/* Read-only view of the employee's own request (Outdoor Duty list > View). */
+export const viewGPDetails = (id) =>
+  eportalRequest({
+    url: EPORTAL_API.GATEPASS.GPData,
+    method: "POST",
+    data: { id, viewGp: true },
+  });
+
+/* Close the employee's post meeting remarks task, after the approver has read them. */
+export const closePostRemarksTask = (id) =>
+  eportalRequest({
+    url: EPORTAL_API.GATEPASS.SENDAUTHGPData,
+    method: "POST",
+    data: { ID: id, closePostTask: true },
+  });

@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-const MAX_BYTES = 200;
+const DEFAULT_MAX_BYTES = 200;
 const byteLength = (text) => new TextEncoder().encode(text || "").length;
 
 /*
@@ -17,22 +17,27 @@ const BulkLeaveRemarkModal = ({
   skipped = 0,
   closedCount = 0,
   noun = "leave request",
+  maxBytes = DEFAULT_MAX_BYTES, // length of the remark column(s) the request type saves to
+  info, // text under the title; default: remark saved + employees emailed
+  remarkRequired = true, // false: the remark is optional (e.g. authorizing tickets)
+  items, // optional summary list of what is acted on: [{ key, title, subtitle }]
+  verbs = { A: "Approve", R: "Reject" }, // button / title words
   busy,
   onSubmit,
   onClose,
 }) => {
   const [remarks, setRemarks] = useState("");
   const isApprove = action === "A";
-  const verb = isApprove ? "Approve" : "Reject";
+  const verb = isApprove ? verbs.A : verbs.R;
   const bytes = byteLength(remarks);
 
   const handleChange = (event) => {
     let value = event.target.value;
-    while (byteLength(value) > MAX_BYTES) value = value.slice(0, -1);
+    while (byteLength(value) > maxBytes) value = Array.from(value).slice(0, -1).join("");
     setRemarks(value);
   };
 
-  const canSubmit = remarks.trim() !== "" && count > 0 && !busy;
+  const canSubmit = (!remarkRequired || remarks.trim() !== "") && count > 0 && !busy;
 
   return (
     <div className="modal fade show d-block" tabIndex="-1" role="dialog" style={{ backgroundColor: "rgba(0,0,0,0.5)" }}>
@@ -49,8 +54,19 @@ const BulkLeaveRemarkModal = ({
           </div>
           <div className="modal-body">
             <p className="mb-2">
-              This remark is saved on each {isApprove ? "approved" : "rejected"} request, and each employee is informed by email.
+              {info ||
+                `This remark is saved on each ${isApprove ? "approved" : "rejected"} request, and each employee is informed by email.`}
             </p>
+            {Array.isArray(items) && items.length > 0 && (
+              <ul className="bulk-items list-unstyled mb-3">
+                {items.map((item) => (
+                  <li key={item.key}>
+                    <span className="fw-semibold">{item.title}</span>
+                    {item.subtitle && <small className="text-muted ms-2">{item.subtitle}</small>}
+                  </li>
+                ))}
+              </ul>
+            )}
             {isApprove && skipped > 0 && (
               <div className="alert alert-warning py-2 mb-2">
                 {skipped} selected request{skipped === 1 ? " has" : "s have"} exceptions and will stay pending. Open{" "}
@@ -64,18 +80,18 @@ const BulkLeaveRemarkModal = ({
               </div>
             )}
             <label className="form-label">
-              Remarks <span className="text-danger">*</span>
+              Remarks {remarkRequired ? <span className="text-danger">*</span> : <small className="text-muted">(optional)</small>}
             </label>
             <textarea
               className="form-control"
-              rows={3}
+              rows={4}
               value={remarks}
               onChange={handleChange}
               placeholder={isApprove ? "e.g. Approved" : "Reason for rejection"}
               autoFocus
             />
-            <div className="text-end small mt-1" style={{ color: bytes > 180 ? "red" : "#666" }}>
-              {bytes} / {MAX_BYTES}
+            <div className="text-end small mt-1" style={{ color: bytes > maxBytes - 20 ? "red" : "#666" }}>
+              {bytes} / {maxBytes}
             </div>
           </div>
           <div className="modal-footer gap-2">
@@ -87,7 +103,7 @@ const BulkLeaveRemarkModal = ({
               className={`btn ${isApprove ? "btn-success" : "btn-danger"}`}
               onClick={() => onSubmit(remarks.trim())}
               disabled={!canSubmit}
-              title={remarks.trim() ? undefined : "Enter a remark first"}
+              title={canSubmit || !remarkRequired ? undefined : "Enter a remark first"}
             >
               {busy ? "Processing..." : verb}
             </button>

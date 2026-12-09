@@ -26,6 +26,15 @@ import { focusFirstInvalid } from '../../../shared/utils/focusFirstInvalid'
    DEFAULT FORM DATA
 ============================================================ */
 
+// EPT_CONF_ROOM_TRAN.REMARKS is counted in bytes (Marathi/Hindi letters take 3 each).
+const REASON_MAX_BYTES = 200
+const reasonBytes = value => new TextEncoder().encode(value || '').length
+const cutReasonToBytes = value => {
+  let v = value || ''
+  while (reasonBytes(v) > REASON_MAX_BYTES) v = v.slice(0, -1)
+  return v
+}
+
 const DEFAULT_FORM_DATA = {
   bookingId: '',
   date: '',
@@ -328,6 +337,10 @@ const ConferenceBookingModal = ({
     const { name, value, type, checked } = e.target
 
     let newValue = type === 'checkbox' ? checked : value
+
+    if (name === 'reason') {
+      newValue = cutReasonToBytes(newValue)
+    }
 
     /*
      * Attendees validation
@@ -1078,7 +1091,6 @@ const ConferenceBookingModal = ({
                     }`}
                     name='reason'
                     rows='2'
-                    maxLength={200}
                     value={formData.reason}
                     onChange={handleChange}
                     disabled={readOnly}
@@ -1092,8 +1104,7 @@ const ConferenceBookingModal = ({
                     )}
 
                     <small className='text-muted ms-auto'>
-                      {formData.reason?.length || 0}
-                      /200
+                      {reasonBytes(formData.reason)} / {REASON_MAX_BYTES}
                     </small>
                   </div>
                 </div>

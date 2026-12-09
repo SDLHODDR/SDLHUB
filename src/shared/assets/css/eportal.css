@@ -118,6 +118,15 @@ body.eportal-layout .form-text {
     min-height: 40px;
 }
 
+/* Text areas (remarks, reasons) are multi-line: not the 40px of the inputs above.
+   "body" makes this win over Bootstrap's own textarea.form-control min-height,
+   which is loaded after this file (main.jsx). */
+body textarea.form-control {
+    height: auto;
+    min-height: 100px;   /* 3 full lines of text + padding, before it scrolls */
+    resize: vertical;
+}
+
 /* ============================================================
    EPORTAL MOBILE MENU
    Fix submenu bullets / dots appearing inside text
@@ -316,3 +325,323 @@ body.eportal-layout .alert-danger i,
 body.eportal-layout .alert-success i {
   color: inherit;
 }
+
+/* Profile: privacy strip above the tabs (masked key details, email OTP to show) */
+.profile-privacy-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.profile-privacy-strip.is-masked {
+  background: #fff6ea;
+  border: 1px solid #fcd9a8;
+  color: #9a4d00;
+}
+.profile-privacy-strip.is-visible {
+  background: #ecfdf3;
+  border: 1px solid #abefc6;
+  color: #067647;
+}
+
+/* Profile: present / permanent address cards */
+.profile-address-card {
+  border: 1px solid #e6e9ef;
+  border-radius: 8px;
+  background: #f8f9fb;
+  padding: 12px 14px;
+  font-size: 14px;
+}
+.profile-address-title {
+  font-weight: 600;
+  color: #1b2850;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+}
+.profile-address-title i {
+  color: #fe9f43;
+  font-size: 16px;
+}
+.profile-address-line {
+  color: #333;
+  white-space: pre-line;
+}
+.profile-address-place {
+  color: #6c757d;
+  margin-top: 2px;
+}
+
+/* ==========================================================
+   Rich text editor (SDLtextEditor / react-simple-wysiwyg), all screens.
+   The theme resets list markers and heading sizes globally, so the
+   toolbar's lists and "Normal / Header 1 / Header 2 / Code" styles looked
+   like they did nothing. Restore them inside the editor.
+   ========================================================== */
+.rsw-editor .rsw-ce ul,
+.rsw-editor .rsw-ce ol {
+  padding-left: 1.4rem;
+  margin: 0 0 0.25rem;
+}
+.rsw-editor .rsw-ce ul { list-style: disc; }
+.rsw-editor .rsw-ce ol { list-style: decimal; }
+.rsw-editor .rsw-ce li { display: list-item; }
+.rsw-editor .rsw-ce h1 { font-size: 1.6rem; font-weight: 700; margin: 0 0 0.35rem; }
+.rsw-editor .rsw-ce h2 { font-size: 1.3rem; font-weight: 700; margin: 0 0 0.3rem; }
+.rsw-editor .rsw-ce pre {
+  background: #f5f6f8;
+  border: 1px solid #e3e6ea;
+  border-radius: 4px;
+  padding: 6px 8px;
+  font-family: "Courier New", monospace;
+  font-size: 13px;
+  white-space: pre-wrap;
+  margin: 0 0 0.35rem;
+}
+.rsw-editor .rsw-ce a { color: #0d6efd; text-decoration: underline; }
+
+/* Style / font dropdowns in the toolbar: look like the app's inputs */
+.rsw-editor .rsw-toolbar select {
+  height: 28px;
+  margin: 3px 2px 3px 4px;
+  padding: 0 6px;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+  background-color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+}
+.rsw-editor .rsw-toolbar select:focus {
+  border-color: #ff9800;
+  outline: none;
+}
+
+/* Outdoor Duty > View (read-only details) */
+.od-view-row {
+  display: flex;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid #f0f1f4;
+}
+.od-view-label {
+  flex: 0 0 130px;
+  font-weight: 600;
+  color: #1b2850;
+}
+.od-view-value {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.od-view-section {
+  margin: 16px 0 8px;
+  font-weight: 600;
+  color: #1b2850;
+  font-size: 15px;
+}
+.od-view-html {
+  background: #f8f9fb;
+  border: 1px solid #e6e9ef;
+  border-radius: 6px;
+  padding: 10px 12px;
+  max-height: 55vh;  /* taller on big screens, scrolls only for long remarks */
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+.od-view-html ul { list-style: disc; padding-left: 1.4rem; margin-bottom: 0.25rem; }
+.od-view-html ol { list-style: decimal; padding-left: 1.4rem; margin-bottom: 0.25rem; }
+.od-view-html li { display: list-item; }
+.od-view-html p { margin-bottom: 0.25rem; }
+
+/* Grouped HH : MM time dropdowns (SDLTimeSelect) */
+.sdl-time-select {
+  border: 1px solid #6c757d;
+  border-radius: 4px;
+  background: #fff;
+  min-height: 38px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.sdl-time-select:focus-within {
+  border-color: #ff9800;
+  box-shadow: 0 0 0 0.15rem rgba(255, 152, 0, 0.15);
+}
+.sdl-time-select.has-error,
+.sdl-time-select.has-error:focus-within {
+  border-color: #dc3545;
+  box-shadow: 0 0 0 0.15rem rgba(220, 53, 69, 0.15);
+}
+.sdl-time-select.disabled { background: #e9ecef; }
+.sdl-time-select .sdl-time-sep {
+  font-weight: 700;
+  font-size: 15px;
+  padding: 0 2px;
+  color: #495057;
+}
+
+/* Conference authorization: selected room + availability card (AuthCFRModal) */
+.cfr-room-card {
+  border: 1px solid #f1e3cf;
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+}
+.cfr-room-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 7px 12px;
+  background: #fff8ee;
+  border-bottom: 1px solid #f1e3cf;
+}
+.cfr-room-title {
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  font-size: 14px;
+  color: #212b36;
+}
+.cfr-room-title .ti { color: #ff9800; font-size: 16px; }
+.cfr-room-floor {
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid #f1e3cf;
+  font-size: 12px;
+  font-weight: 500;
+  color: #6c757d;
+}
+.cfr-cap-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.cfr-cap-pill.is-ok { background: #e8f5ec; color: #1e7b45; }
+.cfr-cap-pill.is-over { background: #fdecec; color: #c62828; }
+.cfr-room-foot { padding: 7px 12px; }
+.cfr-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8a94a6;
+  margin-bottom: 6px;
+}
+.cfr-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.cfr-chip {
+  padding: 1px 8px;
+  border-radius: 12px;
+  background: #f4f6f8;
+  border: 1px solid #e3e7ec;
+  color: #454f5b;
+  font-size: 12px;
+  font-weight: 500;
+}
+.cfr-note {
+  display: flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  border-left: 3px solid transparent;
+}
+.cfr-note .ti { font-size: 15px; }
+.cfr-note.is-ok { background: #eef8f1; color: #1e6b3d; border-left-color: #2e9e5b; }
+.cfr-note.is-warn { background: #fff6e8; color: #8a5300; border-left-color: #ff9800; }
+.cfr-note.is-danger { background: #fdeeee; color: #a61b1b; border-left-color: #dc3545; }
+.cfr-avail-table { font-size: 13px; }
+.cfr-avail-table thead th {
+  background: #fafbfc;
+  color: #637381;
+  font-weight: 600;
+  border-bottom: 1px solid #e9ecef;
+}
+.cfr-status {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #f1f3f5;
+  color: #495057;
+}
+.cfr-status.is-ok { background: #e8f5ec; color: #1e7b45; }
+.cfr-status.is-warn { background: #fff3e0; color: #a35f00; }
+
+/* Ticket Booking Authorization: rows grouped by traveller (TicketBookingAuthorization.jsx) */
+.tba-grid .p-rowgroup-header td {
+  background: #fff8ee !important;
+  border-top: 1px solid #f1e3cf;
+  border-bottom: 1px solid #f1e3cf;
+  padding: 6px 10px !important;
+}
+.tba-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: default;
+}
+.tba-group input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; flex-shrink: 0; }
+.tba-group-main {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-width: 0;
+  flex: 1;
+}
+.tba-group-name { font-weight: 600; color: #212b36; }
+.tba-group-name .ti { color: #ff9800; }
+.tba-group-count {
+  padding: 1px 8px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid #f1e3cf;
+  font-size: 12px;
+  color: #8a5300;
+}
+.tba-group-route {
+  color: #454f5b;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 420px;
+}
+.tba-group-dates { color: #8a94a6; font-size: 12px; }
+.tba-group-btn { white-space: nowrap; padding: 2px 10px; font-size: 12px; }
+.tba-grid .p-datatable-tbody > tr:not(.p-rowgroup-header) { cursor: pointer; }
+.tba-grid .p-datatable-tbody > tr.tba-row-selected > td { background: #fffaf2; }
+.tba-route { white-space: nowrap; }
+.tba-route .ti { color: #8a94a6; font-size: 13px; }
+.tba-mode-icon { color: #ff9800; }
+.tba-class {
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: #f4f6f8;
+  border: 1px solid #e3e7ec;
+  font-size: 11px;
+  color: #454f5b;
+}
+
+/* List of what a bulk popup acts on (BulkLeaveRemarkModal "items") */
+.bulk-items {
+  max-height: 160px;
+  overflow-y: auto;
+  border: 1px solid #eef0f2;
+  border-radius: 6px;
+  padding: 4px 0;
+}
+.bulk-items li { padding: 4px 10px; font-size: 13px; }
+.bulk-items li + li { border-top: 1px solid #f4f5f7; }

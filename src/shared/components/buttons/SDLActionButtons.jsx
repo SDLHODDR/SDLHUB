@@ -2,7 +2,8 @@
 import EditButton from './EditButton'
 import DeleteButton from './DeleteButton'
 
-const SDLActionButtons = ({ actions = [], row, showEmptyDash = false }) => {
+// align: 'center' (default) or 'start' (buttons line up on every row)
+const SDLActionButtons = ({ actions = [], row, showEmptyDash = false, align = 'center' }) => {
   const visibleActions = actions.filter(
     action => !action.show || action.show(row)
   )
@@ -20,7 +21,7 @@ const SDLActionButtons = ({ actions = [], row, showEmptyDash = false }) => {
 
   return (
     <div
-      className='d-flex align-items-center justify-content-center gap-2'
+      className={`d-flex align-items-center justify-content-${align} gap-2`}
       style={{ minWidth: '90px' }}
     >
       {visibleActions.map(action => {

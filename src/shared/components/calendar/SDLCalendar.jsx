@@ -358,6 +358,7 @@ const SDLCalendar = ({
               <span><i className="sdl-legend-dot sdl-legend-weekend" />Weekend</span>
               <span><i className="sdl-legend-dot sdl-legend-holiday" />Holiday</span>
               <span><i className="sdl-legend-dot sdl-legend-optional" />Optional Holiday</span>
+              <span><i className="sdl-legend-dot sdl-legend-today" />Today</span>
             </>
           )}
         </div>

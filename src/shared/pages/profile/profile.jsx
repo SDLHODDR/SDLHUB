@@ -2,11 +2,12 @@ import BreadcrumbNav from "../../components/BreadcrumbNav";
 import SDLPageLoader from "../../components/SDLPageLoader";
 import { useState, useEffect } from "react";
 
-import { getProfile } from "../../services/profile/profileService";
+import { getProfile, hideProfileDetails } from "../../services/profile/profileService";
 
 import { notifyError } from "../../services/alertService";
 
 import ProfileHeader from "./components/profileHeader";
+import ProfileRevealModal from "./components/profileRevealModal";
 
 import PersonalDetailsTab from "./components/personaldetails/personalDetailsTab";
 import OfficeDetailsTab from "./components/officedetails/officeDetailsTab";
@@ -32,6 +33,10 @@ const profile = () => {
 
   const [loading, setLoading] = useState(true);
 
+  /* Key details are masked by the server until the email OTP is verified. */
+  const [showReveal, setShowReveal] = useState(false);
+  const [revealLeft, setRevealLeft] = useState(0);
+
   /* =========================================================
      LOAD PROFILE
   ========================================================= */
@@ -44,6 +49,8 @@ const profile = () => {
         const data = res?.data || {};
 
         const emp = data?.employee || {};
+
+        setRevealLeft(data?.masked === false ? Number(data?.reveal_seconds_left) || 0 : 0);
 
         setProfile({
           ...data,
@@ -89,6 +96,53 @@ const profile = () => {
 
     return () => clearInterval(interval);
   }, []);
+
+  /* =========================================================
+     REVEAL COUNTDOWN: mask again when the unlock runs out
+  ========================================================= */
+
+  const revealActive = revealLeft > 0;
+
+  useEffect(() => {
+    if (!revealActive) return undefined;
+    const t = setInterval(() => {
+      setRevealLeft((s) => {
+        if (s <= 1) {
+          loadProfile();
+          return 0;
+        }
+        return s - 1;
+      });
+    }, 1000);
+    return () => clearInterval(t);
+  }, [revealActive]);
+
+  /*
+   * Edit forms need the real values. While masked, open the OTP
+   * step instead and return false; the caller then stops.
+   */
+  const requireReveal = () => {
+    if (!profile?.masked) return true;
+    setShowReveal(true);
+    return false;
+  };
+
+  const handleRevealVerified = async () => {
+    setShowReveal(false);
+    await loadProfile();
+  };
+
+  const handleHideDetails = async () => {
+    try {
+      await hideProfileDetails();
+    } catch {
+      /* the next load masks anyway once the unlock runs out */
+    }
+    await loadProfile();
+  };
+
+  const formatLeft = (sec) =>
+    `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
 
   /* =========================================================
      PROFILE IMAGE UPDATED
@@ -158,6 +212,13 @@ const profile = () => {
         <BreadcrumbNav items={[{ text: 'Home' }, { text: 'Profile' }]} />
       </div>
 
+      {showReveal && (
+        <ProfileRevealModal
+          onClose={() => setShowReveal(false)}
+          onVerified={handleRevealVerified}
+        />
+      )}
+
       {/* =====================================================
             MAIN PROFILE AREA
         ===================================================== */}
@@ -186,13 +247,49 @@ const profile = () => {
             }}
           >
             <div className="card-body">
+              {/* Privacy strip: key details are masked until the email OTP is verified */}
+              <div
+                className={`profile-privacy-strip ${profile.masked ? "is-masked" : "is-visible"}`}
+              >
+                <div className="d-flex align-items-center gap-2">
+                  <i
+                    className={`ti ${profile.masked ? "ti-shield-lock" : "ti-shield-check"} fs-20`}
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {profile.masked
+                      ? "Mobile, personal email, bank account, PAN, Aadhaar, UAN and ESI are hidden for your privacy."
+                      : `Protected details are visible for ${formatLeft(revealLeft)}.`}
+                  </span>
+                </div>
+                {profile.masked ? (
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm d-inline-flex align-items-center text-nowrap"
+                    onClick={() => setShowReveal(true)}
+                  >
+                    <i className="ti ti-eye me-1" aria-hidden="true" />
+                    Show Details
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm d-inline-flex align-items-center text-nowrap"
+                    onClick={handleHideDetails}
+                  >
+                    <i className="ti ti-eye-off me-1" aria-hidden="true" />
+                    Hide Details
+                  </button>
+                )}
+              </div>
+
               <SDLTabsComponent tabs={PROFILE_TABS} selectedTab={activeTab} onTabChange={setActiveTab}>
                 {activeTab === "personal" && (
-                  <PersonalDetailsTab profile={profile} onProfileUpdated={loadProfile} />
+                  <PersonalDetailsTab profile={profile} onProfileUpdated={loadProfile} onRequireReveal={requireReveal} />
                 )}
-                {activeTab === "family" && <FamilyDetailsTab profile={profile} setProfile={setProfile} />}
+                {activeTab === "family" && <FamilyDetailsTab profile={profile} setProfile={setProfile} onRequireReveal={requireReveal} />}
                 {activeTab === "office" && <OfficeDetailsTab profile={profile} />}
-                {activeTab === "bank" && <BankDetailsTab profile={profile} />}
+                {activeTab === "bank" && <BankDetailsTab profile={profile} onRequireReveal={requireReveal} />}
               </SDLTabsComponent>
             </div>
           </div>

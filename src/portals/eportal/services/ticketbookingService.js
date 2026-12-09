@@ -99,3 +99,10 @@ export const resendauthTBDataDetails = (payload = {}) =>
     dedupe: true,
     data: payload,
   });
+/* Authorize / reject several ticket requests at once: { action: "A" | "R", remarks, task_ids }. */
+export const bulkTBAuth = (payload = {}) =>
+  eportalRequest({
+    url: EPORTAL_API.TICKETBOOKING.AUTH_BULK_TB,
+    method: "POST",
+    data: payload,
+  });

@@ -360,7 +360,7 @@ const profileHeader = ({ profile = {}, onProfileImageUpdated }) => {
         <div className="d-flex align-items-center justify-content-between border-bottom pb-2 mb-2">
           <span className="d-inline-flex align-items-center">
             <i className="ti ti-calendar-check me-2"></i>
-            Date Of Join
+            Date of Joining
           </span>
 
           <p className="text-dark mb-0">{emp?.DOJ || "-"}</p>
@@ -386,7 +386,7 @@ const profileHeader = ({ profile = {}, onProfileImageUpdated }) => {
         <div className="d-flex align-items-center justify-content-between border-bottom pb-2 mb-2">
           <span className="d-inline-flex align-items-center">
             <i className="ti ti-mail me-2"></i>
-            Email (Off)
+            Email (Office)
           </span>
 
           <p
@@ -407,7 +407,7 @@ const profileHeader = ({ profile = {}, onProfileImageUpdated }) => {
         <div className="d-flex align-items-center justify-content-between border-bottom pb-2 mb-2">
           <span className="d-inline-flex align-items-center">
             <i className="ti ti-mail me-2"></i>
-            Email (Per)
+            Email (Personal)
           </span>
 
           <p
@@ -428,7 +428,7 @@ const profileHeader = ({ profile = {}, onProfileImageUpdated }) => {
         <div className="d-flex align-items-center justify-content-between border-bottom pb-2 mb-2">
           <span className="d-inline-flex align-items-center">
             <i className="ti ti-calendar-check me-2"></i>
-            Birthday
+            Birth Date
           </span>
 
           <p className="text-dark mb-0 text-end">
