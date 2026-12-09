@@ -557,6 +557,9 @@ const LeavesModal = ({
     if (!data.LEAVE_ENDS) {
       newErrors.LEAVE_ENDS =
         "Leave Ends is required";
+    } else if (data.LEAVE_STARTS === "M" && data.LEAVE_ENDS === "M") {
+      newErrors.LEAVE_ENDS =
+        "Leave starting in the middle of the day must end at the end of the day";
     }
 
     if (
@@ -1066,6 +1069,24 @@ const LeavesModal = ({
   /* ---------------------------------------------------------
      Leave Code
   --------------------------------------------------------- */
+
+  /* ---------------------------------------------------------
+     Leave starting in the middle of the day must end at the
+     end of the day: show it under Leave Ends straight away.
+  --------------------------------------------------------- */
+
+  if (name === "LEAVE_STARTS" || name === "LEAVE_ENDS") {
+    const bothMiddle = updated.LEAVE_STARTS === "M" && updated.LEAVE_ENDS === "M";
+    setErrors((prev) => {
+      const next = { ...prev };
+      if (bothMiddle) {
+        next.LEAVE_ENDS = "Leave starting in the middle of the day must end at the end of the day";
+      } else {
+        delete next.LEAVE_ENDS;
+      }
+      return next;
+    });
+  }
 
   if (name === "LVE_CODE") {
 

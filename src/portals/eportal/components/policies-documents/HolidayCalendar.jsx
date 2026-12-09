@@ -119,12 +119,13 @@ const HolidayCalendar = () => {
       },
     },
     {
-      field: "title",
-      header: "Holiday",
-      body: holidayBody,
+      field: "date",
+      header: "Date",
+      body: dateBody,
       sortable: true,
       style: {
-        minWidth: "200px",
+        width: "160px",
+        textAlign: "left",
       },
     },
     {
@@ -138,13 +139,12 @@ const HolidayCalendar = () => {
       },
     },
     {
-      field: "date",
-      header: "Date",
-      body: dateBody,
+      field: "title",
+      header: "Holiday",
+      body: holidayBody,
       sortable: true,
       style: {
-        width: "160px",
-        textAlign: "left",
+        minWidth: "200px",
       },
     },
   ];
@@ -235,6 +235,9 @@ const HolidayCalendar = () => {
                     data={filteredData}
                     columns={columns}
                     loading={false}
+                    rows={25}
+                    sortField="date"
+                    sortOrder={-1}
                     emptyMessage="No holidays found"
                     className="holiday-calendar-grid"
                     removableSort

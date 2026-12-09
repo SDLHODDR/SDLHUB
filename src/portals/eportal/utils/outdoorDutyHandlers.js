@@ -2,12 +2,13 @@ import {
   sendauthGPDataDetails,
   resendauthGPDataDetails,
   closeGPTicket,
+  closePostRemarksTask,
 } from "../services/outdoorDutyService";
 
 import { notifySuccess, confirmAction, notifyError } from "../../../shared/services/alertService";
 import { handleError } from "../../../shared/services/errorHandler";
 
-export const createOutdoorDutyHandlers = ({ handleSuccess, openModal }) => {
+export const createOutdoorDutyHandlers = ({ handleSuccess, openModal, openView }) => {
   const sendAuth = async (id) => {
     const result = await confirmAction(
       "Send for Authorization?"
@@ -81,9 +82,28 @@ export const createOutdoorDutyHandlers = ({ handleSuccess, openModal }) => {
         }
       };
   
-      const viewGP = null; 
+      // Close the post meeting remarks task once the approver has read the remarks
+      const closePostTask = async (id) => {
+        const result = await confirmAction("Your manager has read the Post Meeting Remarks. Close this task?");
+        if (!result) return;
+        try {
+          const response = await closePostRemarksTask(id);
+          if (response?.status) {
+            notifySuccess(response?.message || "Task closed successfully.");
+          } else {
+            notifyError(response?.message || "Unable to close the task.");
+          }
+          handleSuccess?.();
+        } catch (err) {
+          handleError(err, { context: "Close post remarks task", fallback: "Unable to close the task." });
+          handleSuccess?.();
+        }
+      };
+
+      // Read-only details, shown once post meeting remarks exist (old ePortal "View")
+      const viewGP = (rowData) => openView?.(rowData.id);
       const editGP = null;
       const deleteGP = null;
 
-  return { sendAuth, resendAuth, updateRemarks, closeTicketGP, viewGP, editGP, deleteGP };
+  return { sendAuth, resendAuth, updateRemarks, closeTicketGP, closePostTask, viewGP, editGP, deleteGP };
 };

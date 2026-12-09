@@ -57,7 +57,7 @@ const renderPendingBankDetailsHtml = (message, pendingData) => {
   `;
 };
 
-const bankDetailsTab = ({ profile }) => {
+const bankDetailsTab = ({ profile, onRequireReveal }) => {
   /* =========================================================
      PROFILE / EMPLOYEE
   ========================================================= */
@@ -264,6 +264,9 @@ const bankDetailsTab = ({ profile }) => {
 
   // eslint-disable-next-line no-unused-vars -- its button is temporarily hidden (see the JSX below)
   const handleEditBank = () => {
+    // masked account number: verify the email OTP first (profile.jsx)
+    if (onRequireReveal && !onRequireReveal()) return;
+
     const currentBank = {
       bank_name: normalizeBankName(emp?.BANK_NAME),
       bank_branch: normalizeBankBranch(emp?.AC_BRANCH_NAME),

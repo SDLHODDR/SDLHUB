@@ -18,6 +18,30 @@ import { validateTime } from "../../../shared/validation";
 // BCS_TRVLTKT_REQUEST.PERSON_NAME is VARCHAR2(100 BYTE): non-English letters
 // take 2-3 bytes each, so the save-time check counts bytes, not letters.
 const PERSON_NAME_MAX_BYTES = 100;
+// Column sizes in EPPLIVE.BCS_TRVLTKT_REQUEST (VARCHAR2 n BYTE): the form cuts at these
+// byte lengths (Hindi / Marathi letters take 3 bytes each), the server checks them too.
+const FIELD_MAX_BYTES = {
+  REMARKS: 500,
+  TRVL_FROM_LOC: 100,
+  TRVL_TO_LOC: 100,
+  TRVL_FT_NAME: 100,
+  TRVL_FT_NO: 10,
+};
+
+/* Longest start of the text that fits in maxBytes UTF-8 bytes (never splits a letter). */
+const cutToBytes = (text, maxBytes) => {
+  const encoder = new TextEncoder();
+  if (encoder.encode(text).length <= maxBytes) return text;
+  let out = "";
+  let used = 0;
+  for (const ch of text) {
+    const n = encoder.encode(ch).length;
+    if (used + n > maxBytes) break;
+    out += ch;
+    used += n;
+  }
+  return out;
+};
 
 const TicketBookingModal = ({
   formSettings,
@@ -254,13 +278,8 @@ const TicketBookingModal = ({
     const { name, value } = e.target;
     let newValue = value;
 
-    if (["REMARKS", "POST_REMARKS", "AUTH_REMARKS"].includes(name)) {
-      const encoder = new TextEncoder();
-      let bytes = encoder.encode(newValue);
-
-      if (bytes.length > 200) {
-        newValue = newValue.slice(0, 200); // simple cut
-      }
+    if (FIELD_MAX_BYTES[name]) {
+      newValue = cutToBytes(newValue, FIELD_MAX_BYTES[name]);
     }
 
     setFormData((prev) => ({
@@ -314,12 +333,21 @@ const TicketBookingModal = ({
   const validateForm = (data) => {
     const newErrors = {};
 
+    // Times typed in the box must be real 24-hour times (HH:MM)
+    if (data.TTNT_DEPR_TIME && validateTime(data.TTNT_DEPR_TIME, { required: true })) {
+      newErrors.TTNT_DEPR_TIME = "Select a valid departure time";
+    }
+    if (data.TTNT_ARVL_TIME && validateTime(data.TTNT_ARVL_TIME, { required: true })) {
+      newErrors.TTNT_ARVL_TIME = "Select a valid arrival time";
+    }
+
     // Same departure and arrival time is never a valid journey.
     // (Earlier arrival is allowed: it means the next day, see isOvernight.)
     if (
       data.TTNT_DEPR_TIME &&
       data.TTNT_ARVL_TIME &&
-      data.TTNT_DEPR_TIME === data.TTNT_ARVL_TIME
+      data.TTNT_DEPR_TIME === data.TTNT_ARVL_TIME &&
+      !newErrors.TTNT_ARVL_TIME
     ) {
       newErrors.TTNT_ARVL_TIME = "Arrival time cannot be the same as departure time.";
     }
@@ -611,7 +639,7 @@ const TicketBookingModal = ({
                   <div className="col-md-6 mb-3">
                     <label className="form-label">
                       {" "}
-                      Suitable Departure Onwards (24 hrs):{" "}
+                      Earliest Departure Time{" "}
                     </label>
                     <SDLTimeSelect
                       id="TTNT_DEPR_TIME"
@@ -631,7 +659,7 @@ const TicketBookingModal = ({
                   <div className="col-md-6 mb-3">
                     <label className="form-label">
                       {" "}
-                      Suitable Arrival Onwards (24 hrs):{" "}
+                      Earliest Arrival Time{" "}
                     </label>
                     <SDLTimeSelect
                       id="TTNT_ARVL_TIME"
@@ -668,12 +696,12 @@ const TicketBookingModal = ({
                       className="text-end small"
                       style={{
                         color:
-                          getByteLength(formData.REMARKS || "") > 180
+                          getByteLength(formData.REMARKS || "") > FIELD_MAX_BYTES.REMARKS - 20
                             ? "red"
                             : "#666",
                       }}
                     >
-                      {getByteLength(formData.REMARKS || "")} / 200
+                      {getByteLength(formData.REMARKS || "")} / {FIELD_MAX_BYTES.REMARKS}
                     </div>
                     {errors.REMARKS && (
                       <div className="invalid-feedback"> {errors.REMARKS} </div>

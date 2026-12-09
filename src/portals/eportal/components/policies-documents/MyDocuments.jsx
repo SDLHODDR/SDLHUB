@@ -9,7 +9,7 @@ import EportalPageLoader from "../loader/EportalPageLoader";
 import {MY_DOCUMENTS_MESSAGES} from "../../constants/policies-documentsConstants";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader"
 import SDLTabsComponent from "../../../hrms/components/tabs/SDLTabsComponent";
-import { myDocumentUrl } from "../../../../shared/config/documentPaths";
+import { myDocumentUrl, payslipUrl } from "../../../../shared/config/documentPaths";
 import { handleError } from "../../../../shared/services/errorHandler";
 
 const DOC_TABS = [
@@ -51,9 +51,11 @@ const MyDocuments = () => {
     try {
       const response = await getPayslips();
 
+      // Build each PDF link here from VITE_API_URL (same server as the page),
+      // not the backend's absolute URL, which could point at localhost.
       const payslips =
         response?.status && Array.isArray(response.data)
-          ? response.data
+          ? response.data.map((p) => ({ ...p, downloadUrl: payslipUrl(p.prdCode) }))
           : [];
 
       setPayslips(payslips);

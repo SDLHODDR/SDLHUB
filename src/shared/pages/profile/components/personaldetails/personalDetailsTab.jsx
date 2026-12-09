@@ -19,7 +19,7 @@ import ModalPortal from "../../../../components/ModalPortal";
    PERSONAL DETAILS TAB
 ========================================================= */
 
-const PersonalDetailsTab = ({ profile, onProfileUpdated }) => {
+const PersonalDetailsTab = ({ profile, onProfileUpdated, onRequireReveal }) => {
   const employee = profile?.employee || {};
 
   /* =======================================================
@@ -150,37 +150,44 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated }) => {
     }
   };
 
-  const getCurrentAddress = () => {
-    const values = [
-      employee?.ADDRESS,
-      employee?.CITY,
-      employee?.STATE,
-      employee?.PINCODE,
-    ].filter(
-      (value) =>
-        value !== null && value !== undefined && String(value).trim() !== ""
-    );
-    return values.length ? values.join(", ") : "—";
+  /* Address split into its street line and "City, State - Pincode" */
+  const addressParts = (address, city, state, pincode) => {
+    const clean = (v) => (v === null || v === undefined ? "" : String(v).trim());
+    const place = [clean(city), clean(state)].filter(Boolean).join(", ");
+    const pin = clean(pincode);
+    return {
+      line: clean(address),
+      place: pin ? (place ? `${place} - ${pin}` : pin) : place,
+    };
   };
 
-  const getPermanentAddress = () => {
-    const values = [
-      employee?.PERMNT_ADDRESS,
-      employee?.PERMNT_CITY,
-      employee?.PERMNT_STATE,
-      employee?.PERMNT_PINCODE,
-    ].filter(
-      (value) =>
-        value !== null && value !== undefined && String(value).trim() !== ""
-    );
-    return values.length ? values.join(", ") : "—";
-  };
+  const AddressCard = ({ title, icon, parts }) => (
+    <div className="col-md-6 col-12 mb-3">
+      <div className="profile-address-card h-100">
+        <div className="profile-address-title">
+          <i className={`ti ${icon} me-2`} aria-hidden="true" />
+          {title}
+        </div>
+        {parts.line || parts.place ? (
+          <>
+            {parts.line && <div className="profile-address-line">{parts.line}</div>}
+            {parts.place && <div className="profile-address-place">{parts.place}</div>}
+          </>
+        ) : (
+          <div className="text-muted">Not given</div>
+        )}
+      </div>
+    </div>
+  );
 
   /* =======================================================
      OPEN CONTACT MODAL
   ======================================================= */
 
   const openContactModal = () => {
+    // masked mobile / email: verify the email OTP first (profile.jsx)
+    if (onRequireReveal && !onRequireReveal()) return;
+
     setContactForm({
       mobile: employee?.CELL || "",
       personalEmail: employee?.PER_EMAIL || "",
@@ -857,7 +864,7 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated }) => {
 
         <div className="row">
           <DetailItem label="Full Name:" value={getFullName()} />
-          <DetailItem label="Date Of Birth:" value={employee?.DOB} />
+          <DetailItem label="Birth Date:" value={employee?.DOB} />
           <DetailItem label="Location:" value={employee?.CITY} />
           <DetailItem
             label="Marital Status:"
@@ -889,8 +896,21 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated }) => {
         <hr className="mt-0 mb-3" />
 
         <div className="row">
-          <DetailItem label="Current Address:" value={getCurrentAddress()} fullWidth />
-          <DetailItem label="Permanent Address:" value={getPermanentAddress()} fullWidth />
+          <AddressCard
+            title="Present / Current Address"
+            icon="ti-map-pin"
+            parts={addressParts(employee?.ADDRESS, employee?.CITY, employee?.STATE, employee?.PINCODE)}
+          />
+          <AddressCard
+            title="Permanent Address"
+            icon="ti-home"
+            parts={addressParts(
+              employee?.PERMNT_ADDRESS,
+              employee?.PERMNT_CITY,
+              employee?.PERMNT_STATE,
+              employee?.PERMNT_PINCODE,
+            )}
+          />
         </div>
       </div>
 

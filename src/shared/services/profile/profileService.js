@@ -203,3 +203,26 @@ export const deleteFamilyMember = (payload) =>
     dedupe: true,
     data: payload,
   });
+/* =========================================================
+   PROFILE MASKING: EMAIL OTP TO SHOW KEY DETAILS
+   action: send_otp | verify (otp) | hide
+========================================================= */
+
+const profileRevealRequest = (action, extra = {}) => {
+  const formData = new FormData();
+  formData.append("action", action);
+  Object.entries(extra).forEach(([k, v]) => formData.append(k, v ?? ""));
+
+  return coreRequest({
+    url: PORTALAPI.PROFILE.PROFILE_REVEAL_OTP,
+    method: "POST",
+    data: formData,
+  });
+};
+
+export const sendProfileRevealOtp = () => profileRevealRequest("send_otp");
+
+export const verifyProfileRevealOtp = (otp) =>
+  profileRevealRequest("verify", { otp });
+
+export const hideProfileDetails = () => profileRevealRequest("hide");

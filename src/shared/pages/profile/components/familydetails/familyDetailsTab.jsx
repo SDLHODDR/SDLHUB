@@ -30,7 +30,7 @@ import DeleteButton from "../../../../components/buttons/DeleteButton";
    FAMILY DETAILS TAB
 ========================================================= */
 
-const FamilyDetailsTab = ({ profile, setProfile }) => {
+const FamilyDetailsTab = ({ profile, setProfile, onRequireReveal }) => {
   /* =========================================================
      PERMISSION
   ========================================================= */
@@ -322,6 +322,9 @@ const FamilyDetailsTab = ({ profile, setProfile }) => {
       notifyWarning(PROFILE_MESSAGES.FAMILY_UPDATE_CLOSED);
       return;
     }
+
+    // masked Aadhaar: verify the email OTP first (profile.jsx)
+    if (onRequireReveal && !onRequireReveal()) return;
 
     const parsedDate = parseFormDate(row.dob);
     const formattedDOB = parsedDate ? formatDateForForm(parsedDate) : "";

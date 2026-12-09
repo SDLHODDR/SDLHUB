@@ -63,10 +63,11 @@ export const useOutdoorDutyAuthorizationHandler = () => {
 
   const filteredData = useMemo(() => {
 
-    // Scope to whichever TASK_ID matches the current route, not just "21"
-    const scopedData = listData.filter(
-      (item) => String(item.TASK_ID) === currentTaskId
-    );
+    // Scope to the current route's task. The Outdoor Duty page (349) also lists the
+    // post meeting remarks reviews (21) and the employee's own remarks task (22),
+    // which getTable.php returns with it (and the badge counts under it).
+    const pageTasks = currentTaskId === "349" ? ["349", "21", "22"] : [currentTaskId];
+    const scopedData = listData.filter((item) => pageTasks.includes(String(item.TASK_ID)));
 
     if (!searchQuery.trim()) return scopedData;
 
@@ -99,22 +100,25 @@ export const useOutdoorDutyAuthorizationHandler = () => {
     });
   }, []);
 
+  // Only approval rows (349) can be bulk approved / rejected; review rows share the request ID.
+  const approvalRows = useMemo(() => filteredData.filter((row) => String(row.TASK_ID) === "349"), [filteredData]);
+
   /** Header checkbox: ticks every listed request (after the search), or unticks them all. */
   const allListedSelected =
-    filteredData.length > 0 && filteredData.every((row) => selectedIds.has(String(row.TRAN_CODE)));
+    approvalRows.length > 0 && approvalRows.every((row) => selectedIds.has(String(row.TRAN_CODE)));
   const toggleAllListed = useCallback(() => {
     setSelectedIds((current) => {
       const next = new Set(current);
-      const ids = filteredData.map((row) => String(row.TRAN_CODE));
+      const ids = approvalRows.map((row) => String(row.TRAN_CODE));
       const allSelected = ids.length > 0 && ids.every((id) => next.has(id));
       ids.forEach((id) => (allSelected ? next.delete(id) : next.add(id)));
       return next;
     });
-  }, [filteredData]);
+  }, [approvalRows]);
 
   const selectedRows = useMemo(
-    () => filteredData.filter((row) => selectedIds.has(String(row.TRAN_CODE))),
-    [filteredData, selectedIds],
+    () => approvalRows.filter((row) => selectedIds.has(String(row.TRAN_CODE))),
+    [approvalRows, selectedIds],
   );
   // Already approved / rejected earlier, task still open: approve / reject only closes the task.
   const selectedClosed = selectedRows.filter((row) => row.DETAIL_STATUS && row.DETAIL_STATUS !== "T");

@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-const MAX_BYTES = 200;
+const DEFAULT_MAX_BYTES = 200;
 const byteLength = (text) => new TextEncoder().encode(text || "").length;
 
 /*
@@ -17,6 +17,7 @@ const BulkLeaveRemarkModal = ({
   skipped = 0,
   closedCount = 0,
   noun = "leave request",
+  maxBytes = DEFAULT_MAX_BYTES, // length of the remark column(s) the request type saves to
   busy,
   onSubmit,
   onClose,
@@ -28,7 +29,7 @@ const BulkLeaveRemarkModal = ({
 
   const handleChange = (event) => {
     let value = event.target.value;
-    while (byteLength(value) > MAX_BYTES) value = value.slice(0, -1);
+    while (byteLength(value) > maxBytes) value = Array.from(value).slice(0, -1).join("");
     setRemarks(value);
   };
 
@@ -68,14 +69,14 @@ const BulkLeaveRemarkModal = ({
             </label>
             <textarea
               className="form-control"
-              rows={3}
+              rows={4}
               value={remarks}
               onChange={handleChange}
               placeholder={isApprove ? "e.g. Approved" : "Reason for rejection"}
               autoFocus
             />
-            <div className="text-end small mt-1" style={{ color: bytes > 180 ? "red" : "#666" }}>
-              {bytes} / {MAX_BYTES}
+            <div className="text-end small mt-1" style={{ color: bytes > maxBytes - 20 ? "red" : "#666" }}>
+              {bytes} / {maxBytes}
             </div>
           </div>
           <div className="modal-footer gap-2">

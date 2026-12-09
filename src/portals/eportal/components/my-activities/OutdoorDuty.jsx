@@ -7,6 +7,7 @@ import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLDataTable from "../../../../shared/components/datatable/SDLDataTable";
 import SDLCalendar from "../../../../shared/components/calendar/SDLCalendar";
 import OutdoorDutyModal from "../../modal/OutdoorDutyModal";
+import OutdoorDutyViewModal from "../../modal/OutdoorDutyViewModal";
 import { outdoorDutyColumns } from "../../utils/columnHandlers/outdoorDutyColumns";
 import { notifyWarning } from "../../../../shared/services/alertService";
 import { getAuthroizationTaskCount } from "../../store/ePortalAuthorizationCountSlice";
@@ -41,9 +42,19 @@ const OutdoorDuty = () => {
         remarks: item.remarks || "-",
         statusColor: item.statusColor || "-",
         status: item.status || "-",
-        dateTimePass: item.dateTimePass || "_",
+        // seconds from today to the duty date; 0 = today (must not become "_",
+        // or neither "Update Remarks" nor "Close Ticket" shows on the duty day)
+        dateTimePass:
+          item.dateTimePass === null || item.dateTimePass === undefined || item.dateTimePass === ""
+            ? null
+            : Number(item.dateTimePass),
         postremarks: item.postremarks,
         authremarks: item.authremarks || "_",
+        // post meeting remarks flow (gp_get_list.php)
+        postTaskOpen: !!item.post_task_open,
+        postTaskClosed: !!item.post_task_closed,
+        reviewStatus: item.review_status || "none", // none | pending | read
+        readOn: item.read_on || "",
       }));
     } catch (error) {
       handleError(error, { context: "Build outdoor duty rows", notify: false });
@@ -160,9 +171,13 @@ const OutdoorDuty = () => {
     setStatusFilter("ALL");
   };
 
+  // Read-only "View" popup (request, post meeting remarks, attachment, approver)
+  const [viewId, setViewId] = useState(null);
+
   const handlers = createOutdoorDutyHandlers({
     handleSuccess,
     openModal,
+    openView: setViewId,
   });
   const columns = outdoorDutyColumns(handlers);
 
@@ -233,6 +248,8 @@ const OutdoorDuty = () => {
           onSuccess={handleSuccess}
         />
       )}
+
+      {viewId && <OutdoorDutyViewModal requestId={viewId} onClose={() => setViewId(null)} />}
     </div>
   );
 };

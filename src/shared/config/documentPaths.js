@@ -66,3 +66,13 @@ export const myDocumentUrl = docId =>
   docId
     ? `${trimEnd(import.meta.env.VITE_API_URL)}/eportal/viewMyDocument.php?id=${encodeURIComponent(docId)}`
     : ''
+
+/**
+ * The signed-in employee's payslip PDF for one month (prdCode = YYYYMM), for ePortal
+ * My Documents. Same-origin like the other viewers, and no extra path after ".php",
+ * which nginx on the servers does not route.
+ */
+export const payslipUrl = prdCode =>
+  prdCode
+    ? `${trimEnd(import.meta.env.VITE_API_URL)}/eportal/payslips/Payslip.pdf.php?prd=${encodeURIComponent(prdCode)}`
+    : ''

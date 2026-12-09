@@ -53,22 +53,24 @@ const OutdoorDutyAuthorization = () => {
           type="checkbox"
           checked={allListedSelected}
           onChange={toggleAllListed}
-          disabled={!filteredData.length}
+          disabled={!filteredData.some((row) => String(row.TASK_ID) === "349")}
           title="Select all listed requests"
           aria-label="Select all listed requests"
         />
       </div>
     ),
-    body: (row) => (
-      <div className="la-select-cell" onClick={(event) => event.stopPropagation()}>
-        <input
-          type="checkbox"
-          checked={row.__selected}
-          onChange={() => toggleSelected(row)}
-          aria-label={`Select ${row.REQUEST_FOR || "request"}`}
-        />
-      </div>
-    ),
+    // review rows (21 / 22) are opened, not bulk approved: no checkbox
+    body: (row) =>
+      String(row.TASK_ID) === "349" ? (
+        <div className="la-select-cell" onClick={(event) => event.stopPropagation()}>
+          <input
+            type="checkbox"
+            checked={row.__selected}
+            onChange={() => toggleSelected(row)}
+            aria-label={`Select ${row.REQUEST_FOR || "request"}`}
+          />
+        </div>
+      ) : null,
   };
 
   const columns = [
@@ -77,7 +79,10 @@ const OutdoorDutyAuthorization = () => {
   ];
 
   // The table redraws a row only when its data changes, so each row carries whether it is selected.
-  const tableData = filteredData.map((row) => ({ ...row, __selected: selectedIds.has(String(row.TRAN_CODE)) }));
+  const tableData = filteredData.map((row) => ({
+    ...row,
+    __selected: String(row.TASK_ID) === "349" && selectedIds.has(String(row.TRAN_CODE)),
+  }));
 
   if (loading) return <SDLPageLoader />;
 
@@ -85,7 +90,7 @@ const OutdoorDutyAuthorization = () => {
     <>
       <div className="page-header">
         <div className="page-title">
-          <h4>{currentTaskId == 21 ? "Outdoor Duty Post Remarks Review" : currentTaskId == 22 ? "Outdoor Duty Post Remarks Employee Review" : "Outdoor Duty Authorization"}</h4>
+          <h4>{currentTaskId == 21 ? "Outdoor Duty Post Meeting Remarks Review" : currentTaskId == 22 ? "Outdoor Duty Post Meeting Remarks Employee Review" : "Outdoor Duty Authorization"}</h4>
         </div>
         <BreadcrumbNav
           items={[
@@ -166,6 +171,7 @@ const OutdoorDutyAuthorization = () => {
           count={selectedRows.length}
           closedCount={selectedClosed.length}
           noun="outdoor duty request"
+          maxBytes={500}
           busy={bulkBusy}
           onSubmit={submitBulkRemark}
           onClose={() => setBulkAction(null)}

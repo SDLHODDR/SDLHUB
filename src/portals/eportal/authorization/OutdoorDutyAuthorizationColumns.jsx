@@ -12,10 +12,15 @@ export const OUT_TYPE_LABELS = {
 // Shared guard — used by every clickable cell instead of calling openModal directly
 export const handleRowClick = (e, rowData, openModal) => {
   if (rowData?.REQUEST_TYPE && rowData.REQUEST_TYPE.trim() === "POSTREMARKS") {
-    notifyWarning("Kindly submit your Post Remarks in Outdoor Duty page", "Action Required");
+    notifyWarning("Kindly submit your Post Meeting Remarks in Outdoor Duty page", "Action Required");
     return;
   } else if(rowData.TASK_ID == 22) {
-    notifyWarning("Kindly submit your Post Remarks in Outdoor Duty page", "Action Required");
+    notifyWarning(
+      rowData?.DETAILS?.POST_REMARKS
+        ? "Your manager has read your Post Meeting Remarks. Please close the task in the Outdoor Duty page."
+        : "Kindly submit your Post Meeting Remarks in Outdoor Duty page",
+      "Action Required"
+    );
     return;
   }
   openModal(rowData);
@@ -48,9 +53,17 @@ export const getOutdoorDutyAuthorizationColumns = (openModal, formatDashDate) =>
     style: { width: "48%" },
     body: (rowData) => {
       const text = rowData?.REMARKS || "-";
+      // Review rows on the Outdoor Duty page: say what they are
+      const tag =
+        String(rowData?.TASK_ID) === "21"
+          ? { text: "Post Meeting Remarks - Review", cls: "bg-info-transparent text-info" }
+          : String(rowData?.TASK_ID) === "22"
+            ? { text: "Your Post Meeting Remarks", cls: "bg-warning-transparent text-warning" }
+            : null;
       // Up to two lines in the wider column, then "..."; full text on hover.
       return (
         <div className="remarks-wrapper">
+          {tag && <span className={`badge ${tag.cls} mb-1`}>{tag.text}</span>}
           <div
             className="remarks-main"
             title={text}

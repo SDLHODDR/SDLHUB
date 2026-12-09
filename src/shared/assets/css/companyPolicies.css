@@ -285,3 +285,54 @@
         overflow-wrap: normal;
     }
 }
+
+/* ==========================================
+   LIST + PREVIEW LAYOUT (like My Documents)
+========================================== */
+
+.company-policies-page .policy-list {
+    max-height: 78vh;
+    overflow-y: auto;
+    flex-wrap: nowrap;
+}
+
+.company-policies-page .policy-list .nav-link small {
+    display: block;
+    margin-top: 2px;
+}
+
+.company-policies-page .policy-status {
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.company-policies-page .policy-list .nav-link.active .policy-status {
+    background: rgba(255, 255, 255, 0.9) !important;
+}
+
+.company-policies-page .policy-definition {
+    background: #f8f9fb;
+    border: 1px solid #e6e9ef;
+    border-radius: 8px;
+    padding: 14px 16px;
+}
+
+.company-policies-page .policy-description {
+    white-space: pre-line;
+    color: #444;
+}
+
+.company-policies-page .policy-no-doc {
+    border: 1px dashed #d6dae1;
+    border-radius: 8px;
+    padding: 48px 16px;
+    text-align: center;
+}
+
+.company-policies-page .policy-no-doc i {
+    font-size: 32px;
+    color: #f79009;
+    display: block;
+    margin-bottom: 6px;
+}

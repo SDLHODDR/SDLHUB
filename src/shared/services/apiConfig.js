@@ -58,6 +58,7 @@ export const PORTALAPI = {
     DELETE_FAMILY_MEMBER: "/common/profile/deleteFamilyMember.php", //Delete family Data
     SAVE_BANK_DETAILS: '/common/profile/saveBankDetails.php', //Save bank details
     SAVE_PERSONAL_DETAILS: "/common/profile/savePersonalDetails.php",
+    PROFILE_REVEAL_OTP: "/common/profile/profileRevealOtp.php", // Email OTP to show masked details
   },
 
   POLICY_ENDORSEMENT: {
