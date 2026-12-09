@@ -1,0 +1,212 @@
+/* EPP > Purchase screens. */
+
+.epp-enq-picker {
+  width: 360px;
+}
+
+.epp-enq-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 22px;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #f6f8fb;
+  color: #5b6b7f;
+  font-size: 13px;
+}
+
+.epp-enq-info b {
+  color: #0d2b4d;
+  font-weight: 600;
+}
+
+.epp-enq-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 22px 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--bs-border-color, #e6e8ee);
+}
+
+.epp-enq-section h6 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: #0d2b4d;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.epp-enq-section h6 i {
+  color: #e0741c;
+}
+
+.epp-enq-check {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.epp-enq-lvl {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  vertical-align: middle;
+}
+
+.epp-enq-lvl-ok {
+  background: #28a745;
+}
+
+.epp-enq-lvl-low {
+  background: #ffc107;
+}
+
+.epp-enq-lvl-high {
+  background: #dc3545;
+}
+
+.epp-enq-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  margin-bottom: 10px;
+  color: #5b6b7f;
+  font-size: 12px;
+}
+
+.epp-enq-legend .epp-enq-lvl {
+  width: 12px;
+  height: 12px;
+  margin-right: 4px;
+}
+
+@media (max-width: 767px) {
+  .epp-enq-picker {
+    width: 100%;
+  }
+}
+
+/* Purchase Order */
+.epp-po-totals,
+.epp-po-calc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+  margin-top: 16px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #f6f8fb;
+  color: #5b6b7f;
+  font-size: 13px;
+}
+
+.epp-po-totals b,
+.epp-po-calc b {
+  color: #0d2b4d;
+  font-weight: 600;
+}
+
+.epp-po-rows th {
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.epp-po-rows td {
+  vertical-align: middle;
+}
+
+.epp-po-term {
+  white-space: pre-wrap;
+}
+
+.epp-po-term-add {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px dashed var(--bs-border-color, #dfe3ea);
+  border-radius: 8px;
+}
+
+.epp-po-spec {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.epp-po-spec .epp-enq-check {
+  margin-top: 11px;
+}
+
+.epp-po-spec-no {
+  width: 17px;
+  margin-top: 9px;
+  color: #8a94a6;
+  font-size: 12px;
+  text-align: center;
+}
+
+.epp-po-spec-head {
+  margin: 14px 0 8px;
+  color: #0d2b4d;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.epp-po-month {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.epp-po-month b {
+  min-width: 80px;
+  text-align: center;
+}
+
+/* PO Amendment: the order's value struck out before the new one */
+.epp-pam-change {
+  display: inline-flex;
+  gap: 6px;
+  align-items: baseline;
+  justify-content: flex-end;
+}
+
+/* Close PO: the date filter in the toolbar */
+.epp-pcl-date {
+  width: 180px;
+}
+
+/* Purchase Receipt: the lots grid (an order line's info row, then its lot rows) */
+.epp-rcp-grid th {
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.epp-rcp-grid td {
+  vertical-align: top;
+}
+
+.epp-rcp-item td {
+  background: var(--bs-light, #f8f9fa);
+}
+
+.epp-rcp-item-err td {
+  background: #fdecec;
+}
+
+.epp-rcp-item-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 13px;
+}

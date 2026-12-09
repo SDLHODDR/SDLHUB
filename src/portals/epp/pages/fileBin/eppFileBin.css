@@ -21,3 +21,100 @@
   gap: 8px;
   margin-top: 20px;
 }
+
+/* EPP > Admin > File Label */
+
+.epp-flb-dets {
+  padding: 4px 0 4px 2.5rem;
+}
+
+.epp-flb-dets .p-datatable-thead > tr > th {
+  background: #f6f8fb;
+  font-size: 13px;
+}
+
+.epp-flb-highlight > td {
+  background: #fff4e5 !important;
+}
+
+.epp-flb-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-bottom: 14px;
+  color: #5b6b7f;
+  font-size: 13px;
+}
+
+.epp-flb-info b {
+  color: #0d2b4d;
+}
+
+/* File-Associate Transfer: smaller tick boxes (theme default is ~22px) */
+.epp-ftr-dt .p-checkbox,
+.epp-ftr-dt .p-checkbox .p-checkbox-box {
+  width: 17px;
+  height: 17px;
+}
+
+.epp-ftr-dt .p-checkbox .p-checkbox-box {
+  border-width: 1.5px;
+  border-radius: 4px;
+}
+
+.epp-ftr-dt .p-checkbox .p-checkbox-icon {
+  width: 11px;
+  height: 11px;
+}
+
+/* File-Bin Transfer: count line and search on one row */
+.epp-fcl-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 16px 0 8px;
+}
+
+.epp-fcl-search {
+  width: 280px;
+  max-width: 100%;
+}
+
+/* Discard - Empty File: type choice as outlined options, the same height as the dropdowns */
+.epp-fds-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.epp-fds-type {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 6px 14px;
+  border: 1px solid #dbe0e6;
+  border-radius: 6px;
+  cursor: pointer;
+  margin: 0;
+  background: #fff;
+}
+
+.epp-fds-type small {
+  color: #8a94a6;
+}
+
+.epp-fds-type.active {
+  border-color: var(--primary-color, #fe9f43);
+  background: #fff7ef;
+}
+
+.epp-fds-types.is-invalid .epp-fds-type {
+  border-color: #dc3545;
+}
+
+.epp-fds-type input {
+  accent-color: var(--primary-color, #fe9f43);
+}
