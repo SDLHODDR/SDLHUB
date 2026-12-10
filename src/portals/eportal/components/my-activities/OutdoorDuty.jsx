@@ -1,4 +1,5 @@
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
+import { useSearchParams } from "react-router-dom";
 import { ActivityPageLayout, ActivitySectionHead, ActivityFilterBar } from "./common/ActivityLayout";
 import { useDispatch, useSelector } from "react-redux";
 import { getOutdoorDutyDataResponse } from "../../store/ePortalOutdoorDutySlice";
@@ -9,7 +10,7 @@ import SDLCalendar from "../../../../shared/components/calendar/SDLCalendar";
 import OutdoorDutyModal from "../../modal/OutdoorDutyModal";
 import OutdoorDutyViewModal from "../../modal/OutdoorDutyViewModal";
 import { outdoorDutyColumns } from "../../utils/columnHandlers/outdoorDutyColumns";
-import { notifyWarning } from "../../../../shared/services/alertService";
+import { notifyInfo, notifyWarning } from "../../../../shared/services/alertService";
 import { getAuthroizationTaskCount } from "../../store/ePortalAuthorizationCountSlice";
 import { getPortalFromPath } from "../../../../shared/config/portalConfig";
 import EportalPageLoader from "../loader/EportalPageLoader";
@@ -180,6 +181,41 @@ const OutdoorDuty = () => {
     openView: setViewId,
   });
   const columns = outdoorDutyColumns(handlers);
+
+  // Opened from the header task "Outdoor Duty Post Remarks" (?task=<request id>):
+  // go straight to the step on that request — submit the remarks, or close the task.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const taskParam = searchParams.get("task");
+  const taskHandled = useRef(null);
+  // The list in the store may be from an earlier visit: act only after this page's load.
+  const listLoaded = useRef(false);
+  useEffect(() => {
+    if (odLoading) listLoaded.current = true;
+  }, [odLoading]);
+  useEffect(() => {
+    if (!taskParam || odLoading || !listLoaded.current || taskHandled.current === taskParam) return;
+    const row = listData.find((r) => String(r.id) === String(taskParam));
+    taskHandled.current = taskParam;
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete("task");
+      return next;
+    }, { replace: true });
+    if (!row) return;
+
+    const status = row.status?.trim()?.toUpperCase();
+    if (status === "A" && !row.postremarks) {
+      if (Number.isFinite(row.dateTimePass) && row.dateTimePass > 0) {
+        notifyInfo("You can submit the Post Meeting Remarks on or after the outdoor duty date.");
+      } else {
+        handlers.updateRemarks(row);
+      }
+    } else if (row.postremarks && row.postTaskOpen && row.reviewStatus === "read") {
+      handlers.closePostTask(row.id);
+    } else if (row.postremarks && row.reviewStatus === "pending") {
+      notifyInfo("Your Post Meeting Remarks are with your manager for review.");
+    }
+  }, [taskParam, odLoading, listData, handlers, setSearchParams]);
 
   return (
     <div className="outdoor-duty-page">

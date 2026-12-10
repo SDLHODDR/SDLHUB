@@ -54,15 +54,13 @@ export const getOutdoorDutyActions = ({
   },
   {
     key: "closeTicket",
-    label: "Close Ticket",
+    label: "Cancel Request",
     icon: "ti ti-x",
     className: "btn-outline-danger",
-    show: (row) => {
-      const status = row.status?.trim()?.toUpperCase();
-      // Old ePortal (gatepass.php): Approved, Rejected or In Process requests
-      // can be closed (cancelled) until the outdoor duty date has passed.
-      return ["A", "R", "T"].includes(status) && Number.isFinite(row.dateTimePass) && row.dateTimePass >= 0;
-    },
-    onClick: (row) => closeTicketGP(row.id),
+    // Self cancel only before approval: not sent (N), pending authorization (T) or
+    // rejected (R). An approved request cannot be cancelled: the reason goes in the
+    // Post Meeting Remarks instead.
+    show: (row) => ["N", "T", "R"].includes(row.status?.trim()?.toUpperCase()),
+    onClick: (row) => closeTicketGP(row),
   },
 ];

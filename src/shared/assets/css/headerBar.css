@@ -1,0 +1,176 @@
+/*
+ * Header, right side: three separate groups (HeaderTop.jsx)
+ *   1. Portals    - a segmented switch (grey track, active portal on a white pill)
+ *   2. Alerts tray - notifications, tasks to authorize, Telegram, birthday wishes:
+ *                    round buttons in one soft tray, each with its own colour
+ *   3. User chip  - avatar + "Welcome" + name, opens My Profile / Logout
+ * Thin vertical lines separate the groups.
+ */
+
+.header .user-menu.nav > li.hdr-portals,
+.header .user-menu.nav > li.hdr-tray,
+.header .user-menu.nav > li.hdr-user,
+.header .user-menu.nav > li.hdr-sep {
+  margin-left: 0;
+}
+
+/* ---------- separators ---------- */
+.header .user-menu .hdr-sep {
+  width: 1px;
+  height: 28px;
+  margin: 0 14px !important;
+  background: #e5e7eb;
+  list-style: none;
+}
+
+/* ---------- 1. portals ---------- */
+.header .hdr-portals .portal-switcher {
+  gap: 2px;
+  padding: 3px;
+  background: #f3f4f6;
+  border-radius: 999px;
+}
+.header .hdr-portals .portal-item {
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  color: #4b5563;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+.header .hdr-portals .portal-item i { font-size: 15px; }
+.header .hdr-portals .portal-item:hover { color: #e8780f; }
+.header .hdr-portals .portal-item.active {
+  background: #fff;
+  color: #e8780f;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.12);
+}
+
+/* ---------- 2. alerts tray ---------- */
+.header .user-menu .hdr-tray {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  background: #f8f9fb;
+  border: 1px solid #eef0f3;
+  border-radius: 999px;
+}
+.header .hdr-tray-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--hdr-icon, #4b5563);
+  transition: background 0.15s;
+}
+.header .hdr-tray-item:hover { background: var(--hdr-icon-bg, #eef0f3); }
+
+/* each alert has its own colour, so they are told apart at a glance */
+.header .hdr-tray-bell     { --hdr-icon: #475569; --hdr-icon-bg: #e8edf3; } /* notifications: slate  */
+.header .hdr-tray-tasks    { --hdr-icon: #e8780f; --hdr-icon-bg: #fff0df; } /* authorization: orange */
+.header .hdr-tray-telegram { --hdr-icon: #229ed9; --hdr-icon-bg: #e3f3fb; } /* Telegram: its blue    */
+.header .hdr-tray-wishes   { --hdr-icon: #db2777; --hdr-icon-bg: #fce7f3; } /* birthday wishes: pink */
+
+/* The icon trigger of each alert (not the dropdown panels or the wishes popup next to
+   it): each component is "wrapper > trigger + panel", the wishes one "trigger + modal". */
+.header .hdr-tray-item > div:not(.modal):not(.modal-backdrop) {
+  position: relative;
+  margin: 0 !important;            /* AuthorizationDropdown sets margin-right inline */
+}
+.header .hdr-tray-item > a,
+.header .hdr-tray-item > div:not(.modal):not(.modal-backdrop) > a:first-child,
+.header .hdr-tray-item > div:not(.modal):not(.modal-backdrop) > button:first-child {
+  position: relative;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 50%;
+  color: inherit !important;
+  box-shadow: none !important;
+}
+.header .hdr-tray-item > a > i,
+.header .hdr-tray-item > div > a:first-child > i,
+.header .hdr-tray-item > div > button:first-child > i {
+  font-size: 20px !important;
+  color: inherit !important;
+}
+/* the birthday icon is hidden when there are no wishes: drop its empty slot */
+.header .hdr-tray-wishes:empty { display: none; }
+
+/* count badges on the triggers: same spot and size on every icon */
+.header .hdr-tray-item > a > .badge,
+.header .hdr-tray-item > div > a:first-child > .badge,
+.header .hdr-tray-item > div > button:first-child > [class*="__badge"],
+.header .hdr-tray-item > div > button:first-child > [class*="__count"] {
+  position: absolute !important;
+  top: 1px !important;
+  right: 0 !important;
+  left: auto !important;
+  min-width: 17px !important;
+  height: 17px !important;
+  padding: 0 4px !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #f8f9fb;
+  border-radius: 999px !important;
+  font-size: 10px !important;
+  line-height: 1 !important;
+  box-sizing: border-box;
+}
+
+/* ---------- 3. user chip ---------- */
+.header .user-menu .hdr-user .hdr-user-chip {
+  display: flex !important;
+  align-items: center;
+  gap: 9px;
+  padding: 3px 10px 3px 3px !important;
+  border: 1px solid #eef0f3;
+  border-radius: 999px;
+  background: #fff;
+  transition: background 0.15s, border-color 0.15s;
+}
+.header .user-menu .hdr-user .hdr-user-chip:hover,
+.header .user-menu .hdr-user .hdr-user-chip.show {
+  background: #fff7ef;
+  border-color: #fcd9b6;
+}
+.header .hdr-user-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex: none;
+  background: #fff1e3;
+}
+.header .hdr-user-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.header .hdr-user-text { display: flex; flex-direction: column; line-height: 1.15; }
+.header .hdr-user-hello { font-size: 11px; color: #e8780f; }
+.header .hdr-user-name {
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1f2937;
+}
+.header .hdr-user-caret { font-size: 14px; color: #9ca3af; }
+
+/* narrower screens: keep the name short */
+@media (max-width: 1199.96px) {
+  .header .hdr-user-name { max-width: 120px; }
+  .header .user-menu .hdr-sep { margin: 0 8px !important; }
+}
