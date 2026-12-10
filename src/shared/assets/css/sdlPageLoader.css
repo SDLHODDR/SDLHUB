@@ -48,3 +48,12 @@
   z-index: 5;
   background: #fff;
 }
+
+/*
+ * While a SweetAlert popup (success / error / confirm) is open, hide the loader: it sits
+ * above the popup (z-index 2000 vs ~1060), so a reload started right after "Success"
+ * drew the spinner on top of the popup's icon. The data keeps loading behind the popup.
+ */
+body.swal2-shown .sdl-page-loader {
+  display: none;
+}

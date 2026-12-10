@@ -83,7 +83,8 @@ const ConferenceScheduler = ({ onDateClick, refreshKey = 0 }) => {
         id: String(b.id),
         start: b.start,
         end: b.end,
-        classNames: ["bk-event"],
+        classNames: b.mine ? ["bk-event", "bk-event-mine"] : ["bk-event"],
+        mineOrder: b.mine ? 0 : 1, // my bookings first in a day, so the "+more" never hides them
         backgroundColor: "transparent",
         borderColor: "transparent",
         textColor: "inherit",
@@ -100,26 +101,26 @@ const ConferenceScheduler = ({ onDateClick, refreshKey = 0 }) => {
     // Anything not shown here is in the hover card.
     if (type === "dayGridMonth") {
       return (
-        <div className="bk-pill bk-pill-month" style={statusVars(b.status)}>
+        <div className={`bk-pill bk-pill-month${b.mine ? " bk-mine" : ""}`} style={statusVars(b.status)}>
           <span className="bk-pill-time">{b.startTime}</span>
           <span className="bk-pill-room">{b.room}</span>
-          <span className="bk-pill-who">{b.bookedBy}</span>
+          <span className="bk-pill-who">{b.mine ? "You" : b.bookedBy}</span>
         </div>
       );
     }
     if (type === "dayGridWeek") {
       return (
-        <div className="bk-pill bk-pill-week" style={statusVars(b.status)}>
+        <div className={`bk-pill bk-pill-week${b.mine ? " bk-mine" : ""}`} style={statusVars(b.status)}>
           <span className="bk-pill-room">{b.room}</span>
           <span className="bk-pill-time">{b.startTime} – {b.endTime}</span>
         </div>
       );
     }
     return (
-      <div className="bk-pill bk-pill-grid" style={statusVars(b.status)}>
+      <div className={`bk-pill bk-pill-grid${b.mine ? " bk-mine" : ""}`} style={statusVars(b.status)}>
         <span className="bk-pill-room">{b.room}</span>
         <span className="bk-pill-time">{b.startTime} – {b.endTime}</span>
-        <span className="bk-pill-who">{b.bookedBy}</span>
+        <span className="bk-pill-who">{b.mine ? "You" : b.bookedBy}</span>
       </div>
     );
   };
@@ -160,6 +161,9 @@ const ConferenceScheduler = ({ onDateClick, refreshKey = 0 }) => {
             <span className="spinner-border spinner-border-sm text-secondary" role="status" />
           )}
           <StatusLegend />
+          <span className="bk-legend bk-legend-mine">
+            <span className="bk-legend-item"><span className="bk-legend-mine-box" />My booking</span>
+          </span>
         </div>
       </div>
 
@@ -185,7 +189,7 @@ const ConferenceScheduler = ({ onDateClick, refreshKey = 0 }) => {
             eventWillUnmount={tip.hide}
             dateClick={handleDateClick}
             views={{
-              dayGridMonth: { dayMaxEvents: 3 },
+              dayGridMonth: { dayMaxEvents: 2 },
               dayGridWeek: { dayMaxEvents: false, dayHeaderFormat: { weekday: "short", day: "2-digit", month: "short" } },
             }}
             moreLinkText={(n) => `+${n} more`}
@@ -197,7 +201,7 @@ const ConferenceScheduler = ({ onDateClick, refreshKey = 0 }) => {
             eventTimeFormat={{ hour: "2-digit", minute: "2-digit", hour12: false }}
             nowIndicator
             slotEventOverlap={false}
-            eventOrder="start,room"
+            eventOrder="mineOrder,start,room"
           />
         </div>
       )}
@@ -238,6 +242,13 @@ const ConferenceScheduler = ({ onDateClick, refreshKey = 0 }) => {
           font-size: 11.5px; line-height: 1.35; overflow: hidden; width: 100%;
         }
         .bk-pill-room { font-weight: 700; }
+        /* my own bookings: outlined in the status colour, name shown as "You" */
+        .bk-pill.bk-mine { box-shadow: inset 0 0 0 1.5px var(--bk-accent); border-left-width: 4px; }
+        .bk-pill.bk-mine .bk-pill-who { font-weight: 700; opacity: 1; }
+        .bk-legend-mine-box {
+          width: 14px; height: 10px; border-radius: 3px; background: #fff;
+          box-shadow: inset 0 0 0 1.5px #6b7280; border-left: 3px solid #6b7280;
+        }
         .bk-pill-time { font-variant-numeric: tabular-nums; }
         .bk-pill-who { opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .bk-pill-month { display: flex; gap: 5px; align-items: center; padding: 2px 6px; white-space: nowrap; }

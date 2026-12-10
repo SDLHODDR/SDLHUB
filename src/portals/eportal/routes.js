@@ -28,6 +28,9 @@ import LeavesAuthorization from "./authorization/LeavesAuthorization";
 import ConferenceRoomAuthorization from "./authorization/ConferenceRooAuthorization";
 
 import ConferenceRoomMaintenance from "./components/maintenance/ConferenceRoomMaintenance";
+import ThumbMachineMaster from "./components/maintenance/masters/ThumbMachineMaster";
+import VisitorMaster from "./components/maintenance/masters/VisitorMaster";
+import StandeeImageMaster from "./components/maintenance/masters/StandeeImageMaster";
 
 import MyProfile from "../../shared/pages/profile/profile"; 
 
@@ -53,6 +56,9 @@ export const eportalRoutes = [
 	{ path: "eportal/company-policies", element: CompanyPolicies, },
 	{ path: "eportal/employee-access", element: EmployeeAccess, },
 	{ path: "eportal/conference-room-maintenance", element: ConferenceRoomMaintenance, },
+	{ path: "eportal/thumb-machine-master", element: ThumbMachineMaster, },
+	{ path: "eportal/visitor-master", element: VisitorMaster, },
+	{ path: "eportal/standee-image-master", element: StandeeImageMaster, },
 
 	// Reports
 	{ path: "eportal/attendance-info", element: DailyAttendanceInfo, },

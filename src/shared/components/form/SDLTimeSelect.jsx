@@ -45,7 +45,7 @@ const SDLTimeSelect = ({ name, id, value = "", onChange, disabled = false, hasEr
   return (
     <div
       id={id || name}
-      className={`sdl-time-select d-flex align-items-center${hasError ? " has-error" : ""}${disabled ? " disabled" : ""}`}
+      className={`sdl-time-select d-flex align-items-center${hasError ? " has-error is-invalid" : ""}${disabled ? " disabled" : ""}`}
     >
       <div className="flex-fill">
         <Select

@@ -5,7 +5,7 @@ const WorkSummary = ({ data }) => {
 
   const summary = data.summary || [];
   const duration = data.duration || "";
-  const avgWorkHrs = data.avgWorkHrs || "0";
+  const avgWorkHrs = data.avgWorkHrs || "0:00"; // "H:MM"
 
   const labels = summary.map((item) => item.category);
   const series = summary.map((item) => Number(item.value));
@@ -139,7 +139,7 @@ const WorkSummary = ({ data }) => {
         <div className="d-flex justify-content-end mt-1">
           <small className="text-muted">
             Avg working hrs:&nbsp;
-            <strong>{avgWorkHrs} Hrs</strong>
+            <strong>{String(avgWorkHrs).replace(/^(\d+):(\d{2})$/, (_, h, m) => `${Number(h)}h ${m}m`)}</strong>
           </small>
         </div>
       </div>

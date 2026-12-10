@@ -159,3 +159,11 @@ export const getDashboardData = async () => {
       .catch(() => []),
   };
 };
+
+/* Birthday wishes popup opened: mark my unread wishes as read (header badge -> 0). */
+export const markWishesRead = () =>
+  eportalRequest({
+    url: EPORTAL_API.DASHBOARD.MARK_WISHES_READ,
+    method: "POST",
+    data: {},
+  });

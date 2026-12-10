@@ -2,8 +2,10 @@
  * Dashboard card: the user's last 10 days (latest first), from
  * api/eportal/dashboard/attendanceLast10Days.php.
  * Row fields: date ("03-Dec"), in, out ("HH:MM:SS" or "--:--"),
- * workingHrs ("8.34 HRS" or "Day Off"), onDesk, offDesk, terrace ("HH:MM"),
- * leaveType ("--", "CL(1.0)", a holiday name, or SATURDAY / SUNDAY).
+ * workingHrs ("HH:MM", e.g. "09:10", or "Day Off"), onDesk, offDesk, terrace ("HH:MM"),
+ * leaveType ("--", "CL(1.0)", a holiday name, or SATURDAY / SUNDAY),
+ * late, early, extra ("HH:MM:SS" or null), tour ("T" approved / "R" requested / ""),
+ * status (P A L W H U) + description: same rules as Daily Attendance Info.
  */
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -50,9 +52,9 @@ const LeaveBadge = ({ value }) => {
 };
 
 const HoursPill = ({ row, isToday }) => {
-  const hrs = row.workingHrs;
-  if (hrs && hrs !== "Day Off") {
-    return <span className="l10-pill l10-hours">{hrs.replace(/\s*HRS$/i, "")} hrs</span>;
+  const hm = /^(\d+):(\d{2})$/.exec(row.workingHrs || "");
+  if (hm && (Number(hm[1]) || Number(hm[2]))) {
+    return <span className="l10-pill l10-hours">{Number(hm[1])}h {hm[2]}m</span>;
   }
   // Today's punches reach the register only after the day is processed.
   if (isToday) return <span className="l10-pill l10-progress">In progress</span>;
@@ -68,6 +70,31 @@ const Time = ({ value, type }) =>
       {value.slice(0, 5)}
     </span>
   );
+
+// Late / Early / Extra ("HH:MM:SS" or null), coloured as on Daily Attendance Info.
+const Gap = ({ value, tone }) =>
+  value ? <span className={`l10-gap l10-${tone}`}>{value}</span> : <span className="l10-muted">—</span>;
+
+const Tour = ({ value }) => {
+  if (value === "T") return <span className="l10-badge l10-tour" title="Tour approved">Tour</span>;
+  if (value === "R") return <span className="l10-badge l10-tour-req" title="Tour requested, not yet approved">Requested</span>;
+  return <span className="l10-muted">—</span>;
+};
+
+// Status dot + text, as the Description column of Daily Attendance Info.
+const STATUS_TONE = { P: "present", A: "absent", L: "leave", W: "weekly", H: "weekly", U: "upcoming" };
+const StatusBadge = ({ row, isToday }) => {
+  if (!row.status) return <span className="l10-muted">—</span>;
+  // Today's punches reach the register only after the day is processed: not "Absent" yet.
+  if (isToday && row.status === "A") return <span className="l10-status l10-st-upcoming"><i />In progress</span>;
+  const text = row.description || "";
+  return (
+    <span className={`l10-status l10-st-${STATUS_TONE[row.status] || "upcoming"}`} title={text}>
+      <i />
+      {row.status === "W" || row.status === "H" ? titleCase(text) : text}
+    </span>
+  );
+};
 
 const Duration = ({ value }) =>
   !value || value === "00:00" ? <span className="l10-muted">00:00</span> : <span>{value}</span>;
@@ -95,26 +122,37 @@ const Last10DaysAttendance = ({ data = [] }) => {
         <div className="l10-scroll">
         <table className="table table-sm mb-0 l10-table">
           {/* Even column widths: Date a little wider, Leave / Holiday for its badge. */}
+          {/* Same columns as Daily Attendance Info. */}
           <colgroup>
-            <col style={{ width: "17%" }} />
-            <col style={{ width: "10%" }} />
-            <col style={{ width: "10%" }} />
-            <col style={{ width: "12%" }} />
-            <col style={{ width: "10%" }} />
-            <col style={{ width: "10%" }} />
-            <col style={{ width: "10%" }} />
-            <col style={{ width: "21%" }} />
+            <col style={{ width: "120px" }} />
+            <col style={{ width: "72px" }} />
+            <col style={{ width: "72px" }} />
+            <col style={{ width: "84px" }} />
+            <col style={{ width: "84px" }} />
+            <col style={{ width: "130px" }} />
+            <col style={{ width: "92px" }} />
+            <col style={{ width: "128px" }} />
+            <col style={{ width: "78px" }} />
+            <col style={{ width: "78px" }} />
+            <col style={{ width: "78px" }} />
+            <col style={{ width: "84px" }} />
+            <col style={{ width: "120px" }} />
           </colgroup>
           <thead>
             <tr>
               <th>Date</th>
               <th>In</th>
               <th>Out</th>
-              <th>Hours</th>
+              <th>Late</th>
+              <th>Early</th>
+              <th>Leave / Holiday</th>
+              <th>Tour</th>
+              <th>Working Hours</th>
               <th>On Desk</th>
               <th>Off Desk</th>
               <th>Terrace</th>
-              <th>Leave / Holiday</th>
+              <th>Extra</th>
+              <th>Status</th>
             </tr>
           </thead>
 
@@ -144,17 +182,22 @@ const Last10DaysAttendance = ({ data = [] }) => {
                     </td>
                     <td><Time value={row.in} type="in" /></td>
                     <td><Time value={row.out} type="out" /></td>
+                    <td><Gap value={row.late} tone="late" /></td>
+                    <td><Gap value={row.early} tone="late" /></td>
+                    <td><LeaveBadge value={row.leaveType} /></td>
+                    <td><Tour value={row.tour} /></td>
                     <td><HoursPill row={row} isToday={isToday} /></td>
                     <td><Duration value={row.onDesk} /></td>
                     <td><Duration value={row.offDesk} /></td>
                     <td><Duration value={row.terrace} /></td>
-                    <td><LeaveBadge value={row.leaveType} /></td>
+                    <td><Gap value={row.extra} tone="extra" /></td>
+                    <td><StatusBadge row={row} isToday={isToday} /></td>
                   </tr>
                 );
               })
             ) : (
               <tr>
-                <td colSpan={8} className="text-center py-4 l10-muted">
+                <td colSpan={13} className="text-center py-4 l10-muted">
                   <i className="ti ti-calendar-off d-block fs-4 mb-1" />
                   No attendance data available
                 </td>
@@ -177,7 +220,8 @@ const Last10DaysAttendance = ({ data = [] }) => {
 
         .l10-card .card-body { padding: 0 !important; }
         .l10-scroll { max-height: 380px; overflow: auto; }
-        .l10-table { font-size: 13px; border-collapse: separate; border-spacing: 0; table-layout: fixed; width: 100%; }
+        /* 13 columns: fills the card, scrolls sideways when the card is narrower. */
+        .l10-table { font-size: 13px; border-collapse: separate; border-spacing: 0; table-layout: fixed; width: 100%; min-width: 1180px; }
         .l10-table td { font-variant-numeric: tabular-nums; }
         /* Header: centred labels on a light band (Date stays left, like its values). */
         .l10-card .l10-table thead th {
@@ -220,7 +264,7 @@ const Last10DaysAttendance = ({ data = [] }) => {
           display: inline-block; border-radius: 12px; padding: 2px 10px;
           font-size: 11.5px; font-weight: 600;
         }
-        .l10-hours { background: #e7f6ed; color: #1f7a45; }
+        .l10-hours { background: #e7f6ed; color: #1f7a45; font-size: 13.5px; font-weight: 700; padding: 3px 11px; }
         .l10-dayoff { background: #f1f3f5; color: #5F6770; }
         .l10-progress { background: #e7f1ff; color: #1c64d9; }
 
@@ -233,6 +277,24 @@ const Last10DaysAttendance = ({ data = [] }) => {
         .l10-off { background: #f1f3f5; color: #4D555E; }
         .l10-leave { background: #fff1e3; color: #d9630b; }
         .l10-holiday { background: #efeafd; color: #6f42c1; }
+        .l10-tour { background: #e7f1ff; color: #1c64d9; }
+        .l10-tour-req { background: #fff6db; color: #9a6700; }
+
+        .l10-gap { font-variant-numeric: tabular-nums; font-weight: 600; }
+        .l10-late { color: #c2570c; }
+        .l10-extra { color: #1f7a45; }
+
+        .l10-status {
+          display: inline-flex; align-items: center; gap: 5px;
+          border-radius: 12px; padding: 2px 9px; font-size: 11.5px; font-weight: 600;
+          max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+        }
+        .l10-status i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+        .l10-st-present  { background: #e7f6ed; color: #1f7a45; }
+        .l10-st-absent   { background: #fdecec; color: #c0271b; }
+        .l10-st-leave    { background: #fff1e3; color: #d9630b; }
+        .l10-st-weekly   { background: #efeafd; color: #6f42c1; }
+        .l10-st-upcoming { background: #f1f3f5; color: #5F6770; }
       `}</style>
     </div>
   );

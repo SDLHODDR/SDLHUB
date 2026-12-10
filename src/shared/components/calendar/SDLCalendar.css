@@ -159,47 +159,47 @@ body .p-datepicker.sdl-calendar-panel:not(.p-datepicker-inline) table td > span.
   opacity: 1 !important;
 }
 
-/* Day markers: one calm style for all - soft tint + hairline (1px) light ring +
-   dark number. Colour goes on PrimeReact's day cell (td > span); the selected day
-   (p-highlight) keeps the solid orange theme colour.
-     Weekend           indigo    (Sundays, 2nd / 4th Saturdays; not green / blue = timesheet marks)
-     Holiday           red
-     Optional holiday  yellow    (same yellow as the Pending badges)            */
+/* Day markers: each type has its own colour, and the legend chips use the same fills.
+   Colour goes on PrimeReact's day cell (td > span); the selected day (p-highlight)
+   keeps the solid orange theme colour, today is an orange ring.
+     Weekend           grey, light    (most common, so the quietest)
+     Holiday           red, filled
+     Optional holiday  violet, filled (not yellow/orange = today, not green/blue = timesheet marks) */
 .p-datepicker table td > span:has(.sdl-calendar-day-weekend):not(.p-highlight) {
-  background: #f4f5ff !important;
-  color: #4f55b5 !important;
-  box-shadow: inset 0 0 0 1px #dfe2fb;
+  background: #f1f3f6 !important;
+  color: #6b7280 !important;
+  box-shadow: none;
   font-weight: 600;
 }
 
 .p-datepicker table td > span:has(.sdl-calendar-day-holiday):not(.p-highlight) {
-  background: #fef3f2 !important;
-  color: #c4320a !important;
-  box-shadow: inset 0 0 0 1px #f8cfcb;
+  background: #fde3e1 !important;
+  color: #c0271b !important;
+  box-shadow: none;
   font-weight: 700;
 }
 
 .p-datepicker table td > span:has(.sdl-calendar-day-optional):not(.p-highlight) {
-  background: #fffaeb !important;
-  color: #9a6700 !important;
-  box-shadow: inset 0 0 0 1px #fde49b;
+  background: #ece6fd !important;
+  color: #6633cc !important;
+  box-shadow: none;
   font-weight: 700;
 }
 
-/* Hover: a shade deeper, the number keeps its colour (never white). */
+/* Hover: a step darker in the same colour. */
 .p-datepicker table td > span:has(.sdl-calendar-day-weekend):not(.p-highlight):not(.p-disabled):hover {
-  background: #e6e9ff !important;
-  color: #3f4499 !important;
+  background: #e4e7ec !important;
+  color: #4b5563 !important;
 }
 
 .p-datepicker table td > span:has(.sdl-calendar-day-holiday):not(.p-highlight):not(.p-disabled):hover {
-  background: #fde4e1 !important;
-  color: #9c2a0a !important;
+  background: #fbcfcb !important;
+  color: #9f1f15 !important;
 }
 
 .p-datepicker table td > span:has(.sdl-calendar-day-optional):not(.p-highlight):not(.p-disabled):hover {
-  background: #fff1c7 !important;
-  color: #7a5200 !important;
+  background: #dccffb !important;
+  color: #5225a8 !important;
 }
 
 /* The number and the tooltip wrapper inside the cell take the cell's colour and
@@ -236,10 +236,11 @@ body .p-datepicker.sdl-calendar-panel:not(.p-datepicker-inline) table td > span.
   display: inline-block;
 }
 
-.sdl-legend-weekend { background: #f4f5ff; border: 1px solid #c7cbf5; }
-.sdl-legend-holiday { background: #fef3f2; border: 1px solid #f2b8b2; }
-.sdl-legend-optional { background: #fffaeb; border: 1px solid #f5d06b; }
-.sdl-legend-today { background: #ffffff; border: 1.5px solid #fe9f43; }
+/* Same fills as the days above, so each key reads at a glance. */
+.sdl-legend-weekend { background: #e4e7ec; }
+.sdl-legend-holiday { background: #f8b4ae; }
+.sdl-legend-optional { background: #c9b6f8; }
+.sdl-legend-today { background: #ffffff; border: 2px solid #fe9f43; }
 
 /* =========================================================
    BOOTSTRAP MODAL OVERRIDE COMPATIBILITY
@@ -318,6 +319,23 @@ body > .tooltip {
 .sdl-calendar-inline-wrapper .p-datepicker table td.p-datepicker-today > span:not(.p-highlight) {
   background: #ffffff !important;
   color: #fe9f43 !important;
-  box-shadow: inset 0 0 0 1.5px #fe9f43;
+  box-shadow: inset 0 0 0 2px #fe9f43;
   font-weight: 700;
+}
+
+/* Today that is also a weekend / holiday: keep the day's colour, add the orange ring. */
+.sdl-calendar-inline-wrapper .p-datepicker table td.p-datepicker-today > span:has(.sdl-calendar-day-weekend):not(.p-highlight) {
+  background: #f1f3f6 !important;
+  color: #6b7280 !important;
+  box-shadow: inset 0 0 0 2px #fe9f43;
+}
+.sdl-calendar-inline-wrapper .p-datepicker table td.p-datepicker-today > span:has(.sdl-calendar-day-holiday):not(.p-highlight) {
+  background: #fde3e1 !important;
+  color: #c0271b !important;
+  box-shadow: inset 0 0 0 2px #fe9f43;
+}
+.sdl-calendar-inline-wrapper .p-datepicker table td.p-datepicker-today > span:has(.sdl-calendar-day-optional):not(.p-highlight) {
+  background: #ece6fd !important;
+  color: #6633cc !important;
+  box-shadow: inset 0 0 0 2px #fe9f43;
 }
