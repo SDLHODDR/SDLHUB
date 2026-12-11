@@ -244,8 +244,6 @@ const HeaderTop = () => {
               </button>
             </div>
           </li>
-          {/* The welcome and name are part of the user chip above (every portal), so no
-              separate "Welcome, <name>" item here: it showed the name twice. */}
         </ul>
 
         {/* Mobile Notification + Dropdown */}

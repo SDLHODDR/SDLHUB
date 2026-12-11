@@ -1,8 +1,8 @@
 /*
  * Header, right side: three separate groups (HeaderTop.jsx)
- *   1. Portals    - a segmented switch (grey track, active portal on a white pill)
+ *   1. Portals    - the portal switcher dropdown
  *   2. Alerts tray - notifications, tasks to authorize, Telegram, birthday wishes:
- *                    round buttons in one soft tray, each with its own colour
+ *                    plain icons, spaced apart, each with its own colour
  *   3. User chip  - avatar + "Welcome" + name, opens My Profile / Logout
  * Thin vertical lines separate the groups.
  */
@@ -26,14 +26,13 @@
 /* ---------- 1. portals ---------- */
 .header .hdr-portals .portal-switcher {
   gap: 2px;
-  padding: 3px;
-  background: #f3f4f6;
-  border-radius: 999px;
+  padding: 0;
+  background: none;
 }
 .header .hdr-portals .portal-item {
   gap: 6px;
-  padding: 5px 12px;
-  border-radius: 999px;
+  padding: 7px 12px;
+  border-radius: 6px;
   color: #4b5563;
   font-size: 12.5px;
   font-weight: 600;
@@ -43,20 +42,17 @@
 .header .hdr-portals .portal-item i { font-size: 15px; }
 .header .hdr-portals .portal-item:hover { color: #e8780f; }
 .header .hdr-portals .portal-item.active {
-  background: #fff;
+  background: none;
   color: #e8780f;
-  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.12);
 }
 
 /* ---------- 2. alerts tray ---------- */
 .header .user-menu .hdr-tray {
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 3px 6px;
-  background: #f8f9fb;
-  border: 1px solid #eef0f3;
-  border-radius: 999px;
+  gap: 12px;
+  padding: 0;
+  margin-right: 14px;
 }
 .header .hdr-tray-item {
   position: relative;
@@ -65,11 +61,10 @@
   justify-content: center;
   width: 36px;
   height: 36px;
-  border-radius: 50%;
   color: var(--hdr-icon, #4b5563);
-  transition: background 0.15s;
+  transition: opacity 0.15s;
 }
-.header .hdr-tray-item:hover { background: var(--hdr-icon-bg, #eef0f3); }
+.header .hdr-tray-item:hover { opacity: 0.75; }
 
 /* each alert has its own colour, so they are told apart at a glance */
 .header .hdr-tray-bell     { --hdr-icon: #475569; --hdr-icon-bg: #e8edf3; } /* notifications: slate  */
@@ -124,7 +119,7 @@
   display: flex !important;
   align-items: center;
   justify-content: center;
-  border: 2px solid #f8f9fb;
+  border: 2px solid #fff;
   border-radius: 999px !important;
   font-size: 10px !important;
   line-height: 1 !important;
@@ -173,4 +168,29 @@
 @media (max-width: 1199.96px) {
   .header .hdr-user-name { max-width: 120px; }
   .header .user-menu .hdr-sep { margin: 0 8px !important; }
+}
+
+/* ---------- ePortal / EPP: full-width navbar ----------
+   The header and the menu bar under it use the whole screen width with 16px side gutters
+   (as EPP), instead of the template's centred 1320 / 1170 / 950px box. The logo lines up
+   with the first menu icon (menu links have ~10px padding, hence 6px on the menu row). */
+@media (min-width: 992px) {
+  body.eportal-layout .header .main-header {
+    max-width: none;
+    margin: 0;
+    padding: 0 16px;
+  }
+  body.eportal-layout .header .header-left {
+    width: auto !important;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  body.eportal-layout .header .header-left .logo {
+    width: auto;
+    text-align: left;
+  }
+  body.eportal-layout .sidebar-horizontal.sidebar .sidebar-menu {
+    max-width: none;
+    padding: 0 6px !important;
+  }
 }
