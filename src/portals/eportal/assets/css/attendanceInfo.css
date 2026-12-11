@@ -94,6 +94,7 @@
 .att-pill-L { background: #fef3c7; color: #92400e; }
 .att-pill-T { background: #dcfce7; color: #166534; }
 .att-pill-U { background: #f1f5f9; color: #64748b; }
+.att-pill-I { background: #e0f2fe; color: #0369a1; }   /* today: In progress */
 
 /* Row tints: week off / holiday, leave, today; upcoming days muted */
 .attendance-table .p-datatable .p-datatable-tbody > tr.att-row-off > td { background: #f5f7ff; }

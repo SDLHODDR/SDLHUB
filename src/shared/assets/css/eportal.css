@@ -464,6 +464,10 @@ body.eportal-layout .alert-success i {
   border-radius: 4px;
   background: #fff;
   min-height: 38px;
+  /* compact "HH : MM" box, not the full column width */
+  display: inline-flex !important;
+  width: 100%;
+  max-width: 170px;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 .sdl-time-select:focus-within {
@@ -476,6 +480,8 @@ body.eportal-layout .alert-success i {
   box-shadow: 0 0 0 0.15rem rgba(220, 53, 69, 0.15);
 }
 .sdl-time-select.disabled { background: #e9ecef; }
+/* HH and MM halves the same width, so both arrows line up */
+.sdl-time-select .sdl-time-part { flex: 1 1 0; min-width: 0; }
 .sdl-time-select .sdl-time-sep {
   font-weight: 700;
   font-size: 15px;
@@ -577,6 +583,41 @@ body.eportal-layout .alert-success i {
 }
 .cfr-status.is-ok { background: #e8f5ec; color: #1e7b45; }
 .cfr-status.is-warn { background: #fff3e0; color: #a35f00; }
+
+/* Authorization popup: all rooms booked on the day (ConferenceDayBookings.jsx) */
+.cfr-day-count {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: #8a5300;
+}
+.cfr-day-scroll { max-height: 210px; overflow-y: auto; }
+.cfr-day-scroll thead th { position: sticky; top: 0; z-index: 1; }
+.cfr-day-loc {
+  margin-left: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #8a94a6;
+}
+.cfr-avail-table tr.cfr-day-selected > td { background: #fff8ee; }
+.cfr-avail-table tr.cfr-day-clash > td:first-child { box-shadow: inset 3px 0 0 #dc3545; }
+.cfr-day-tag {
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: #fdecec;
+  color: #c62828;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.cfr-free-chip {
+  cursor: pointer;
+  background: #eef8f1;
+  border-color: #cfe9d8;
+  color: #1e6b3d;
+}
+.cfr-free-chip:hover { border-color: #2e9e5b; }
+.cfr-free-chip.is-active { background: #2e9e5b; border-color: #2e9e5b; color: #fff; }
 
 /* Ticket Booking Authorization: rows grouped by traveller (TicketBookingAuthorization.jsx) */
 .tba-grid .p-rowgroup-header td {

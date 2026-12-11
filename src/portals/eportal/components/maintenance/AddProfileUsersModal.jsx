@@ -24,7 +24,12 @@ const AddProfileUsersModal = ({ profileId, profileName, onClose, onSaved }) => {
   useEffect(() => {
     let alive = true;
     getProfileUserCandidates(profileId)
-      .then((res) => alive && setCandidates(res?.status ? res.data || [] : []))
+      .then((res) => {
+        if (!alive) return;
+        setCandidates(res?.status ? res.data || [] : []);
+        // Show why the list is empty (e.g. no access) instead of a bare "No options".
+        if (!res?.status) setError(res?.message || "Unable to load employees.");
+      })
       .catch((err) => alive && handleError(err, { context: "Load employees", fallback: "Unable to load employees." }))
       .finally(() => alive && setLoading(false));
     return () => {

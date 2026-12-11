@@ -636,7 +636,7 @@ const TicketBookingModal = ({
                   </div>
                 </div>
                 <div className="row">
-                  <div className="col-md-6 mb-3">
+                  <div className="col-md-4 mb-3">
                     <label className="form-label">
                       {" "}
                       Earliest Departure Time{" "}
@@ -656,7 +656,7 @@ const TicketBookingModal = ({
                     )}
                   </div>
 
-                  <div className="col-md-6 mb-3">
+                  <div className="col-md-4 mb-3">
                     <label className="form-label">
                       {" "}
                       Earliest Arrival Time{" "}

@@ -149,6 +149,18 @@ export const exportToExcelCBRData = async (ids = []) => {
 };*/
 
 /* ==================================
+   ALL ROOMS' BOOKINGS ON ONE DAY (authorization popup)
+  =================================== */
+export const getConferenceDayBookings = ({ date, transactionId = "" } = {}) =>
+  eportalRequest({
+    url: EPORTAL_API.CONFERENCE_ROOM.GET_CONFERENCE_DAY_BOOKINGS,
+    method: "GET",
+    dedupe: true,
+    params: { date, transactionId },
+    fallback: { status: false, data: [], message: "Unable to load the day's bookings." },
+  });
+
+/* ==================================
    GET CONFERENCE ROOM AVAILABILITY
   =================================== */
   export const getConferenceRoomAvailability = ({
