@@ -391,3 +391,56 @@ h4 .epp-task-total {
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+/* ---------- In the header's alerts tray (headerBar.css) ----------
+   EppHeaderTools sits in the tray's single "tasks" slot but holds two icons (site, tasks):
+   the slot widens to fit them and each icon is spaced like the other tray icons. */
+.header .hdr-tray-item.hdr-tray-tasks:has(> .epp-hdr-tools) {
+  width: auto;
+  background: none;
+  opacity: 1; /* each icon dims on its own hover, not both together */
+}
+
+.header .hdr-tray-item > .epp-hdr-tools {
+  gap: 12px;
+}
+
+.header .hdr-tray-item > .epp-hdr-tools .epp-hdr-btn {
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: none;
+  transition: opacity 0.15s;
+}
+
+.header .hdr-tray-item > .epp-hdr-tools .epp-hdr + .epp-hdr .epp-hdr-btn {
+  color: #e8780f; /* tasks: orange, as the other portals' authorization icon */
+}
+
+.header .hdr-tray-item > .epp-hdr-tools .epp-hdr:first-child .epp-hdr-btn {
+  color: #475569; /* site switcher: slate */
+}
+
+.header .hdr-tray-item > .epp-hdr-tools .epp-hdr-btn:hover,
+.header .hdr-tray-item > .epp-hdr-tools .epp-hdr-btn.open {
+  background: none;
+  opacity: 0.75;
+}
+
+.header .hdr-tray-item > .epp-hdr-tools .epp-hdr-btn > i {
+  font-size: 20px;
+}
+
+/* count badge: same spot and size as the other tray icons */
+.header .hdr-tray-item > .epp-hdr-tools .epp-hdr-badge {
+  top: 1px;
+  right: 0;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border: 2px solid #fff;
+  font-size: 10px;
+  line-height: 13px;
+  box-sizing: border-box;
+}
