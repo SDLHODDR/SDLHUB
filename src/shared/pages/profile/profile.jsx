@@ -1,6 +1,7 @@
 import BreadcrumbNav from "../../components/BreadcrumbNav";
 import SDLPageLoader from "../../components/SDLPageLoader";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
+import AuthContext from "../../auth/AuthContext";
 
 import { getProfile, hideProfileDetails } from "../../services/profile/profileService";
 
@@ -22,7 +23,8 @@ const PROFILE_TABS = [
   { key: "bank", label: "Bank & Other Details" },
 ];
 
-const profile = () => {
+const Profile = () => {
+  const { setUser: setAuthUser } = useContext(AuthContext);
   /* =========================================================
      STATE
   ========================================================= */
@@ -85,6 +87,7 @@ const profile = () => {
   ========================================================= */
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- legitimate fetch-on-open
     loadProfile();
 
     /*
@@ -149,6 +152,9 @@ const profile = () => {
   ========================================================= */
 
   const handleProfileImageUpdated = (updatedImage) => {
+    // The header photo reads the logged-in user: update it now, not only at the next login.
+    setAuthUser?.((prev) => (prev ? { ...prev, profile_image: updatedImage } : prev));
+
     setProfile((prev) => {
       if (!prev) {
         return prev;
@@ -299,4 +305,4 @@ const profile = () => {
   );
 };
 
-export default profile;
+export default Profile;
