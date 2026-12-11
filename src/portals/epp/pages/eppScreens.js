@@ -94,6 +94,11 @@ export const EPP_SCREENS = {
   po_receipt: lazy(() => import("./purchase/receipt/EppPoReceipt")),
   po_return: lazy(() => import("./purchase/return/EppPoReturn")),
   grn_return: lazy(() => import("./purchase/grnReturn/EppGrnReturn")),
+  // Stores > Transaction. The "indent" task opens indent.php (edit_indent kept in case the task master names it).
+  indent: lazy(() => import("./stores/indent/EppIndent")),
+  edit_indent: lazy(() => import("./stores/indent/EppIndent")),
+  // The "co_auth" task opens cons_order.php too.
+  cons_order: lazy(() => import("./stores/consOrder/EppConsOrder")),
   // Admin > Masters
   allow_dedctn: lazy(() => import("./admin/EppAdCode")),
   ad_slabs: lazy(() => import("./admin/EppAdSlabs")),

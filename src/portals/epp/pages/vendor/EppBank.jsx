@@ -68,6 +68,7 @@ const CCTR = Object.fromEntries(ACCOUNTS.map(([acct, cctr, key]) => [acct, [cctr
  */
 const EppBank = ({ entry, task, onTaskChange }) => (
   <VendorMasterPage
+    auditKind="bank"
     entry={entry}
     task={task}
     onTaskChange={onTaskChange}

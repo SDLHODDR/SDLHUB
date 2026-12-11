@@ -18,6 +18,7 @@ import { getPoRetOptions, getPoReturn, poReturnAction, savePoReturn } from "../.
 import { money, qtyText } from "../po/poUtils";
 import RetLineModal from "./RetLineModal";
 import RetListView from "./RetListView";
+import { EppRecordsTitle, EppViewToggle } from "../../../components/common/EppRecordsTable";
 import { RET_STATUS_BADGE } from "./retUtils";
 import "../../../components/common/eppPickerLayout.css";
 import "../../system/codeTable/eppCodeTable.css";
@@ -153,7 +154,7 @@ const EppPoReturn = ({ entry, task, onTaskChange }) => {
       else show(saved);
     } catch (error) {
       const fe = fieldErrors(error);
-      if (fe) setFormErrors(fe);
+      if (Object.keys(fe).length) setFormErrors(fe);
       else handleError(error, { context: "Save purchase return", fallback: "Unable to save the return." });
     } finally {
       setSaving(false);
@@ -285,15 +286,11 @@ const EppPoReturn = ({ entry, task, onTaskChange }) => {
                     isDisabled={data.failed || loading || saving}
                   />
                 </div>
-                <button
-                  type="button"
-                  className={`btn epp-vnd-btn ${view === "list" ? "btn-primary" : "btn-outline-primary"}`}
-                  title={view === "list" ? "Back to the form" : "Returns of a month"}
+                <EppViewToggle
+                  view={view === "list" ? "table" : "form"}
+                  onToggle={() => setView((v) => (v === "list" ? "form" : "list"))}
                   disabled={data.failed || loading}
-                  onClick={() => setView((v) => (v === "list" ? "form" : "list"))}
-                >
-                  <i className={`ti ${view === "list" ? "ti-forms" : "ti-list"}`} />
-                </button>
+                />
               </div>
             )}
           </div>
@@ -301,7 +298,7 @@ const EppPoReturn = ({ entry, task, onTaskChange }) => {
           {loading ? (
             <SDLPageLoader />
           ) : view === "list" && !taskMode ? (
-            <RetListView onOpen={(no) => load(no)} />
+            <RetListView onOpen={(no) => load(no)} canEdit={data.canEdit} />
           ) : (
             <>
               {ret && (
@@ -442,6 +439,20 @@ const EppPoReturn = ({ entry, task, onTaskChange }) => {
                       </button>
                     </div>
                   )}
+                </>
+              )}
+
+              {/* While a record is open, the month's list shows below it (its row highlighted). */}
+              {ret && !taskMode && (
+                <>
+                  <EppRecordsTitle>Purchase Returns</EppRecordsTitle>
+                  <RetListView
+                    onOpen={(no) => load(no)}
+                    openKey={ret.tranId}
+                    openDate={ret.tranDate}
+                    reloadKey={JSON.stringify(ret)}
+                    canEdit={data.canEdit}
+                  />
                 </>
               )}
             </>

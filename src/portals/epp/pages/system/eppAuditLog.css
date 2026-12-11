@@ -98,10 +98,6 @@
 }
 
 /* Module (group) filter beside the audited tables picker */
-.epp-audit-module {
-  width: 200px;
-}
-
 /* Logged values: long text wraps inside the cell */
 .epp-audit-val {
   display: inline-block;
@@ -134,10 +130,5 @@
 @media (max-width: 767.98px) {
   .epp-audit-actions {
     flex-wrap: wrap;
-  }
-
-  .epp-audit-module {
-    flex: 1 1 100%;
-    width: 100%;
   }
 }

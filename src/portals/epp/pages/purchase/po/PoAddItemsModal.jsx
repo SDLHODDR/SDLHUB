@@ -148,7 +148,7 @@ const PoAddItemsModal = ({ po, sizesHint, onClose, onSaved }) => {
       onSaved(saved);
     } catch (error) {
       const fe = fieldErrors(error);
-      if (fe) {
+      if (Object.keys(fe).length) {
         setRows((rs) => {
           let i = -1;
           return rs.map((r) => {

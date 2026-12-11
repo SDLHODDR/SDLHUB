@@ -106,7 +106,7 @@ const AmdLineModal = ({ amendment, line, lines, orderLines, taxEnvs, onClose, on
       onSaved(saved);
     } catch (error) {
       const fe = fieldErrors(error);
-      if (fe) setErrors(fe);
+      if (Object.keys(fe).length) setErrors(fe);
       else handleError(error, { context: "PO Amendment", fallback: "Unable to save the item." });
     } finally {
       setBusy(false);

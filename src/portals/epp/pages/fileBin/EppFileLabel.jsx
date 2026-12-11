@@ -214,7 +214,7 @@ const EppFileLabel = ({ entry, task, onTaskChange }) => {
       reload();
     } catch (error) {
       const fe = fieldErrors(error);
-      if (fe) setFormErrors(fe);
+      if (Object.keys(fe).length) setFormErrors(fe);
       else handleError(error, { context: "Save file", fallback: "Unable to save the file." });
     } finally {
       setSaving(false);
@@ -283,7 +283,7 @@ const EppFileLabel = ({ entry, task, onTaskChange }) => {
       reload();
     } catch (error) {
       const fe = fieldErrors(error);
-      if (fe) setPopup((p) => p && { ...p, errors: fe });
+      if (Object.keys(fe).length) setPopup((p) => p && { ...p, errors: fe });
       else handleError(error, { context: "File Label", fallback: "Unable to save." });
     } finally {
       setBusy(false);

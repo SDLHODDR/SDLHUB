@@ -97,3 +97,8 @@
 .p-datatable .p-datatable-tbody > tr.epp-ct-row-open > td {
   background: #fff4e8;
 }
+
+/* Account Period: the year's accounting periods (four short columns) */
+.epp-ap-months {
+  max-width: 640px;
+}

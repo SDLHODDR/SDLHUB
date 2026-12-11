@@ -180,10 +180,10 @@ const EppAcctPeriod = ({ entry }) => {
   );
 
   const monthColumns = [
-    { header: "#", body: (_row, options) => options.rowIndex + 1, style: { width: "55px" } },
-    { header: "Month", field: "code", style: { width: "110px" } },
-    { header: "From Date", field: "from", style: { whiteSpace: "nowrap" } },
-    { header: "To Date", field: "to", style: { whiteSpace: "nowrap" } },
+    { header: "#", body: (_row, options) => options.rowIndex + 1, style: { width: "60px" } },
+    { header: "Period Code", field: "code", style: { width: "140px" } },
+    { header: "From Date", field: "from", style: { width: "160px", whiteSpace: "nowrap" } },
+    { header: "To Date", field: "to", style: { width: "160px", whiteSpace: "nowrap" } },
   ];
 
   const periods = setup.list || [];
@@ -191,7 +191,13 @@ const EppAcctPeriod = ({ entry }) => {
     <EppRecordsTable
       rows={periods}
       columns={[
-        { field: "code", header: "Code", sortable: true, className: "fw-semibold", style: { width: "110px" } },
+        {
+          field: "code",
+          header: "Accounting Year",
+          sortable: true,
+          className: "fw-semibold",
+          style: { width: "150px" },
+        },
         { field: "fromDate", header: "From Date", style: { whiteSpace: "nowrap" } },
         { field: "toDate", header: "To Date", style: { whiteSpace: "nowrap" } },
         { field: "docPrefix", header: "Document Prefix", sortable: true },
@@ -277,10 +283,11 @@ const EppAcctPeriod = ({ entry }) => {
             }}
           >
             <div className="row g-3">
-              <div className="col-lg-3 col-md-6">
+              {/* All on one row: the year code and the prefix are short (6 / 1 characters). */}
+              <div className="col-lg-2 col-md-4">
                 <SDLInput
                   id="epp-ap-code"
-                  label="Code"
+                  label="Accounting Year"
                   required={!record}
                   value={values.code}
                   onChange={(event) => setField("code", event.target.value.replace(/\s/g, ""))}
@@ -291,9 +298,9 @@ const EppAcctPeriod = ({ entry }) => {
                   className="epp-ct-upper"
                 />
               </div>
-              <div className="col-lg-3 col-md-6">{dateField("fromDate", "From Date")}</div>
-              <div className="col-lg-3 col-md-6">{dateField("toDate", "To Date")}</div>
-              <div className="col-lg-3 col-md-6">
+              <div className="col-lg-3 col-md-4">{dateField("fromDate", "From Date")}</div>
+              <div className="col-lg-3 col-md-4">{dateField("toDate", "To Date")}</div>
+              <div className="col-lg-2 col-md-6">
                 <SDLInput
                   id="epp-ap-prefix"
                   label="Document Prefix"
@@ -307,7 +314,7 @@ const EppAcctPeriod = ({ entry }) => {
                   className="epp-ct-upper"
                 />
               </div>
-              <div className="col-lg-3 col-md-6">
+              <div className="col-lg-2 col-md-6">
                 <label className="form-label">
                   Status
                   {!record && <span className="text-danger ms-1">*</span>}
@@ -323,10 +330,10 @@ const EppAcctPeriod = ({ entry }) => {
                 {errors.status && <div className="invalid-feedback d-block">{errors.status}</div>}
               </div>
               {!record && months > 0 && (
-                <div className="col-lg-9 col-md-6 d-flex align-items-end">
+                <div className="col-12">
                   <div className="epp-ct-changed mb-0 w-100">
-                    <i className="ti ti-calendar-month" /> Saving adds <b>{months}</b> month{months === 1 ? "" : "s"} to
-                    the period.
+                    <i className="ti ti-calendar-month" /> Saving adds <b>{months}</b> accounting period
+                    {months === 1 ? "" : "s"} (months) to the year.
                   </div>
                 </div>
               )}
@@ -348,17 +355,20 @@ const EppAcctPeriod = ({ entry }) => {
           {view === "form" && record && (
             <div className="epp-ct-extra">
               <h6 className="epp-ct-section">
-                <i className="ti ti-calendar-month" /> Months
+                <i className="ti ti-calendar-month" /> Accounting Periods
                 <span className="epp-mst-count">{record.months.length}</span>
               </h6>
-              <SDLDataTable
-                data={record.months}
-                columns={monthColumns}
-                dataKey="code"
-                paginator={false}
-                tableStyle={{ minWidth: "420px" }}
-                emptyMessage="No months for this period."
-              />
+              {/* Four short columns: a compact table, not stretched across the page. */}
+              <div className="epp-ap-months">
+                <SDLDataTable
+                  data={record.months}
+                  columns={monthColumns}
+                  dataKey="code"
+                  paginator={false}
+                  tableStyle={{ width: "100%", minWidth: "480px" }}
+                  emptyMessage="No accounting periods for this year."
+                />
+              </div>
             </div>
           )}
 

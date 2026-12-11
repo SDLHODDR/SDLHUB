@@ -4,19 +4,15 @@ import { getPoOptions } from "../../../services/eppPurchaseOrderService";
 import PurchaseMonthList from "../PurchaseMonthList";
 import { money, PO_STATUS_BADGE } from "./poUtils";
 
-/* The site's purchase orders of a month (the old list button, shown in place of the form). */
-const PoListView = ({ onOpen }) => {
+/* The site's purchase orders of a month (the list: in place of the form, and below it while one is open). */
+const PoListView = ({ onOpen, openKey, openDate, reloadKey, canEdit = true }) => {
   const columns = [
     {
       field: "poNo",
       header: "PO No",
       sortable: true,
       style: { width: "150px" },
-      body: (r) => (
-        <button type="button" className="btn btn-link p-0 fw-semibold" onClick={() => onOpen(r.poNo)}>
-          {r.poNo}
-        </button>
-      ),
+      className: "fw-semibold",
     },
     { field: "date", header: "Date", sortable: true, body: (r) => formatDashDate(r.date), style: { width: "120px" } },
     { field: "supplier", header: "Supplier", sortable: true },
@@ -32,6 +28,11 @@ const PoListView = ({ onOpen }) => {
   ];
   return (
     <PurchaseMonthList
+      onOpen={(r) => onOpen(r.poNo)}
+      openKey={openKey}
+      openDate={openDate}
+      reloadKey={reloadKey}
+      viewOnly={(r) => !canEdit || r.status !== "N"}
       fetchMonth={(month) => getPoOptions("month", { month })}
       columns={columns}
       dataKey="poNo"

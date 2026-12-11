@@ -13,8 +13,6 @@ import { confirmAction, notifySuccess } from "../../../../shared/services/alertS
 import { deleteAuditColumn, getAuditTable, getAuditTables, saveAuditColumn } from "../../services/eppAuditLogService";
 import { EPP_HOME } from "../../menu/eppMenuData";
 import SDLSearch from "../../../../shared/components/datatable/SDLSearch";
-import EppAddButton from "../../components/common/EppAddButton";
-import AuditChangeHistory from "./auditLog/AuditChangeHistory";
 import "../../components/common/eppPickerLayout.css";
 import "./eppAuditLog.css";
 
@@ -42,18 +40,17 @@ const triggerBadge = (data) => {
 /*
  * EPP > System > Masters > Audit Log (old audit_log.php, "Audit Setup").
  * Chooses which columns of a table have their changes logged. Audited tables are in the
- * dropdown at the top right; Add New (or the Table Name dropdown) sets up another table. For a table:
+ * dropdown at the top right; the Table Name dropdown sets up another table. For a table:
  * group name, description and the columns that identify a row in the log (primary key
  * always included) apply to the whole table; each save adds one audited column. Saving or
- * deleting a column rebuilds the table's trigger on the server, as before. The audited
- * columns show their latest logged change (old / new value, by, on) and the table's change
- * history is listed below. The Module filter narrows the audited tables by group name.
- * The page opens empty, with nothing selected.
+ * deleting a column rebuilds the table's trigger on the server, as before. The audited columns
+ * are listed with when / by whom auditing was set and their key (query) columns; the logged
+ * changes are shown on the masters' own pages ("Last Update", e.g. Vendor Master > Customer).
+ * The page opens empty, with nothing selected; Cancel goes back to that (no table, empty form).
  */
 const EppAuditLog = ({ entry }) => {
   // The open table. Not kept in the address: the page always opens empty and the user picks.
   const [table, setTable] = useState("");
-  const [module, setModule] = useState(""); // group-name filter of the audited tables
 
   const [tables, setTables] = useState(null); // {audited, candidates}
   const [tablesVersion, setTablesVersion] = useState(0);
@@ -129,22 +126,14 @@ const EppAuditLog = ({ entry }) => {
     );
   }, [audited, search]);
 
-  const moduleOptions = useMemo(
-    () =>
-      [...new Set((tables?.audited || []).map((t) => t.group).filter(Boolean))]
-        .sort((a, b) => a.localeCompare(b))
-        .map((g) => ({ value: g, label: g })),
-    [tables],
-  );
+  // Every audited table in the picker (no module filter).
   const listItems = useMemo(
     () =>
-      (tables?.audited || [])
-        .filter((t) => !module || t.group === module)
-        .map((t) => ({
-          value: t.table,
-          label: t.description ? `${t.table} - ${t.description}` : t.table,
-        })),
-    [tables, module],
+      (tables?.audited || []).map((t) => ({
+        value: t.table,
+        label: t.description ? `${t.table} - ${t.description}` : t.table,
+      })),
+    [tables],
   );
   const tableOptions = useMemo(() => toOptions(tables?.candidates || []), [tables]);
   const columnOptions = useMemo(() => toOptions(data?.available || []), [data]);
@@ -207,10 +196,8 @@ const EppAuditLog = ({ entry }) => {
     }
   };
 
-  const handleCancel = () => {
-    setErrors({});
-    setForm(formFrom(table, data));
-  };
+  // Cancel clears everything: no table open (nothing picked at the top right), an empty form.
+  const handleCancel = () => openTable("");
 
   const handleDelete = async (row) => {
     if (deleting || saving) return;
@@ -241,32 +228,17 @@ const EppAuditLog = ({ entry }) => {
   const badge = triggerBadge(data);
   const busy = saving || Boolean(deleting);
 
-  const lastValue = (row, name) => {
-    if (!row.lastChange) return <span className="text-muted">-</span>;
-    const text = row.lastChange[name];
-    return text === "" ? <span className="text-muted">(empty)</span> : <span className="epp-audit-val">{text}</span>;
-  };
-
   const columns = [
-    { field: "description", header: "Column Description", body: (row) => row.description || "-" },
+    { field: "description", header: "Column Desc.", body: (row) => row.description || "-" },
     { field: "column", header: "Column Name" },
-    { header: "Old Value", body: (row) => lastValue(row, "oldValue") },
-    { header: "New Value", body: (row) => lastValue(row, "newValue") },
     {
-      header: "Changed By",
-      body: (row) =>
-        row.lastChange ? (
-          row.lastChange.byName || row.lastChange.by || "-"
-        ) : (
-          <span className="text-muted">Not changed yet</span>
-        ),
-      style: { minWidth: "140px" },
+      field: "setOn",
+      header: "Audited From",
+      body: (row) => row.setOn || "-",
+      style: { width: "170px", whiteSpace: "nowrap" },
     },
-    {
-      header: "Changed On",
-      body: (row) => row.lastChange?.on || <span className="text-muted">-</span>,
-      style: { width: "165px", whiteSpace: "nowrap" },
-    },
+    { field: "setBy", header: "Audit Set By", body: (row) => row.setBy || "-", style: { minWidth: "150px" } },
+    { field: "queryCols", header: "Query Columns", body: (row) => row.queryCols || "-" },
     {
       header: "Action",
       alignHeader: "center",
@@ -302,7 +274,7 @@ const EppAuditLog = ({ entry }) => {
 
       <div className="card">
         <div className="card-body">
-          {/* Title on the left; the audited tables list and Add New on the right (as the old page). */}
+          {/* Title on the left; the audited tables list on the right (no Add New: Cancel gives an empty form). */}
           <div className="epp-mst-toolbar">
             <h5 className="epp-mst-title">
               {table ? data?.description || table : "New Audit Setup"}
@@ -310,15 +282,6 @@ const EppAuditLog = ({ entry }) => {
               {badge && <Badge text={badge.text} className={`${badge.className} ms-2`} />}
             </h5>
             <div className="epp-mst-actions epp-audit-actions">
-              <div className="epp-audit-module">
-                <SDLReactSelect
-                  value={module}
-                  options={moduleOptions}
-                  onChange={(next) => setModule(next || "")}
-                  placeholder="All modules"
-                  isDisabled={busy}
-                />
-              </div>
               <div className="epp-audit-picker">
                 <SDLReactSelect
                   value={tables.audited.some((t) => t.table === table) ? table : ""}
@@ -329,7 +292,6 @@ const EppAuditLog = ({ entry }) => {
                   isDisabled={busy}
                 />
               </div>
-              <EppAddButton onClick={() => openTable("")} disabled={busy || !table} />
             </div>
           </div>
 
@@ -447,10 +409,14 @@ const EppAuditLog = ({ entry }) => {
           </div>
         </form>
 
+        {/* The record's changes are shown on its own page (e.g. Customer's "Last Update"), not here. */}
         {data?.configured && (
           <div className="epp-audit-list">
             <div className="epp-audit-list-head">
-              <h6>Audited Columns (latest change)</h6>
+              <h6>
+                Audit Set on Columns
+                <span className="epp-mst-count">{audited.length}</span>
+              </h6>
               <SDLSearch value={search} onChange={setSearch} placeholder="Search columns..." className="mb-0" />
             </div>
             <SDLDataTable
@@ -461,9 +427,6 @@ const EppAuditLog = ({ entry }) => {
               emptyMessage={search ? `No column matches "${search}".` : "No data found"}
             />
           </div>
-        )}
-        {data?.configured && (
-          <AuditChangeHistory key={table} table={table} audited={audited} version={tableVersion} />
         )}
         {!table && (
           <p className="epp-audit-hint mt-4 mb-0">

@@ -17,6 +17,7 @@ import { getPoReceipt, openPoReceiptDoc, poReceiptAction, savePoReceipt } from "
 import { money } from "../po/poUtils";
 import RcpDocsModal from "./RcpDocsModal";
 import RcpListView from "./RcpListView";
+import { EppRecordsTitle, EppViewToggle } from "../../../components/common/EppRecordsTable";
 import RcpLotsGrid from "./RcpLotsGrid";
 import { RCP_STATUS_BADGE } from "./rcpUtils";
 import "../../../components/common/eppPickerLayout.css";
@@ -182,7 +183,7 @@ const EppPoReceipt = ({ entry, task, onTaskChange }) => {
       else show(saved);
     } catch (error) {
       const fe = fieldErrors(error);
-      if (fe) setFormErrors(fe);
+      if (Object.keys(fe).length) setFormErrors(fe);
       else handleError(error, { context: "Save purchase receipt", fallback: "Unable to save the receipt." });
     } finally {
       setSaving(false);
@@ -289,15 +290,11 @@ const EppPoReceipt = ({ entry, task, onTaskChange }) => {
                     isDisabled={data.failed || loading || saving}
                   />
                 </div>
-                <button
-                  type="button"
-                  className={`btn epp-vnd-btn ${view === "list" ? "btn-primary" : "btn-outline-primary"}`}
-                  title={view === "list" ? "Back to the form" : "Receipts of a month"}
+                <EppViewToggle
+                  view={view === "list" ? "table" : "form"}
+                  onToggle={() => setView((v) => (v === "list" ? "form" : "list"))}
                   disabled={data.failed || loading}
-                  onClick={() => setView((v) => (v === "list" ? "form" : "list"))}
-                >
-                  <i className={`ti ${view === "list" ? "ti-forms" : "ti-list"}`} />
-                </button>
+                />
               </div>
             )}
           </div>
@@ -305,7 +302,7 @@ const EppPoReceipt = ({ entry, task, onTaskChange }) => {
           {loading ? (
             <SDLPageLoader />
           ) : view === "list" && !taskMode ? (
-            <RcpListView onOpen={(no) => load(no)} />
+            <RcpListView onOpen={(no) => load(no)} canEdit={data.canEdit} />
           ) : (
             <>
               {rcp && (
@@ -475,6 +472,20 @@ const EppPoReceipt = ({ entry, task, onTaskChange }) => {
                         </button>
                       ) : null
                     }
+                  />
+                </>
+              )}
+
+              {/* While a record is open, the month's list shows below it (its row highlighted). */}
+              {rcp && !taskMode && (
+                <>
+                  <EppRecordsTitle>Purchase Receipts</EppRecordsTitle>
+                  <RcpListView
+                    onOpen={(no) => load(no)}
+                    openKey={rcp.tranId}
+                    openDate={rcp.tranDate}
+                    reloadKey={JSON.stringify(rcp)}
+                    canEdit={data.canEdit}
                   />
                 </>
               )}

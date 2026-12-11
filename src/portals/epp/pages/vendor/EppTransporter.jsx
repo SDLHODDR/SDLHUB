@@ -69,6 +69,7 @@ const CCTR = { ACCT_CODE_AP: ["CCTR_CODE_AP", "cctrAp"], ACCT_CODE_ADV: ["CCTR_C
  */
 const EppTransporter = ({ entry, task, onTaskChange }) => (
   <VendorMasterPage
+    auditKind="transporter"
     entry={entry}
     task={task}
     onTaskChange={onTaskChange}

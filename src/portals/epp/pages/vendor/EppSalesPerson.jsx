@@ -67,6 +67,7 @@ const CCTR = { ACCT_CODE_AP: ["CCTR_CODE_AP", "cctrAp"], ACCT_CODE_AP_ADV: ["CCT
  */
 const EppSalesPerson = ({ entry, task, onTaskChange }) => (
   <VendorMasterPage
+    auditKind="salesPerson"
     entry={entry}
     task={task}
     onTaskChange={onTaskChange}

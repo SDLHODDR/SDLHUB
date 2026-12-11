@@ -16,6 +16,7 @@ import {
   saveCodeTableRow,
 } from "../../../services/eppCodeTableService";
 import { EPP_HOME } from "../../../menu/eppMenuData";
+import EppTabs from "../../../components/common/EppTabs";
 import "../../../components/common/eppPickerLayout.css";
 import "./eppCodeTable.css";
 
@@ -60,8 +61,13 @@ const sectionsOf = (fields) =>
  * The toggle next to the dropdown swaps the form for a table of every record with its values
  * (selects shown by their option text); a row's Update button opens it in the form, and
  * toggling back shows the empty form.
+ * Opt-in layout (Sites):
+ *   fieldCols  { [fieldName | "code"]: "col-..." } column classes in place of the defaults
+ *   tabs       { formLabel, label, render({ code, record }) } the form on a first tab, and a second tab
+ *              (disabled until a record is open) with render's content; the section heading named
+ *              like the first tab is left out (the tab says it)
  */
-const EppCodeTableScreen = ({ kind, entry, defaultTitle, extra }) => {
+const EppCodeTableScreen = ({ kind, entry, defaultTitle, extra, fieldCols = null, tabs = null }) => {
   const [setup, setSetup] = useState(null); // {config, options, list}
   const [selected, setSelected] = useState(NEW); // record code, NEW = adding
   // The open record: {key: code, data}; loading until key matches.
@@ -70,6 +76,7 @@ const EppCodeTableScreen = ({ kind, entry, defaultTitle, extra }) => {
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [view, setView] = useState("form"); // form | table
+  const [tab, setTab] = useState("form"); // form | extra (with `tabs`)
   // Every record for the table view: loaded when the table is opened (again after a save).
   const [rows, setRows] = useState({ data: [], loaded: false, loading: false });
 
@@ -253,6 +260,7 @@ const EppCodeTableScreen = ({ kind, entry, defaultTitle, extra }) => {
     setErrors({});
     setForm({ key: NEW, ...emptyForm(config) });
     setSelected(NEW);
+    setTab("form");
   };
 
   // Table <-> form; back to the form shows the empty form (as the HRMS screens).
@@ -353,6 +361,8 @@ const EppCodeTableScreen = ({ kind, entry, defaultTitle, extra }) => {
     />
   );
 
+  const colOf = (name, fallback) => fieldCols?.[name] || fallback;
+
   const renderField = (f) => {
     const value = values.values[f.name] ?? "";
     const error = errors[f.name];
@@ -404,6 +414,55 @@ const EppCodeTableScreen = ({ kind, entry, defaultTitle, extra }) => {
       />
     );
   };
+
+  const formView = (
+    <form
+      noValidate
+      className={loading ? "d-none" : ""}
+      onSubmit={(event) => {
+        event.preventDefault();
+        handleSave();
+      }}
+    >
+      {(sections.length ? sections : [{ title: "", fields: [] }]).map((section, index) => (
+        <div className="epp-ct-sec" key={section.title || index}>
+          {section.title && section.title !== tabs?.formLabel && (
+            <h6 className="epp-ct-section">
+              <i className="ti ti-edit" /> {section.title}
+            </h6>
+          )}
+          <div className="row g-3">
+            {index === 0 && !config?.autoKey && (
+              <div className={colOf("code", "col-lg-3 col-md-6")}>
+                <SDLInput
+                  id={`epp-ct-${kind}-code`}
+                  label={config?.keyLabel || "Code"}
+                  required={selected === NEW}
+                  value={selected === NEW ? values.code : values.code.trim() || "(blank)"}
+                  onChange={(event) => setCode(event.target.value.replace(/\s/g, ""))}
+                  maxLength={config?.keyMax || undefined}
+                  error={errors.code}
+                  disabled={selected !== NEW || busy}
+                  autoComplete="off"
+                  className="epp-ct-upper"
+                />
+              </div>
+            )}
+            {section.fields.map((f) => (
+              <div className={colOf(f.name, f.wide ? "col-lg-6 col-md-12" : "col-lg-3 col-md-6")} key={f.name}>
+                {renderField(f)}
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+
+      <div className="d-flex justify-content-center gap-2 mt-4">
+        <SaveButton type="submit" onClick={undefined} isSubmitting={saving} disabled={loading || setup.failed} />
+        <CancelButton onClick={handleCancel} disabled={busy} />
+      </div>
+    </form>
+  );
 
   return (
     <>
@@ -474,57 +533,20 @@ const EppCodeTableScreen = ({ kind, entry, defaultTitle, extra }) => {
 
               {loading && <SDLPageLoader />}
 
-              <form
-                noValidate
-                className={loading ? "d-none" : ""}
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  handleSave();
-                }}
-              >
-                {(sections.length ? sections : [{ title: "", fields: [] }]).map((section, index) => (
-                  <div className="epp-ct-sec" key={section.title || index}>
-                    {section.title && (
-                      <h6 className="epp-ct-section">
-                        <i className="ti ti-edit" /> {section.title}
-                      </h6>
-                    )}
-                    <div className="row g-3">
-                      {index === 0 && !config?.autoKey && (
-                        <div className="col-lg-3 col-md-6">
-                          <SDLInput
-                            id={`epp-ct-${kind}-code`}
-                            label={config?.keyLabel || "Code"}
-                            required={selected === NEW}
-                            value={selected === NEW ? values.code : values.code.trim() || "(blank)"}
-                            onChange={(event) => setCode(event.target.value.replace(/\s/g, ""))}
-                            maxLength={config?.keyMax || undefined}
-                            error={errors.code}
-                            disabled={selected !== NEW || busy}
-                            autoComplete="off"
-                            className="epp-ct-upper"
-                          />
-                        </div>
-                      )}
-                      {section.fields.map((f) => (
-                        <div className={f.wide ? "col-lg-6 col-md-12" : "col-lg-3 col-md-6"} key={f.name}>
-                          {renderField(f)}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-
-                <div className="d-flex justify-content-center gap-2 mt-4">
-                  <SaveButton
-                    type="submit"
-                    onClick={undefined}
-                    isSubmitting={saving}
-                    disabled={loading || setup.failed}
-                  />
-                  <CancelButton onClick={handleCancel} disabled={busy} />
-                </div>
-              </form>
+              {tabs ? (
+                <EppTabs
+                  tabs={[
+                    { key: "form", label: tabs.formLabel },
+                    { key: "extra", label: tabs.label, disabled: !record },
+                  ]}
+                  active={record ? tab : "form"}
+                  onChange={setTab}
+                >
+                  {record && tab === "extra" ? tabs.render({ code: selected, record }) : formView}
+                </EppTabs>
+              ) : (
+                formView
+              )}
 
               {record && extra && extra({ code: selected, record })}
 

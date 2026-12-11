@@ -70,7 +70,7 @@ const RetLineModal = ({ ret, lots, onClose, onSaved }) => {
       onSaved(saved);
     } catch (error) {
       const fe = fieldErrors(error);
-      if (fe) setErrors(fe);
+      if (Object.keys(fe).length) setErrors(fe);
       else handleError(error, { context: "Purchase Return", fallback: "Unable to add the item." });
     } finally {
       setBusy(false);

@@ -20,6 +20,8 @@ import {
 import { EPP_HOME } from "../../menu/eppMenuData";
 import EppModal from "../../components/common/EppModal";
 import EppTaskApproval from "../tasks/EppTaskApproval";
+import { EppRecordsTitle, EppViewToggle } from "../../components/common/EppRecordsTable";
+import EnqListView from "./EnqListView";
 import VendorGrid from "../vendor/common/VendorGrid";
 import { fieldErrors } from "../attendance/attendanceUtils";
 import { ok } from "../outward/outwardUtils";
@@ -66,8 +68,9 @@ const orderLevel = (row) => {
  * Series, Valid Up To, Delivery Site, Remarks; saving gives the enquiry number. Then add items from
  * the open indents (Add Indent) or any of the site's items of the series (Add Items); the site's
  * suppliers of the items are asked with them. Send For Authorization raises the "enquiry" task;
- * authorizing makes a quotation per supplier. The picker at the top right opens an earlier enquiry; Cancel goes
- * back to an empty form (there is no Add New: the empty form saves a new enquiry).
+ * authorizing makes a quotation per supplier. The picker at the top right opens an earlier enquiry; the toggle
+ * beside it swaps the form for a month's enquiries (and back), and the list also shows below an open enquiry.
+ * Cancel goes back to an empty form (there is no Add New: the empty form saves a new enquiry).
  * Opened from the "enquiry" task (`task`): that enquiry, read-only, with Authorize / Reject.
  */
 const EppEnquiry = ({ entry, task, onTaskChange }) => {
@@ -79,6 +82,7 @@ const EppEnquiry = ({ entry, task, onTaskChange }) => {
   const [saving, setSaving] = useState(false);
   const [busy, setBusy] = useState(false);
   const [popup, setPopup] = useState(null); // { kind: "indent" | "item", ... }
+  const [view, setView] = useState("form"); // form | list (a month's enquiries in place of the form)
   const seq = useRef(0);
 
   const failedData = {
@@ -106,6 +110,7 @@ const EppEnquiry = ({ entry, task, onTaskChange }) => {
       setData(res);
       setForm(headerOf(res.enquiry));
       setFormErrors({});
+      setView("form");
     } catch (error) {
       if (mine !== seq.current || error?.cancelled) return;
       handleError(error, { context: "Enquiry", fallback: "Unable to load the enquiry." });
@@ -166,7 +171,7 @@ const EppEnquiry = ({ entry, task, onTaskChange }) => {
       if (!form.enqNo) load(saved.enquiry.enqNo);
     } catch (error) {
       const fe = fieldErrors(error);
-      if (fe) setFormErrors(fe);
+      if (Object.keys(fe).length) setFormErrors(fe);
       else handleError(error, { context: "Save enquiry", fallback: "Unable to save the enquiry." });
     } finally {
       setSaving(false);
@@ -266,7 +271,7 @@ const EppEnquiry = ({ entry, task, onTaskChange }) => {
       apply(saved);
     } catch (error) {
       const fe = fieldErrors(error);
-      if (fe) setPopup((p) => p && { ...p, errors: fe });
+      if (Object.keys(fe).length) setPopup((p) => p && { ...p, errors: fe });
       else handleError(error, { context: "Enquiry", fallback: "Unable to add the items." });
     } finally {
       setBusy(false);
@@ -400,12 +405,19 @@ const EppEnquiry = ({ entry, task, onTaskChange }) => {
                     isDisabled={data.failed || loading || saving}
                   />
                 </div>
+                <EppViewToggle
+                  view={view === "list" ? "table" : "form"}
+                  onToggle={() => setView((v) => (v === "list" ? "form" : "list"))}
+                  disabled={data.failed || loading}
+                />
               </div>
             )}
           </div>
 
           {loading ? (
             <SDLPageLoader />
+          ) : view === "list" && !taskMode ? (
+            <EnqListView onOpen={(no) => load(no)} canEdit={data.canEdit} />
           ) : (
             <>
               {enquiry && (
@@ -558,6 +570,20 @@ const EppEnquiry = ({ entry, task, onTaskChange }) => {
                       </button>
                     </div>
                   )}
+                </>
+              )}
+
+              {/* While an enquiry is open, the month's list shows below it (its row highlighted). */}
+              {enquiry && !taskMode && (
+                <>
+                  <EppRecordsTitle>Enquiries</EppRecordsTitle>
+                  <EnqListView
+                    onOpen={(no) => load(no)}
+                    openKey={enquiry.enqNo}
+                    openDate={enquiry.enqDate}
+                    reloadKey={JSON.stringify(enquiry)}
+                    canEdit={data.canEdit}
+                  />
                 </>
               )}
             </>

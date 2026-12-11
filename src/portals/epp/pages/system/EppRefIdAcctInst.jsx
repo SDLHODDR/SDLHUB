@@ -116,38 +116,58 @@ const EppRefIdAcctInst = ({ entry }) => {
     alignHeader: "right",
     body: (row) => formatMoney(row[field]),
     footer: data ? <strong>{formatMoney(total)}</strong> : null,
-    style: { width: "160px", textAlign: "right" },
+    style: { width: "140px", textAlign: "right" },
     footerStyle: { textAlign: "right" },
   });
 
   const lineColumns = [
     { field: "no", header: "No", style: { width: "60px" } },
     { field: "refSeries", header: "Ref Series", style: { width: "110px" } },
-    { field: "accountCode", header: "A/c Code", style: { width: "140px" } },
+    { field: "accountCode", header: "A/c Code", style: { width: "110px" } },
     {
       field: "account",
-      header: "Description",
+      header: "Account Name",
       body: (row) => row.account || "-",
+    },
+    { field: "cctrCode", header: "Cost Centre", body: (row) => row.cctrCode || "-", style: { width: "110px" } },
+    {
+      field: "analCode",
+      header: "Analysis Code",
+      body: (row) => row.analCode || "-",
       footer: data ? <strong>Total</strong> : null,
       footerStyle: { textAlign: "right" },
+      style: { width: "120px" },
     },
     amountColumn("debit", "Debit Amt", data?.totals?.debit),
     amountColumn("credit", "Credit Amt", data?.totals?.credit),
   ];
 
+  // Authorisation log: one line per task (no wrapping).
+  const nowrap = { whiteSpace: "nowrap" };
   const logColumns = [
-    { field: "task", header: "Task", style: { minWidth: "200px" } },
-    { field: "when", header: "Date & Time (When)", style: { width: "190px" } },
-    { field: "sentBy", header: "Sent By (Who)", body: (row) => row.sentBy || "-", style: { width: "180px" } },
-    { field: "authBy", header: "Auth By (Who)", body: (row) => row.authBy || "-", style: { width: "180px" } },
+    { field: "taskId", header: "Task Id", style: { width: "80px", ...nowrap } },
+    { field: "createdOn", header: "Created On", style: nowrap },
+    { field: "createdBy", header: "Created By", body: (row) => row.createdBy || "-", style: nowrap },
+    { field: "authOn", header: "Auth On", body: (row) => row.authOn || "-", style: nowrap },
     {
-      field: "statusText",
-      header: "Status",
-      body: (row) => <Badge text={row.statusText} className={STATUS_BADGE[row.status] || "bg-secondary"} />,
-      style: { width: "120px" },
+      field: "authBy",
+      header: "Auth By",
+      body: (row) =>
+        row.status === "C" ? (
+          row.authBy || "-"
+        ) : (
+          // Still open or rejected: say so (a rejection isn't an authorization).
+          <>
+            {row.authBy && <span className="me-2">{row.authBy}</span>}
+            <Badge text={row.statusText} className={STATUS_BADGE[row.status] || "bg-secondary"} />
+          </>
+        ),
+      style: nowrap,
     },
-    { field: "remarks", header: "Remarks", body: (row) => row.remarks || "-", style: { minWidth: "160px" } },
+    { field: "remarks", header: "Auth Remarks", body: (row) => row.remarks || "-", style: nowrap },
   ];
+  // "66 - Purchase Receipt" (each task once) for the title.
+  const logTasks = [...new Set((data?.log || []).map((row) => row.task))].join(", ");
 
   const pageTitle = entry?.screen.name || "Ref ID A/c Instruction";
   const balanced = data && Math.abs((data.totals?.debit || 0) - (data.totals?.credit || 0)) < 0.005;
@@ -216,12 +236,18 @@ const EppRefIdAcctInst = ({ entry }) => {
                   autoComplete="off"
                 />
               </div>
-            </div>
-            <div className="d-flex justify-content-center gap-2 mt-3">
-              <SaveButton type="submit" onClick={undefined} isSubmitting={loading}>
-                Get Data
-              </SaveButton>
-              <CancelButton onClick={handleCancel} disabled={loading} />
+              {/* Get Data / Cancel on the same line as the inputs (an empty label keeps them level). */}
+              <div className="col-lg-2 col-md-12">
+                <label className="form-label d-none d-lg-block" aria-hidden="true">
+                  &nbsp;
+                </label>
+                <div className="d-flex gap-2 justify-content-center justify-content-lg-start">
+                  <SaveButton type="submit" onClick={undefined} isSubmitting={loading}>
+                    Get Data
+                  </SaveButton>
+                  <CancelButton onClick={handleCancel} disabled={loading} />
+                </div>
+              </div>
             </div>
           </form>
         </div>
@@ -253,7 +279,7 @@ const EppRefIdAcctInst = ({ entry }) => {
                 data={data.lines}
                 columns={lineColumns}
                 paginator={false}
-                tableStyle={{ minWidth: "760px" }}
+                tableStyle={{ minWidth: "900px" }}
                 emptyMessage="No accounting entries found for this transaction in this year."
               />
             </div>
@@ -262,13 +288,16 @@ const EppRefIdAcctInst = ({ entry }) => {
           <div className="card">
             <div className="card-body">
               <div className="epp-refid-head">
-                <h5>Transaction Log</h5>
+                <h5>
+                  Authorisation Log
+                  {logTasks && <span className="text-muted fw-normal ms-2">( {logTasks} )</span>}
+                </h5>
               </div>
               <SDLDataTable
                 data={data.log}
                 columns={logColumns}
                 tableStyle={{ minWidth: "900px" }}
-                emptyMessage="No authorization log for this transaction."
+                emptyMessage="No authorisation log for this transaction."
               />
             </div>
           </div>

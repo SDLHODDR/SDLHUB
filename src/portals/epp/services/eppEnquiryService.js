@@ -21,3 +21,6 @@ export const saveEnquiryItems = (payload) => eppRequest({ url: E.SAVE_ITEMS, met
 // action: deleteItem { itemCode } | deleteSupp { id } | send
 export const enquiryAction = (action, enq, extra = {}) =>
   eppRequest({ url: E.ACTION, method: "POST", data: { action, enq, ...extra } });
+
+// The site's enquiries of a month (YYYY-MM) -> [{ enqNo, date, itemSer, validUpto, siteDlv, remarks, items, suppliers, status, statusText }]
+export const getEnquiryMonth = (month) => eppRequest({ url: E.MONTH, method: "GET", params: { month } });

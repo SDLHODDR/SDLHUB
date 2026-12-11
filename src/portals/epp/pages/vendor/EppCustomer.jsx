@@ -20,6 +20,7 @@ const LIST_TABS = { address: AddressTab, site: SitesTab, email: EmailsTab, link:
  */
 const EppCustomer = ({ entry, task, onTaskChange }) => (
   <VendorMasterPage
+    auditKind="customer"
     entry={entry}
     task={task}
     onTaskChange={onTaskChange}

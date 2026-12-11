@@ -18,6 +18,7 @@ import { getGrnRetOptions, getGrnReturn, grnReturnAction, saveGrnReturn } from "
 import { money, qtyText } from "../po/poUtils";
 import { RET_STATUS_BADGE } from "../return/retUtils";
 import GrnRetListView from "./GrnRetListView";
+import { EppRecordsTitle, EppViewToggle } from "../../../components/common/EppRecordsTable";
 import "../../../components/common/eppPickerLayout.css";
 import "../../system/codeTable/eppCodeTable.css";
 import "../../vendor/common/vendorMaster.css";
@@ -171,7 +172,7 @@ const EppGrnReturn = ({ entry, task, onTaskChange }) => {
       else show(saved);
     } catch (error) {
       const fe = fieldErrors(error);
-      if (fe) setFormErrors(fe);
+      if (Object.keys(fe).length) setFormErrors(fe);
       else handleError(error, { context: "Save GRN return", fallback: "Unable to save the GRN return." });
     } finally {
       setSaving(false);
@@ -318,15 +319,11 @@ const EppGrnReturn = ({ entry, task, onTaskChange }) => {
                     isDisabled={data.failed || loading || saving}
                   />
                 </div>
-                <button
-                  type="button"
-                  className={`btn epp-vnd-btn ${view === "list" ? "btn-primary" : "btn-outline-primary"}`}
-                  title={view === "list" ? "Back to the form" : "Returns of a month"}
+                <EppViewToggle
+                  view={view === "list" ? "table" : "form"}
+                  onToggle={() => setView((v) => (v === "list" ? "form" : "list"))}
                   disabled={data.failed || loading}
-                  onClick={() => setView((v) => (v === "list" ? "form" : "list"))}
-                >
-                  <i className={`ti ${view === "list" ? "ti-forms" : "ti-list"}`} />
-                </button>
+                />
               </div>
             )}
           </div>
@@ -334,7 +331,7 @@ const EppGrnReturn = ({ entry, task, onTaskChange }) => {
           {loading ? (
             <SDLPageLoader />
           ) : view === "list" && !taskMode ? (
-            <GrnRetListView onOpen={(no) => load(no)} />
+            <GrnRetListView onOpen={(no) => load(no)} canEdit={data.canEdit} />
           ) : (
             <>
               {ret && (
@@ -469,6 +466,20 @@ const EppGrnReturn = ({ entry, task, onTaskChange }) => {
                       </button>
                     </div>
                   )}
+                </>
+              )}
+
+              {/* While a record is open, the month's list shows below it (its row highlighted). */}
+              {ret && !taskMode && (
+                <>
+                  <EppRecordsTitle>GRN Returns</EppRecordsTitle>
+                  <GrnRetListView
+                    onOpen={(no) => load(no)}
+                    openKey={ret.tranId}
+                    openDate={ret.tranDate}
+                    reloadKey={JSON.stringify(ret)}
+                    canEdit={data.canEdit}
+                  />
                 </>
               )}
             </>

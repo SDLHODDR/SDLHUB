@@ -18,6 +18,7 @@ const TABS = [
  */
 const EppSupplier = ({ entry, task, onTaskChange }) => (
   <VendorMasterPage
+    auditKind="supplier"
     entry={entry}
     task={task}
     onTaskChange={onTaskChange}

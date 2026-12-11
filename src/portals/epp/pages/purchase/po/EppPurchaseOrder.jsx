@@ -21,6 +21,7 @@ import PoAddItemsModal from "./PoAddItemsModal";
 import PoLineModal from "./PoLineModal";
 import PoSpecsModal from "./PoSpecsModal";
 import PoListView from "./PoListView";
+import { EppRecordsTitle, EppViewToggle } from "../../../components/common/EppRecordsTable";
 import { money, PO_STATUS_BADGE, qtyText } from "./poUtils";
 import "../../../components/common/eppPickerLayout.css";
 import "../../system/codeTable/eppCodeTable.css";
@@ -241,7 +242,7 @@ const EppPurchaseOrder = ({ entry, task, onTaskChange }) => {
       else show(saved, true);
     } catch (error) {
       const fe = fieldErrors(error);
-      if (fe) setFormErrors(fe);
+      if (Object.keys(fe).length) setFormErrors(fe);
       else handleError(error, { context: "Save purchase order", fallback: "Unable to save the purchase order." });
     } finally {
       setSaving(false);
@@ -438,15 +439,11 @@ const EppPurchaseOrder = ({ entry, task, onTaskChange }) => {
                     isDisabled={data.failed || loading || saving}
                   />
                 </div>
-                <button
-                  type="button"
-                  className={`btn epp-vnd-btn ${view === "list" ? "btn-primary" : "btn-outline-primary"}`}
-                  title={view === "list" ? "Back to the form" : "Orders of a month"}
+                <EppViewToggle
+                  view={view === "list" ? "table" : "form"}
+                  onToggle={() => setView((v) => (v === "list" ? "form" : "list"))}
                   disabled={data.failed || loading}
-                  onClick={() => setView((v) => (v === "list" ? "form" : "list"))}
-                >
-                  <i className={`ti ${view === "list" ? "ti-forms" : "ti-list"}`} />
-                </button>
+                />
               </div>
             )}
           </div>
@@ -454,7 +451,7 @@ const EppPurchaseOrder = ({ entry, task, onTaskChange }) => {
           {loading ? (
             <SDLPageLoader />
           ) : view === "list" && !taskMode ? (
-            <PoListView onOpen={(no) => load(no)} />
+            <PoListView onOpen={(no) => load(no)} canEdit={data.canEdit} />
           ) : (
             <>
               {po && (
@@ -683,6 +680,20 @@ const EppPurchaseOrder = ({ entry, task, onTaskChange }) => {
                       </button>
                     </div>
                   )}
+                </>
+              )}
+
+              {/* While a record is open, the month's list shows below it (its row highlighted). */}
+              {po && !taskMode && (
+                <>
+                  <EppRecordsTitle>Purchase Orders</EppRecordsTitle>
+                  <PoListView
+                    onOpen={(no) => load(no)}
+                    openKey={po.poNo}
+                    openDate={po.ordDate}
+                    reloadKey={JSON.stringify(po)}
+                    canEdit={data.canEdit}
+                  />
                 </>
               )}
             </>

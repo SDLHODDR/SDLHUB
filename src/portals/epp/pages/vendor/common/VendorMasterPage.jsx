@@ -9,6 +9,7 @@ import EppAddButton from "../../../components/common/EppAddButton";
 import EppTabs from "../../../components/common/EppTabs";
 import EppRecordsTable, { EppRecordsTitle, EppViewToggle } from "../../../components/common/EppRecordsTable";
 import EppTaskApproval from "../../tasks/EppTaskApproval";
+import VendorAuditModal from "./VendorAuditModal";
 import "../../../components/common/eppPickerLayout.css";
 import "../../system/codeTable/eppCodeTable.css";
 import "./vendorMaster.css";
@@ -43,6 +44,8 @@ const STATUS = {
  *   records      optional table view: { title, load: () => promise [{code, changedOn, changedBy, ...}],
  *                columns: setup => record columns }. Adds the navy toggle beside the picker (every record in a
  *                table, Update opens one) and the table below an open record; no Add New.
+ *   auditKind    optional: customer | supplier | ... - a history icon beside the picker opens "Last Update"
+ *                (the open record's logged changes, as the old page's list icon)
  */
 const VendorMasterPage = ({
   entry,
@@ -58,6 +61,7 @@ const VendorMasterPage = ({
   renderTab,
   hideAdd = false,
   records = null,
+  auditKind = null,
 }) => {
   const taskMode = Boolean(task);
   const lower = noun.toLowerCase();
@@ -69,6 +73,7 @@ const VendorMasterPage = ({
   const [tab, setTab] = useState(firstTab);
   const [view, setView] = useState("form"); // form | table (with `records`)
   const [rows, setRows] = useState({ data: [], loaded: false }); // every record, for the table
+  const [showAudit, setShowAudit] = useState(false); // the "Last Update" popup
 
   useEffect(() => {
     let active = true;
@@ -308,6 +313,18 @@ const VendorMasterPage = ({
                     isDisabled={setup.failed}
                   />
                 </div>
+                {auditKind && (
+                  <button
+                    type="button"
+                    className="btn btn-outline-secondary epp-ct-view-btn"
+                    onClick={() => setShowAudit(true)}
+                    disabled={!record || showTable}
+                    title={record ? "Last update (logged changes)" : `Select a ${lower} to see its changes`}
+                    aria-label="Last update"
+                  >
+                    <i className="ti ti-history" />
+                  </button>
+                )}
                 {tableOn && <EppViewToggle view={view} onToggle={toggleView} disabled={setup.failed} />}
                 {setup.canEdit && !hideAdd && !tableOn && (
                   <EppAddButton onClick={() => open(VENDOR_NEW)} disabled={setup.failed || isNew} />
@@ -346,6 +363,15 @@ const VendorMasterPage = ({
           )}
         </div>
       </div>
+
+      {showAudit && record && (
+        <VendorAuditModal
+          kind={auditKind}
+          code={record.code}
+          title={`${record.code}${record.basic?.[nameField] ? ` - ${record.basic[nameField]}` : ""}`}
+          onClose={() => setShowAudit(false)}
+        />
+      )}
     </>
   );
 };

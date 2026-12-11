@@ -5,19 +5,15 @@ import PurchaseMonthList from "../PurchaseMonthList";
 import { money } from "../po/poUtils";
 import { RET_STATUS_BADGE } from "./retUtils";
 
-/* The site's purchase returns of a month (the old list button, shown in place of the form). */
-const RetListView = ({ onOpen }) => {
+/* The site's purchase returns of a month (the list: in place of the form, and below it while one is open). */
+const RetListView = ({ onOpen, openKey, openDate, reloadKey, canEdit = true }) => {
   const columns = [
     {
       field: "tranId",
       header: "Return No",
       sortable: true,
       style: { width: "140px" },
-      body: (r) => (
-        <button type="button" className="btn btn-link p-0 fw-semibold" onClick={() => onOpen(r.tranId)}>
-          {r.tranId}
-        </button>
-      ),
+      className: "fw-semibold",
     },
     { field: "date", header: "Date", sortable: true, body: (r) => formatDashDate(r.date), style: { width: "115px" } },
     { field: "poNo", header: "Purchase Order", sortable: true, style: { width: "140px" } },
@@ -42,6 +38,11 @@ const RetListView = ({ onOpen }) => {
   ];
   return (
     <PurchaseMonthList
+      onOpen={(r) => onOpen(r.tranId)}
+      openKey={openKey}
+      openDate={openDate}
+      reloadKey={reloadKey}
+      viewOnly={(r) => !canEdit || r.status !== "N" || r.qc}
       fetchMonth={(month) => getPoRetOptions("month", { month })}
       columns={columns}
       dataKey="tranId"

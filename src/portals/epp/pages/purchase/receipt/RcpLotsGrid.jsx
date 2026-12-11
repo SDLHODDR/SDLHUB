@@ -136,7 +136,7 @@ const RcpLotsGrid = ({ receipt, items, editable, sizes, onSaved, onDirty, busy: 
       onSaved(saved);
     } catch (error) {
       const fe = fieldErrors(error);
-      if (fe) setErrors(fe);
+      if (Object.keys(fe).length) setErrors(fe);
       else handleError(error, { context: "Purchase Receipt", fallback: "Unable to save the receipt details." });
     } finally {
       setBusy(false);

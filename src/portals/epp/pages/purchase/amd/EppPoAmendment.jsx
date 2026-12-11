@@ -18,6 +18,7 @@ import { getPoAmendment, poAmdAction, savePoAmendment } from "../../../services/
 import { money, qtyText } from "../po/poUtils";
 import AmdLineModal from "./AmdLineModal";
 import AmdListView from "./AmdListView";
+import { EppRecordsTitle, EppViewToggle } from "../../../components/common/EppRecordsTable";
 import { AMD_STATUS_BADGE, changed } from "./amdUtils";
 import "../../../components/common/eppPickerLayout.css";
 import "../../system/codeTable/eppCodeTable.css";
@@ -157,7 +158,7 @@ const EppPoAmendment = ({ entry, task, onTaskChange }) => {
       else show(saved);
     } catch (error) {
       const fe = fieldErrors(error);
-      if (fe) setFormErrors(fe);
+      if (Object.keys(fe).length) setFormErrors(fe);
       else handleError(error, { context: "Save PO amendment", fallback: "Unable to save the amendment." });
     } finally {
       setSaving(false);
@@ -298,15 +299,11 @@ const EppPoAmendment = ({ entry, task, onTaskChange }) => {
                     isDisabled={data.failed || loading || saving}
                   />
                 </div>
-                <button
-                  type="button"
-                  className={`btn epp-vnd-btn ${view === "list" ? "btn-primary" : "btn-outline-primary"}`}
-                  title={view === "list" ? "Back to the form" : "Amendments of a month"}
+                <EppViewToggle
+                  view={view === "list" ? "table" : "form"}
+                  onToggle={() => setView((v) => (v === "list" ? "form" : "list"))}
                   disabled={data.failed || loading}
-                  onClick={() => setView((v) => (v === "list" ? "form" : "list"))}
-                >
-                  <i className={`ti ${view === "list" ? "ti-forms" : "ti-list"}`} />
-                </button>
+                />
               </div>
             )}
           </div>
@@ -314,7 +311,7 @@ const EppPoAmendment = ({ entry, task, onTaskChange }) => {
           {loading ? (
             <SDLPageLoader />
           ) : view === "list" && !taskMode ? (
-            <AmdListView onOpen={(no) => load(no)} />
+            <AmdListView onOpen={(no) => load(no)} canEdit={data.canEdit} />
           ) : (
             <>
               {amd && (
@@ -435,6 +432,20 @@ const EppPoAmendment = ({ entry, task, onTaskChange }) => {
                       </button>
                     </div>
                   )}
+                </>
+              )}
+
+              {/* While a record is open, the month's list shows below it (its row highlighted). */}
+              {amd && !taskMode && (
+                <>
+                  <EppRecordsTitle>PO Amendments</EppRecordsTitle>
+                  <AmdListView
+                    onOpen={(no) => load(no)}
+                    openKey={amd.amdNo}
+                    openDate={amd.amdDate}
+                    reloadKey={JSON.stringify(amd)}
+                    canEdit={data.canEdit}
+                  />
                 </>
               )}
             </>

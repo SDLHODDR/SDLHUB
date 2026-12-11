@@ -60,7 +60,7 @@ const PoSpecsModal = ({ po, line, readOnly, maxLength, onClose, onSaved }) => {
       onSaved(saved);
     } catch (error) {
       const fe = fieldErrors(error);
-      if (fe) setErrors(fe);
+      if (Object.keys(fe).length) setErrors(fe);
       else handleError(error, { context: "Purchase Order", fallback: "Unable to save the specifications." });
     } finally {
       setBusy(false);

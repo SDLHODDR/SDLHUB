@@ -62,6 +62,10 @@ export const EPP_API = {
     SAVE: "/system/saveCodeTableRow.php",
     SITE_REGS: "/system/getSiteRegistrations.php",
   },
+  // Vendor masters' "Last Update" popup: a record's logged changes (?kind=customer|supplier|...&code=).
+  VENDOR_AUDIT: {
+    GET: "/vendor/getVendorAuditLog.php",
+  },
   CUSTOMER: {
     SETUP: "/vendor/getCustomerSetup.php",
     GET: "/vendor/getCustomer.php",
@@ -400,6 +404,24 @@ export const EPP_API = {
     SAVE: "/purchase/saveEnquiry.php",
     SAVE_ITEMS: "/purchase/saveEnquiryItems.php",
     ACTION: "/purchase/enquiryAction.php",
+    MONTH: "/purchase/getEnquiryMonth.php",
+  },
+  // Stores > Transaction > Indent
+  INDENT: {
+    GET: "/stores/getIndent.php",
+    MONTH: "/stores/getIndentMonth.php",
+    OPTIONS: "/stores/getIndentOptions.php",
+    SAVE: "/stores/saveIndent.php",
+    SAVE_LINE: "/stores/saveIndentLine.php",
+    ACTION: "/stores/indentAction.php",
+  },
+  CONS_ORDER: {
+    GET: "/stores/getConsOrder.php",
+    MONTH: "/stores/getConsOrderMonth.php",
+    ITEMS: "/stores/getConsOrderItems.php",
+    SAVE: "/stores/saveConsOrder.php",
+    SAVE_LINES: "/stores/saveConsOrderLines.php",
+    ACTION: "/stores/consOrderAction.php",
   },
   PURCHASE_ORDER: {
     GET: "/purchase/getPurchaseOrder.php",
