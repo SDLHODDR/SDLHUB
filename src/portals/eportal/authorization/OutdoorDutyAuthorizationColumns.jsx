@@ -9,12 +9,17 @@ export const OUT_TYPE_LABELS = {
   TO: "Tour",
 };
 
-// Shared guard — used by every clickable cell instead of calling openModal directly
-export const handleRowClick = (e, rowData, openModal) => {
-  if (rowData?.REQUEST_TYPE && rowData.REQUEST_TYPE.trim() === "POSTREMARKS") {
-    notifyWarning("Kindly submit your Post Meeting Remarks in Outdoor Duty page", "Action Required");
-    return;
-  } else if(rowData.TASK_ID == 22) {
+// Shared guard — used by every clickable cell instead of calling openModal directly.
+// The employee's "Outdoor Duty Post Remarks" task (22) is acted on in the Outdoor Duty
+// page: open it there on that request (submit the remarks, or close the task).
+export const handleRowClick = (e, rowData, openModal, navigate) => {
+  const isPostRemarksTask =
+    rowData?.TASK_ID == 22 || (rowData?.REQUEST_TYPE && rowData.REQUEST_TYPE.trim() === "POSTREMARKS");
+  if (isPostRemarksTask) {
+    if (navigate && rowData?.TRAN_CODE) {
+      navigate(`/eportal/gatepass?task=${encodeURIComponent(rowData.TRAN_CODE)}`);
+      return;
+    }
     notifyWarning(
       rowData?.DETAILS?.POST_REMARKS
         ? "Your manager has read your Post Meeting Remarks. Please close the task in the Outdoor Duty page."
@@ -56,9 +61,9 @@ export const getOutdoorDutyAuthorizationColumns = (openModal, formatDashDate) =>
       // Review rows on the Outdoor Duty page: say what they are
       const tag =
         String(rowData?.TASK_ID) === "21"
-          ? { text: "Post Meeting Remarks - Review", cls: "bg-info-transparent text-info" }
+          ? { text: "Review Outdoor Duty Post Remarks", cls: "bg-info-transparent text-info" }
           : String(rowData?.TASK_ID) === "22"
-            ? { text: "Your Post Meeting Remarks", cls: "bg-warning-transparent text-warning" }
+            ? { text: "Outdoor Duty Post Remarks", cls: "bg-warning-transparent text-warning" }
             : null;
       // Up to two lines in the wider column, then "..."; full text on hover.
       return (

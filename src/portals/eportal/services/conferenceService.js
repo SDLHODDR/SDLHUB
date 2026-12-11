@@ -106,12 +106,13 @@ export const getConferenceYearlyBookings = () =>
    EXPORT BOOKINGS (BLOB)
 ============================ */
 
-export const exportToExcelCBRData = async (ids = []) => {
+// filters: { from, to } ("YYYY-MM-DD", optional) and, with a text search, { byIds: true, ids }.
+export const exportToExcelCBRData = async (filters = {}) => {
   const response = await eportalRequest({
     url: EPORTAL_API.CONFERENCE_ROOM.EXPORT_CONFERENCE_BOOKING_DATA,
     method: "POST",
     dedupe: true,
-    data: { ids },
+    data: filters,
     responseType: "blob",
   });
 

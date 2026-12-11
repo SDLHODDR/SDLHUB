@@ -11,7 +11,8 @@ const LEGEND = [
   { status: "P", label: "Present" },
   { status: "H", label: "Holiday" },
   { status: "WO", label: "Weekly off" },
-  { status: "CL", label: "Leave" },
+  // Any leave type (PL, CL, SL ...): shown as a plain peach box, the code appears in the grid.
+  { status: "LEAVE", label: "Leave", hideCode: true },
 ];
 
 const statusClass = (status) => {
@@ -34,12 +35,12 @@ const statusTitle = (status) => {
 
 /* One day as a soft tile: a dot for present, stripes for weekly off,
    an icon for a holiday and the leave code for a leave. */
-const DayTile = ({ status }) => (
-  <span className={`ta-tile ${statusClass(status)}`} title={statusTitle(status)}>
+const DayTile = ({ status, hideCode = false }) => (
+  <span className={`ta-tile ${statusClass(status)}`} title={hideCode ? "Leave" : statusTitle(status)}>
     {status === "P" && <span className="ta-dot" />}
     {status === "H" && <i className="ti ti-confetti" />}
     {status === "A" && "A"}
-    {status && !["P", "H", "WO", "A"].includes(status) && status}
+    {!hideCode && status && !["P", "H", "WO", "A"].includes(status) && status}
   </span>
 );
 
@@ -109,7 +110,7 @@ const TeamAttendance = () => {
         <div className="ta-legend d-none d-md-flex">
           {LEGEND.map((l) => (
             <span key={l.status} className="ta-legend-item">
-              <DayTile status={l.status} />
+              <DayTile status={l.status} hideCode={l.hideCode} />
               {l.label}
             </span>
           ))}

@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
+import SDLCalendar from "../../../shared/components/calendar/SDLCalendar";
 import SDLDataTable from "../../../shared/components/datatable/SDLDataTable";
 import SDLSearch from "../../../shared/components/datatable/SDLSearch";
 
@@ -8,10 +9,24 @@ import {
 } from "../services/conferenceService";
 import { handleError } from "../../../shared/services/errorHandler";
 import ExportExcelButton from "../../../shared/components/buttons/ExportExcelButton";
+import ResetButton from "../../../shared/components/buttons/ResetButton";
+import { notifyWarning } from "../../../shared/services/alertService";
+
+// Date <-> "YYYY-MM-DD" (local time, no UTC shift).
+const toYmd = (d) =>
+  d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` : "";
+const fromYmd = (s) => {
+  if (!s) return null;
+  const [y, m, d] = s.split("-").map(Number);
+  return new Date(y, m - 1, d);
+};
 
 const ConferenceYearlyBookings = ({ onClose }) => {
   const [bookings, setBookings] = useState([]);
   const [search, setSearch] = useState("");
+  const [fromDate, setFromDate] = useState(""); // "YYYY-MM-DD", inclusive
+  const [toDate, setToDate] = useState("");
+  const [exporting, setExporting] = useState(false);
   const [loading, setLoading] = useState(true);
 
   /* ================= FETCH DATA ================= */
@@ -39,32 +54,52 @@ const ConferenceYearlyBookings = ({ onClose }) => {
     loadData();
   }, []);
 
-  /* ================= SEARCH FILTER ================= */
+  /* ================= DATE RANGE + SEARCH FILTER ================= */
 
-  const filteredBookings = bookings.filter((b) => {
-    const keyword = search.toLowerCase();
+  const filteredBookings = useMemo(() => {
+    const keyword = search.trim().toLowerCase();
+    return bookings.filter((b) => {
+      const ymd = b.YMD || "";
+      if (fromDate && ymd < fromDate) return false;
+      if (toDate && ymd > toDate) return false;
+      if (!keyword) return true;
+      return [b.ROOM_LABEL, b.BOOK_BY_NAME, b.DIVSN_DESC, b.REMARKS, b.FACILITIES, b.DT, b.STARTTIME]
+        .some((v) => (v || "").toLowerCase().includes(keyword));
+    });
+  }, [bookings, search, fromDate, toDate]);
 
-    return (
-      (b.ROOM_LABEL || "").toLowerCase().includes(keyword) ||
-      (b.BOOK_BY_NAME || "").toLowerCase().includes(keyword) ||
-      (b.DIVSN_DESC || "").toLowerCase().includes(keyword) ||
-      (b.REMARKS || "").toLowerCase().includes(keyword) ||
-      (b.FACILITIES || "").toLowerCase().includes(keyword) ||
-      (b.DT || "").toLowerCase().includes(keyword)
-    );
-  });
+  const hasFilter = Boolean(search.trim() || fromDate || toDate);
+
+  const clearFilters = () => {
+    setSearch("");
+    setFromDate("");
+    setToDate("");
+  };
 
   /* ================= EXPORT ================= */
 
- const handleExport = async () => {
-  const ids =
-    search.trim() === ""
-      ? [] // export all
-      : filteredBookings.map((row) => row.ID); // export filtered rows only
-
-  await exportToExcelCBRData(ids);
-};
-
+  // Exports exactly the rows on screen: the date range goes to the server, and with a
+  // text search the matching ids too.
+  const handleExport = async () => {
+    if (hasFilter && filteredBookings.length === 0) {
+      notifyWarning("No bookings match the selected dates / search. Nothing to export.");
+      return;
+    }
+    const byIds = search.trim() !== "";
+    try {
+      setExporting(true);
+      await exportToExcelCBRData({
+        from: fromDate || null,
+        to: toDate || null,
+        byIds,
+        ids: byIds ? filteredBookings.map((row) => row.ID) : [],
+      });
+    } catch (error) {
+      handleError(error, { context: "Export conference bookings", fallback: "Unable to export the bookings." });
+    } finally {
+      setExporting(false);
+    }
+  };
 
 const columns = [
   {
@@ -77,6 +112,7 @@ const columns = [
     field: "DT",
     header: "Date",
     sortable: true,
+    sortField: "YMD", // sort by the real date, not the "DD-Mon-YYYY" text
     style: { width: "130px" },
   },
   {
@@ -156,17 +192,49 @@ const columns = [
             {/* TOOLBAR */}
 
             <div className="p-3 border-bottom">
-              <div className="row align-items-center">
-                <div className="col-md-auto">
+              <div className="row g-2 align-items-end">
+                <div className="col-6 col-md-auto">
+                  <label className="form-label small mb-1">From Date</label>
+                  <div style={{ width: 160 }}>
+                    <SDLCalendar
+                      value={fromYmd(fromDate)}
+                      onChange={(d) => setFromDate(toYmd(d))}
+                      maxDate={fromYmd(toDate) || undefined}
+                      allowAllDates
+                      showHolidays={false}
+                    />
+                  </div>
+                </div>
+                <div className="col-6 col-md-auto">
+                  <label className="form-label small mb-1">To Date</label>
+                  <div style={{ width: 160 }}>
+                    <SDLCalendar
+                      value={fromYmd(toDate)}
+                      onChange={(d) => setToDate(toYmd(d))}
+                      minDate={fromYmd(fromDate) || undefined}
+                      allowAllDates
+                      showHolidays={false}
+                    />
+                  </div>
+                </div>
+                <div className="col-12 col-md-auto">
                   <SDLSearch
                     value={search}
                     onChange={setSearch}
-                    placeholder="Search bookings..."
+                    placeholder="Search room, name, division..."
                     className="mb-0"
                   />
                 </div>
-                <div className="col-md text-end mt-2 mt-md-0">
-                  <ExportExcelButton onClick={handleExport} />
+                <div className="col-auto">
+                  <ResetButton onClick={clearFilters} disabled={!hasFilter} />
+                </div>
+                <div className="col-12 col-md text-md-end">
+                  <ExportExcelButton onClick={handleExport} disabled={loading} busy={exporting} />
+                  {hasFilter && !loading && (
+                    <div className="small text-muted mt-1">
+                      {filteredBookings.length} of {bookings.length} bookings will be exported
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

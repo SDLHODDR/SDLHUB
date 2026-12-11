@@ -57,28 +57,33 @@ export const createOutdoorDutyHandlers = ({ handleSuccess, openModal, openView }
         });
       };
   
-      const closeTicketGP = async (id) => {
+      // Self cancel (only before approval). A request pending authorization is withdrawn
+      // from the manager, who gets a cancellation notice.
+      const closeTicketGP = async (row) => {
+        const pending = row?.status?.trim()?.toUpperCase() === "T";
         try {
           const result = await confirmAction(
-            "Close OutDoor Duty Request?"
+            pending
+              ? "Cancel this Outdoor Duty request? It will be withdrawn from your manager, who will be notified."
+              : "Cancel this Outdoor Duty request?"
           );
-          
+
           if (!result) return;
 
           const response = await closeGPTicket({
-            ID: id,
+            ID: row.id,
             closeTicket: true
           });
 
           if (response?.status) {
-            notifySuccess( response?.message || "Outdoor Request Closed successfully." );
+            notifySuccess(response?.message || "Outdoor Duty request cancelled successfully.");
           } else {
-            notifyError(response?.message || "Unable to close request.");
+            notifyError(response?.message || "Unable to cancel the request.");
           }
     
           handleSuccess?.();
         } catch (err) {
-          handleError(err, { context: "Close outdoor duty request", fallback: "Unable to close request." });
+          handleError(err, { context: "Cancel outdoor duty request", fallback: "Unable to cancel the request." });
         }
       };
   

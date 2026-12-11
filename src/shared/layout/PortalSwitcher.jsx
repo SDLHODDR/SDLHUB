@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   PORTALS,
   getPortalFromPath,
@@ -10,8 +10,6 @@ import {
 } from "../services/alertService";
 
 import { getHRMSConfigs } from "../../portals/hrms/services/orgonogramService";
-import EppEntryModal from "../../portals/epp/components/EppEntryModal";
-import { getEppContext } from "../../portals/epp/services/eppContextService";
 
 // Store the user's HRMS company / department / division scope (read by the
 // Organogram page). Runs whenever a tab enters HRMS, so a portal opened in a
@@ -49,28 +47,7 @@ const isPlainLeftClick = (event) =>
 const PortalSwitcher = ({ compact = false }) => {
 
   const location = useLocation();
-  const navigate = useNavigate();
   const activePortal = getPortalFromPath(location.pathname);
-
-  // EPP asks for the year and company the first time it is opened in a login (as the old
-  // EPP login did); the choice stays in the server session until logout, so later
-  // switches go straight in.
-  const [showEppEntry, setShowEppEntry] = useState(false);
-  const [checkingEpp, setCheckingEpp] = useState(false);
-
-  const openEpp = async () => {
-    if (checkingEpp) return;
-    setCheckingEpp(true);
-    try {
-      const res = await getEppContext();
-      if (res?.status && res.data?.context) navigate(PORTALS.epp.path);
-      else setShowEppEntry(true);
-    } catch {
-      setShowEppEntry(true);
-    } finally {
-      setCheckingEpp(false);
-    }
-  };
 
   // The dropdown: closes on a pick, a click outside it and Escape.
   const [open, setOpen] = useState(false);
@@ -107,7 +84,6 @@ const PortalSwitcher = ({ compact = false }) => {
         aria-haspopup="menu"
         aria-expanded={open}
         title="Switch portal"
-        disabled={checkingEpp}
       >
         <i className={portalIcon(activePortal.key)} />
         <span>{activePortal.label}</span>
@@ -136,9 +112,6 @@ const PortalSwitcher = ({ compact = false }) => {
                 // A plain click on the portal already open does nothing (as before).
                 if (portal.key === activePortal.key) {
                   event.preventDefault();
-                } else if (portal.key === "epp") {
-                  event.preventDefault();
-                  openEpp();
                 }
               }}
             >
@@ -151,15 +124,6 @@ const PortalSwitcher = ({ compact = false }) => {
         </div>
       )}
 
-      {showEppEntry && (
-        <EppEntryModal
-          onSuccess={() => {
-            setShowEppEntry(false);
-            navigate(PORTALS.epp.path);
-          }}
-          onClose={() => setShowEppEntry(false)}
-        />
-      )}
 
     </div>
   );

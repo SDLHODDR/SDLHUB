@@ -55,6 +55,7 @@ export const EPORTAL_API = {
     SAVE_MENU: "/profile/saveMenu.php",
     SAVE_TASK: "/profile/saveTask.php",
     GET_PROFILE_USERS: "/profile/getProfileUsers.php",
+    PROFILE_USERS: "/profile/profileUsers.php",
   },
   EMPLOYEE_ACCESS: {
     GET_EMPLOYEE_ACCESS_DROPDOWNS: "/employeeAccess/getEmployeeAccessDropdowns.php",
@@ -72,6 +73,7 @@ export const EPORTAL_API = {
     BIRTHDAYS: "/dashboard/birthdays.php",
     SEND_BIRTHDAY_WISH: "/dashboard/sendBirthdayWish.php",
     BIRTHDAY_WISHES: "/dashboard/birthdayWishes.php",
+    MARK_WISHES_READ: "/dashboard/markWishesRead.php",
     ALERTS: "/dashboard/dashboardAlerts.php",
     IT_REMARKS: "/dashboard/itRemarks.php",
     ACCESS_DATA: "/dashboard/getDashboardAccessData.php",
@@ -156,5 +158,12 @@ export const EPORTAL_API = {
   },
   LOGS: {
     GET_ERROR_LOGS: "/reports/getErrorLogs.php",
-  }
+  },
+  // Maintenance masters
+  MASTERS: {
+    THUMB_MACHINES: "/masters/thumbMachines.php",
+    VISITORS: "/masters/visitors.php",
+    STANDEE_IMAGES: "/masters/standeeImages.php",
+    STANDEE_IMAGE: "/masters/standeeImage.php",
+  },
 }
