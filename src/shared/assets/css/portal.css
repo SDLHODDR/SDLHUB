@@ -3,7 +3,7 @@
   align-items: center;
   height: 100%;
   gap: 4px;
-  margin-right: 20px;
+  margin-right: 4px;
 }
 
 .portal-item {
@@ -52,6 +52,95 @@ a.portal-item,
 a.portal-item:hover,
 a.portal-item:focus {
   text-decoration: none;
+}
+
+/* ---------- Portal dropdown (PortalSwitcher): the open portal, click for the others ---------- */
+.portal-switcher {
+  position: relative;
+}
+
+.portal-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid #e6eaf0;
+  border-radius: 8px;
+  background: #fff;
+  color: #ff9800;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.portal-toggle > i {
+  font-size: 16px;
+}
+
+.portal-toggle .portal-caret {
+  font-size: 14px;
+  color: #6b7280;
+  transition: transform 0.2s ease;
+}
+
+.portal-toggle:hover,
+.portal-toggle.open {
+  background: #fff8f2;
+  border-color: #ffd8b0;
+}
+
+.portal-toggle.open .portal-caret {
+  transform: rotate(180deg);
+}
+
+.portal-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 1060;
+  min-width: 100%;
+  padding: 4px;
+  background: #fff;
+  border: 1px solid #e6eaf0;
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(13, 43, 77, 0.16);
+}
+
+.portal-menu .portal-item {
+  height: auto;
+  padding: 8px 12px;
+  border-radius: 6px;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.portal-menu .portal-item:hover {
+  background: #fff8f2;
+}
+
+.portal-menu .portal-item.active::after {
+  display: none;
+}
+
+.portal-menu .portal-check {
+  margin-left: auto;
+  padding-left: 12px;
+  font-size: 14px;
+}
+
+/* Narrow screens: the compact copy in the header row. */
+.portal-switcher-compact .portal-toggle {
+  height: 34px;
+  padding: 0 8px;
+  font-size: 13px;
+}
+
+.portal-switcher-compact .portal-menu {
+  left: auto;
+  right: 0;
 }
 
 /* ============================================================
@@ -110,18 +199,6 @@ a.portal-item:focus {
   gap: 0;
 }
 
-.portal-switcher-compact .portal-item {
-  position: relative;
-  padding: 0 10px;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.portal-switcher-compact .portal-item.active::after {
-  left: 10px;
-  right: 10px;
-}
-
 /* Narrow screens: the logo sits after the menu button (as on phones) to leave room for it. */
 @media (min-width: 576px) and (max-width: 991.96px) {
   .header .header-left {
@@ -135,23 +212,10 @@ a.portal-item:focus {
   }
 }
 
-/* Below tablet width: icons only (the name is in the link's tooltip). */
+/* Below tablet width: the button shows only the icon (the list keeps the names). */
 @media (max-width: 767.98px) {
-  .portal-switcher-compact .portal-item {
-    padding: 0 8px;
-  }
-
-  .portal-switcher-compact .portal-item span {
+  .portal-switcher-compact .portal-toggle > span {
     display: none;
-  }
-
-  .portal-switcher-compact .portal-item i {
-    font-size: 20px;
-  }
-
-  .portal-switcher-compact .portal-item.active::after {
-    left: 6px;
-    right: 6px;
   }
 }
 

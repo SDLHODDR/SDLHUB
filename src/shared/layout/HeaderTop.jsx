@@ -184,8 +184,19 @@ const HeaderTop = () => {
               </div>
             )}
           </li>
+          {/*
+      			<li className="nav-item nav-item-box">
+              <Link
+                to="#"
+                id="btnFullscreen"
+                onClick={() => toggleFullscreen()}
+                className={isFullscreen ? "Exit Fullscreen" : "Go Fullscreen"}>
 
-          <li className="hdr-sep" aria-hidden="true" />
+                {/* <i data-feather="maximize" /> *}
+                <i className="ti ti-maximize"></i>
+              </Link>
+            </li>
+            */}
 
           {/* 3. User chip: avatar + name, opens My Profile / Logout */}
           <li className="nav-item dropdown has-arrow main-drop profile-nav hdr-user">
@@ -232,6 +243,12 @@ const HeaderTop = () => {
                 <i className="ti ti-logout me-2"></i>Logout
               </button>
             </div>
+          </li>
+
+          {/* Same for every portal: the welcome sits right after the profile picture, on two lines. */}
+          <li className="nav-item header-welcome header-welcome-end">
+            <span className="welcome-text">Welcome,</span>
+            <span className="welcome-user">{user?.name || "Guest User"}</span>
           </li>
         </ul>
 
