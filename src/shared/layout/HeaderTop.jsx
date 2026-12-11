@@ -5,6 +5,8 @@ import AuthContext from "../auth/AuthContext";
 
 import AuthorizationDropdown from "../../portals/eportal/authorization/AuthorizationDropdown";
 import AuthorizationHRMSDropdown from "../../portals/hrms/authorization/AuthorizationHRMSDropdown";
+import EppHeaderTools from "../../portals/epp/header/EppHeaderTools";
+import EppYearBadge from "../../portals/epp/header/EppYearBadge";
 import { useDispatch, useSelector } from "react-redux";
 import { getAuthroizationTaskCount } from "../../portals/eportal/store/ePortalAuthorizationCountSlice";
 import { getHRMSAuthroizationTaskCount } from "../../portals/hrms/store/hrmsAuthorizationCountSlice";
@@ -103,6 +105,11 @@ const HeaderTop = () => {
       success: hrmsSuccessCnt,
       Component: AuthorizationHRMSDropdown,
     },
+    // Company switcher + tasks (they load their own data).
+    epp: {
+      success: true,
+      Component: EppHeaderTools,
+    },
   };
 
   const config = authorizationConfig[activePortal.key];
@@ -133,6 +140,9 @@ const HeaderTop = () => {
           <Link to={activePortal.path} className="logo-small">
             <img src={LOGOS.MAIN} alt="Img" />
           </Link>
+
+          {/* EPP: the financial year chosen for this login, next to the logo (as the old EPP). */}
+          {activePortal.key === "epp" && <EppYearBadge />}
         </div>
 
         {!isPolicyPage && (
@@ -175,12 +185,19 @@ const HeaderTop = () => {
               <AuthorizationComponent />
             )}
           </li>
+          {/*
+      			<li className="nav-item nav-item-box">
+              <Link
+                to="#"
+                id="btnFullscreen"
+                onClick={() => toggleFullscreen()}
+                className={isFullscreen ? "Exit Fullscreen" : "Go Fullscreen"}>
 
-          {/* Same for every portal: the welcome sits right before the profile picture. */}
-          <span className="header-welcome header-welcome-end">
-            <span className="welcome-text">Welcome,</span>
-            <span className="welcome-user">{user?.name || "Guest User"}</span>
-          </span>
+                {/* <i data-feather="maximize" /> *}
+                <i className="ti ti-maximize"></i>
+              </Link>
+            </li>
+            */}
 
           {/* Profile Dropdown */}
           <li className="nav-item dropdown has-arrow main-drop profile-nav">
@@ -225,6 +242,12 @@ const HeaderTop = () => {
                 <i className="ti ti-logout me-2"></i>Logout
               </button>
             </div>
+          </li>
+
+          {/* Same for every portal: the welcome sits right after the profile picture, on two lines. */}
+          <li className="nav-item header-welcome header-welcome-end">
+            <span className="welcome-text">Welcome,</span>
+            <span className="welcome-user">{user?.name || "Guest User"}</span>
           </li>
         </ul>
 
