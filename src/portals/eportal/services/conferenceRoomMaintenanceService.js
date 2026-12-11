@@ -23,6 +23,26 @@ export const getConferenceRoomMaintenance = () =>
 
 
 /* ============================================================
+   GET ROOM FACILITIES (master EPT_CONF_ROOM_FACILITIES)
+============================================================ */
+
+export const getConferenceRoomFacilities = () =>
+  eportalRequest({
+    url:
+      EPORTAL_API.CONFERENCE_ROOM_MAINTAINANCE
+        .GET_CONFERENCE_ROOM_FACILITIES,
+
+    method: "GET",
+
+    dedupe: true,
+
+    fallback: {
+      status: false,
+      data: [],
+    },
+  });
+
+/* ============================================================
    UPDATE CONFERENCE ROOM
 ============================================================ */
 

@@ -44,6 +44,7 @@ export const EPORTAL_API = {
 
   CONFERENCE_ROOM_MAINTAINANCE: {
     GET_CONFERENCE_ROOM_MAINTAINANCE: "/conferenceMaintenance/getConferenceRoomMaintenance.php",
+    GET_CONFERENCE_ROOM_FACILITIES: "/conferenceMaintenance/getConferenceRoomFacilities.php", // facilities master (checkboxes)
     SAVE_CONFERENCE_ROOM: "/conferenceMaintenance/saveConferenceRoom.php",
     UPDATE_CONFERENCE_ROOM_STATUS: "/conferenceMaintenance/updateConferenceRoomStatus.php",
   },
@@ -166,5 +167,6 @@ export const EPORTAL_API = {
     VISITORS: "/masters/visitors.php",
     STANDEE_IMAGES: "/masters/standeeImages.php",
     STANDEE_IMAGE: "/masters/standeeImage.php",
+    DESCRIPTION_MASTERS: "/masters/descriptionMasters.php", // Maintenance > Masters (description-only tables)
   },
 }
