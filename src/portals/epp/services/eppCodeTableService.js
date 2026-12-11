@@ -13,6 +13,10 @@ export const getCodeTable = (kind) => eppRequest({ url: EPP_API.CODE_TABLE.GET, 
 export const getCodeTableRow = (kind, code) =>
   eppRequest({ url: EPP_API.CODE_TABLE.ROW, method: "GET", params: { kind, code } });
 
+// Every record with its values (the table view): [{ code, values: { FIELD: value }, changedOn, changedBy }]
+export const getCodeTableRows = (kind) =>
+  eppRequest({ url: EPP_API.CODE_TABLE.ROWS, method: "GET", params: { kind } });
+
 // Returns { record, list }.
 export const saveCodeTableRow = ({ kind, isNew, code, values }) =>
   eppRequest({ url: EPP_API.CODE_TABLE.SAVE, method: "POST", data: { kind, isNew, code, values } });

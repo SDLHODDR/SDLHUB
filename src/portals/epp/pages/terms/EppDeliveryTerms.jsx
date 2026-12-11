@@ -24,6 +24,7 @@ const EppDeliveryTerms = (props) => (
     codeField="DLV_TERM"
     nameField="DESCR"
     sections={SECTIONS}
+    tableTitle="Delivery Terms"
     sizesTable="BCS_DELIVERY_TERMS"
     newNote="Enter a new delivery term code; it can't be changed later."
   />

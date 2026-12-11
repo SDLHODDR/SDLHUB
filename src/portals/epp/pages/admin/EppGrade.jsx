@@ -21,6 +21,7 @@ const EppGrade = (props) => (
     codeField="GRADE_CODE"
     nameField="DESCR"
     sections={SECTIONS}
+    tableTitle="Grades"
     sizesTable="BCS_GRADE"
     newNote="Enter a new grade code; it can't be changed later."
   />

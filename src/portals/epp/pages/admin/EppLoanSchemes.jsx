@@ -38,9 +38,9 @@ const EppLoanSchemes = (props) => (
     codeField="SCHEME_NO"
     nameField="DESCR"
     sections={SECTIONS}
+    tableTitle="Loan Schemes"
     cctr={CCTR}
     sizesTable="BCS_LOAN_SCHEME"
-    hideAdd
     newNote="Enter a new scheme no; it can't be changed later. To change a scheme, pick it from the list above; Cancel comes back to this empty form."
   />
 );

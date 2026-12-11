@@ -1,5 +1,5 @@
-import { useCallback } from "react";
-import { getTerm, getTermCctrs, getTermSetup, saveTerm } from "../../services/eppTermsService";
+import { useCallback, useMemo } from "react";
+import { getTerm, getTermCctrs, getTermRows, getTermSetup, saveTerm } from "../../services/eppTermsService";
 import VendorMasterPage from "../vendor/common/VendorMasterPage";
 import VendorBasicForm from "../vendor/common/VendorBasicForm";
 
@@ -10,7 +10,12 @@ const TABS = [["basic", "Details", "ti ti-id"]]; // one form, as the old pages
  * (VendorBasicForm), the code (`codeField`) entered only when adding (none: the server numbers it). `kind` names the page
  * on the server (terms/termsCommon.php). cctr: { ACCT_FIELD: [CCTR_FIELD, listKey] } (cost
  * centres of the chosen account). `task` / onTaskChange: opened from a task.
+ * tableTitle: adds the table view (navy toggle beside the picker, every record with an Update button;
+ * the table below an open record) and drops Add New, e.g. "Purchase Terms".
  */
+
+// Short values (Yes / No, status, numbers) get a narrow column.
+const NARROW_OPTIONS = ["yesNo", "statuses"];
 const TermsPage = ({
   entry,
   task,
@@ -24,9 +29,36 @@ const TermsPage = ({
   newNote,
   cctr,
   hideAdd,
+  tableTitle,
 }) => {
   const loadSetup = useCallback(() => getTermSetup(kind), [kind]);
   const loadRecord = useCallback((code) => getTerm(kind, code), [kind]);
+  const loadRows = useCallback(() => getTermRows(kind), [kind]);
+
+  // The table's columns: the code (where it's entered), then each field; a select shows its option text.
+  const records = useMemo(() => {
+    if (!tableTitle) return null;
+    const fields = sections.flatMap((section) => section.fields).filter(Boolean);
+    const columns = (setup) =>
+      fields.map(([name, label, type, optionsKey]) => {
+        const isCode = name === codeField;
+        const narrow = type === "number" || NARROW_OPTIONS.includes(optionsKey);
+        return {
+          field: isCode ? "code" : `values.${name}`,
+          header: label,
+          sortable: true,
+          ...(isCode ? { className: "fw-semibold", style: { width: "130px" } } : {}),
+          ...(narrow ? { style: { width: "110px" } } : {}),
+          body: (r) => {
+            if (isCode) return r.code;
+            const value = r.values?.[name] ?? "";
+            if (!optionsKey || value === "") return value;
+            return (setup.options?.[optionsKey] || []).find((o) => o.value === value)?.label || value;
+          },
+        };
+      });
+    return { title: tableTitle, load: loadRows, columns };
+  }, [tableTitle, sections, codeField, loadRows]);
 
   return (
     <VendorMasterPage
@@ -41,6 +73,7 @@ const TermsPage = ({
       tabs={TABS}
       newNote={newNote}
       hideAdd={hideAdd}
+      records={records}
       renderTab={({ record, isNew, setup, readOnly, onChanged, onCancel }) => (
         <VendorBasicForm
           key={isNew ? "new" : `${record.code}/${record.changedOn}/${record.status}`}

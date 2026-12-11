@@ -38,6 +38,7 @@ const EppAdCode = (props) => (
     codeField="AD_CODE"
     nameField="DESCR"
     sections={SECTIONS}
+    tableTitle="AD Codes"
     cctr={CCTR}
     sizesTable="BCS_ALLW_DEDN"
     newNote="Enter a new AD code; it can't be changed later. A/c and Cost Centers are needed when Posting is YES."

@@ -7,10 +7,11 @@ import CancelButton from "../../../../shared/components/buttons/CancelButton";
 import Badge from "../../../../shared/components/Badge";
 import { handleError } from "../../../../shared/services/errorHandler";
 import { formatDashDate } from "../../../../shared/utils/formatUtils";
-import { deleteAdSlab, getAdSlabs, getAdSlabSetup, saveAdSlab } from "../../services/eppAdSlabService";
+import { deleteAdSlab, getAdSlabRows, getAdSlabs, getAdSlabSetup, saveAdSlab } from "../../services/eppAdSlabService";
 import { EPP_HOME } from "../../menu/eppMenuData";
 import VendorGrid from "../vendor/common/VendorGrid";
 import VendorRowsTab from "../vendor/common/VendorRowsTab";
+import EppRecordsTable, { EppViewToggle } from "../../components/common/EppRecordsTable";
 import "../../components/common/eppPickerLayout.css";
 import "../system/codeTable/eppCodeTable.css";
 import "../vendor/common/vendorMaster.css";
@@ -84,11 +85,32 @@ const COLUMNS = [
  * EPP > Admin > Masters > AD Slabs (old ad_slabs.php, BCS_AD_SLABS): pick an AD code, then add
  * its slabs with the form, or Edit / Delete a current one in the list below (expired slabs
  * are kept as they are). Opens on the empty form; Cancel on it closes the AD code.
+ * The navy toggle beside the picker lists every slab of every AD code; Update / View opens its AD code.
  */
+
+// The table view: the AD code first, then the slab's own columns.
+const ALL_COLUMNS = [
+  {
+    header: "AD Code",
+    field: "adCode",
+    sortable: true,
+    className: "fw-semibold",
+    style: { width: "200px" },
+    body: (row) => (
+      <>
+        {row.adCode}
+        {row.adName && <div className="text-muted small fw-normal">{row.adName}</div>}
+      </>
+    ),
+  },
+  ...COLUMNS,
+];
 const EppAdSlabs = ({ entry }) => {
   const [setup, setSetup] = useState(null);
   const [code, setCode] = useState("");
   const [result, setResult] = useState({ code: "", data: null });
+  const [view, setView] = useState("form"); // form | table
+  const [rows, setRows] = useState({ data: [], loaded: false }); // every slab, for the table view
 
   useEffect(() => {
     let active = true;
@@ -125,6 +147,36 @@ const EppAdSlabs = ({ entry }) => {
     };
   }, [code]);
 
+  // Every slab: loaded when the table is opened (again after a slab changes).
+  const rowsNeeded = view === "table" && setup !== null && !setup.failed && !rows.loaded;
+  useEffect(() => {
+    if (!rowsNeeded) return undefined;
+    let active = true;
+    getAdSlabRows()
+      .then((res) => {
+        if (!res?.status) throw new Error(res?.message || "Unable to load the slabs.");
+        if (active) setRows({ data: res.data || [], loaded: true });
+      })
+      .catch((error) => {
+        if (!active || error?.cancelled) return;
+        handleError(error, { context: "Load all AD slabs", fallback: "Unable to load the slabs." });
+        setRows({ data: [], loaded: true });
+      });
+    return () => {
+      active = false;
+    };
+  }, [rowsNeeded]);
+
+  // Table <-> form; back to the form shows the empty form (no AD code).
+  const toggleView = () => {
+    if (view === "table") setCode("");
+    setView(view === "table" ? "form" : "table");
+  };
+  const openAd = (adCode) => {
+    setCode(adCode);
+    setView("form");
+  };
+
   const pageTitle = entry?.screen.name || "AD Slabs";
   if (setup === null) return <SDLPageLoader />;
 
@@ -153,28 +205,47 @@ const EppAdSlabs = ({ entry }) => {
         <div className="card-body">
           <div className="epp-mst-toolbar">
             <h5 className="epp-mst-title">
-              Slab Wise Earning/Deduction
-              {ad && <span className="epp-mst-count">{ad.rows.length}</span>}
+              {view === "table" ? (
+                `All AD Slabs (${rows.loaded ? rows.data.length : "..."})`
+              ) : (
+                <>
+                  Slab Wise Earning/Deduction
+                  {ad && <span className="epp-mst-count">{ad.rows.length}</span>}
+                </>
+              )}
             </h5>
             <div className="epp-mst-actions epp-vnd-actions">
               <div className="epp-vnd-picker">
                 <SDLReactSelect
                   value={code}
                   options={options}
-                  onChange={(next) => next && next !== code && setCode(next)}
+                  onChange={(next) => next && (next !== code || view === "table") && openAd(next)}
                   placeholder={`Select AD code (${options.length})`}
                   isClearable={false}
                   isDisabled={setup.failed}
                 />
               </div>
+              <EppViewToggle view={view} onToggle={toggleView} disabled={setup.failed} />
             </div>
           </div>
 
-          {loading && <SDLPageLoader />}
+          {view === "table" && !setup.failed && (
+            <EppRecordsTable
+              rows={rows.data}
+              columns={ALL_COLUMNS}
+              loading={!rows.loaded}
+              onOpen={(id, row) => openAd(row.adCode)}
+              view={(row) => readOnly || !row.current}
+            />
+          )}
 
-          {code && !loading && !ad && <div className="text-center text-muted py-5">Unable to load this AD code.</div>}
+          {view === "form" && loading && <SDLPageLoader />}
 
-          {ad && (
+          {view === "form" && code && !loading && !ad && (
+            <div className="text-center text-muted py-5">Unable to load this AD code.</div>
+          )}
+
+          {view === "form" && ad && (
             <div className="epp-vnd-head">
               <span className="epp-vnd-code">
                 {ad.code}
@@ -189,7 +260,7 @@ const EppAdSlabs = ({ entry }) => {
           )}
 
           {/* No AD code yet: the empty form, as the old page (Save comes with an AD code). */}
-          {!code && (
+          {view === "form" && !code && (
             <>
               <div className="epp-vnd-note">
                 <i className="ti ti-info-circle" />
@@ -207,7 +278,7 @@ const EppAdSlabs = ({ entry }) => {
             </>
           )}
 
-          {ad && (
+          {view === "form" && ad && (
             <VendorRowsTab
               key={ad.code}
               inline
@@ -222,7 +293,10 @@ const EppAdSlabs = ({ entry }) => {
               save={(row) => saveAdSlab(ad.code, row)}
               remove={(id) => deleteAdSlab(ad.code, id)}
               recordOf={(data) => data}
-              onChanged={(data) => setResult({ code: data.code, data })}
+              onChanged={(data) => {
+                setResult({ code: data.code, data });
+                setRows((prev) => ({ ...prev, loaded: false }));
+              }}
               canEditRow={(row) => row.current}
               deleteNote="The slab will be deleted permanently."
               onCancelNew={() => setCode("")}

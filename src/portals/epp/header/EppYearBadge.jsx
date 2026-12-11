@@ -3,8 +3,8 @@ import { EPP_CONTEXT_CHANGED, getEppContext } from "../services/eppContextServic
 import "./eppHeader.css";
 
 /*
- * EPP's financial year next to the header logo ("FY 26-27"), as in the old EPP. The year is
- * chosen once when entering EPP and stays for the login session.
+ * EPP's site and financial year next to the header logo ("SDLHO - FY 26-27"; the year in navy). The
+ * year is chosen once when entering EPP and stays for the login session; the site follows the switcher.
  */
 const EppYearBadge = () => {
   const [context, setContext] = useState(null);
@@ -24,8 +24,12 @@ const EppYearBadge = () => {
   if (!context?.year) return null;
 
   return (
-    <span className="epp-hdr-fy" title={`Financial year ${context.yearLabel || context.year}`}>
-      FY {context.year}
+    <span
+      className="epp-hdr-fy"
+      title={`Site ${context.siteLabel || context.site} · Financial year ${context.yearLabel || context.year}`}
+    >
+      {context.site && <span className="epp-hdr-fy-site">{context.site} - </span>}
+      <span className="epp-hdr-fy-year">FY {context.year}</span>
     </span>
   );
 };

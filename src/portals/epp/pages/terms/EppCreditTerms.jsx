@@ -23,6 +23,7 @@ const EppCreditTerms = (props) => (
     codeField="CR_TERM"
     nameField="DESCR"
     sections={SECTIONS}
+    tableTitle="Credit Terms"
     sizesTable="BCS_CREDIT_TERMS"
     newNote="Enter a new credit term code; it can't be changed later."
   />

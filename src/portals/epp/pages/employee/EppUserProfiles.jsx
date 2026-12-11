@@ -231,35 +231,37 @@ const EppUserProfiles = ({ entry }) => {
                 onCancel={() => open(NEW)}
               />
 
-              <div className="epp-tabs-row">
-                <EppTabs
-                  tabs={TABS.map(([key, label, icon]) => ({
-                    key,
-                    label,
-                    icon,
-                    count: key === "users" && profile ? profile.users.length : undefined,
-                    disabled: !profile,
-                  }))}
-                  active={tab}
-                  onChange={setTab}
-                />
-              </div>
+              <EppTabs
+                tabs={TABS.map(([key, label, icon]) => ({
+                  key,
+                  label,
+                  icon,
+                  count: key === "users" && profile ? profile.users.length : undefined,
+                  disabled: !profile,
+                }))}
+                active={tab}
+                onChange={setTab}
+              >
+                <>
+                  {isNew && (
+                    <div className="epp-vnd-note">
+                      <i className="ti ti-info-circle" />
+                      <span>
+                        Save the profile code and name first; then give it screens, tasks, dashboard and masters.
+                      </span>
+                    </div>
+                  )}
 
-              {isNew && (
-                <div className="epp-vnd-note">
-                  <i className="ti ti-info-circle" />
-                  <span>Save the profile code and name first; then give it screens, tasks, dashboard and masters.</span>
-                </div>
-              )}
-
-              {profile && (
-                <TabPage
-                  key={`${tab}/${profile.code}/${saves}`}
-                  profile={profile}
-                  catalog={setup.catalog}
-                  onSaved={(next) => handleSaved(next)}
-                />
-              )}
+                  {profile && (
+                    <TabPage
+                      key={`${tab}/${profile.code}/${saves}`}
+                      profile={profile}
+                      catalog={setup.catalog}
+                      onSaved={(next) => handleSaved(next)}
+                    />
+                  )}
+                </>
+              </EppTabs>
             </>
           )}
         </div>

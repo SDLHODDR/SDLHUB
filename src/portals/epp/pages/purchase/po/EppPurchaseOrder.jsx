@@ -580,88 +580,88 @@ const EppPurchaseOrder = ({ entry, task, onTaskChange }) => {
 
               {po && (
                 <>
-                  <div className="epp-tabs-row">
-                    <EppTabs
-                      tabs={[
-                        { key: "details", label: "Details", count: lines.length },
-                        { key: "terms", label: "Terms", count: terms.length },
-                      ]}
-                      active={tab}
-                      onChange={setTab}
-                    />
-                  </div>
-
-                  {tab === "details" ? (
+                  <EppTabs
+                    tabs={[
+                      { key: "details", label: "Details", count: lines.length },
+                      { key: "terms", label: "Terms", count: terms.length },
+                    ]}
+                    active={tab}
+                    onChange={setTab}
+                  >
                     <>
-                      {editable && (
-                        <div className="d-flex justify-content-end mb-2">
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-outline-primary"
-                            disabled={busy}
-                            onClick={() => setPopup({ kind: "add" })}
-                          >
-                            <i className="ti ti-circle-plus me-1" />
-                            Add Item
-                          </button>
-                        </div>
-                      )}
-                      <SDLDataTable
-                        data={lines}
-                        columns={lineColumns}
-                        dataKey="id"
-                        paginator={false}
-                        tableStyle={{ minWidth: "1100px" }}
-                        emptyMessage={editable ? 'No items yet. Click "Add Item".' : "No items."}
-                      />
-                    </>
-                  ) : (
-                    <>
-                      <SDLDataTable
-                        data={terms}
-                        columns={termColumns}
-                        dataKey="descr"
-                        paginator={false}
-                        emptyMessage="No terms."
-                      />
-                      {editable && (
-                        <div className="epp-po-term-add">
-                          <div className="row g-2 align-items-start">
-                            <div className="col-lg-4 col-md-5">
-                              <SDLReactSelect
-                                value={term.code}
-                                options={data.termOptions || []}
-                                onChange={(code) => {
-                                  const opt = (data.termOptions || []).find((o) => o.value === code);
-                                  setTerm({ code: code || "", descr: opt ? opt.label : term.descr, error: "" });
-                                }}
-                                placeholder={`Pick a standard term (${(data.termOptions || []).length})`}
-                                isDisabled={busy}
-                              />
-                            </div>
-                            <div className="col">
-                              <textarea
-                                className={`form-control${term.error ? " is-invalid" : ""}`}
-                                rows={2}
-                                value={term.descr}
-                                maxLength={data.sizes?.term || 500}
-                                placeholder="Term description (pick one, or type your own)"
+                      {tab === "details" ? (
+                        <>
+                          {editable && (
+                            <div className="d-flex justify-content-end mb-2">
+                              <button
+                                type="button"
+                                className="btn btn-sm btn-outline-primary"
                                 disabled={busy}
-                                onChange={(e) => setTerm((t) => ({ ...t, descr: e.target.value, error: "" }))}
-                              />
-                              {term.error && <div className="invalid-feedback d-block">{term.error}</div>}
-                            </div>
-                            <div className="col-auto">
-                              <button type="button" className="btn btn-primary" disabled={busy} onClick={addTerm}>
-                                <i className="ti ti-plus me-1" />
-                                Add Term
+                                onClick={() => setPopup({ kind: "add" })}
+                              >
+                                <i className="ti ti-circle-plus me-1" />
+                                Add Item
                               </button>
                             </div>
-                          </div>
-                        </div>
+                          )}
+                          <SDLDataTable
+                            data={lines}
+                            columns={lineColumns}
+                            dataKey="id"
+                            paginator={false}
+                            tableStyle={{ minWidth: "1100px" }}
+                            emptyMessage={editable ? 'No items yet. Click "Add Item".' : "No items."}
+                          />
+                        </>
+                      ) : (
+                        <>
+                          <SDLDataTable
+                            data={terms}
+                            columns={termColumns}
+                            dataKey="descr"
+                            paginator={false}
+                            emptyMessage="No terms."
+                          />
+                          {editable && (
+                            <div className="epp-po-term-add">
+                              <div className="row g-2 align-items-start">
+                                <div className="col-lg-4 col-md-5">
+                                  <SDLReactSelect
+                                    value={term.code}
+                                    options={data.termOptions || []}
+                                    onChange={(code) => {
+                                      const opt = (data.termOptions || []).find((o) => o.value === code);
+                                      setTerm({ code: code || "", descr: opt ? opt.label : term.descr, error: "" });
+                                    }}
+                                    placeholder={`Pick a standard term (${(data.termOptions || []).length})`}
+                                    isDisabled={busy}
+                                  />
+                                </div>
+                                <div className="col">
+                                  <textarea
+                                    className={`form-control${term.error ? " is-invalid" : ""}`}
+                                    rows={2}
+                                    value={term.descr}
+                                    maxLength={data.sizes?.term || 500}
+                                    placeholder="Term description (pick one, or type your own)"
+                                    disabled={busy}
+                                    onChange={(e) => setTerm((t) => ({ ...t, descr: e.target.value, error: "" }))}
+                                  />
+                                  {term.error && <div className="invalid-feedback d-block">{term.error}</div>}
+                                </div>
+                                <div className="col-auto">
+                                  <button type="button" className="btn btn-primary" disabled={busy} onClick={addTerm}>
+                                    <i className="ti ti-plus me-1" />
+                                    Add Term
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </>
                       )}
                     </>
-                  )}
+                  </EppTabs>
 
                   {editable && (
                     <div className="epp-vnd-form-actions">

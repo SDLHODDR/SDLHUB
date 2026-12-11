@@ -121,6 +121,66 @@ const EppEmployee = ({ entry, task, onTaskChange }) => {
   const canChange = setup.canEdit || (taskMode && task.status === "O" && task.canDecide);
   const status = STATUS[record?.status] || [record?.status || "-", "bg-secondary"];
 
+  // The record's bar, notes and open tab (inside the tabs' frame).
+  const pageBody = (
+    <>
+      {loading && <SDLPageLoader />}
+
+      {selected && !loading && !record && (
+        <div className="text-center text-muted py-5">Unable to load this employee.</div>
+      )}
+
+      {record && (
+        <div className="epp-vnd-head">
+          <span className="epp-vnd-code">
+            {record.code}
+            {record.name && <> - {record.name}</>}
+          </span>
+          <Badge text={status[0]} className={status[1]} />
+          {record.changedOn && (
+            <span>
+              <i className="ti ti-history" /> Last changed on <b>{record.changedOn}</b>
+              {record.changedBy && (
+                <>
+                  {" "}
+                  by <b>{record.changedBy}</b>
+                </>
+              )}
+            </span>
+          )}
+        </div>
+      )}
+
+      {record && !taskMode && record.openTask && (
+        <div className="epp-vnd-note">
+          <i className="ti ti-clock" />
+          <span>
+            This employee's task is open: fill in IBCA Site, Salary Site, Salary A/c, Cost Center and Payroll Group in
+            Other Info, then close the task.
+          </span>
+        </div>
+      )}
+
+      {/* No employee picked: both tabs show empty (the form disabled until one is picked). */}
+      {(record || !selected) && tab === "basic" && <EmployeeInfo info={record?.info || {}} />}
+
+      {(record || !selected) && tab === "other" && (
+        <VendorBasicForm
+          key={record ? `${record.code}/${record.changedOn}/${reload}` : "empty"}
+          noun="Employee"
+          record={record}
+          setup={setup}
+          readOnly={!record || !canChange}
+          sections={SECTIONS}
+          sizesTable="BCS_EMPLOYEE"
+          save={(values) => saveEmployee(record?.code || "", values, taskMode ? task.id : "")}
+          onSaved={(data) => setResult({ key: requestKey, data })}
+          onCancel={taskMode ? undefined : () => setSelected("")}
+        />
+      )}
+    </>
+  );
+
   return (
     <>
       <div className="page-header">
@@ -175,65 +235,12 @@ const EppEmployee = ({ entry, task, onTaskChange }) => {
             )}
           </div>
 
-          {(record || !selected) && (
-            <div className="epp-tabs-row">
-              <EppTabs tabs={TABS} active={tab} onChange={setTab} />
-            </div>
-          )}
-
-          {loading && <SDLPageLoader />}
-
-          {selected && !loading && !record && (
-            <div className="text-center text-muted py-5">Unable to load this employee.</div>
-          )}
-
-          {record && (
-            <div className="epp-vnd-head">
-              <span className="epp-vnd-code">
-                {record.code}
-                {record.name && <> - {record.name}</>}
-              </span>
-              <Badge text={status[0]} className={status[1]} />
-              {record.changedOn && (
-                <span>
-                  <i className="ti ti-history" /> Last changed on <b>{record.changedOn}</b>
-                  {record.changedBy && (
-                    <>
-                      {" "}
-                      by <b>{record.changedBy}</b>
-                    </>
-                  )}
-                </span>
-              )}
-            </div>
-          )}
-
-          {record && !taskMode && record.openTask && (
-            <div className="epp-vnd-note">
-              <i className="ti ti-clock" />
-              <span>
-                This employee's task is open: fill in IBCA Site, Salary Site, Salary A/c, Cost Center and Payroll Group
-                in Other Info, then close the task.
-              </span>
-            </div>
-          )}
-
-          {/* No employee picked: both tabs show empty (the form disabled until one is picked). */}
-          {(record || !selected) && tab === "basic" && <EmployeeInfo info={record?.info || {}} />}
-
-          {(record || !selected) && tab === "other" && (
-            <VendorBasicForm
-              key={record ? `${record.code}/${record.changedOn}/${reload}` : "empty"}
-              noun="Employee"
-              record={record}
-              setup={setup}
-              readOnly={!record || !canChange}
-              sections={SECTIONS}
-              sizesTable="BCS_EMPLOYEE"
-              save={(values) => saveEmployee(record?.code || "", values, taskMode ? task.id : "")}
-              onSaved={(data) => setResult({ key: requestKey, data })}
-              onCancel={taskMode ? undefined : () => setSelected("")}
-            />
+          {record || !selected ? (
+            <EppTabs tabs={TABS} active={tab} onChange={setTab}>
+              {pageBody}
+            </EppTabs>
+          ) : (
+            pageBody
           )}
         </div>
       </div>

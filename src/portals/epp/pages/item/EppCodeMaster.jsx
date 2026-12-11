@@ -9,7 +9,7 @@ import { handleError } from "../../../../shared/services/errorHandler";
 import { notifySuccess } from "../../../../shared/services/alertService";
 import { focusFirstInvalid } from "../../../../shared/utils/focusFirstInvalid";
 import { EPP_HOME } from "../../menu/eppMenuData";
-import EppAddButton from "../../components/common/EppAddButton";
+import EppRecordsTable, { EppRecordsTitle, EppViewToggle } from "../../components/common/EppRecordsTable";
 import ItemField from "./ItemField";
 import { ITEM_STATUS_BADGE, maxLengthOf, requiredMessage } from "./itemConfig";
 import { getCodeMaster, saveCodeMaster } from "../../services/eppItemService";
@@ -24,7 +24,7 @@ const emptyValues = (fields) =>
   Object.fromEntries(fields.map(([name]) => [name, name === "STATUS" ? "A" : ""]));
 
 /* The form of one row (`row` null = new); the code is typed for a new row and fixed afterwards. */
-const CodeMasterForm = ({ screen, what, fields, row, setup, onSaved }) => {
+const CodeMasterForm = ({ screen, what, fields, row, setup, onSaved, onCancel }) => {
   const initial = useMemo(() => ({ ...emptyValues(fields), ...(row?.values || {}) }), [fields, row]);
   const [values, setValues] = useState(initial);
   const [errors, setErrors] = useState({});
@@ -99,6 +99,11 @@ const CodeMasterForm = ({ screen, what, fields, row, setup, onSaved }) => {
         <SaveButton type="submit" onClick={undefined} isSubmitting={saving} isEditing={Boolean(row)} />
         <CancelButton
           onClick={() => {
+            // A saved row: close it (empty form, nothing picked). A new row: clear the form.
+            if (row && onCancel) {
+              onCancel();
+              return;
+            }
             setValues(initial);
             setErrors({});
             setCancelKey((k) => k + 1);
@@ -111,13 +116,15 @@ const CodeMasterForm = ({ screen, what, fields, row, setup, onSaved }) => {
 };
 
 /*
- * A plain inventory code list (Unit of Measure, Packing): pick a row to change it, or add one.
+ * A plain inventory code list (Unit of Measure, Packing): pick a row to change it; the empty form adds one.
+ * The navy toggle beside the picker shows every row in a table (Update opens it in the form).
  *   screen  the server's list (uom | packing)     fields  [name, label, type, optionsKey, required, col]
  *   title   page name                              what    one row, e.g. "Unit"
  */
 const EppCodeMaster = ({ entry, screen, title, what, fields }) => {
   const [setup, setSetup] = useState(null); // { rows, options, sizes }
   const [selected, setSelected] = useState(NEW);
+  const [view, setView] = useState("form"); // form | table
 
   useEffect(() => {
     let active = true;
@@ -140,6 +147,39 @@ const EppCodeMaster = ({ entry, screen, title, what, fields }) => {
 
   const pageTitle = entry?.screen.name || title;
   if (setup === null) return <SDLPageLoader />;
+
+  // Table <-> form; back to the form shows the empty form.
+  const toggleView = () => {
+    if (view === "table") setSelected(NEW);
+    setView(view === "table" ? "form" : "table");
+  };
+  const openFromTable = (code) => {
+    setSelected(code);
+    setView("form");
+  };
+  // The table's columns: each field, a select's option text in place of its value.
+  const optionText = (optionsKey, value) =>
+    (setup.options?.[optionsKey] || []).find((o) => o.value === value)?.label || value;
+  const tableColumns = fields.map(([name, label, type, optionsKey]) => ({
+    field: type === "key" ? "code" : `values.${name}`,
+    header: label,
+    sortable: true,
+    ...(type === "key" ? { className: "fw-semibold", style: { width: "110px" } } : {}),
+    ...(["int", "num", "select"].includes(type) && name !== "UNIT" ? { style: { width: "110px" } } : {}),
+    body: (r) => {
+      if (type === "key") return r.code;
+      const value = r.values?.[name] ?? "";
+      return optionsKey ? optionText(optionsKey, value) : value;
+    },
+  }));
+  const recordsTable = (
+    <EppRecordsTable
+      rows={setup.rows}
+      columns={tableColumns}
+      openCode={view === "form" ? selected : null}
+      onOpen={openFromTable}
+    />
+  );
 
   const isNew = selected === NEW;
   const row = isNew ? null : setup.rows.find((r) => r.code === selected) || null;
@@ -164,23 +204,27 @@ const EppCodeMaster = ({ entry, screen, title, what, fields }) => {
       <div className="card">
         <div className="card-body">
           <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">{isNew ? `New ${what}` : `${what} Details`}</h5>
+            <h5 className="epp-mst-title">
+              {view === "table" ? `All ${title} (${setup.rows.length})` : isNew ? `New ${what}` : `${what} Details`}
+            </h5>
             <div className="epp-mst-actions epp-vnd-actions">
               <div className="epp-vnd-picker">
                 <SDLReactSelect
                   value={isNew ? "" : selected}
                   options={options}
-                  onChange={(next) => next && setSelected(next)}
+                  onChange={(next) => next && openFromTable(next)}
                   placeholder={`Select ${what.toLowerCase()} (${options.length})`}
                   isClearable={false}
                   isDisabled={setup.failed}
                 />
               </div>
-              <EppAddButton onClick={() => setSelected(NEW)} disabled={setup.failed || isNew} />
+              <EppViewToggle view={view} onToggle={toggleView} disabled={setup.failed} />
             </div>
           </div>
 
-          {row && (
+          {view === "table" && !setup.failed && recordsTable}
+
+          {view === "form" && row && (
             <div className="epp-vnd-head">
               <span className="epp-vnd-code">
                 {row.code}
@@ -201,7 +245,7 @@ const EppCodeMaster = ({ entry, screen, title, what, fields }) => {
             </div>
           )}
 
-          {!setup.failed && (isNew || row) && (
+          {view === "form" && !setup.failed && (isNew || row) && (
             <CodeMasterForm
               key={isNew ? NEW : `${row.code}/${row.changedOn}/${JSON.stringify(row.values)}`}
               screen={screen}
@@ -213,7 +257,17 @@ const EppCodeMaster = ({ entry, screen, title, what, fields }) => {
                 setSetup((prev) => ({ ...prev, rows }));
                 setSelected(code);
               }}
+              onCancel={() => setSelected(NEW)}
             />
+          )}
+
+          {view === "form" && !setup.failed && row && (
+            <>
+              <EppRecordsTitle>
+                All {title} ({setup.rows.length})
+              </EppRecordsTitle>
+              {recordsTable}
+            </>
           )}
         </div>
       </div>

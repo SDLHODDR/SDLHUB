@@ -19,6 +19,7 @@ import {
 import { EPP_HOME } from "../../menu/eppMenuData";
 import EppTaskApproval from "../tasks/EppTaskApproval";
 import VendorGrid from "../vendor/common/VendorGrid";
+import EppRecordsTable, { EppRecordsTitle, EppViewToggle } from "../../components/common/EppRecordsTable";
 import "../../components/common/eppPickerLayout.css";
 import "../system/codeTable/eppCodeTable.css";
 import "../vendor/common/vendorMaster.css";
@@ -94,6 +95,8 @@ const validate = (values) => {
  * back to the empty form). Picking a scheme fills its interest, loan account and cost center.
  * A saved, un-authorized loan can be changed and sent for authorization; authorizing it makes
  * the advance payment voucher. Loans awaiting authorization or authorized are read-only.
+ * The navy toggle beside the picker lists every loan (Update / View opens it); the list also shows
+ * below an open loan.
  *
  * Opened from the "loans" task (`task`, by EppTaskOpen): the task's loan, read-only, with
  * Authorize / Reject on top.
@@ -111,6 +114,7 @@ const EppLoans = ({ entry, task, onTaskChange }) => {
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [sending, setSending] = useState(false);
+  const [view, setView] = useState("form"); // form | table
   const fileRef = useRef(null);
 
   useEffect(() => {
@@ -269,6 +273,17 @@ const EppLoans = ({ entry, task, onTaskChange }) => {
       handleError(error, { context: "Open loan document", fallback: "Unable to open the document." }),
     );
 
+  // Table <-> form; back to the form shows the empty form.
+  const toggleView = () => {
+    if (saving || sending) return;
+    if (view === "table") open(NEW);
+    setView(view === "table" ? "form" : "table");
+  };
+  const openFromTable = (code) => {
+    open(code);
+    setView("form");
+  };
+
   const pageTitle = entry?.screen.name || "Loans";
   if (setup === null) return <SDLPageLoader />;
 
@@ -281,6 +296,53 @@ const EppLoans = ({ entry, task, onTaskChange }) => {
   const loanOptions = (setup.loans || []).map((l) => ({ value: l.code, label: l.label }));
   const balance = (num(values.LOAN_AMT) - num(values.RECOVER_AMT)).toFixed(2);
   const sizes = setup.sizes || {};
+  const loans = setup.loans || [];
+  const amount = (field, header) => ({
+    field,
+    header,
+    sortable: true,
+    alignHeader: "right",
+    className: "text-end",
+    body: (l) => (l[field] === "" ? "" : num(l[field]).toFixed(2)),
+  });
+  const loansTable = (
+    <EppRecordsTable
+      rows={loans}
+      columns={[
+        { field: "code", header: "Loan No", sortable: true, className: "fw-semibold", style: { width: "100px" } },
+        {
+          field: "empName",
+          header: "Employee",
+          sortable: true,
+          body: (l) => (
+            <>
+              {l.empName}
+              <div className="text-muted small">{l.empCode}</div>
+            </>
+          ),
+        },
+        { field: "scheme", header: "Scheme", sortable: true, style: { width: "90px" } },
+        { field: "issueDate", header: "Application Date", style: { width: "120px", whiteSpace: "nowrap" } },
+        amount("loanAmt", "Loan Amount"),
+        amount("emi", "EMI"),
+        amount("balance", "Balance"),
+        {
+          field: "status",
+          header: "Status",
+          sortable: true,
+          style: { width: "120px" },
+          body: (l) => {
+            const [text, cls] = STATUS[l.status] || [l.status || "-", "bg-secondary"];
+            return <Badge text={text} className={cls} />;
+          },
+        },
+      ]}
+      openCode={view === "form" && !isNew ? selected : null}
+      onOpen={openFromTable}
+      disabled={saving || sending}
+      view={(l) => readOnly || l.status !== "N"}
+    />
+  );
 
   const grid = (fields) => (
     <VendorGrid
@@ -328,8 +390,14 @@ const EppLoans = ({ entry, task, onTaskChange }) => {
         <div className="card-body">
           <div className="epp-mst-toolbar">
             <h5 className="epp-mst-title">
-              {isNew ? "New Loan" : record || taskMode ? "Loan Details" : "Loans"}
-              {!isNew && !record && !taskMode && <span className="epp-mst-count">{loanOptions.length}</span>}
+              {view === "table" ? (
+                `All Loans (${loans.length})`
+              ) : (
+                <>
+                  {isNew ? "New Loan" : record || taskMode ? "Loan Details" : "Loans"}
+                  {!isNew && !record && !taskMode && <span className="epp-mst-count">{loanOptions.length}</span>}
+                </>
+              )}
             </h5>
             {!taskMode && (
               <div className="epp-mst-actions epp-vnd-actions">
@@ -337,25 +405,30 @@ const EppLoans = ({ entry, task, onTaskChange }) => {
                   <SDLReactSelect
                     value={isNew ? "" : selected}
                     options={loanOptions}
-                    onChange={(next) => next && next !== selected && open(next)}
+                    onChange={(next) => next && (next !== selected || view === "table") && openFromTable(next)}
                     placeholder={`Select loan (${loanOptions.length})`}
                     isClearable={false}
                     isDisabled={setup.failed}
                   />
                 </div>
+                <EppViewToggle view={view} onToggle={toggleView} disabled={setup.failed || saving || sending} />
               </div>
             )}
           </div>
 
-          {loading && <SDLPageLoader />}
+          {view === "table" && !taskMode && !setup.failed && loansTable}
 
-          {!loading && !selected && <div className="text-center text-muted py-5">Select a loan to view it.</div>}
+          {view === "form" && loading && <SDLPageLoader />}
 
-          {!loading && selected && !isNew && !record && (
+          {view === "form" && !loading && !selected && (
+            <div className="text-center text-muted py-5">Select a loan to view it.</div>
+          )}
+
+          {view === "form" && !loading && selected && !isNew && !record && (
             <div className="text-center text-muted py-5">Unable to load this loan.</div>
           )}
 
-          {!loading && (isNew || record) && (
+          {view === "form" && !loading && (isNew || record) && (
             <>
               {record && (
                 <div className="epp-vnd-head">
@@ -478,6 +551,13 @@ const EppLoans = ({ entry, task, onTaskChange }) => {
                   </div>
                 )}
               </form>
+
+              {!taskMode && record && (
+                <>
+                  <EppRecordsTitle>All Loans ({loans.length})</EppRecordsTitle>
+                  {loansTable}
+                </>
+              )}
             </>
           )}
         </div>

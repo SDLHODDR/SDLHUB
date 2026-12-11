@@ -7,6 +7,7 @@ import { focusFirstInvalid } from "../../../../../shared/utils/focusFirstInvalid
 import { toISODate } from "../../../../../shared/utils/formatUtils";
 import { getDataEditableChangeLog } from "../../../services/eppDataEditableService";
 import EppModal from "../../../components/common/EppModal";
+import EppTabs from "../../../components/common/EppTabs";
 import { DateField, SelectField } from "../../attendance/AttendanceFields";
 import { fieldErrors, showDate } from "../../attendance/attendanceUtils";
 
@@ -198,69 +199,68 @@ const DataEditableChangeLogModal = ({ onClose }) => {
           </div>
         </div>
 
-        <div className="epp-de-log-tools">
-          <ul className="nav nav-tabs epp-de-tabs">
-            <li className="nav-item">
-              <button type="button" className={`nav-link${tab === "summary" ? " active" : ""}`} onClick={() => setTab("summary")}>
-                Summary by Date
-              </button>
-            </li>
-            <li className="nav-item">
-              <button type="button" className={`nav-link${tab === "details" ? " active" : ""}`} onClick={() => setTab("details")}>
-                All Changes
-              </button>
-            </li>
-          </ul>
-          {tab === "details" && (
-            <SDLSearch
-              value={search}
-              onChange={(v) => {
-                setSearch(v);
-                setPaging((p) => ({ ...p, first: 0 }));
-              }}
-              placeholder="Search the changes..."
-              className="mb-0"
-            />
-          )}
-        </div>
-
-        <div className="epp-de-filtered mb-2">
-          {loading
-            ? "Loading..."
-            : data && (
-                <>
-                  {range}: <b>{totals.changes}</b> change(s) on <b>{totals.records}</b> record(s), {summary.length} day(s)
-                  {tab === "details" && data.limited ? " · latest 1000 changes listed" : ""}
-                  {tab === "summary" && summary.length > 0 ? " · click a day to see its changes" : ""}
-                </>
+        <EppTabs
+          tabs={[
+            { key: "summary", label: "Summary by Date" },
+            { key: "details", label: "All Changes" },
+          ]}
+          active={tab}
+          onChange={setTab}
+        >
+          <>
+            <div className="epp-de-log-tools justify-content-end">
+              {tab === "details" && (
+                <SDLSearch
+                  value={search}
+                  onChange={(v) => {
+                    setSearch(v);
+                    setPaging((p) => ({ ...p, first: 0 }));
+                  }}
+                  placeholder="Search the changes..."
+                  className="mb-0"
+                />
               )}
-        </div>
+            </div>
 
-        {tab === "summary" ? (
-          <SDLDataTable
-            data={loading ? [] : summary}
-            columns={SUMMARY_COLUMNS}
-            dataKey="date"
-            loading={loading}
-            onRowClick={(e) => openDay(e.data.date)}
-            removableSort
-            tableStyle={{ minWidth: "760px" }}
-            emptyMessage="No changes in this period."
-          />
-        ) : (
-          <SDLDataTable
-            data={loading ? [] : rows}
-            columns={DETAIL_COLUMNS}
-            dataKey="id"
-            loading={loading}
-            first={paging.first}
-            rows={paging.rows}
-            onPage={(e) => setPaging({ first: e.first, rows: e.rows })}
-            removableSort
-            tableStyle={{ minWidth: "900px" }}
-            emptyMessage={data?.rows?.length ? "No change matches the search." : "No changes in this period."}
-          />
-        )}
+            <div className="epp-de-filtered mb-2">
+              {loading
+                ? "Loading..."
+                : data && (
+                    <>
+                      {range}: <b>{totals.changes}</b> change(s) on <b>{totals.records}</b> record(s), {summary.length} day(s)
+                      {tab === "details" && data.limited ? " · latest 1000 changes listed" : ""}
+                      {tab === "summary" && summary.length > 0 ? " · click a day to see its changes" : ""}
+                    </>
+                  )}
+            </div>
+
+            {tab === "summary" ? (
+              <SDLDataTable
+                data={loading ? [] : summary}
+                columns={SUMMARY_COLUMNS}
+                dataKey="date"
+                loading={loading}
+                onRowClick={(e) => openDay(e.data.date)}
+                removableSort
+                tableStyle={{ minWidth: "760px" }}
+                emptyMessage="No changes in this period."
+              />
+            ) : (
+              <SDLDataTable
+                data={loading ? [] : rows}
+                columns={DETAIL_COLUMNS}
+                dataKey="id"
+                loading={loading}
+                first={paging.first}
+                rows={paging.rows}
+                onPage={(e) => setPaging({ first: e.first, rows: e.rows })}
+                removableSort
+                tableStyle={{ minWidth: "900px" }}
+                emptyMessage={data?.rows?.length ? "No change matches the search." : "No changes in this period."}
+              />
+            )}
+          </>
+        </EppTabs>
       </div>
     </EppModal>
   );

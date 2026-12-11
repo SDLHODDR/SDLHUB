@@ -1,28 +1,34 @@
+import SDLTabsComponent from "../../../hrms/components/tabs/SDLTabsComponent";
 import "./eppTabs.css";
 
 /*
- * Underlined tabs for EPP screens (the Development Portal look): the label (no icons in EPP
- * tab headings), the active tab in the theme orange. Put it in a `<div className="epp-tabs-row">` on its own row,
- * under the card toolbar (title, picker / filters, Add New).
+ * EPP screen tabs: the shared SDL tabs (as in HRMS / E-Portal), the open tab's content in their frame.
+ * Labels only (no icons in EPP tab headings).
  *   tabs      [{ key, label, count, disabled }]   (count shows a small chip; an `icon` is ignored)
  *   active    key of the open tab; onChange(key)
+ *   children  the open tab's content
  */
-const EppTabs = ({ tabs, active, onChange }) => (
-  <div className="epp-tabs" role="tablist">
-    {tabs.map((t) => (
-      <button
-        key={t.key}
-        type="button"
-        role="tab"
-        aria-selected={active === t.key}
-        className={`epp-tab${active === t.key ? " active" : ""}`}
-        onClick={() => onChange(t.key)}
-        disabled={t.disabled}
-      >
-        {t.label}
-        {t.count != null && <span className="epp-tab-count">{t.count}</span>}
-      </button>
-    ))}
+const EppTabs = ({ tabs, active, onChange, children }) => (
+  <div className="epp-tabs-wrap">
+    <SDLTabsComponent
+      tabs={tabs.map((t) => ({
+        key: t.key,
+        disabled: t.disabled,
+        label:
+          t.count != null ? (
+            <>
+              {t.label}
+              <span className="epp-tab-count">{t.count}</span>
+            </>
+          ) : (
+            t.label
+          ),
+      }))}
+      selectedTab={active}
+      onTabChange={onChange}
+    >
+      {children}
+    </SDLTabsComponent>
   </div>
 );
 

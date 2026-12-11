@@ -377,6 +377,57 @@ const EppFileLabel = ({ entry, task, onTaskChange }) => {
 
   const editing = files.find((f) => f.id === form.id);
 
+  // The files list (under the Open / Closed tabs, except when opened from a task).
+  const filesTable = loading ? (
+    <SDLPageLoader />
+  ) : (
+    <SDLDataTable
+      data={shown}
+      columns={columns}
+      dataKey="id"
+      rows={25}
+      expandedRows={expandedRows}
+      onRowToggle={(e) => {
+        const open = e.data || {};
+        setCollapsed((c) => {
+          const next = { ...c };
+          shown.forEach((f) => {
+            next[f.id] = !open[f.id];
+          });
+          return next;
+        });
+      }}
+      rowExpansionTemplate={(f) => (
+        <DetTable
+          file={f}
+          closedTab={tab === "closed" || f.status === "C"}
+          readOnly={readOnly}
+          busy={busy}
+          highlight={taskMode ? String(task.tranCode) : ""}
+          onSend={(file, d) =>
+            run(
+              "Send for authorization?",
+              `Associate file ${d.fileNo} - ${file.name}`,
+              "sendDet",
+              d.id,
+              "dreampos-btn-primary",
+            )
+          }
+          onDelete={(file, d) => run("Delete associate file?", `${d.fileNo} - ${file.name}`, "deleteDet", d.id)}
+          onClose={openClose}
+        />
+      )}
+      className="epp-flb-dt"
+      emptyMessage={
+        !ready && !taskMode
+          ? "Select the site and department to see their files."
+          : tab === "closed"
+            ? "No closed files."
+            : "No open files. Add one above."
+      }
+    />
+  );
+
   return (
     <>
       <div className="page-header">
@@ -479,67 +530,19 @@ const EppFileLabel = ({ entry, task, onTaskChange }) => {
             </form>
           )}
 
-          {!taskMode && (
-            <div className="epp-tabs-row">
-              <EppTabs
-                tabs={[
-                  { key: "open", label: "Open", count: ready ? openFiles.length : undefined },
-                  { key: "closed", label: "Closed", count: ready ? closedFiles.length : undefined },
-                ]}
-                active={tab}
-                onChange={setTab}
-              />
-            </div>
-          )}
-
-          {loading ? (
-            <SDLPageLoader />
+          {taskMode ? (
+            filesTable
           ) : (
-            <SDLDataTable
-              data={shown}
-              columns={columns}
-              dataKey="id"
-              rows={25}
-              expandedRows={expandedRows}
-              onRowToggle={(e) => {
-                const open = e.data || {};
-                setCollapsed((c) => {
-                  const next = { ...c };
-                  shown.forEach((f) => {
-                    next[f.id] = !open[f.id];
-                  });
-                  return next;
-                });
-              }}
-              rowExpansionTemplate={(f) => (
-                <DetTable
-                  file={f}
-                  closedTab={tab === "closed" || f.status === "C"}
-                  readOnly={readOnly}
-                  busy={busy}
-                  highlight={taskMode ? String(task.tranCode) : ""}
-                  onSend={(file, d) =>
-                    run(
-                      "Send for authorization?",
-                      `Associate file ${d.fileNo} - ${file.name}`,
-                      "sendDet",
-                      d.id,
-                      "dreampos-btn-primary",
-                    )
-                  }
-                  onDelete={(file, d) => run("Delete associate file?", `${d.fileNo} - ${file.name}`, "deleteDet", d.id)}
-                  onClose={openClose}
-                />
-              )}
-              className="epp-flb-dt"
-              emptyMessage={
-                !ready && !taskMode
-                  ? "Select the site and department to see their files."
-                  : tab === "closed"
-                    ? "No closed files."
-                    : "No open files. Add one above."
-              }
-            />
+            <EppTabs
+              tabs={[
+                { key: "open", label: "Open", count: ready ? openFiles.length : undefined },
+                { key: "closed", label: "Closed", count: ready ? closedFiles.length : undefined },
+              ]}
+              active={tab}
+              onChange={setTab}
+            >
+              {filesTable}
+            </EppTabs>
           )}
         </div>
       </div>

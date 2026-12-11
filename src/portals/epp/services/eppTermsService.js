@@ -16,3 +16,6 @@ export const getTermCctrs = (kind, acct) =>
 // code "" = new. Returns { term, terms }.
 export const saveTerm = (kind, code, row) =>
   eppRequest({ url: EPP_API.TERMS.SAVE, method: "POST", data: { kind, code, row } });
+
+// Every row, for the table view: [{ code, status, changedOn, changedBy, values }].
+export const getTermRows = (kind) => eppRequest({ url: EPP_API.TERMS.ROWS, method: "GET", params: { kind } });

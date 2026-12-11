@@ -74,7 +74,6 @@ const EppCompanySwitcher = () => {
         aria-expanded={open}
       >
         <i className="ti ti-home" />
-        <span className="epp-hdr-site">{current}</span>
       </button>
 
       {open && (

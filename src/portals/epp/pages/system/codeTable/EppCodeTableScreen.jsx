@@ -5,11 +5,17 @@ import SDLInput from "../../../../../shared/components/form/SDLInput";
 import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import SaveButton from "../../../../../shared/components/buttons/SaveButton";
 import CancelButton from "../../../../../shared/components/buttons/CancelButton";
+import EditButton from "../../../../../shared/components/buttons/EditButton";
+import SDLDataTable from "../../../../../shared/components/datatable/SDLDataTable";
 import { handleError } from "../../../../../shared/services/errorHandler";
 import { notifySuccess } from "../../../../../shared/services/alertService";
-import { getCodeTable, getCodeTableRow, saveCodeTableRow } from "../../../services/eppCodeTableService";
+import {
+  getCodeTable,
+  getCodeTableRow,
+  getCodeTableRows,
+  saveCodeTableRow,
+} from "../../../services/eppCodeTableService";
 import { EPP_HOME } from "../../../menu/eppMenuData";
-import EppAddButton from "../../../components/common/EppAddButton";
 import "../../../components/common/eppPickerLayout.css";
 import "./eppCodeTable.css";
 
@@ -47,10 +53,13 @@ const sectionsOf = (fields) =>
  * System code tables kept one record at a time (old "Maintenance" pages): State, Station,
  * Dist Order A/c Inst, Companies, Sites ... The fields come from the server (getCodeTable.php),
  * so one screen serves them all. Pick a record from the dropdown at the top right to change
- * it, or Add New; a typed code is set only when adding, an automatic one (config.autoKey) is
+ * it (the page opens on an empty form for a new one; no Add New); a typed code is set only when adding, an automatic one (config.autoKey) is
  * never shown. Text is saved in capitals, as before (keepCase fields as typed). Fields may sit
  * under section headings; read-only ones are shown, not saved. `extra({code, record})` adds
  * a panel below the form for an open record. The page opens empty, with nothing selected.
+ * The toggle next to the dropdown swaps the form for a table of every record with its values
+ * (selects shown by their option text); a row's Update button opens it in the form, and
+ * toggling back shows the empty form.
  */
 const EppCodeTableScreen = ({ kind, entry, defaultTitle, extra }) => {
   const [setup, setSetup] = useState(null); // {config, options, list}
@@ -60,6 +69,9 @@ const EppCodeTableScreen = ({ kind, entry, defaultTitle, extra }) => {
   const [form, setForm] = useState({ key: NEW, ...emptyForm(null) });
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
+  const [view, setView] = useState("form"); // form | table
+  // Every record for the table view: loaded when the table is opened (again after a save).
+  const [rows, setRows] = useState({ data: [], loaded: false, loading: false });
 
   /* ---------- setup and records ---------- */
   useEffect(() => {
@@ -117,6 +129,27 @@ const EppCodeTableScreen = ({ kind, entry, defaultTitle, extra }) => {
       active = false;
     };
   }, [kind, selected, loadedKey]);
+
+  /* ---------- every record (table view) ---------- */
+  // Shown in the table view, and below the form while a record is open (Cancel clears it).
+  const rowsNeeded = setup !== null && !setup.failed && !rows.loaded && (view === "table" || selected !== NEW);
+  useEffect(() => {
+    if (!rowsNeeded) return undefined;
+    let active = true;
+    getCodeTableRows(kind)
+      .then((res) => {
+        if (!res?.status) throw new Error(res?.message || "Unable to load the records.");
+        if (active) setRows({ data: res.data || [], loaded: true, loading: false });
+      })
+      .catch((error) => {
+        if (!active || error?.cancelled) return;
+        handleError(error, { context: `Load ${kind} records`, fallback: "Unable to load the records." });
+        if (active) setRows({ data: [], loaded: true, loading: false });
+      });
+    return () => {
+      active = false;
+    };
+  }, [kind, rowsNeeded]);
 
   const config = setup?.config;
   const fields = useMemo(() => config?.fields || [], [config]);
@@ -200,6 +233,7 @@ const EppCodeTableScreen = ({ kind, entry, defaultTitle, extra }) => {
         values: { ...saved.values },
       });
       setSelected(saved.code);
+      setRows((prev) => ({ ...prev, loaded: false }));
       notifySuccess(res.message || "Saved successfully.");
     } catch (error) {
       if (error?.data?.errors && Object.keys(error.data.errors).length) setErrors(error.data.errors);
@@ -221,11 +255,103 @@ const EppCodeTableScreen = ({ kind, entry, defaultTitle, extra }) => {
     setSelected(NEW);
   };
 
+  // Table <-> form; back to the form shows the empty form (as the HRMS screens).
+  const toggleView = () => {
+    if (saving) return;
+    if (view === "table") {
+      handleCancel();
+      setView("form");
+    } else {
+      setView("table");
+    }
+  };
+
+  // A row's Update button: that record in the form.
+  const editFromTable = (code) => {
+    open(code);
+    setView("form");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   /* ---------- view ---------- */
   const pageTitle = entry?.screen.name || config?.title || defaultTitle;
   const busy = saving || loading;
 
   if (setup === null) return <SDLPageLoader />;
+
+  /** A value as the table shows it: a select's option text, else the value itself. */
+  const shown = (f, value) => {
+    if (value === "" || value == null) return "";
+    if (f.type !== "select") return value;
+    const opt = (setup?.options?.[f.options] || []).find((o) => o.value === value);
+    return opt ? opt.label : value;
+  };
+
+  // Short-valued columns: Yes/No and rounding choices, tiny codes, and small-scale decimals like Round To.
+  const narrow = (f) =>
+    ["yesNo", "round"].includes(f.options) || (f.max && f.max <= 4) || (f.type === "decimal" && (f.scale ?? 6) <= 3);
+  const showChanged = rows.data.some((r) => r.changedOn);
+
+  const tableColumns = [
+    ...(config?.autoKey
+      ? []
+      : [
+          {
+            field: "code",
+            header: config?.keyLabel || "Code",
+            sortable: true,
+            style: { width: "110px" },
+            className: "fw-semibold",
+            body: (r) => r.code.trim() || "(blank)",
+          },
+        ]),
+    ...fields.map((f) => ({
+      field: `values.${f.name}`,
+      header: f.label,
+      sortable: true,
+      ...(narrow(f) ? { style: { width: "90px" } } : {}),
+      // Short values (Round To etc.) read better left-aligned with their headers; wide numbers stay right.
+      className: isNumeric(f) && !narrow(f) ? "text-end" : "",
+      body: (r) => shown(f, r.values?.[f.name]),
+    })),
+    ...(showChanged
+      ? [
+          {
+            header: "Last Changed",
+            style: { width: "110px" },
+            body: (r) =>
+              r.changedOn && (
+                <>
+                  {r.changedOn}
+                  {r.changedBy && <div className="text-muted small">{r.changedBy}</div>}
+                </>
+              ),
+          },
+        ]
+      : []),
+    {
+      header: "Action",
+      style: { width: "70px" },
+      className: "text-center",
+      body: (r) => <EditButton ariaLabel="Update" onClick={() => editFromTable(r.code)} disabled={saving} />,
+    },
+  ];
+  // Fits the card; only a table with many columns (e.g. Sites) keeps a minimum width and scrolls.
+  const columnCount = fields.length + (config?.autoKey ? 0 : 1) + (showChanged ? 1 : 0) + 1;
+  const tableStyle = columnCount > 10 ? { minWidth: `${columnCount * 115}px` } : { width: "100%", minWidth: 0 };
+
+  const recordsTable = (
+    <SDLDataTable
+      data={rows.data}
+      columns={tableColumns}
+      dataKey="code"
+      loading={!rows.loaded}
+      emptyMessage="No records."
+      removableSort
+      tableStyle={tableStyle}
+      rowClassName={(r) => (view === "form" && selected !== NEW && r.code === selected ? "epp-ct-row-open" : "")}
+    />
+  );
 
   const renderField = (f) => {
     const value = values.values[f.name] ?? "";
@@ -299,9 +425,11 @@ const EppCodeTableScreen = ({ kind, entry, defaultTitle, extra }) => {
         <div className="card-body">
           <div className="epp-mst-toolbar">
             <h5 className="epp-mst-title">
-              {selected === NEW
-                ? `New ${config?.title || defaultTitle}`
-                : listOptions.find((o) => o.value === selected)?.label || selected}
+              {view === "table"
+                ? `All ${config?.title || defaultTitle} (${rows.loaded ? rows.data.length : listOptions.length})`
+                : selected === NEW
+                  ? `New ${config?.title || defaultTitle}`
+                  : listOptions.find((o) => o.value === selected)?.label || selected}
             </h5>
             <div className="epp-mst-actions epp-ct-actions">
               <div className="epp-ct-picker">
@@ -314,72 +442,103 @@ const EppCodeTableScreen = ({ kind, entry, defaultTitle, extra }) => {
                   isDisabled={saving || setup.failed}
                 />
               </div>
-              <EppAddButton onClick={() => open(NEW)} disabled={saving || selected === NEW} />
+              {/* Table / form toggle: filled navy (btn-secondary, as the Cancel button). */}
+              <button
+                type="button"
+                className="btn btn-secondary epp-ct-view-btn"
+                onClick={toggleView}
+                disabled={saving || setup.failed}
+                title={view === "table" ? "Switch to form view" : "Switch to table view"}
+                aria-label={view === "table" ? "Switch to form view" : "Switch to table view"}
+              >
+                <i className={`ti ${view === "table" ? "ti-forms" : "ti-table"}`} />
+              </button>
             </div>
           </div>
 
-          {record?.changedOn && (
-            <div className="epp-ct-changed">
-              <i className="ti ti-history" /> Last changed on <b>{record.changedOn}</b>
-              {record.changedBy && (
+          {view === "table" ? (
+            recordsTable
+          ) : (
+            <>
+              {record?.changedOn && (
+                <div className="epp-ct-changed">
+                  <i className="ti ti-history" /> Last changed on <b>{record.changedOn}</b>
+                  {record.changedBy && (
+                    <>
+                      {" "}
+                      by <b>{record.changedBy}</b>
+                    </>
+                  )}
+                </div>
+              )}
+
+              {loading && <SDLPageLoader />}
+
+              <form
+                noValidate
+                className={loading ? "d-none" : ""}
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  handleSave();
+                }}
+              >
+                {(sections.length ? sections : [{ title: "", fields: [] }]).map((section, index) => (
+                  <div className="epp-ct-sec" key={section.title || index}>
+                    {section.title && (
+                      <h6 className="epp-ct-section">
+                        <i className="ti ti-edit" /> {section.title}
+                      </h6>
+                    )}
+                    <div className="row g-3">
+                      {index === 0 && !config?.autoKey && (
+                        <div className="col-lg-3 col-md-6">
+                          <SDLInput
+                            id={`epp-ct-${kind}-code`}
+                            label={config?.keyLabel || "Code"}
+                            required={selected === NEW}
+                            value={selected === NEW ? values.code : values.code.trim() || "(blank)"}
+                            onChange={(event) => setCode(event.target.value.replace(/\s/g, ""))}
+                            maxLength={config?.keyMax || undefined}
+                            error={errors.code}
+                            disabled={selected !== NEW || busy}
+                            autoComplete="off"
+                            className="epp-ct-upper"
+                          />
+                        </div>
+                      )}
+                      {section.fields.map((f) => (
+                        <div className={f.wide ? "col-lg-6 col-md-12" : "col-lg-3 col-md-6"} key={f.name}>
+                          {renderField(f)}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+
+                <div className="d-flex justify-content-center gap-2 mt-4">
+                  <SaveButton
+                    type="submit"
+                    onClick={undefined}
+                    isSubmitting={saving}
+                    disabled={loading || setup.failed}
+                  />
+                  <CancelButton onClick={handleCancel} disabled={busy} />
+                </div>
+              </form>
+
+              {record && extra && extra({ code: selected, record })}
+
+              {/* Every record below the form while one is open (the open one highlighted); Cancel clears it. */}
+              {selected !== NEW && (
                 <>
-                  {" "}
-                  by <b>{record.changedBy}</b>
+                  <h6 className="epp-ct-list-title">
+                    All {config?.title || defaultTitle} ({rows.loaded ? rows.data.length : listOptions.length})
+                  </h6>
+                  {recordsTable}
                 </>
               )}
-            </div>
+            </>
           )}
-
-          {loading && <SDLPageLoader />}
-
-          <form
-            noValidate
-            className={loading ? "d-none" : ""}
-            onSubmit={(event) => {
-              event.preventDefault();
-              handleSave();
-            }}
-          >
-            {(sections.length ? sections : [{ title: "", fields: [] }]).map((section, index) => (
-              <div className="epp-ct-sec" key={section.title || index}>
-                {section.title && (
-                  <h6 className="epp-ct-section">
-                    <i className="ti ti-edit" /> {section.title}
-                  </h6>
-                )}
-                <div className="row g-3">
-                  {index === 0 && !config?.autoKey && (
-                    <div className="col-lg-3 col-md-6">
-                      <SDLInput
-                        id={`epp-ct-${kind}-code`}
-                        label={config?.keyLabel || "Code"}
-                        required={selected === NEW}
-                        value={selected === NEW ? values.code : values.code.trim() || "(blank)"}
-                        onChange={(event) => setCode(event.target.value.replace(/\s/g, ""))}
-                        maxLength={config?.keyMax || undefined}
-                        error={errors.code}
-                        disabled={selected !== NEW || busy}
-                        autoComplete="off"
-                        className="epp-ct-upper"
-                      />
-                    </div>
-                  )}
-                  {section.fields.map((f) => (
-                    <div className={f.wide ? "col-lg-6 col-md-12" : "col-lg-3 col-md-6"} key={f.name}>
-                      {renderField(f)}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-
-            <div className="d-flex justify-content-center gap-2 mt-4">
-              <SaveButton type="submit" onClick={undefined} isSubmitting={saving} disabled={loading || setup.failed} />
-              <CancelButton onClick={handleCancel} disabled={busy} />
-            </div>
-          </form>
-
-          {record && extra && extra({ code: selected, record })}
         </div>
       </div>
     </>

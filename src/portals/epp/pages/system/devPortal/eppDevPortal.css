@@ -1,12 +1,8 @@
 /* EPP > System > Masters > Development Portal */
+/* The search on its own row, right-aligned; the tabs (EppTabs) below it. */
 .epp-dev-toolbar {
-  margin-bottom: 18px;
-  border-bottom: 1px solid #eef0f4;
-}
-
-/* The shared tabs (EppTabs) sit on the toolbar's bottom line here. */
-.epp-dev-toolbar .epp-tabs {
-  align-self: flex-end;
+  justify-content: flex-end;
+  margin-bottom: 8px;
 }
 
 .epp-dev-search {

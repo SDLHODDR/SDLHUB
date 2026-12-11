@@ -121,7 +121,6 @@ const EppDevPortal = ({ entry }) => {
       <div className="card">
         <div className="card-body">
           <div className="epp-mst-toolbar epp-dev-toolbar">
-            <EppTabs tabs={TABS} active={tab} onChange={showTab} />
             <div className="epp-dev-search">
               <SDLReactSelect
                 value={openId || ""}
@@ -132,27 +131,31 @@ const EppDevPortal = ({ entry }) => {
             </div>
           </div>
 
-          {/* Both tabs stay mounted, so a half-filled form or the list filters survive a tab switch. */}
-          <div hidden={tab !== "question"}>
-            {loading ? (
-              <SDLPageLoader />
-            ) : point ? (
-              <DevQuestionView
-                key={point.id}
-                point={point}
-                options={options}
-                onChanged={showPoint}
-                onBack={() => setOpenId(null)}
-              />
-            ) : (
-              <DevQuestionForm options={options} onSaved={showPoint} />
-            )}
-          </div>
-          {listOpened && (
-            <div hidden={tab !== "list"}>
-              <DevList options={options} onOpen={openPoint} />
-            </div>
-          )}
+          <EppTabs tabs={TABS} active={tab} onChange={showTab}>
+            <>
+              {/* Both tabs stay mounted, so a half-filled form or the list filters survive a tab switch. */}
+              <div hidden={tab !== "question"}>
+                {loading ? (
+                  <SDLPageLoader />
+                ) : point ? (
+                  <DevQuestionView
+                    key={point.id}
+                    point={point}
+                    options={options}
+                    onChanged={showPoint}
+                    onBack={() => setOpenId(null)}
+                  />
+                ) : (
+                  <DevQuestionForm options={options} onSaved={showPoint} />
+                )}
+              </div>
+              {listOpened && (
+                <div hidden={tab !== "list"}>
+                  <DevList options={options} onOpen={openPoint} />
+                </div>
+              )}
+            </>
+          </EppTabs>
         </div>
       </div>
     </>

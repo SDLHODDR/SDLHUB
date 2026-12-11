@@ -6,6 +6,8 @@ import { eppScreenPath } from "./eppMenuData";
  * One module's menus as collapsible groups: a menu lists its screens; a report menu
  * lists its report groups, each listing its reports. The menu (and group) holding the
  * open screen starts expanded. onNavigate runs when a screen link is clicked.
+ * One open at a time: opening a menu closes the other menus (a report group, the other
+ * groups of its menu).
  */
 const EppMenuTree = ({ module, onNavigate, openMenuId = null }) => {
   const { pathname } = useLocation();
@@ -18,8 +20,17 @@ const EppMenuTree = ({ module, onNavigate, openMenuId = null }) => {
   const holdsOpenScreen = (screens) =>
     screens.some((s) => pathname === eppScreenPath(s));
   const isOpen = (key, screens) => toggled[key] ?? holdsOpenScreen(screens);
-  const toggle = (key, screens) =>
-    setToggled((prev) => ({ ...prev, [key]: !isOpen(key, screens) }));
+  // siblings: keys of the menus (or groups) at the same level, closed when this one opens.
+  const toggle = (key, screens, siblings) =>
+    setToggled((prev) => {
+      if (isOpen(key, screens)) return { ...prev, [key]: false };
+      const next = { ...prev };
+      siblings.forEach((k) => {
+        next[k] = false;
+      });
+      next[key] = true;
+      return next;
+    });
 
   const screenLinks = (screens, nested = false) => (
     <ul className={`epp-tree-screens${nested ? " nested" : ""}`}>
@@ -55,7 +66,13 @@ const EppMenuTree = ({ module, onNavigate, openMenuId = null }) => {
             <button
               type="button"
               className={`epp-tree-menu${holdsOpenScreen(allScreens) ? " current" : ""}`}
-              onClick={() => toggle(key, allScreens)}
+              onClick={() =>
+                toggle(
+                  key,
+                  allScreens,
+                  module.menus.map((m) => `m-${m.id}`),
+                )
+              }
               aria-expanded={open}
             >
               <i className={menu.icon} />
@@ -77,7 +94,13 @@ const EppMenuTree = ({ module, onNavigate, openMenuId = null }) => {
                         <button
                           type="button"
                           className="epp-tree-group"
-                          onClick={() => toggle(groupKey, group.screens)}
+                          onClick={() =>
+                            toggle(
+                              groupKey,
+                              group.screens,
+                              menu.groups.map((g) => `${key}-${g.name}`),
+                            )
+                          }
                           aria-expanded={groupOpen}
                         >
                           <i className="ti ti-folder" />

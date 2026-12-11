@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   PORTALS,
@@ -33,6 +33,13 @@ const loadHRMSPortalConfigs = async () => {
   }
 };
 
+const PORTAL_ICONS = {
+  eportal: "ti ti-user-circle",
+  epp: "ti ti-building-store",
+  sfm: "ti ti-chart-bar",
+};
+const portalIcon = (key) => PORTAL_ICONS[key] || "ti ti-users";
+
 const isPlainLeftClick = (event) =>
   event.button === 0 &&
   !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey;
@@ -65,6 +72,24 @@ const PortalSwitcher = ({ compact = false }) => {
     }
   };
 
+  // The dropdown: closes on a pick, a click outside it and Escape.
+  const [open, setOpen] = useState(false);
+  const boxRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = (event) => {
+      if (boxRef.current && !boxRef.current.contains(event.target)) setOpen(false);
+    };
+    const onKey = (event) => event.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
   useEffect(() => {
     if (!compact && activePortal.key === "hrms") {
       loadHRMSPortalConfigs();
@@ -72,50 +97,59 @@ const PortalSwitcher = ({ compact = false }) => {
   }, [compact, activePortal.key]);
 
   return (
-    <div className={`portal-switcher${compact ? " portal-switcher-compact" : ""}`}>
+    <div className={`portal-switcher${compact ? " portal-switcher-compact" : ""}`} ref={boxRef}>
 
-      {Object.values(PORTALS).map((portal) => (
+      {/* The portal open now; click to pick another. */}
+      <button
+        type="button"
+        className={`portal-toggle${open ? " open" : ""}`}
+        onClick={() => setOpen((prev) => !prev)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        title="Switch portal"
+        disabled={checkingEpp}
+      >
+        <i className={portalIcon(activePortal.key)} />
+        <span>{activePortal.label}</span>
+        <i className="ti ti-chevron-down portal-caret" />
+      </button>
 
-        // A real link, so Ctrl/Cmd-click, middle-click and right-click
-        // "Open in new tab" work.
-        <Link
-          key={portal.key}
-          to={portal.path}
-          title={portal.label}
-          className={`portal-item ${
-            activePortal.key === portal.key
-              ? "active"
-              : ""
-          }`}
-          onClick={(event) => {
-            // A plain click on the portal already open does nothing (as before).
-            if (!isPlainLeftClick(event)) return;
-            if (portal.key === activePortal.key) {
-              event.preventDefault();
-            } else if (portal.key === "epp") {
-              event.preventDefault();
-              openEpp();
-            }
-          }}
-        >
+      {open && (
+        <div className="portal-menu" role="menu">
+          {Object.values(PORTALS).map((portal) => (
 
-          <i
-            className={
-              portal.key === "eportal"
-                ? "ti ti-user-circle"
-                : portal.key === "epp"
-                ? "ti ti-building-store"
-                : portal.key === "sfm"
-                ? "ti ti-chart-bar"
-                : "ti ti-users"
-            }
-          />
+            // A real link, so Ctrl/Cmd-click, middle-click and right-click
+            // "Open in new tab" work.
+            <Link
+              key={portal.key}
+              to={portal.path}
+              role="menuitem"
+              title={portal.label}
+              className={`portal-item ${
+                activePortal.key === portal.key
+                  ? "active"
+                  : ""
+              }`}
+              onClick={(event) => {
+                if (!isPlainLeftClick(event)) return;
+                setOpen(false);
+                // A plain click on the portal already open does nothing (as before).
+                if (portal.key === activePortal.key) {
+                  event.preventDefault();
+                } else if (portal.key === "epp") {
+                  event.preventDefault();
+                  openEpp();
+                }
+              }}
+            >
+              <i className={portalIcon(portal.key)} />
+              <span>{portal.label}</span>
+              {activePortal.key === portal.key && <i className="ti ti-check portal-check" />}
+            </Link>
 
-          <span>{portal.label}</span>
-
-        </Link>
-
-      ))}
+          ))}
+        </div>
+      )}
 
       {showEppEntry && (
         <EppEntryModal

@@ -13,7 +13,7 @@ import { notifySuccess } from "../../../../shared/services/alertService";
 import { isoToDate, toISODate } from "../../../../shared/utils/formatUtils";
 import { getAcctPeriod, getAcctPeriods, saveAcctPeriod } from "../../services/eppAcctPeriodService";
 import { EPP_HOME } from "../../menu/eppMenuData";
-import EppAddButton from "../../components/common/EppAddButton";
+import EppRecordsTable, { EppRecordsTitle, EppViewToggle } from "../../components/common/EppRecordsTable";
 import "../../components/common/eppPickerLayout.css";
 import "./codeTable/eppCodeTable.css";
 
@@ -30,9 +30,10 @@ const monthCount = (from, to) => {
 
 /*
  * EPP > System > FinEnt Master > Account Period (old acct_period.php, "Account Period
- * Maintenance"). Add New: code, from / to date, document prefix and status; saving writes
- * the period and each of its months (BCS_PERIOD). As before, a saved period is not changed
- * here: picking one shows it with its months. The page opens empty, with nothing selected.
+ * Maintenance"). The empty form adds a period: code, from / to date, document prefix and status;
+ * saving writes the period and each of its months (BCS_PERIOD). As before, a saved period is not
+ * changed here: picking one shows it with its months. The page opens empty, with nothing selected.
+ * The navy toggle beside the picker lists every period (View opens it).
  */
 const EppAcctPeriod = ({ entry }) => {
   const [setup, setSetup] = useState(null); // {list, sizes, statuses}
@@ -41,6 +42,7 @@ const EppAcctPeriod = ({ entry }) => {
   const [form, setForm] = useState(EMPTY);
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
+  const [view, setView] = useState("form"); // form | table
 
   useEffect(() => {
     let active = true;
@@ -143,6 +145,17 @@ const EppAcctPeriod = ({ entry }) => {
     open(NEW);
   };
 
+  // Table <-> form; back to the form shows the empty form.
+  const toggleView = () => {
+    if (saving) return;
+    if (view === "table") open(NEW);
+    setView(view === "table" ? "form" : "table");
+  };
+  const openFromTable = (code) => {
+    open(code);
+    setView("form");
+  };
+
   const pageTitle = entry?.screen.name || "Account Period";
 
   if (setup === null) return <SDLPageLoader />;
@@ -173,6 +186,24 @@ const EppAcctPeriod = ({ entry }) => {
     { header: "To Date", field: "to", style: { whiteSpace: "nowrap" } },
   ];
 
+  const periods = setup.list || [];
+  const recordsTable = (
+    <EppRecordsTable
+      rows={periods}
+      columns={[
+        { field: "code", header: "Code", sortable: true, className: "fw-semibold", style: { width: "110px" } },
+        { field: "fromDate", header: "From Date", style: { whiteSpace: "nowrap" } },
+        { field: "toDate", header: "To Date", style: { whiteSpace: "nowrap" } },
+        { field: "docPrefix", header: "Document Prefix", sortable: true },
+        { field: "status", header: "Status", sortable: true, body: (r) => statusLabel(r.status) },
+      ]}
+      openCode={view === "form" ? selected : null}
+      onOpen={openFromTable}
+      disabled={saving}
+      view
+    />
+  );
+
   return (
     <>
       <div className="page-header">
@@ -193,8 +224,12 @@ const EppAcctPeriod = ({ entry }) => {
         <div className="card-body">
           <div className="epp-mst-toolbar">
             <h5 className="epp-mst-title">
-              {selected === NEW ? "New Account Period" : `Period ${selected}`}
-              {record && (
+              {view === "table"
+                ? `All Account Periods (${periods.length})`
+                : selected === NEW
+                  ? "New Account Period"
+                  : `Period ${selected}`}
+              {view === "form" && record && (
                 <Badge
                   text={statusLabel(record.status)}
                   className={`${record.status === "A" ? "bg-success" : "bg-secondary"} ms-2`}
@@ -206,17 +241,19 @@ const EppAcctPeriod = ({ entry }) => {
                 <SDLReactSelect
                   value={selected ?? ""}
                   options={listOptions}
-                  onChange={(next) => next && next !== selected && open(next)}
+                  onChange={(next) => next && (next !== selected || view === "table") && openFromTable(next)}
                   placeholder={`Account Period (${listOptions.length})`}
                   isClearable={false}
                   isDisabled={saving || setup.failed}
                 />
               </div>
-              <EppAddButton onClick={() => open(NEW)} disabled={saving || selected === NEW} />
+              <EppViewToggle view={view} onToggle={toggleView} disabled={saving || setup.failed} />
             </div>
           </div>
 
-          {record?.changedOn && (
+          {view === "table" && !setup.failed && recordsTable}
+
+          {view === "form" && record?.changedOn && (
             <div className="epp-ct-changed">
               <i className="ti ti-history" /> Added on <b>{record.changedOn}</b>
               {record.changedBy && (
@@ -229,11 +266,11 @@ const EppAcctPeriod = ({ entry }) => {
             </div>
           )}
 
-          {loading && <SDLPageLoader />}
+          {view === "form" && loading && <SDLPageLoader />}
 
           <form
             noValidate
-            className={loading ? "d-none" : ""}
+            className={loading || view === "table" ? "d-none" : ""}
             onSubmit={(event) => {
               event.preventDefault();
               handleSave();
@@ -308,7 +345,7 @@ const EppAcctPeriod = ({ entry }) => {
             </div>
           </form>
 
-          {record && (
+          {view === "form" && record && (
             <div className="epp-ct-extra">
               <h6 className="epp-ct-section">
                 <i className="ti ti-calendar-month" /> Months
@@ -323,6 +360,13 @@ const EppAcctPeriod = ({ entry }) => {
                 emptyMessage="No months for this period."
               />
             </div>
+          )}
+
+          {view === "form" && record && (
+            <>
+              <EppRecordsTitle>All Account Periods ({periods.length})</EppRecordsTitle>
+              {recordsTable}
+            </>
           )}
         </div>
       </div>

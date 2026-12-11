@@ -24,6 +24,7 @@ const EppPurchaseTerms = (props) => (
     codeField="TERM_CODE"
     nameField="DESCR"
     sections={SECTIONS}
+    tableTitle="Purchase Terms"
     sizesTable="BCS_PURCHASE_TERMS"
     newNote="Enter a new term code; it can't be changed later."
   />

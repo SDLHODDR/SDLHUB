@@ -68,3 +68,32 @@
   align-items: center;
   gap: 6px;
 }
+
+/* Table / form toggle next to the record dropdown: filled navy, square, as tall as the dropdown. */
+.epp-ct-view-btn {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.epp-ct-view-btn i {
+  font-size: 18px;
+}
+
+/* The records table below the form: heading, and the record open in the form highlighted. */
+.epp-ct-list-title {
+  margin: 28px 0 10px;
+  padding-top: 16px;
+  border-top: 1px solid #eceff3;
+  color: #0d2b4d;
+  font-weight: 700;
+}
+
+.p-datatable .p-datatable-tbody > tr.epp-ct-row-open > td {
+  background: #fff4e8;
+}

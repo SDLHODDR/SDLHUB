@@ -9,7 +9,7 @@ import { handleError } from "../../../../shared/services/errorHandler";
 import { notifySuccess } from "../../../../shared/services/alertService";
 import { focusFirstInvalid } from "../../../../shared/utils/focusFirstInvalid";
 import { EPP_HOME } from "../../menu/eppMenuData";
-import EppAddButton from "../../components/common/EppAddButton";
+import EppRecordsTable, { EppRecordsTitle, EppViewToggle } from "../../components/common/EppRecordsTable";
 import VendorField from "../vendor/common/VendorField";
 import { getItemTypes, saveItemType } from "../../services/eppItemService";
 import { ITEM_STATUS_BADGE, ITEM_STATUS_OPTIONS } from "./itemConfig";
@@ -20,7 +20,7 @@ import "../vendor/common/vendorMaster.css";
 const NEW = "__new__";
 
 /* The form of one item type (`type` null = new); the code is fixed once saved. */
-const ItemTypeForm = ({ type, sizes, onSaved }) => {
+const ItemTypeForm = ({ type, sizes, onSaved, onCancel }) => {
   const initial = useMemo(
     () => ({ ITEM_TYPE: type?.code || "", DESCR: type?.descr || "", STATUS: type?.status || "A" }),
     [type],
@@ -101,6 +101,11 @@ const ItemTypeForm = ({ type, sizes, onSaved }) => {
         <SaveButton type="submit" onClick={undefined} isSubmitting={saving} isEditing={Boolean(type)} />
         <CancelButton
           onClick={() => {
+            // A saved type: close it (empty form, nothing picked). A new type: clear the form.
+            if (type && onCancel) {
+              onCancel();
+              return;
+            }
             setValues(initial);
             setErrors({});
             setCancelKey((k) => k + 1);
@@ -114,11 +119,12 @@ const ItemTypeForm = ({ type, sizes, onSaved }) => {
 
 /*
  * EPP > Item Type (old item_type.php). Opens on an empty new-type form; pick a type to
- * change its description or status.
+ * change its description or status. The navy toggle beside the picker shows every type in a table.
  */
 const EppItemType = ({ entry }) => {
   const [data, setData] = useState(null); // { types, sizes }
   const [selected, setSelected] = useState(NEW);
+  const [view, setView] = useState("form"); // form | table
 
   useEffect(() => {
     let active = true;
@@ -150,6 +156,34 @@ const EppItemType = ({ entry }) => {
   const type = isNew ? null : data.types.find((t) => t.code === selected) || null;
   const status = ITEM_STATUS_BADGE[type?.status] || [type?.status || "-", "bg-secondary"];
 
+  // Table <-> form; back to the form shows the empty form.
+  const toggleView = () => {
+    if (view === "table") setSelected(NEW);
+    setView(view === "table" ? "form" : "table");
+  };
+  const openFromTable = (code) => {
+    setSelected(code);
+    setView("form");
+  };
+  const recordsTable = (
+    <EppRecordsTable
+      rows={data.types}
+      columns={[
+        { field: "code", header: "Item Type", sortable: true, className: "fw-semibold", style: { width: "130px" } },
+        { field: "descr", header: "Description", sortable: true },
+        {
+          field: "status",
+          header: "Status",
+          sortable: true,
+          style: { width: "110px" },
+          body: (t) => ITEM_STATUS_OPTIONS.find((o) => o.value === t.status)?.label || t.status,
+        },
+      ]}
+      openCode={view === "form" ? selected : null}
+      onOpen={openFromTable}
+    />
+  );
+
   return (
     <>
       <div className="page-header">
@@ -169,23 +203,31 @@ const EppItemType = ({ entry }) => {
       <div className="card">
         <div className="card-body">
           <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">{isNew ? "New Item Type" : "Item Type Details"}</h5>
+            <h5 className="epp-mst-title">
+              {view === "table"
+                ? `All Item Types (${data.types.length})`
+                : isNew
+                  ? "New Item Type"
+                  : "Item Type Details"}
+            </h5>
             <div className="epp-mst-actions epp-vnd-actions">
               <div className="epp-vnd-picker">
                 <SDLReactSelect
                   value={isNew ? "" : selected}
                   options={options}
-                  onChange={(next) => next && setSelected(next)}
+                  onChange={(next) => next && openFromTable(next)}
                   placeholder={`Select item type (${options.length})`}
                   isClearable={false}
                   isDisabled={data.failed}
                 />
               </div>
-              <EppAddButton onClick={() => setSelected(NEW)} disabled={data.failed || isNew} />
+              <EppViewToggle view={view} onToggle={toggleView} disabled={data.failed} />
             </div>
           </div>
 
-          {type && (
+          {view === "table" && !data.failed && recordsTable}
+
+          {view === "form" && type && (
             <div className="epp-vnd-head">
               <span className="epp-vnd-code">
                 {type.code}
@@ -195,7 +237,7 @@ const EppItemType = ({ entry }) => {
             </div>
           )}
 
-          {!data.failed && (isNew || type) && (
+          {view === "form" && !data.failed && (isNew || type) && (
             <ItemTypeForm
               key={isNew ? NEW : `${type.code}/${type.descr}/${type.status}`}
               type={type}
@@ -204,7 +246,15 @@ const EppItemType = ({ entry }) => {
                 setData((prev) => ({ ...prev, types }));
                 setSelected(code);
               }}
+              onCancel={() => setSelected(NEW)}
             />
+          )}
+
+          {view === "form" && !data.failed && type && (
+            <>
+              <EppRecordsTitle>All Item Types ({data.types.length})</EppRecordsTitle>
+              {recordsTable}
+            </>
           )}
         </div>
       </div>

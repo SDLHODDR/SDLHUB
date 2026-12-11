@@ -333,15 +333,35 @@ h4 .epp-task-total {
 
 /* ---------- Financial year next to the logo ---------- */
 .header .header-left .epp-hdr-fy {
-  margin: 0 auto 0 10px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: #fff3e6;
-  color: #e67e00;
-  font-size: 12px;
+  margin: 0 auto 0 14px;
+  padding: 0;
+  background: none;
+  color: #0d2b4d;
+  font-size: 15px;
   font-weight: 700;
   line-height: 1.4;
   white-space: nowrap;
+}
+
+/* EPP pages use the full width (16px gutters), so the header does too: the logo lines up with the
+   menu bar's sidebar button and the last item with the right edge of the page's cards. */
+@media (min-width: 992px) {
+  body.epp-layout .header .main-header {
+    max-width: none;
+    margin: 0;
+    padding: 0 16px;
+  }
+
+  body.epp-layout .header .header-left {
+    width: auto !important;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  body.epp-layout .header .header-left .logo {
+    width: auto;
+    text-align: left;
+  }
 }
 
 @media (max-width: 991.98px) {

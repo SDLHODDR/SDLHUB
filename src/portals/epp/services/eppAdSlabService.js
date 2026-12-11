@@ -15,3 +15,6 @@ export const saveAdSlab = (code, row) =>
 
 export const deleteAdSlab = (code, id) =>
   eppRequest({ url: EPP_API.AD_SLABS.DELETE, method: "POST", data: { code, id } });
+
+// Every slab of every AD code (table view): [{ code (slab ID), adCode, adName, slabNo, EFF_DATE, ..., current }]
+export const getAdSlabRows = () => eppRequest({ url: EPP_API.AD_SLABS.ROWS, method: "GET" });

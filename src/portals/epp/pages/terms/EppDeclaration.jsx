@@ -25,6 +25,7 @@ const EppDeclaration = (props) => (
     noun="Declaration"
     nameField="DESCR"
     sections={SECTIONS}
+    tableTitle="Declarations"
     sizesTable="BCS_SITE_DECLARATION"
     newNote="Declarations are kept per site: the list shows your EPP site's declarations."
   />

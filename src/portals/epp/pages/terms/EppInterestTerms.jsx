@@ -27,6 +27,7 @@ const EppInterestTerms = (props) => (
     codeField="INT_TERM"
     nameField="DESCR"
     sections={SECTIONS}
+    tableTitle="Interest Terms"
     cctr={CCTR}
     sizesTable="BCS_INTEREST_TERM"
     newNote="Enter a new interest term; it can't be changed later."

@@ -7,6 +7,7 @@ import { handleError } from "../../../../../shared/services/errorHandler";
 import { EPP_HOME } from "../../../menu/eppMenuData";
 import EppAddButton from "../../../components/common/EppAddButton";
 import EppTabs from "../../../components/common/EppTabs";
+import EppRecordsTable, { EppRecordsTitle, EppViewToggle } from "../../../components/common/EppRecordsTable";
 import EppTaskApproval from "../../tasks/EppTaskApproval";
 import "../../../components/common/eppPickerLayout.css";
 import "../../system/codeTable/eppCodeTable.css";
@@ -39,6 +40,9 @@ const STATUS = {
  *   renderTab    ({ tab, record, isNew, setup, readOnly, onChanged(record, list), onCancel }) => content
  *                (onCancel: close the record, back to the empty form / picker, as the old Cancel)
  *   hideAdd      no Add New button (the empty form's Save adds; Cancel goes back to it)
+ *   records      optional table view: { title, load: () => promise [{code, changedOn, changedBy, ...}],
+ *                columns: setup => record columns }. Adds the navy toggle beside the picker (every record in a
+ *                table, Update opens one) and the table below an open record; no Add New.
  */
 const VendorMasterPage = ({
   entry,
@@ -53,6 +57,7 @@ const VendorMasterPage = ({
   newNote,
   renderTab,
   hideAdd = false,
+  records = null,
 }) => {
   const taskMode = Boolean(task);
   const lower = noun.toLowerCase();
@@ -62,6 +67,8 @@ const VendorMasterPage = ({
   const [result, setResult] = useState({ key: null, data: null }); // the loaded record
   const [reload, setReload] = useState(0);
   const [tab, setTab] = useState(firstTab);
+  const [view, setView] = useState("form"); // form | table (with `records`)
+  const [rows, setRows] = useState({ data: [], loaded: false }); // every record, for the table
 
   useEffect(() => {
     let active = true;
@@ -102,6 +109,33 @@ const VendorMasterPage = ({
     };
   }, [requestKey, selected, loadRecord, lower]);
 
+  // Every record: loaded for the table view, or the table below an open record (again after a save).
+  const recordsLoad = records?.load;
+  const rowsNeeded =
+    Boolean(recordsLoad) &&
+    !taskMode &&
+    setup !== null &&
+    !setup.failed &&
+    !rows.loaded &&
+    (view === "table" || (selected && selected !== VENDOR_NEW));
+  useEffect(() => {
+    if (!rowsNeeded) return undefined;
+    let active = true;
+    recordsLoad()
+      .then((res) => {
+        if (!res?.status) throw new Error(res?.message || `Unable to load the ${lower} records.`);
+        if (active) setRows({ data: res.data || [], loaded: true });
+      })
+      .catch((error) => {
+        if (!active || error?.cancelled) return;
+        handleError(error, { context: `Load ${lower} records`, fallback: `Unable to load the ${lower} records.` });
+        setRows({ data: [], loaded: true });
+      });
+    return () => {
+      active = false;
+    };
+  }, [rowsNeeded, recordsLoad, lower]);
+
   const pickerOptions = useMemo(
     () => (setup?.[listKey] || []).map((c) => ({ value: c.code, label: c.label })),
     [setup, listKey],
@@ -115,11 +149,19 @@ const VendorMasterPage = ({
   const open = (code) => {
     setSelected(code);
     setTab(firstTab);
+    setView("form");
+  };
+
+  // Table <-> form; back to the form shows the empty form.
+  const toggleView = () => {
+    if (view === "table") handleCancel();
+    setView(view === "table" ? "form" : "table");
   };
 
   // A save returned the reloaded record (and, after the basic tab, the picker list).
   const handleChanged = (record, list) => {
     if (list) setSetup((prev) => ({ ...prev, [listKey]: list }));
+    setRows((prev) => ({ ...prev, loaded: false }));
     setSelected(record.code);
     setResult({ key: `${record.code}/${reload}`, data: record });
   };
@@ -134,6 +176,82 @@ const VendorMasterPage = ({
   const readOnly = taskMode || !setup.canEdit;
   const status = STATUS[record?.status] || [record?.status || "-", "bg-secondary"];
   const name = record?.basic?.[nameField];
+  const tableOn = Boolean(records) && !taskMode;
+  const showTable = tableOn && view === "table";
+  const recordsTable = tableOn && (
+    <EppRecordsTable
+      rows={rows.data}
+      columns={records.columns(setup)}
+      loading={!rows.loaded}
+      openCode={view === "form" && !isNew ? selected : null}
+      onOpen={open}
+    />
+  );
+
+  // The record's bar, notes and open tab (inside the tabs' frame when there are several tabs).
+  const pageBody = (
+    <>
+      {loading && <SDLPageLoader />}
+
+      {!selected && <div className="text-center text-muted py-5">Select a {lower} to view it.</div>}
+
+      {selected && !isNew && !loading && !record && (
+        <div className="text-center text-muted py-5">Unable to load this {lower}.</div>
+      )}
+
+      {record && (
+        <div className="epp-vnd-head">
+          <span className="epp-vnd-code">
+            {record.code}
+            {name && <> - {name}</>}
+          </span>
+          <Badge text={status[0]} className={status[1]} />
+          {record.currency && (
+            <span>
+              Currency <b>{record.currency}</b>
+            </span>
+          )}
+          {record.changedOn && (
+            <span>
+              <i className="ti ti-history" /> Last changed on <b>{record.changedOn}</b>
+              {record.changedBy && (
+                <>
+                  {" "}
+                  by <b>{record.changedBy}</b>
+                </>
+              )}
+            </span>
+          )}
+        </div>
+      )}
+
+      {record && !taskMode && awaiting && (
+        <div className="epp-vnd-note">
+          <i className="ti ti-clock" />
+          <span>
+            This {lower} is awaiting authorization. You can still change it; further changes go into the same request.
+          </span>
+        </div>
+      )}
+      {record && !taskMode && !awaiting && record.status === "T" && (
+        <div className="epp-vnd-note">
+          <i className="ti ti-alert-triangle" />
+          <span>
+            This {lower} isn't authorized (the last change was rejected). Correct it and save to send it again.
+          </span>
+        </div>
+      )}
+      {isNew && newNote && (
+        <div className="epp-vnd-note">
+          <i className="ti ti-info-circle" />
+          <span>{newNote}</span>
+        </div>
+      )}
+
+      {(isNew || record) &&
+        renderTab({ tab, record, isNew, setup, readOnly, onChanged: handleChanged, onCancel: handleCancel })}
+    </>
+  );
 
   return (
     <>
@@ -169,8 +287,14 @@ const VendorMasterPage = ({
         <div className="card-body">
           <div className="epp-mst-toolbar">
             <h5 className="epp-mst-title">
-              {isNew ? `New ${noun}` : record || taskMode ? `${noun} Details` : `${noun}s`}
-              {!isNew && !record && !taskMode && <span className="epp-mst-count">{pickerOptions.length}</span>}
+              {showTable ? (
+                `All ${records.title} (${rows.loaded ? rows.data.length : pickerOptions.length})`
+              ) : (
+                <>
+                  {isNew ? `New ${noun}` : record || taskMode ? `${noun} Details` : `${noun}s`}
+                  {!isNew && !record && !taskMode && <span className="epp-mst-count">{pickerOptions.length}</span>}
+                </>
+              )}
             </h5>
             {!taskMode && (
               <div className="epp-mst-actions epp-vnd-actions">
@@ -178,95 +302,48 @@ const VendorMasterPage = ({
                   <SDLReactSelect
                     value={isNew ? "" : selected}
                     options={pickerOptions}
-                    onChange={(next) => next && next !== selected && open(next)}
+                    onChange={(next) => next && (next !== selected || showTable) && open(next)}
                     placeholder={`Select ${lower} (${pickerOptions.length})`}
                     isClearable={false}
                     isDisabled={setup.failed}
                   />
                 </div>
-                {setup.canEdit && !hideAdd && (
+                {tableOn && <EppViewToggle view={view} onToggle={toggleView} disabled={setup.failed} />}
+                {setup.canEdit && !hideAdd && !tableOn && (
                   <EppAddButton onClick={() => open(VENDOR_NEW)} disabled={setup.failed || isNew} />
                 )}
               </div>
             )}
           </div>
 
-          {(isNew || record) && tabs.length > 1 && (
-            <div className="epp-tabs-row">
+          {showTable && !setup.failed && recordsTable}
+
+          {!showTable &&
+            ((isNew || record) && tabs.length > 1 ? (
               <EppTabs
-                tabs={tabs.map(([key, label, icon, countKey]) => ({
+                tabs={tabs.map(([key, label, , countKey]) => ({
                   key,
                   label,
-                  icon,
                   count: countKey && record ? record[countKey].length : undefined,
                   disabled: !record && key !== firstTab,
                 }))}
                 active={tab}
                 onChange={setTab}
-              />
-            </div>
-          )}
+              >
+                {pageBody}
+              </EppTabs>
+            ) : (
+              pageBody
+            ))}
 
-          {loading && <SDLPageLoader />}
-
-          {!selected && <div className="text-center text-muted py-5">Select a {lower} to view it.</div>}
-
-          {selected && !isNew && !loading && !record && (
-            <div className="text-center text-muted py-5">Unable to load this {lower}.</div>
+          {tableOn && !showTable && record && (
+            <>
+              <EppRecordsTitle>
+                All {records.title} ({rows.loaded ? rows.data.length : pickerOptions.length})
+              </EppRecordsTitle>
+              {recordsTable}
+            </>
           )}
-
-          {record && (
-            <div className="epp-vnd-head">
-              <span className="epp-vnd-code">
-                {record.code}
-                {name && <> - {name}</>}
-              </span>
-              <Badge text={status[0]} className={status[1]} />
-              {record.currency && (
-                <span>
-                  Currency <b>{record.currency}</b>
-                </span>
-              )}
-              {record.changedOn && (
-                <span>
-                  <i className="ti ti-history" /> Last changed on <b>{record.changedOn}</b>
-                  {record.changedBy && (
-                    <>
-                      {" "}
-                      by <b>{record.changedBy}</b>
-                    </>
-                  )}
-                </span>
-              )}
-            </div>
-          )}
-
-          {record && !taskMode && awaiting && (
-            <div className="epp-vnd-note">
-              <i className="ti ti-clock" />
-              <span>
-                This {lower} is awaiting authorization. You can still change it; further changes go into the same
-                request.
-              </span>
-            </div>
-          )}
-          {record && !taskMode && !awaiting && record.status === "T" && (
-            <div className="epp-vnd-note">
-              <i className="ti ti-alert-triangle" />
-              <span>
-                This {lower} isn't authorized (the last change was rejected). Correct it and save to send it again.
-              </span>
-            </div>
-          )}
-          {isNew && newNote && (
-            <div className="epp-vnd-note">
-              <i className="ti ti-info-circle" />
-              <span>{newNote}</span>
-            </div>
-          )}
-
-          {(isNew || record) &&
-            renderTab({ tab, record, isNew, setup, readOnly, onChanged: handleChanged, onCancel: handleCancel })}
         </div>
       </div>
     </>

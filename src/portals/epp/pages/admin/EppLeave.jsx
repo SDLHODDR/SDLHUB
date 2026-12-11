@@ -35,8 +35,8 @@ const EppLeave = (props) => (
     noun="Leave"
     codeField="LVE_CODE"
     sections={SECTIONS}
+    tableTitle="Leaves"
     sizesTable="BCS_FINENT_LEAVES"
-    hideAdd
     newNote="Pick a leave not yet set up for your company; it can't be changed later. To change a set-up leave, pick it from the list above; Cancel comes back to this empty form."
   />
 );

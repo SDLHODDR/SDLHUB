@@ -58,6 +58,7 @@ export const EPP_API = {
   CODE_TABLE: {
     GET: "/system/getCodeTable.php",
     ROW: "/system/getCodeTableRow.php",
+    ROWS: "/system/getCodeTableRows.php",
     SAVE: "/system/saveCodeTableRow.php",
     SITE_REGS: "/system/getSiteRegistrations.php",
   },
@@ -159,6 +160,7 @@ export const EPP_API = {
     GET: "/admin/getAdSlabs.php",
     SAVE: "/admin/saveAdSlab.php",
     DELETE: "/admin/deleteAdSlab.php",
+    ROWS: "/admin/getAdSlabRows.php",
   },
   CADRE_AD: {
     SETUP: "/admin/getCadreAdSetup.php",
@@ -264,6 +266,7 @@ export const EPP_API = {
     GET: "/terms/getTerm.php",
     OPTIONS: "/terms/getTermOptions.php",
     SAVE: "/terms/saveTerm.php",
+    ROWS: "/terms/getTermRows.php",
   },
   SALES_PERSON: {
     SETUP: "/vendor/getSalesPersonSetup.php",

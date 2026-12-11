@@ -177,79 +177,79 @@ const EppCadreAdCode = ({ entry }) => {
             </div>
           </div>
 
-          <div className="epp-tabs-row">
-            <EppTabs
-              tabs={[
-                { key: "ad", label: "Allowance and Deduction", count: loaded?.rows.length },
-                { key: "copy", label: "Copy Pay Table" },
-              ]}
-              active={tab}
-              onChange={setTab}
-            />
-          </div>
-
-          {tab === "copy" && (
-            <CadreCopyTab
-              setup={setup}
-              readOnly={readOnly}
-              onCopied={(payTable, cadre) =>
-                loaded?.payTable === payTable && loaded?.cadre === cadre && load(payTable, cadre)
-              }
-            />
-          )}
-
-          {tab === "ad" && loading && <SDLPageLoader />}
-
-          {/* No pay table + cadre yet: the empty form (Save comes with Get Data). */}
-          {tab === "ad" && !loading && !loaded && (
+          <EppTabs
+            tabs={[
+              { key: "ad", label: "Allowance and Deduction", count: loaded?.rows.length },
+              { key: "copy", label: "Copy Pay Table" },
+            ]}
+            active={tab}
+            onChange={setTab}
+          >
             <>
-              <div className="epp-vnd-note">
-                <i className="ti ti-info-circle" />
-                <span>Select the pay table and cadre, then click Get Data to see and add their AD codes.</span>
-              </div>
-              {!readOnly && (
-                <form className="epp-vnd-inline-form" onSubmit={(event) => event.preventDefault()}>
-                  <AdForm values={EMPTY} setField={() => {}} errors={{}} disabled isNew />
-                  <div className="epp-vnd-form-actions">
-                    <SaveButton onClick={() => {}} disabled />
-                    <CancelButton onClick={() => {}} disabled />
+              {tab === "copy" && (
+                <CadreCopyTab
+                  setup={setup}
+                  readOnly={readOnly}
+                  onCopied={(payTable, cadre) =>
+                    loaded?.payTable === payTable && loaded?.cadre === cadre && load(payTable, cadre)
+                  }
+                />
+              )}
+
+              {tab === "ad" && loading && <SDLPageLoader />}
+
+              {/* No pay table + cadre yet: the empty form (Save comes with Get Data). */}
+              {tab === "ad" && !loading && !loaded && (
+                <>
+                  <div className="epp-vnd-note">
+                    <i className="ti ti-info-circle" />
+                    <span>Select the pay table and cadre, then click Get Data to see and add their AD codes.</span>
                   </div>
-                </form>
+                  {!readOnly && (
+                    <form className="epp-vnd-inline-form" onSubmit={(event) => event.preventDefault()}>
+                      <AdForm values={EMPTY} setField={() => {}} errors={{}} disabled isNew />
+                      <div className="epp-vnd-form-actions">
+                        <SaveButton onClick={() => {}} disabled />
+                        <CancelButton onClick={() => {}} disabled />
+                      </div>
+                    </form>
+                  )}
+                </>
+              )}
+
+              {tab === "ad" && !loading && loaded && (
+                <>
+                  <div className="epp-vnd-head">
+                    <span className="epp-vnd-code">{labelOf(setup.payTables, loaded.payTable)}</span>
+                    <span>
+                      Cadre <b>{labelOf(setup.cadres, loaded.cadre)}</b>
+                    </span>
+                  </div>
+                  <VendorRowsTab
+                    key={`${loaded.payTable}/${loaded.cadre}`}
+                    inline
+                    rows={loaded.rows}
+                    title="AD Codes"
+                    noun="AD Code"
+                    columns={COLUMNS}
+                    emptyRow={EMPTY}
+                    Form={AdForm}
+                    formProps={{ available: loaded.available }}
+                    validate={validate}
+                    describe={(row) => `${row.AD_CODE} (${formatDashDate(row.EFF_DATE)})`}
+                    save={(row) => saveCadreAd(loaded.payTable, loaded.cadre, row)}
+                    remove={(id) => deleteCadreAd(loaded.payTable, loaded.cadre, id)}
+                    recordOf={(data) => data}
+                    onChanged={setLoaded}
+                    canDeleteRow={(row) => !row.confirmed}
+                    deleteNote="The row will be deleted permanently."
+                    onCancelNew={close}
+                    readOnly={readOnly}
+                  />
+                </>
               )}
             </>
-          )}
-
-          {tab === "ad" && !loading && loaded && (
-            <>
-              <div className="epp-vnd-head">
-                <span className="epp-vnd-code">{labelOf(setup.payTables, loaded.payTable)}</span>
-                <span>
-                  Cadre <b>{labelOf(setup.cadres, loaded.cadre)}</b>
-                </span>
-              </div>
-              <VendorRowsTab
-                key={`${loaded.payTable}/${loaded.cadre}`}
-                inline
-                rows={loaded.rows}
-                title="AD Codes"
-                noun="AD Code"
-                columns={COLUMNS}
-                emptyRow={EMPTY}
-                Form={AdForm}
-                formProps={{ available: loaded.available }}
-                validate={validate}
-                describe={(row) => `${row.AD_CODE} (${formatDashDate(row.EFF_DATE)})`}
-                save={(row) => saveCadreAd(loaded.payTable, loaded.cadre, row)}
-                remove={(id) => deleteCadreAd(loaded.payTable, loaded.cadre, id)}
-                recordOf={(data) => data}
-                onChanged={setLoaded}
-                canDeleteRow={(row) => !row.confirmed}
-                deleteNote="The row will be deleted permanently."
-                onCancelNew={close}
-                readOnly={readOnly}
-              />
-            </>
-          )}
+          </EppTabs>
         </div>
       </div>
     </>
