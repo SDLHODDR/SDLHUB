@@ -17,6 +17,7 @@ import ReceivedWishes from "../../portals/eportal/components/birthday/ReceivedWi
 import { TELEGRAM_ENABLED } from "../config/featureFlags";
 import TelegramHeaderMenu from "../../portals/telegram/new/TelegramHeaderMenu";
 import { fetchTelegramCounts } from "../../portals/telegram/store/telegramCountSlice";
+import "../assets/css/headerBar.css";
 
 // A saved photo path whose file is missing falls back to the default picture (once, so it can't loop).
 const showDefaultAvatar = (event) => {
@@ -164,25 +165,33 @@ const HeaderTop = () => {
           {/* Spacer: .nav-searchinputs has margin-right:auto, which keeps the items below right-aligned */}
           <li className="nav-item nav-searchinputs" aria-hidden="true"></li>
 
-          <PortalSwitcher />
-
-          {/* Birthday wishes received (ePortal only; hidden when there are none) */}
-          {activePortal.key === "eportal" && (
-            <li className="nav-item nav-item-box">
-              <ReceivedWishes />
-            </li>
-          )}
-          <li className="nav-item nav-item-box">
-            <SDLHUBNotification />
+          {/* 1. Portals: a segmented switch */}
+          <li className="nav-item hdr-portals">
+            <PortalSwitcher />
           </li>
-          {TELEGRAM_ENABLED && (
-            <li className="nav-item nav-item-box">
-              <TelegramHeaderMenu />
-            </li>
-          )}
-          <li className="nav-item nav-item-box">
+
+          <li className="hdr-sep" aria-hidden="true" />
+
+          {/* 2. Alerts tray: notifications, tasks to authorize, Telegram, birthday wishes */}
+          <li className="nav-item hdr-tray">
+            <div className="hdr-tray-item hdr-tray-bell">
+              <SDLHUBNotification />
+            </div>
             {showAuthorization && AuthorizationComponent && (
-              <AuthorizationComponent />
+              <div className="hdr-tray-item hdr-tray-tasks">
+                <AuthorizationComponent />
+              </div>
+            )}
+            {TELEGRAM_ENABLED && (
+              <div className="hdr-tray-item hdr-tray-telegram">
+                <TelegramHeaderMenu />
+              </div>
+            )}
+            {/* Birthday wishes (ePortal only; renders nothing when there are none) */}
+            {activePortal.key === "eportal" && (
+              <div className="hdr-tray-item hdr-tray-wishes">
+                <ReceivedWishes />
+              </div>
             )}
           </li>
           {/*
@@ -199,19 +208,21 @@ const HeaderTop = () => {
             </li>
             */}
 
-          {/* Profile Dropdown */}
-          <li className="nav-item dropdown has-arrow main-drop profile-nav">
-            <a href="#!" className="nav-link userset" data-bs-toggle="dropdown">
-              <span className="user-info p-0">
-                <span className="user-letter">
-                  <img
-                    src={headerImage || STOREIMAGES.PROFILE.AVATAR_1}
-                    alt="Profile"
-                    className="img-fluid"
-                    onError={showDefaultAvatar}
-                  />
-                </span>
+          {/* 3. User chip: avatar + name, opens My Profile / Logout */}
+          <li className="nav-item dropdown has-arrow main-drop profile-nav hdr-user">
+            <a href="#!" className="nav-link userset hdr-user-chip" data-bs-toggle="dropdown">
+              <span className="hdr-user-avatar">
+                <img
+                  src={headerImage || STOREIMAGES.PROFILE.AVATAR_1}
+                  alt="Profile"
+                  onError={showDefaultAvatar}
+                />
               </span>
+              <span className="hdr-user-text">
+                <span className="hdr-user-hello">Welcome</span>
+                <span className="hdr-user-name">{user?.name || "Guest User"}</span>
+              </span>
+              <i className="ti ti-chevron-down hdr-user-caret" aria-hidden="true" />
             </a>
 
             <div className="dropdown-menu menu-drop-user">

@@ -1,12 +1,16 @@
 import { useEffect, useState } from "react";
-import { getBirthdayWishes } from "../../services/dashboardService";
+import { getBirthdayWishes, markWishesRead } from "../../services/dashboardService";
 import { STOREIMAGES } from "../../../../shared/assets/assets";
 
 const DEFAULT_AVATAR = STOREIMAGES.PROFILE.AVATAR_1;
 
 /**
  * Header cake icon + "You have received birthday wishes" popup
- * (old ePortal: myspace/inc/ui.php). Shown only when this year's wishes exist.
+ * (old ePortal: myspace/inc/ui.php).
+ * The icon shows for 30 days from the birthday (while wishes exist). The red badge is
+ * the number of UNREAD wishes (EPT_USER_MESSAGES.READ_ON is null). Opening the popup
+ * marks them read in the database, so the badge is 0 on every browser; a new wish
+ * brings it back.
  */
 const ReceivedWishes = () => {
   const [wishes, setWishes] = useState([]);
@@ -33,19 +37,32 @@ const ReceivedWishes = () => {
 
   if (wishes.length === 0) return null;
 
+  const unread = wishes.filter((w) => !w.read).length;
+
+  const openWishes = () => {
+    setOpen(true);
+    if (unread === 0) return;
+    markWishesRead()
+      .then((res) => {
+        if (res?.status) setWishes((list) => list.map((w) => ({ ...w, read: true })));
+      })
+      .catch(() => {}); // badge just stays until the next try
+  };
+
   return (
     <>
       <a
         href="#"
         role="button"
         className="nav-link btn btn-link p-0 position-relative me-3"
-        title="Birthday wishes"
+        title={unread ? `${unread} new birthday wish${unread > 1 ? "es" : ""}` : "Birthday wishes"}
         onClick={(e) => {
           e.preventDefault();
-          setOpen(true);
+          openWishes();
         }}
       >
         <i className="ti ti-cake fs-22" />
+        {unread > 0 && (
         <span
           className="badge rounded-pill bg-danger position-absolute"
           style={{
@@ -61,8 +78,9 @@ const ReceivedWishes = () => {
             lineHeight: 1,
           }}
         >
-          {wishes.length}
+          {unread}
         </span>
+        )}
       </a>
 
       {open && (

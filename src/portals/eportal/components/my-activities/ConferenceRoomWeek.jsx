@@ -207,7 +207,7 @@ const ConferenceRoomWeek = ({ onDateClick, refreshKey = 0 }) => {
                     return (
                       <div
                         key={b.id}
-                        className="crw-block"
+                        className={`crw-block${b.mine ? " crw-mine" : ""}`}
                         style={{
                           top,
                           height,
@@ -221,7 +221,7 @@ const ConferenceRoomWeek = ({ onDateClick, refreshKey = 0 }) => {
                         title=""
                       >
                         <div className="crw-block-time">{b.startTime} – {b.endTime}</div>
-                        {height > 30 && <div className="crw-block-who">{b.bookedBy}</div>}
+                        {height > 30 && <div className="crw-block-who">{b.mine ? "You" : b.bookedBy}</div>}
                         {height > 54 && b.status !== "A" && (
                           <div className="crw-block-status">{statusStyle(b.status).short}</div>
                         )}
@@ -313,6 +313,8 @@ const ConferenceRoomWeek = ({ onDateClick, refreshKey = 0 }) => {
           display: flex; flex-direction: column; gap: 1px;
           box-shadow: 0 1px 2px rgba(16, 24, 40, .06);
         }
+        .crw-block.crw-mine { box-shadow: inset 0 0 0 1.5px var(--bk-accent); }
+        .crw-block.crw-mine .crw-block-who { font-weight: 700; }
         .crw-block:hover { box-shadow: 0 2px 6px rgba(16, 24, 40, .14); z-index: 1; }
         .crw-block-time { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
         .crw-block-who, .crw-block-status { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -3,6 +3,7 @@ import SDLDataTable from "../../../shared/components/datatable/SDLDataTable";
 import SDLSearch from "../../../shared/components/datatable/SDLSearch";
 import "../../../shared/assets/css/companyPolicies.css";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "../assets/css/wideContentPages.css";
 import "../assets/css/leaveAuthorization.css";
 import BulkLeaveRemarkModal from "../modal/BulkLeaveRemarkModal";
@@ -13,6 +14,7 @@ import { getOutdoorDutyAuthorizationColumns, handleRowClick } from "./OutdoorDut
 import SDLPageLoader from "../../../shared/components/SDLPageLoader";
 
 const OutdoorDutyAuthorization = () => {
+  const navigate = useNavigate();
   const {
     loading,
     searchQuery,
@@ -90,7 +92,7 @@ const OutdoorDutyAuthorization = () => {
     <>
       <div className="page-header">
         <div className="page-title">
-          <h4>{currentTaskId == 21 ? "Outdoor Duty Post Meeting Remarks Review" : currentTaskId == 22 ? "Outdoor Duty Post Meeting Remarks Employee Review" : "Outdoor Duty Authorization"}</h4>
+          <h4>{currentTaskId == 21 ? "Review Outdoor Duty Post Remarks" : currentTaskId == 22 ? "Outdoor Duty Post Remarks" : "Outdoor Duty Request"}</h4>
         </div>
         <BreadcrumbNav
           items={[
@@ -122,7 +124,7 @@ const OutdoorDutyAuthorization = () => {
               className="company-policies-grid od-auth-grid"
               tableStyle={{ width: "100%", minWidth: "900px", tableLayout: "fixed" }}
               removableSort
-              onRowClick={(e) => handleRowClick(e.originalEvent, e.data, openModal)}
+              onRowClick={(e) => handleRowClick(e.originalEvent, e.data, openModal, navigate)}
             />
           </div>
 

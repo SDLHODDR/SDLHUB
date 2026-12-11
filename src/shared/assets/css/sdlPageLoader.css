@@ -49,6 +49,15 @@
   background: #fff;
 }
 
+/*
+ * While a SweetAlert popup (success / error / confirm) is open, hide the loader: it sits
+ * above the popup (z-index 2000 vs ~1060), so a reload started right after "Success"
+ * drew the spinner on top of the popup's icon. The data keeps loading behind the popup.
+ */
+body.swal2-shown .sdl-page-loader {
+  display: none;
+}
+
 /* One loader at a time: while a page / data loader is up, the route change loader stays hidden
    (both showed on opening a page that loads its data: two spinners at different places). */
 body:has(.sdl-page-loader:not(.sdl-route-loader)) .sdl-route-loader {

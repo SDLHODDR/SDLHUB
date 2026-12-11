@@ -84,3 +84,27 @@ export const addProfile = (payload) =>
     dedupe: true,
     data: payload,
   });
+/* ---------------- PROFILE USERS: ADD / REMOVE ---------------- */
+
+// Active employees who are not yet in the profile (for the "Add Employees" picker).
+export const getProfileUserCandidates = (profileId) =>
+  eportalRequest({
+    url: EPORTAL_API.PROFILE_MAINTENANCE.PROFILE_USERS,
+    method: "GET",
+    params: { profileId },
+    fallback: { status: false, data: [] },
+  });
+
+export const addProfileUsers = (profileId, empCodes) =>
+  eportalRequest({
+    url: EPORTAL_API.PROFILE_MAINTENANCE.PROFILE_USERS,
+    method: "POST",
+    data: { action: "add", profileId, empCodes },
+  });
+
+export const removeProfileUser = (profileId, empCode) =>
+  eportalRequest({
+    url: EPORTAL_API.PROFILE_MAINTENANCE.PROFILE_USERS,
+    method: "POST",
+    data: { action: "remove", profileId, empCode },
+  });

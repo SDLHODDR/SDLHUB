@@ -11,40 +11,6 @@ const formatDate = (date) =>
     year: "numeric",
   });
 
-/* =========================
-   TIME HELPERS
-========================= */
-
-const timeToMinutes = (timeStr = "") => {
-  const match = timeStr.match(/(\d+)h\s*(\d+)m/i);
-
-  if (match) {
-    return Number(match[1]) * 60 + Number(match[2]);
-  }
-
-  const hoursMatch = timeStr.match(/(\d+)h/i);
-  if (hoursMatch) {
-    return Number(hoursMatch[1]) * 60;
-  }
-
-  const minsMatch = timeStr.match(/(\d+)m/i);
-  if (minsMatch) {
-    return Number(minsMatch[1]);
-  }
-
-  return 0;
-};
-
-const minutesToTime = (minutes) => {
-  const hrs = Math.floor(minutes / 60);
-  const mins = minutes % 60;
-
-  return `${String(hrs).padStart(2, "0")}h ${String(mins).padStart(
-    2,
-    "0"
-  )}m`;
-};
-
 const AttendanceLog = ({ initialData = null }) => {
   const [date, setDate] = useState(new Date());
 
@@ -132,36 +98,13 @@ const AttendanceLog = ({ initialData = null }) => {
      DESK SUMMARY
   ---------------------------- */
 
-  const deskSummary = (() => {
-    if (!summary?.byLocation?.length) {
-      return {
-        onDesk: "00h 00m",
-        offDesk: "00h 00m",
+  // Worked out by the API from the machine numbers (old ePortal rule); null for Panvel.
+  const deskSummary = summary?.desk === null
+    ? null
+    : {
+        onDesk: summary?.desk?.onDesk || "00h 00m",
+        offDesk: summary?.desk?.offDesk || "00h 00m",
       };
-    }
-
-    let onDeskMinutes = 0;
-    let offDeskMinutes = 0;
-
-    summary.byLocation.forEach((item) => {
-      const mins = timeToMinutes(item.formatted);
-
-      const isDesk =
-        item.location === "5th Floor Main" ||
-        item.location === "6th Floor Main";
-
-      if (isDesk) {
-        onDeskMinutes += mins;
-      } else {
-        offDeskMinutes += mins;
-      }
-    });
-
-    return {
-      onDesk: minutesToTime(onDeskMinutes),
-      offDesk: minutesToTime(offDeskMinutes),
-    };
-  })();
 
   return (
     <div className="card shadow-sm border-0 h-100 mb-0">
@@ -206,17 +149,21 @@ const AttendanceLog = ({ initialData = null }) => {
             </div>
           ))}
 
-          <hr className="my-2" />
+          {deskSummary && (
+            <>
+              <hr className="my-2" />
 
-          <div className="d-flex justify-content-between small fw-semibold text-success">
-            <span>On Desk</span>
-            <span>{deskSummary.onDesk}</span>
-          </div>
+              <div className="d-flex justify-content-between small fw-semibold text-success">
+                <span>On Desk</span>
+                <span>{deskSummary.onDesk}</span>
+              </div>
 
-          <div className="d-flex justify-content-between small fw-semibold text-warning">
-            <span>Off Desk</span>
-            <span>{deskSummary.offDesk}</span>
-          </div>
+              <div className="d-flex justify-content-between small fw-semibold text-warning">
+                <span>Off Desk</span>
+                <span>{deskSummary.offDesk}</span>
+              </div>
+            </>
+          )}
 
           <hr className="my-2" />
 

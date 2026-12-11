@@ -201,8 +201,8 @@ const Timesheet = () => {
     },
     // Short columns have fixed widths (header + sort icon fit), Task / Document share the width in %,
     // and Description takes the rest.
-    { field: "project", header: "Project", sortable: true, body: (row) => row.project || "-", style: { width: "110px" } },
-    { field: "category", header: "Category", sortable: true, style: { width: "120px" } },
+    { field: "project", header: "Project", sortable: true, body: (row) => row.project || "-", style: { width: "95px" } },
+    { field: "category", header: "Category", sortable: true, style: { width: "110px" } },
     {
       field: "title",
       header: "Task",
@@ -255,7 +255,7 @@ const Timesheet = () => {
         ) : (
           <span className="text-muted">-</span>
         ),
-      style: { width: "10%" },
+      style: { width: "8%" },
     },
     {
       // Missing on carried-forward tasks until the employee edits them.
@@ -264,14 +264,19 @@ const Timesheet = () => {
       sortable: true,
       body: (row) =>
         row.timeText ? row.timeText : <span className={editable ? "text-danger small" : "text-muted"}>{editable ? "Not entered" : "-"}</span>,
-      style: { width: "80px" },
+      style: { width: "70px" },
     },
     {
       field: "taskStatus",
       header: "Status",
       sortable: true,
-      body: (row) => <Badge text={row.taskStatusText} className={TS_TASK_STATUS_BADGE[row.taskStatus]} />,
-      style: { width: "95px" },
+      // nowrap: "Completed" / "In Progress" stay on one line
+      body: (row) => (
+        <span className="text-nowrap">
+          <Badge text={row.taskStatusText} className={TS_TASK_STATUS_BADGE[row.taskStatus]} />
+        </span>
+      ),
+      style: { width: "120px" },
     },
     ...(editable
       ? [

@@ -23,7 +23,10 @@ import {
   saveTask,
   saveDash,
   getProfileUsers,
+  removeProfileUser,
 } from "../../services/profileMaintenanceService";
+import AddProfileUsersModal from "./AddProfileUsersModal";
+import DeleteButton from "../../../../shared/components/buttons/DeleteButton";
 
 import {
   notifySuccess,
@@ -506,6 +509,35 @@ const ProfileMaintenance = () => {
   const [userSearch, setUserSearch] = useState("");
   const [userRows, setUserRows] = useState(10);
   const [first, setFirst] = useState(0);
+  const [showAddUsers, setShowAddUsers] = useState(false);
+  const [removingUser, setRemovingUser] = useState(null);
+
+  const selectedProfileName = profiles.find((p) => p.value === profileId)?.label || "";
+
+  const reloadProfileUsers = () => loadTab("profileUsers", profileId, { force: true });
+
+  const handleRemoveUser = async (row) => {
+    const ok = await confirmAction(
+      "Remove employee?",
+      `Remove ${row.empCode} - ${row.empName} from the "${selectedProfileName}" profile?`,
+      { note: "The employee loses the menus, tasks and dashboards given by this profile." },
+    );
+    if (!ok) return;
+    try {
+      setRemovingUser(row.empCode);
+      const res = await removeProfileUser(profileId, row.empCode);
+      if (res?.status) {
+        notifySuccess(res.message || "Employee removed from the profile.");
+        await reloadProfileUsers();
+      } else {
+        notifyError(res?.message || "Unable to remove the employee.");
+      }
+    } catch (error) {
+      handleError(error, { context: "Remove profile user", fallback: "Unable to remove the employee." });
+    } finally {
+      setRemovingUser(null);
+    }
+  };
 
   const profileUserColumns = [
     {
@@ -528,6 +560,19 @@ const ProfileMaintenance = () => {
       header: "Designation",
       sortable: true,
       style: { Alignment: "left" },
+    },
+    {
+      field: "action",
+      header: "Action",
+      style: { width: "90px", textAlign: "center" },
+      body: (row) => (
+        <DeleteButton
+          ariaLabel="Remove from profile"
+          loading={removingUser === row.empCode}
+          disabled={Boolean(removingUser)}
+          onClick={() => handleRemoveUser(row)}
+        />
+      ),
     },
   ];
 
@@ -1049,6 +1094,17 @@ const ProfileMaintenance = () => {
                               className="mb-0 profile-search"
                             />
                           </div>
+                      <div className="col-12 col-md-auto ms-md-auto text-end">
+                        <button
+                          type="button"
+                          className="btn btn-primary"
+                          onClick={() => setShowAddUsers(true)}
+                          disabled={userLoading}
+                        >
+                          <i className="ti ti-user-plus me-1"></i>
+                          Add Employees
+                        </button>
+                      </div>
                     </div>
 
                     {/* TABLE */}
@@ -1089,6 +1145,15 @@ const ProfileMaintenance = () => {
           )}
         </div>
       </div>
+
+      {showAddUsers && profileId && (
+        <AddProfileUsersModal
+          profileId={profileId}
+          profileName={selectedProfileName}
+          onClose={() => setShowAddUsers(false)}
+          onSaved={reloadProfileUsers}
+        />
+      )}
 
       {showAddProfile && (
         <>
