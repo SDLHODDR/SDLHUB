@@ -75,8 +75,9 @@ export const MasterPage = ({
             className="company-policies-grid"
             tableStyle={{ width: "100%", tableLayout: "fixed" }}
             removableSort
-            paginator={data.length > 25}
-            rows={25}
+            // 10 records per page, paging bar always shown (Visitor, Standee Image, Thumb Machine)
+            paginator
+            rows={10}
           />
         </div>
       </div>

@@ -254,12 +254,6 @@ const HeaderTop = () => {
               </button>
             </div>
           </li>
-
-          {/* Same for every portal: the welcome sits right after the profile picture, on two lines. */}
-          <li className="nav-item header-welcome header-welcome-end">
-            <span className="welcome-text">Welcome,</span>
-            <span className="welcome-user">{user?.name || "Guest User"}</span>
-          </li>
         </ul>
 
         {/* Mobile Notification + Dropdown */}

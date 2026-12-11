@@ -2139,21 +2139,6 @@ div.p-datepicker table td.p-datepicker-today > span.p-highlight {
   white-space: nowrap;
 }
 
-/* Welcome sits right after the profile picture (all portals): "Welcome," centred over the name,
-   both within the picture's height and centred on it. */
-.header-welcome-end {
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  align-self: center;
-  gap: 3px;
-  line-height: 1.1;
-}
-
-.user-menu > li.header-welcome-end {
-  margin-left: 8px;
-}
-
 .welcome-text {
   color: #fe9f43;
   font-size: 12px;

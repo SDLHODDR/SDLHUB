@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import SDLSelect from "../../../shared/components/form/SDLSelect";
+import ConferenceDayBookings from "./ConferenceDayBookings";
 import {
   authCBRData,
   getConferenceRoomAvailability,
@@ -139,12 +140,6 @@ const createFormData = (booking = {}) => ({
 ========================================================== */
 
 // Conference booking status codes, shown as words in the availability list.
-const BOOKING_STATUS = {
-  A: { label: "Approved", cls: "is-ok" },
-  T: { label: "Pending", cls: "is-warn" },
-  N: { label: "Not sent", cls: "" },
-};
-
 const formatTime = (value) => {
 
   if (!value) {
@@ -929,6 +924,21 @@ const AuthCFRModal = ({
               </div>
 
               {/* ==================================================
+                  ALL ROOMS BOOKED ON THIS DATE (no need to pick each room)
+              ================================================== */}
+
+              <ConferenceDayBookings
+                date={normalizeDateForApi(formData.date)}
+                dateLabel={formData.date}
+                transactionId={formData.ID || formData.TRAN_CODE || ""}
+                rooms={roomOptions}
+                selectedRoomId={formData.room_id}
+                reqStart={formatTime(formData.starttime)}
+                reqEnd={formatTime(formData.endtime)}
+                onPickRoom={(id) => handleRoomChange({ target: { value: String(id) } })}
+              />
+
+              {/* ==================================================
                   ROOM
               ================================================== */}
 
@@ -1032,72 +1042,70 @@ const AuthCFRModal = ({
                     </span>
                   </div>
 
-                  {/* Availability: one line, plus a small list only when there are other bookings */}
+                  {/* Availability of the selected room: one verdict line. The bookings
+                      themselves are in "Rooms booked on ..." above (highlighted there). */}
                   <div className="cfr-room-foot">
-                    {loadingAvailability ? (
-                      <div className="text-muted small">
-                        <span
-                          className="spinner-border spinner-border-sm me-1"
-                          role="status"
-                        />
-                        Checking availability...
-                      </div>
-                    ) : roomAvailability.length === 0 ? (
-                      <div className="cfr-note is-ok">
-                        <i className="ti ti-circle-check me-1" aria-hidden="true" />
-                        <span>
-                          <strong>Room is free</strong> on {formData.date || "this date"}.
-                        </span>
-                      </div>
-                    ) : (
-                      <>
-                        <div className="cfr-note is-warn">
-                          <i className="ti ti-calendar-event me-1" aria-hidden="true" />
+                    {(() => {
+                      if (loadingAvailability) {
+                        return (
+                          <div className="text-muted small">
+                            <span className="spinner-border spinner-border-sm me-1" role="status" />
+                            Checking availability...
+                          </div>
+                        );
+                      }
+                      // Same bookings as the list above: those that hold a room.
+                      const others = roomAvailability.filter((b) => ["A", "T", "N"].includes(b.STATUS));
+                      const toMin = (v) => {
+                        const m = /^(\d{1,2}):(\d{2})/.exec(formatTime(v));
+                        return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+                      };
+                      const reqFrom = toMin(formData.starttime);
+                      const reqTo = toMin(formData.endtime);
+                      const clashes = others.filter((b) => {
+                        const from = toMin(b.START_TIME);
+                        const to = toMin(b.END_TIME);
+                        return reqFrom !== null && reqTo !== null && from !== null && to !== null &&
+                          from < reqTo && to > reqFrom;
+                      });
+
+                      if (others.length === 0) {
+                        return (
+                          <div className="cfr-note is-ok">
+                            <i className="ti ti-circle-check me-1" aria-hidden="true" />
+                            <span>
+                              <strong>Room is free</strong> on {formData.date || "this date"}.
+                            </span>
+                          </div>
+                        );
+                      }
+                      if (clashes.length > 0) {
+                        return (
+                          <div className="cfr-note is-danger">
+                            <i className="ti ti-alert-triangle me-1" aria-hidden="true" />
+                            <span>
+                              <strong>Time clash:</strong>{" "}
+                              {clashes
+                                .map((b) => `${formatTime(b.START_TIME)}–${formatTime(b.END_TIME)} booked by ${
+                                  b.BOOK_BY_NAME ? `${b.BOOK_BY_NAME} (${b.BOOK_BY_EMP})` : b.BOOK_BY_EMP || "-"
+                                }`)
+                                .join("; ")}
+                              . Choose another room or time.
+                            </span>
+                          </div>
+                        );
+                      }
+                      return (
+                        <div className="cfr-note is-ok">
+                          <i className="ti ti-circle-check me-1" aria-hidden="true" />
                           <span>
-                            <strong>
-                              {roomAvailability.length} other booking
-                              {roomAvailability.length > 1 ? "s" : ""}
-                            </strong>{" "}
-                            on {formData.date || "this date"}. Check for a time clash.
+                            <strong>Free at the requested time</strong>
+                            {formData.starttime ? ` (${formatTime(formData.starttime)}–${formatTime(formData.endtime)})` : ""}.{" "}
+                            {others.length} other booking{others.length > 1 ? "s" : ""} in this room that day, highlighted above.
                           </span>
                         </div>
-                        <div className="table-responsive mt-2">
-                          <table className="table table-sm cfr-avail-table mb-0">
-                            <thead>
-                              <tr>
-                                <th>Time</th>
-                                <th>Attendees</th>
-                                <th>Booked By</th>
-                                <th>Status</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {roomAvailability.map((booking) => {
-                                const st = BOOKING_STATUS[booking.STATUS] || {
-                                  label: booking.STATUS || "-",
-                                  cls: "",
-                                };
-                                return (
-                                  <tr key={booking.ID}>
-                                    <td className="text-nowrap">
-                                      {formatTime(booking.START_TIME)} –{" "}
-                                      {formatTime(booking.END_TIME)}
-                                    </td>
-                                    <td>{booking.NOOF_ATTD || "-"}</td>
-                                    <td>{booking.BOOK_BY_EMP || "-"}</td>
-                                    <td>
-                                      <span className={`cfr-status ${st.cls}`}>
-                                        {st.label}
-                                      </span>
-                                    </td>
-                                  </tr>
-                                );
-                              })}
-                            </tbody>
-                          </table>
-                        </div>
-                      </>
-                    )}
+                      );
+                    })()}
                   </div>
                 </div>
               )}

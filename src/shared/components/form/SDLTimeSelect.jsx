@@ -21,8 +21,11 @@ const innerStyles = {
   singleValue: (base) => ({ ...base, fontWeight: 600 }),
   placeholder: (base) => ({ ...base, color: "#adb5bd" }),
   indicatorSeparator: () => ({ display: "none" }),
-  dropdownIndicator: (base) => ({ ...base, padding: "0 4px" }),
-  menu: (base) => ({ ...base, minWidth: 70 }),
+  dropdownIndicator: (base) => ({ ...base, padding: "0 2px", "& svg": { width: 14, height: 14 } }),
+  // compact list: about 6 entries visible, scroll for the rest
+  menu: (base) => ({ ...base, minWidth: 64 }),
+  menuList: (base) => ({ ...base, maxHeight: 180 }),
+  option: (base) => ({ ...base, padding: "5px 10px", fontSize: 13 }),
 };
 
 /**
@@ -47,7 +50,7 @@ const SDLTimeSelect = ({ name, id, value = "", onChange, disabled = false, hasEr
       id={id || name}
       className={`sdl-time-select d-flex align-items-center${hasError ? " has-error is-invalid" : ""}${disabled ? " disabled" : ""}`}
     >
-      <div className="flex-fill">
+      <div className="sdl-time-part">
         <Select
           inputId={`${id || name}_HH`}
           aria-label="Hours"
@@ -64,7 +67,7 @@ const SDLTimeSelect = ({ name, id, value = "", onChange, disabled = false, hasEr
         />
       </div>
       <span className="sdl-time-sep">:</span>
-      <div className="flex-fill">
+      <div className="sdl-time-part">
         <Select
           inputId={`${id || name}_MM`}
           aria-label="Minutes"

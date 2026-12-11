@@ -762,7 +762,8 @@ const ProfileMaintenance = () => {
 
             {/* Right Side */}
             <div className="col-12 col-sm-auto ms-auto text-end">
-              <button className="btn btn-primary" onClick={openAddProfile}>
+              <button type="button" className="btn btn-primary" onClick={openAddProfile}>
+                <i className="ti ti-circle-plus me-1"></i>
                 Add Profile
               </button>
             </div>

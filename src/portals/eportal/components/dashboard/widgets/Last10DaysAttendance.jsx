@@ -86,7 +86,7 @@ const STATUS_TONE = { P: "present", A: "absent", L: "leave", W: "weekly", H: "we
 const StatusBadge = ({ row, isToday }) => {
   if (!row.status) return <span className="l10-muted">—</span>;
   // Today's punches reach the register only after the day is processed: not "Absent" yet.
-  if (isToday && row.status === "A") return <span className="l10-status l10-st-upcoming"><i />In progress</span>;
+  if (row.status === "I" || (isToday && row.status === "A")) return <span className="l10-status l10-st-upcoming"><i />In progress</span>;
   const text = row.description || "";
   return (
     <span className={`l10-status l10-st-${STATUS_TONE[row.status] || "upcoming"}`} title={text}>
