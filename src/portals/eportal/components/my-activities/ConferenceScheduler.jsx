@@ -181,6 +181,7 @@ const ConferenceScheduler = ({ onDateClick, refreshKey = 0 }) => {
             }}
             buttonText={{ today: "Today", month: "Month", week: "Week", day: "Day" }}
             height="auto"
+            fixedWeekCount={false}
             events={events}
             datesSet={handleDatesSet}
             eventContent={renderEvent}
@@ -296,6 +297,9 @@ const ConferenceScheduler = ({ onDateClick, refreshKey = 0 }) => {
         .bk-calendar .fc .fc-daygrid-day:not(.fc-day-past):hover,
         .bk-calendar .fc .fc-timegrid-slot-lane:hover { background: #fffaf3; cursor: pointer; }
         .bk-calendar .fc .fc-daygrid-event { margin: 2px 4px 0; border: 0; background: transparent; }
+        /* Month: every day cell the same size, with or without bookings (2 bookings + "+N more" fit). */
+        .bk-calendar .fc .fc-dayGridMonth-view .fc-scrollgrid-sync-table { table-layout: fixed; width: 100%; }
+        .bk-calendar .fc .fc-dayGridMonth-view .fc-daygrid-day-frame { height: 118px; min-height: 118px; overflow: hidden; }
         .bk-calendar .fc .fc-dayGridWeek-view .fc-daygrid-event { margin: 0 6px 6px; }
         .bk-calendar .fc .fc-dayGridWeek-view .fc-daygrid-day-frame { min-height: 340px; padding-top: 2px; }
         .bk-calendar .fc .fc-dayGridWeek-view .fc-daygrid-day-top { display: none; }
