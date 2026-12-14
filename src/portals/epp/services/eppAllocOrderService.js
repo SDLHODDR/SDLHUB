@@ -85,3 +85,12 @@ export const printAllocIssue = async (issueId, kind = "letter") => {
     throw error;
   }
 };
+
+/* Stores > Transaction > Allocation Issue (prints with printAllocIssue). */
+
+// { issues: [{ value, label }], issue|null, lines }
+export const getAllocIssue = (id = "") => eppRequest({ url: EPP_API.ALLOC_ISSUE.GET, method: "GET", params: { id } });
+
+// The site's issues of a month (YYYY-MM) -> [{ id, orderId, date, itemSer, customer, remarks, refNo, qty, amount, madeBy }]
+export const getAllocIssueMonth = (month) =>
+  eppRequest({ url: EPP_API.ALLOC_ISSUE.MONTH, method: "GET", params: { month } });

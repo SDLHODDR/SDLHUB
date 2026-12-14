@@ -451,6 +451,16 @@ export const EPP_API = {
     ISSUE: "/stores/allocOrderIssue.php",
     PRINT: "/stores/printAllocOrder.php",
   },
+  // Allocation Issue (view of confirmed issues; prints through ALLOC_ORDER.PRINT).
+  ALLOC_ISSUE: {
+    GET: "/stores/getAllocIssue.php",
+    MONTH: "/stores/getAllocIssueMonth.php",
+  },
+  STOCK_BIN_TRF: {
+    GET: "/stores/getBinTrf.php",
+    SAVE: "/stores/saveBinTrf.php",
+    CONFIRM: "/stores/confirmBinTrf.php",
+  },
   STOCK_TRF_CTRL: {
     GET: "/stores/getStockTrfCtrl.php",
     SAVE: "/stores/saveStockTrfCtrl.php",

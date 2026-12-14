@@ -108,6 +108,10 @@ export const EPP_SCREENS = {
   stock_transfer_site: lazy(() => import("./stores/stockTrf/EppStockTrf")),
   // Allocation Order; the "item_issue" task opens item_issue.php too (issued from there).
   item_issue: lazy(() => import("./stores/allocOrder/EppAllocOrder")),
+  // Allocation Issue: confirmed issues of allocation orders, read-only, with their prints.
+  item_issue_item: lazy(() => import("./stores/allocOrder/EppAllocIssue")),
+  // Stock Bin Transfer: move a lot's stock to another bin.
+  stock_bin_transfer: lazy(() => import("./stores/binTrf/EppBinTrf")),
   // Stores > Masters
   stock_transfer_ctrl: lazy(() => import("./stores/stockTrfCtrl/EppStockTrfCtrl")),
   // Destruction Stock; the "stock_destruction" task opens stock_transfer.php too.
