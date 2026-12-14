@@ -1,0 +1,159 @@
+/* Ticket Booking / Ticket Booking Voucher */
+.epp-tkt-docs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.epp-tkt-doc {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid #dee2e6;
+  border-radius: 16px;
+  background: #f8f9fa;
+  font-size: 13px;
+}
+.epp-tkt-doc button {
+  border: 0;
+  background: none;
+  padding: 0;
+  line-height: 1;
+}
+.epp-tkt-doc .open {
+  color: #0d6efd;
+}
+.epp-tkt-doc .del {
+  color: #dc3545;
+}
+.epp-tkt-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+  padding-top: 34px;
+}
+.epp-tkt-dt tr.epp-tkt-cancel > td {
+  color: #d63939 !important;
+}
+.epp-tkt-dt tr.epp-tkt-credit > td {
+  color: #1e90ff !important;
+}
+.epp-tkt-icon-btn {
+  border: 0;
+  background: none;
+  padding: 2px 4px;
+  font-size: 18px;
+  line-height: 1;
+}
+.epp-tkt-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  margin: 12px 0 8px;
+  font-size: 13px;
+  color: #555;
+}
+.epp-tkt-legend .dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 50%;
+}
+.epp-tkt-btns {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+/* Voucher lines */
+.epp-tkv-lines {
+  overflow-x: auto;
+}
+.epp-tkv-lines table {
+  width: 100%;
+  min-width: 1150px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.epp-tkv-lines th,
+.epp-tkv-lines td {
+  border: 1px solid #e3e6ea;
+  padding: 6px 8px;
+  vertical-align: middle;
+}
+.epp-tkv-lines thead th {
+  background: #f4f6f9;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.epp-tkv-lines tr.epp-tkv-head td {
+  background: #fbfcfe;
+  border-top: 2px solid #cfd6df;
+}
+.epp-tkv-lines tr.epp-tkv-head.on td {
+  background: #eef6ff;
+}
+.epp-tkv-lines .amt {
+  text-align: right;
+}
+.epp-tkv-lines input.form-control {
+  min-height: 34px;
+  padding: 4px 8px;
+}
+.epp-tkv-lines .lbl {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.epp-tkv-refno {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: #e7f5ec;
+  color: #146c43;
+  font-weight: 600;
+}
+.epp-tkv-totals .form-control[readonly] {
+  background: #f4f6f9;
+  text-align: right;
+}
+
+/* Voucher: title + bill picker bar */
+.epp-tkv-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #eef0f4;
+}
+.epp-tkv-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #0d2b4d;
+}
+.epp-tkv-count {
+  padding: 2px 10px;
+  border-radius: 12px;
+  background: #fff3e8;
+  color: #ff8c32;
+  font-size: 12px;
+  font-weight: 500;
+}
+.epp-tkv-picker {
+  flex: 0 1 560px;
+  min-width: 280px;
+}
