@@ -739,3 +739,59 @@ body.eportal-layout .alert-success i {
 }
 .mst-drop-empty .ti { font-size: 32px; color: #ff9800; }
 .mst-drop-empty small { color: #adb5bd; }
+
+/* ---------- Conference Booking Authorization: compact layout (no vertical scroll) ---------- */
+.cfr-bookedby {
+  display: inline-flex; align-items: center;
+  padding: 3px 10px; border-radius: 999px;
+  background: #fff3e6; color: #b45309; font-size: 12.5px; font-weight: 600;
+}
+/* Request summary: when (large) | who / what | why */
+.cfr-hero {
+  display: grid;
+  grid-template-columns: minmax(230px, auto) 1fr;
+  gap: 12px 22px;
+  align-items: center;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fff8f0 0%, #ffffff 60%);
+  border: 1px solid #fde3c8;
+}
+.cfr-hero-when { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.cfr-hero-icon {
+  flex: 0 0 auto; width: 44px; height: 44px; border-radius: 12px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #fe9f43; color: #fff; font-size: 22px;
+}
+.cfr-hero-date { font-size: 12px; font-weight: 700; letter-spacing: .04em; color: #b45309; text-transform: uppercase; }
+.cfr-hero-time { font-size: 20px; font-weight: 700; color: #111827; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.cfr-hero-dur {
+  display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px;
+  background: #fff; border: 1px solid #fde3c8; color: #92400e;
+  font-size: 11.5px; font-weight: 600; vertical-align: middle;
+}
+.cfr-hero-facts {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 18px;
+  padding-left: 22px; border-left: 1px solid #f3dcc4;
+}
+.cfr-hero-fact, .cfr-hero-reason { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.cfr-hero-fact > .ti, .cfr-hero-reason > .ti { font-size: 17px; color: #fe9f43; margin-top: 2px; }
+.cfr-hero-fact > div, .cfr-hero-reason > div { display: flex; flex-direction: column; min-width: 0; }
+.cfr-hero-reason { grid-column: 1 / -1; padding-top: 10px; border-top: 1px dashed #f3dcc4; }
+.cfr-hero-reason .cfr-fact-value { font-weight: 500; white-space: pre-wrap; }
+.cfr-fact-label { font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #9aa3af; }
+.cfr-fact-value { font-size: 13.5px; font-weight: 600; color: #1f2937; overflow-wrap: anywhere; }
+
+/* Left panel as tall as the right column; its list scrolls inside */
+.cfr-left { display: flex; flex-direction: column; }
+.cfr-left > .cfr-day { flex: 1 1 auto; margin-bottom: 0 !important; display: flex; flex-direction: column; }
+.cfr-left > .cfr-day .cfr-room-foot { flex: 1 1 auto; }
+.cfr-remarks { min-height: 0 !important; height: auto; resize: vertical; }
+
+@media (max-width: 991.98px) {
+  .cfr-hero { grid-template-columns: 1fr; }
+  .cfr-hero-facts { padding-left: 0; border-left: 0; }
+}
+@media (max-width: 575.98px) {
+  .cfr-hero-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

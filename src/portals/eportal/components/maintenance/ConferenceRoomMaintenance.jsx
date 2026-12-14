@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import SDLSelect from "../../../../shared/components/form/SDLSelect";
 import {
+  getConferenceRoomFacilities,
   getConferenceRoomMaintenance,
   saveConferenceRoom,
   updateConferenceRoomStatus,
@@ -102,12 +103,31 @@ const ConferenceRoomMaintenance = () => {
      FACILITIES
   ============================================================ */
 
-  const facilityOptions = [
-    "Television",
-    "Extension",
-    "Air Condition",
-    "White Board",
-  ];
+  // From the facilities master table (EPT_CONF_ROOM_FACILITIES), loaded once below.
+  const [facilityOptions, setFacilityOptions] = useState([]);
+  const [facilityLoadError, setFacilityLoadError] = useState("");
+
+  const loadFacilities = async () => {
+    try {
+      const response = await getConferenceRoomFacilities();
+      if (response?.status) {
+        // [{ id, name }]: the room stores the IDs, the checkboxes show the names.
+        setFacilityOptions(
+          (response.data || [])
+            .map((f) => ({ id: Number(f.id), name: String(f.name ?? "").trim() }))
+            .filter((f) => f.id && f.name)
+        );
+        setFacilityLoadError("");
+      } else {
+        setFacilityOptions([]);
+        setFacilityLoadError(response?.message || "Unable to load room facilities.");
+      }
+    } catch (error) {
+      console.error("Error loading room facilities:", error);
+      setFacilityOptions([]);
+      setFacilityLoadError("Unable to load room facilities.");
+    }
+  };
 
   /* ============================================================
      LOCATION OPTIONS
@@ -136,6 +156,8 @@ const ConferenceRoomMaintenance = () => {
           roomCapacity: item.roomCapacity ?? "-",
 
           roomFacility: item.roomFacility || "",
+
+          roomFacilityIds: (item.roomFacilityIds || []).map(Number),
 
           teleExt: item.teleExt || "",
 
@@ -168,7 +190,10 @@ const ConferenceRoomMaintenance = () => {
   ============================================================ */
 
   useEffect(() => {
+    // First load from the API (state is set after the requests answer).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadRooms();
+    loadFacilities();
   }, []);
 
   /* ============================================================
@@ -211,10 +236,12 @@ const ConferenceRoomMaintenance = () => {
   ============================================================ */
 
   const openUpdateModal = (rowData) => {
-    const facilities = String(rowData.roomFacility || "")
-      .split(",")
-      .map((item) => item.trim())
-      .filter(Boolean);
+    // Facility IDs of the room; only the active ones (shown as checkboxes) are kept,
+    // so an inactivated facility is dropped from the room on save.
+    const activeIds = facilityOptions.map((f) => f.id);
+    const facilities = (rowData.roomFacilityIds || []).filter((id) =>
+      activeIds.includes(id)
+    );
 
     setSelectedRoom(rowData);
 
@@ -404,7 +431,7 @@ const ConferenceRoomMaintenance = () => {
 
         roomCapacity: Number(formData.roomCapacity),
 
-        roomFacility: formData.roomFacility,
+        roomFacilityIds: formData.roomFacility,
 
         teleExt: formData.teleExt.trim(),
       };
@@ -952,18 +979,22 @@ const ConferenceRoomMaintenance = () => {
                         }}
                       >
                         <div className="row">
+                          {facilityOptions.length === 0 && (
+                            <div className="col-12 small text-muted py-1">
+                              {facilityLoadError || "No facilities found."}
+                            </div>
+                          )}
                           {facilityOptions.map((facility) => {
-                            const checked =
-                              formData.roomFacility.includes(facility);
+                            const checked = formData.roomFacility.includes(
+                              facility.id
+                            );
 
-                            const facilityId = `facility-${facility
-                              .replace(/\s+/g, "-")
-                              .toLowerCase()}`;
+                            const facilityId = `facility-${facility.id}`;
 
                             return (
                               <div
                                 className="col-md-3 col-sm-6 col-6"
-                                key={facility}
+                                key={facility.id}
                               >
                                 <div className="form-check">
                                   <input
@@ -972,7 +1003,7 @@ const ConferenceRoomMaintenance = () => {
                                     id={facilityId}
                                     checked={checked}
                                     onChange={() =>
-                                      handleFacilityChange(facility)
+                                      handleFacilityChange(facility.id)
                                     }
                                     disabled={saving}
                                   />
@@ -981,7 +1012,7 @@ const ConferenceRoomMaintenance = () => {
                                     className="form-check-label"
                                     htmlFor={facilityId}
                                   >
-                                    {facility}
+                                    {facility.name}
                                   </label>
                                 </div>
                               </div>

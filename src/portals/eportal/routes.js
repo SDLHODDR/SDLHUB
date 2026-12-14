@@ -31,6 +31,8 @@ import ConferenceRoomMaintenance from "./components/maintenance/ConferenceRoomMa
 import ThumbMachineMaster from "./components/maintenance/masters/ThumbMachineMaster";
 import VisitorMaster from "./components/maintenance/masters/VisitorMaster";
 import StandeeImageMaster from "./components/maintenance/masters/StandeeImageMaster";
+import DescriptionMasters from "./components/maintenance/masters/DescriptionMasters";
+import PendingAuthorizations from "./components/maintenance/PendingAuthorizations";
 
 import MyProfile from "../../shared/pages/profile/profile"; 
 
@@ -59,6 +61,8 @@ export const eportalRoutes = [
 	{ path: "eportal/thumb-machine-master", element: ThumbMachineMaster, },
 	{ path: "eportal/visitor-master", element: VisitorMaster, },
 	{ path: "eportal/standee-image-master", element: StandeeImageMaster, },
+	{ path: "eportal/masters", element: DescriptionMasters, },
+	{ path: "eportal/pending-authorizations", element: PendingAuthorizations, },
 
 	// Reports
 	{ path: "eportal/attendance-info", element: DailyAttendanceInfo, },
