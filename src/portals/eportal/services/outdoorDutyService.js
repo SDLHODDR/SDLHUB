@@ -95,6 +95,14 @@ export const bulkGPAuth = (payload = {}) =>
     data: payload,
   });
 
+// Mark several post meeting remarks reviews (task 21) as read: { task_ids }.
+export const bulkGPReviewRead = (payload = {}) =>
+  eportalRequest({
+    url: EPORTAL_API.GATEPASS.REVIEW_READ_BULK,
+    method: "POST",
+    data: payload,
+  });
+
 /* Read-only view of the employee's own request (Outdoor Duty list > View). */
 export const viewGPDetails = (id) =>
   eportalRequest({

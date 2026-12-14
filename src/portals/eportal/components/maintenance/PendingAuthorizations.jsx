@@ -6,7 +6,9 @@ import SDLSearch from "../../../../shared/components/datatable/SDLSearch";
 import ResetButton from "../../../../shared/components/buttons/ResetButton";
 import ExportExcelButton from "../../../../shared/components/buttons/ExportExcelButton";
 import SDLTabsComponent from "../../../hrms/components/tabs/SDLTabsComponent";
-import { notifyError, notifyInfo } from "../../../../shared/services/alertService";
+import SDLReactSelect from "../../../../shared/components/form/SDLReactSelect";
+import { confirmAction, notifyError, notifyInfo, notifySuccess, notifyWarning } from "../../../../shared/services/alertService";
+import BulkLeaveRemarkModal from "../../modal/BulkLeaveRemarkModal";
 import LeavesAuthorizationModal from "../../modal/LeavesAuthorizationModal";
 import TicketBookingAuthorizationModal from "../../modal/TicketBookingAuthorizationModal";
 import OutdoorDutyAuthorizationModal from "../../modal/OutdoorDutyAuthorizationModal";
@@ -14,14 +16,22 @@ import ConferenceRoomAuthorizationModal from "../../modal/ConferenceRoomAuthoriz
 import { conferenceModalConfig, conferenceRowFromTask } from "../../authorization/conferenceAuthConfig";
 import { getAuthroizationTaskCount } from "../../store/ePortalAuthorizationCountSlice";
 import { exportPendingAuthorizations, getAuthorizationTask, getPendingAuthorizations } from "../../services/mastersService";
+import { bulkLeaveAuth } from "../../services/leavesService";
+import { bulkGPAuth, bulkGPReviewRead } from "../../services/outdoorDutyService";
+import { bulkTBAuth } from "../../services/ticketbookingService";
 import "../../assets/css/wideContentPages.css";
+import "../../assets/css/leaveAuthorization.css";
 
 /*
  * Maintenance > Pending Authorizations (admin, read only).
  * Every open authorization task, whoever it is with:
  *   - summary tiles and one chip per task type (click to filter),
  *   - "By Person": who has how many, per task type, overdue, oldest,
- *   - "All Tasks": every task; "View tasks" on a person opens it filtered to that person.
+ *   - a Person picker: one person's tasks, with a count per task type (click to list them),
+ *   - "All Tasks": every task; a count or "View tasks" on a person opens it filtered.
+ *   - Bulk approve / reject (Leave, Outdoor Duty, Ticket Booking) and bulk "Mark as Read"
+ *     (Review OD Post Remarks): pick the task type, tick the tasks and decide them together,
+ *     on behalf of whoever they are with.
  *   - Clicking a task opens the same popup as the task's own authorization page, so the
  *     admin can authorize or reject it on behalf of whoever it is pending with (the
  *     server allows this for users with this menu; the decision is saved under the admin).
@@ -54,6 +64,58 @@ const TASK_COLORS = {
   357: "#059669", // Conference Room
 };
 const taskColor = (id) => TASK_COLORS[id] || "#475569";
+
+/*
+ * Task types that can be approved / rejected in bulk, with the page's own bulk API.
+ * Leave and Outdoor Duty send request IDs (TRAN_CODE), tickets send task IDs. The server
+ * lets an admin decide requests pending with anyone (common/taskAuthAccess.php).
+ */
+const BULK_TYPES = {
+  109: {
+    noun: "leave request",
+    max: 100,
+    maxBytes: 200,
+    remarkRequired: () => true,
+    verbs: { A: "Approve", R: "Reject" },
+    send: (action, remarks, rows) => bulkLeaveAuth({ action, remarks, ids: rows.map((t) => t.tranCode) }),
+    rowOf: (rows, id) => rows.find((t) => String(t.tranCode) === String(id)),
+    note: "Leave requests with an exception (balance, applied late, teammate on leave) are not approved in bulk; open them one by one.",
+  },
+  349: {
+    noun: "outdoor duty request",
+    max: 100,
+    maxBytes: 500,
+    remarkRequired: () => true,
+    verbs: { A: "Approve", R: "Reject" },
+    send: (action, remarks, rows) => bulkGPAuth({ action, remarks, ids: rows.map((t) => t.tranCode) }),
+    rowOf: (rows, id) => rows.find((t) => String(t.tranCode) === String(id)),
+  },
+  346: {
+    noun: "ticket request",
+    max: 50,
+    maxBytes: 200,
+    remarkRequired: (action) => action === "R",
+    verbs: { A: "Authorize", R: "Reject" },
+    send: (action, remarks, rows) => bulkTBAuth({ action, remarks, task_ids: rows.map((t) => t.id) }),
+    rowOf: (rows, id) => rows.find((t) => String(t.id) === String(id)),
+  },
+  // Review Outdoor Duty Post Remarks: no approve / reject, only "Mark as Read" (no remark).
+  21: {
+    readOnly: true,
+    noun: "review",
+    max: 100,
+    verbs: { A: "Mark as Read" },
+    send: (_action, _remarks, rows) => bulkGPReviewRead({ task_ids: rows.map((t) => t.id) }),
+    rowOf: (rows, id) => rows.find((t) => String(t.id) === String(id)),
+  },
+};
+const BULK_NAMES = "Leave, Outdoor Duty, OD Remarks Review or Ticket Booking";
+
+const chunk = (list, size) => {
+  const out = [];
+  for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
+  return out;
+};
 
 /*
  * A task from getTable.php -> the row its popup expects, exactly as the task pages build it
@@ -148,11 +210,14 @@ const PendingAuthorizations = () => {
   const [exporting, setExporting] = useState(false);
   const [activeTab, setActiveTab] = useState("person");
   const [taskFilter, setTaskFilter] = useState(null); // task id or null = all
-  const [ownerFilter, setOwnerFilter] = useState(null); // { key, label } or null
+  const [personFilter, setPersonFilter] = useState(null); // ownerKey or null = everyone
   const [onlyOverdue, setOnlyOverdue] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [openTask, setOpenTask] = useState(null); // { type, row } of the popup shown
   const [openingId, setOpeningId] = useState(null);
+  const [selectedIds, setSelectedIds] = useState(() => new Set()); // task ids ticked for bulk
+  const [bulkAction, setBulkAction] = useState(null); // "A" | "R" while the remark popup is open
+  const [bulkBusy, setBulkBusy] = useState(false);
   const dispatch = useDispatch();
 
   const load = useCallback(async () => {
@@ -180,7 +245,8 @@ const PendingAuthorizations = () => {
 
   const reset = () => {
     setTaskFilter(null);
-    setOwnerFilter(null);
+    setPersonFilter(null);
+    setSelectedIds(new Set());
     setOnlyOverdue(false);
     setSearchQuery("");
     load();
@@ -262,6 +328,7 @@ const PendingAuthorizations = () => {
     const q = searchQuery.trim().toLowerCase();
     return tasks.filter((t) => {
       if (taskFilter !== null && t.taskId !== taskFilter) return false;
+      if (personFilter !== null && ownerKey(t) !== personFilter) return false;
       if (onlyOverdue && !t.overdue) return false;
       if (!q) return true;
       return [
@@ -280,7 +347,17 @@ const PendingAuthorizations = () => {
         .toLowerCase()
         .includes(q);
     });
-  }, [tasks, taskFilter, onlyOverdue, searchQuery]);
+  }, [tasks, taskFilter, personFilter, onlyOverdue, searchQuery]);
+
+  const markSelectedRead = async () => {
+    const n = selectedRows.length;
+    const ok = await confirmAction(
+      `Mark ${n} review${n === 1 ? "" : "s"} as read?`,
+      "The post meeting remarks are marked as read and each employee is informed by email, so they can close their task.",
+      { confirmButtonClass: "btn btn-success" }
+    );
+    if (ok) submitBulk("", "A");
+  };
 
   /* ---------- by person ---------- */
   const visibleTypes = useMemo(
@@ -313,14 +390,124 @@ const PendingAuthorizations = () => {
     return [...map.values()].sort((a, b) => b.total - a.total || String(a.name).localeCompare(String(b.name)));
   }, [filtered]);
 
-  const taskRows = useMemo(
-    () => (ownerFilter ? filtered.filter((t) => ownerKey(t) === ownerFilter.key) : filtered),
-    [filtered, ownerFilter]
+  /* ---------- person picker + that person's count per task type ---------- */
+  const people = useMemo(() => {
+    const map = new Map();
+    tasks.forEach((t) => {
+      const key = ownerKey(t);
+      const cur = map.get(key) || {
+        key,
+        isGroup: !t.assignedTo,
+        code: t.assignedTo,
+        name: t.assignedTo ? t.assignedName : t.groupName,
+        dept: t.assignedDept,
+        people: t.groupPeople || [],
+        tasks: [],
+      };
+      cur.tasks.push(t);
+      map.set(key, cur);
+    });
+    return [...map.values()].sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  }, [tasks]);
+
+  const personOptions = useMemo(
+    () =>
+      people.map((p) => ({
+        value: p.key,
+        label: `${p.isGroup ? "Group: " : ""}${p.name}${p.code ? ` (${p.code})` : ""} · ${p.tasks.length}`,
+      })),
+    [people]
   );
 
-  const openPersonTasks = (p) => {
-    setOwnerFilter({ key: p.key, label: p.isGroup ? `Group: ${p.name}` : `${p.code} - ${p.name}` });
+  const person = personFilter ? people.find((p) => p.key === personFilter) || null : null;
+
+  const personSummary = useMemo(() => {
+    if (!person) return null;
+    const map = new Map();
+    person.tasks.forEach((t) => {
+      const cur = map.get(t.taskId) || { id: t.taskId, name: t.taskName, count: 0, overdue: 0 };
+      cur.count += 1;
+      cur.overdue += t.overdue ? 1 : 0;
+      map.set(t.taskId, cur);
+    });
+    return {
+      types: [...map.values()].sort((a, b) => b.count - a.count),
+      overdue: person.tasks.filter((t) => t.overdue).length,
+      oldest: person.tasks.reduce((m, t) => Math.max(m, t.ageDays || 0), 0),
+    };
+  }, [person]);
+
+  const taskRows = filtered;
+
+  // Filters that change the list also drop the ticks, so nothing hidden stays selected.
+  const changeTaskFilter = (id) => {
+    setTaskFilter(id);
+    setSelectedIds(new Set());
+  };
+  const changePerson = (key) => {
+    setPersonFilter(key || null);
+    setSelectedIds(new Set());
+  };
+
+  const openPersonTasks = (p, typeId = null) => {
+    changePerson(p.key);
+    if (typeId !== null) changeTaskFilter(typeId);
     setActiveTab("tasks");
+  };
+
+  /* ---------- bulk approve / reject ---------- */
+  const bulkCfg = taskFilter !== null ? BULK_TYPES[taskFilter] || null : null;
+  const selectedRows = bulkCfg ? taskRows.filter((t) => selectedIds.has(t.id)) : [];
+  const allListedSelected = taskRows.length > 0 && selectedRows.length === taskRows.length;
+
+  const toggleSelected = (t) =>
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(t.id)) next.delete(t.id);
+      else next.add(t.id);
+      return next;
+    });
+  const toggleAllListed = () => setSelectedIds(allListedSelected ? new Set() : new Set(taskRows.map((t) => t.id)));
+
+  const submitBulk = async (remarks, action = bulkAction) => {
+    if (!bulkCfg || !selectedRows.length) return;
+    const rows = selectedRows;
+    setBulkBusy(true);
+    let done = 0;
+    const skipped = [];
+    try {
+      for (const part of chunk(rows, bulkCfg.max)) {
+        const res = await bulkCfg.send(action, remarks, part);
+        const data = res?.data || null;
+        if (!res?.status && !Array.isArray(data?.skipped)) throw new Error(res?.message);
+        done += (data?.done || []).length + (data?.closed || []).length;
+        (data?.skipped || []).forEach((s) => {
+          const row = bulkCfg.rowOf(rows, s.id);
+          skipped.push(`${row?.raisedByName || s.name || "Request"} (Ref ${row?.tranCode || s.id}): ${s.reason}`);
+        });
+      }
+      const verb = bulkCfg.readOnly
+        ? "marked as read"
+        : action === "A"
+          ? bulkCfg.verbs.A === "Authorize"
+            ? "authorized"
+            : "approved"
+          : "rejected";
+      const message = `${done} ${bulkCfg.noun}${done === 1 ? "" : "s"} ${verb}.`;
+      if (skipped.length) {
+        notifyWarning(`${message}\nNot ${verb}:\n${skipped.join("\n")}`, "Some requests were skipped");
+      } else {
+        notifySuccess(message);
+      }
+      setBulkAction(null);
+      setSelectedIds(new Set());
+    } catch (err) {
+      notifyError(err?.message || `Unable to update the ${bulkCfg.noun}s.`);
+    } finally {
+      setBulkBusy(false);
+      load();
+      dispatch(getAuthroizationTaskCount());
+    }
   };
 
   const personColumns = [
@@ -339,9 +526,15 @@ const PendingAuthorizations = () => {
       style: { width: "100px" },
       body: (p) =>
         p.counts[tt.id] ? (
-          <span className="pa-count" style={{ "--pa-c": taskColor(tt.id) }}>
+          <button
+            type="button"
+            className="pa-count"
+            style={{ "--pa-c": taskColor(tt.id) }}
+            title={`Show these ${tt.name} tasks`}
+            onClick={() => openPersonTasks(p, tt.id)}
+          >
             {p.counts[tt.id]}
-          </span>
+          </button>
         ) : (
           <span className="text-muted">–</span>
         ),
@@ -388,7 +581,34 @@ const PendingAuthorizations = () => {
     },
   ];
 
+  // The table redraws a row only when its data changes, so each row carries its tick.
+  const taskData = bulkCfg ? taskRows.map((t) => ({ ...t, __selected: selectedIds.has(t.id) })) : taskRows;
+
+  const selectColumn = {
+    key: "select",
+    headerClassName: "la-select-th",
+    header: (
+      <div className="la-select-cell" onClick={(e) => e.stopPropagation()}>
+        <input
+          type="checkbox"
+          checked={allListedSelected}
+          onChange={toggleAllListed}
+          disabled={!taskRows.length}
+          title="Select all listed tasks"
+          aria-label="Select all listed tasks"
+        />
+      </div>
+    ),
+    style: { width: "56px" },
+    body: (t) => (
+      <div className="la-select-cell" onClick={(e) => e.stopPropagation()}>
+        <input type="checkbox" checked={!!t.__selected} onChange={() => toggleSelected(t)} aria-label={`Select ${t.raisedByName || "task"}`} />
+      </div>
+    ),
+  };
+
   const taskColumns = [
+    ...(bulkCfg ? [selectColumn] : []),
     {
       header: "Task",
       field: "taskName",
@@ -476,55 +696,46 @@ const PendingAuthorizations = () => {
       <div className="page-header">
         <div className="page-title">
           <h4>Pending Authorizations</h4>
-          <h6 className="text-muted fw-normal">
-            Every open authorization task, whoever it is with{generatedOn ? ` · as of ${generatedOn}` : ""}
-          </h6>
+          <div className="pa-stats">
+            <span className="pa-stat">
+              <i className="ti ti-list-check" aria-hidden="true" style={{ color: "#ea7a12" }} />
+              <strong>{loading ? "…" : stats.total}</strong> pending
+            </span>
+            <button
+              type="button"
+              className={`pa-stat pa-stat-btn${onlyOverdue ? " is-active" : ""}`}
+              onClick={() => setOnlyOverdue((v) => !v)}
+              title={onlyOverdue ? "Show all tasks" : "Show only overdue tasks"}
+            >
+              <i className="ti ti-alarm" aria-hidden="true" />
+              <strong>{loading ? "…" : stats.overdue}</strong> overdue
+              {onlyOverdue && <i className="ti ti-x ms-1" aria-hidden="true" />}
+            </button>
+            <span className="pa-stat">
+              <i className="ti ti-users" aria-hidden="true" style={{ color: "#2563eb" }} />
+              <strong>{loading ? "…" : stats.people}</strong> people / groups
+            </span>
+            <span className="pa-stat">
+              <i className="ti ti-hourglass" aria-hidden="true" style={{ color: "#475569" }} />
+              oldest <strong>{loading ? "…" : stats.oldest}</strong> days
+            </span>
+            {generatedOn && <span className="pa-stat text-muted">as of {generatedOn}</span>}
+          </div>
         </div>
         <BreadcrumbNav
           items={[{ text: "Home", link: "/eportal/dashboard" }, { text: "Maintenance" }, { text: "Pending Authorizations" }]}
         />
       </div>
 
-      {/* Summary tiles */}
-      <div className="row g-3 mb-3">
-        {[
-          { label: "Pending tasks", value: stats.total, icon: "ti-list-check", tone: "orange" },
-          { label: "Overdue", value: stats.overdue, icon: "ti-alarm", tone: "red", onClick: () => setOnlyOverdue((v) => !v), active: onlyOverdue },
-          { label: "People / groups with tasks", value: stats.people, icon: "ti-users", tone: "blue" },
-          { label: "Oldest pending", value: `${stats.oldest} days`, icon: "ti-hourglass", tone: "slate" },
-        ].map((k) => (
-          <div className="col-xl-3 col-sm-6" key={k.label}>
-            <button
-              type="button"
-              className={`pa-kpi pa-kpi-${k.tone}${k.onClick ? " is-clickable" : ""}${k.active ? " is-active" : ""}`}
-              onClick={k.onClick}
-              disabled={!k.onClick}
-              title={k.onClick ? "Show only overdue tasks" : undefined}
-            >
-              <span className="pa-kpi-icon">
-                <i className={`ti ${k.icon}`} aria-hidden="true" />
-              </span>
-              <span>
-                <span className="pa-kpi-value">{loading ? "…" : k.value}</span>
-                <span className="pa-kpi-label">
-                  {k.label}
-                  {k.active ? " (filter on)" : ""}
-                </span>
-              </span>
-            </button>
-          </div>
-        ))}
-      </div>
-
       <div className="card eportal-wide-card">
         <div className="card-body">
           {/* Task type chips */}
-          <div className="pa-chips mb-3">
+          <div className="pa-chips mb-2">
             <button
               type="button"
               className={`pa-chip${taskFilter === null ? " is-active" : ""}`}
               style={{ "--pa-c": "#374151" }}
-              onClick={() => setTaskFilter(null)}
+              onClick={() => changeTaskFilter(null)}
             >
               All <span className="pa-chip-n">{tasks.length}</span>
             </button>
@@ -534,37 +745,85 @@ const PendingAuthorizations = () => {
                 type="button"
                 className={`pa-chip${taskFilter === tt.id ? " is-active" : ""}`}
                 style={{ "--pa-c": taskColor(tt.id) }}
-                onClick={() => setTaskFilter(taskFilter === tt.id ? null : tt.id)}
+                onClick={() => changeTaskFilter(taskFilter === tt.id ? null : tt.id)}
+                title={tt.name}
               >
-                {tt.name} <span className="pa-chip-n">{tt.count}</span>
+                {TASK_SHORT_NAMES[tt.id] || tt.name} <span className="pa-chip-n">{tt.count}</span>
               </button>
             ))}
           </div>
 
-          <div className="row g-2 mb-3 align-items-center">
+          <div className="row g-2 mb-2 align-items-center">
+            <div className="col-lg-4 col-md-6 col-12">
+              <SDLReactSelect
+                value={personFilter || ""}
+                options={personOptions}
+                onChange={(v) => changePerson(v)}
+                placeholder="Pending with: everyone (pick a person)"
+                isLoading={loading}
+              />
+            </div>
             <div className="col-lg-4 col-md-6 col-12">
               <SDLSearch value={searchQuery} onChange={setSearchQuery} placeholder="Search name, code, task, details..." />
             </div>
-            <div className="col">
-              {ownerFilter && activeTab === "tasks" && (
-                <span className="pa-filter-pill">
-                  Pending with: {ownerFilter.label}
-                  <button type="button" aria-label="Show everyone" onClick={() => setOwnerFilter(null)}>
-                    <i className="ti ti-x" />
-                  </button>
-                </span>
-              )}
-            </div>
+            <div className="col d-none d-lg-block" />
             <div className="col-auto d-flex gap-2">
               <ResetButton onClick={reset} disabled={loading} />
               <ExportExcelButton onClick={doExport} busy={exporting} disabled={loading || !tasks.length} />
             </div>
           </div>
 
+          {person && personSummary && (
+            <div className="pa-person mb-2">
+              <div className="pa-person-who">
+                <i className={`ti ${person.isGroup ? "ti-users-group" : "ti-user"} pa-person-ico`} aria-hidden="true" />
+                <span className="pa-owner-name">{person.name}</span>
+                <span className="pa-owner-sub">
+                  {person.isGroup ? "Group" : person.code}
+                  {person.dept ? ` · ${person.dept}` : ""}
+                </span>
+              </div>
+              <div className="pa-person-meta">
+                <span>
+                  <strong>{person.tasks.length}</strong> pending
+                </span>
+                <span className={personSummary.overdue ? "text-danger" : ""}>
+                  <strong>{personSummary.overdue}</strong> overdue
+                </span>
+                <span>
+                  oldest <strong>{personSummary.oldest}</strong>d
+                </span>
+              </div>
+              <div className="pa-person-types">
+                {personSummary.types.map((tt) => (
+                  <button
+                    key={tt.id}
+                    type="button"
+                    className={`pa-type-pill${taskFilter === tt.id ? " is-active" : ""}`}
+                    style={{ "--pa-c": taskColor(tt.id) }}
+                    onClick={() => {
+                      changeTaskFilter(taskFilter === tt.id ? null : tt.id);
+                      setActiveTab("tasks");
+                    }}
+                    title={`List ${person.name}'s ${tt.name} tasks${tt.overdue ? ` (${tt.overdue} overdue)` : ""}`}
+                  >
+                    {TASK_SHORT_NAMES[tt.id] || tt.name}
+                    <span className="pa-type-n">{tt.count}</span>
+                    {tt.overdue > 0 && <span className="pa-type-dot" aria-label={`${tt.overdue} overdue`} />}
+                  </button>
+                ))}
+              </div>
+              <button type="button" className="pa-person-clear" onClick={() => changePerson(null)} title="Show everyone">
+                <i className="ti ti-x" /> Everyone
+              </button>
+            </div>
+          )}
+
           <SDLTabsComponent tabs={TABS} selectedTab={activeTab} onTabChange={setActiveTab}>
             <div className="company-policies-table pt-2">
               {activeTab === "person" ? (
                 <SDLDataTable
+                  key={`p|${activeTab}|${taskFilter}|${personFilter}|${onlyOverdue}|${searchQuery}`}
                   data={byPerson}
                   columns={personColumns}
                   loading={loading}
@@ -577,7 +836,8 @@ const PendingAuthorizations = () => {
                 />
               ) : (
                 <SDLDataTable
-                  data={taskRows}
+                  key={`t|${activeTab}|${taskFilter}|${personFilter}|${onlyOverdue}|${searchQuery}`}
+                  data={taskData}
                   columns={taskColumns}
                   onRowClick={(e) => openingId === null && openTaskPopup(e.data)}
                   loading={loading}
@@ -591,8 +851,81 @@ const PendingAuthorizations = () => {
               )}
             </div>
           </SDLTabsComponent>
+
+          {activeTab === "tasks" && (
+            <div className="la-bulk-bar">
+              {bulkCfg ? (
+                <>
+                  <div>
+                    <div className="la-bulk-count">
+                      {selectedRows.length} of {taskRows.length} selected
+                    </div>
+                    <small>
+                      {bulkCfg.readOnly
+                        ? "Marks the post meeting remarks as read on behalf of whoever each review is with; saved under your name."
+                        : "You decide on behalf of whoever each request is pending with; the decision is saved under your name."}
+                      {bulkCfg.note ? ` ${bulkCfg.note}` : ""}
+                    </small>
+                  </div>
+                  {bulkCfg.readOnly ? (
+                    <button
+                      type="button"
+                      className="btn btn-success"
+                      onClick={markSelectedRead}
+                      disabled={bulkBusy || !selectedRows.length}
+                    >
+                      <i className="ti ti-checks me-1" />
+                      {bulkBusy ? "Processing..." : "Mark as Read"}
+                    </button>
+                  ) : (
+                  <div className="d-flex gap-2">
+                    <button
+                      type="button"
+                      className="btn btn-danger"
+                      onClick={() => setBulkAction("R")}
+                      disabled={bulkBusy || !selectedRows.length}
+                    >
+                      Reject
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-success"
+                      onClick={() => setBulkAction("A")}
+                      disabled={bulkBusy || !selectedRows.length}
+                    >
+                      {bulkBusy ? "Processing..." : bulkCfg.verbs.A}
+                    </button>
+                  </div>
+                  )}
+                </>
+              ) : (
+                <small>
+                  <i className="ti ti-info-circle me-1" aria-hidden="true" />
+                  To approve or reject in bulk, pick the task type {BULK_NAMES} above (and a person if you like), then tick
+                  the tasks.
+                </small>
+              )}
+            </div>
+          )}
         </div>
       </div>
+
+      {bulkAction && bulkCfg && !bulkCfg.readOnly && (
+        <BulkLeaveRemarkModal
+          action={bulkAction}
+          count={selectedRows.length}
+          noun={bulkCfg.noun}
+          verbs={bulkCfg.verbs}
+          maxBytes={bulkCfg.maxBytes}
+          remarkRequired={bulkCfg.remarkRequired(bulkAction)}
+          info={`You are deciding on behalf of whoever each request is pending with. The remark is saved on each ${
+            bulkAction === "A" ? "approved" : "rejected"
+          } request and the employees are informed as usual.`}
+          busy={bulkBusy}
+          onSubmit={submitBulk}
+          onClose={() => setBulkAction(null)}
+        />
+      )}
 
       {/* The same popups as the task pages; the admin decides on behalf of the assignee. */}
       {openTask?.type === 109 && (
@@ -613,25 +946,18 @@ const PendingAuthorizations = () => {
       )}
 
       <style>{`
-        .pa-kpi {
-          width: 100%; display: flex; align-items: center; gap: 12px; text-align: left;
-          padding: 14px 16px; border-radius: 12px; border: 1px solid #eceef1; background: #fff;
-          box-shadow: 0 1px 2px rgba(16,24,40,.04);
-        }
-        .pa-kpi:disabled { opacity: 1; cursor: default; }
-        .pa-kpi.is-clickable:hover { border-color: #fca5a5; }
-        .pa-kpi.is-active { border-color: #dc2626; box-shadow: 0 0 0 2px rgba(220,38,38,.15); }
-        .pa-kpi-icon { width: 42px; height: 42px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 21px; flex: 0 0 auto; }
-        .pa-kpi-orange .pa-kpi-icon { background: #fff3e6; color: #ea7a12; }
-        .pa-kpi-red .pa-kpi-icon { background: #fdecec; color: #dc2626; }
-        .pa-kpi-blue .pa-kpi-icon { background: #e8f0fe; color: #2563eb; }
-        .pa-kpi-slate .pa-kpi-icon { background: #eef1f5; color: #475569; }
-        .pa-kpi-value { display: block; font-size: 22px; font-weight: 700; color: #111827; line-height: 1.1; }
-        .pa-kpi-label { display: block; font-size: 12.5px; color: #6b7280; }
-
+        .pa-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 4px; font-size: 14px; color: #4b5563; }
+        .pa-stat { display: inline-flex; align-items: center; gap: 5px; }
+        .pa-stat strong { color: #111827; font-size: 15px; }
+        .pa-stat .ti { font-size: 17px; }
+        .pa-stat-btn { border: 1px solid #fecaca; background: #fff5f5; color: #b91c1c; border-radius: 999px; padding: 1px 10px; }
+        .pa-stat-btn strong { color: #b91c1c; }
+        .pa-stat-btn:hover { background: #fdecec; }
+        .pa-stat-btn.is-active { background: #dc2626; border-color: #dc2626; color: #fff; }
+        .pa-stat-btn.is-active strong { color: #fff; }
         .pa-chips { display: flex; flex-wrap: wrap; gap: 8px; }
         .pa-chip {
-          display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
+          display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px;
           border: 1px solid color-mix(in srgb, var(--pa-c) 35%, #fff); background: #fff;
           color: var(--pa-c); font-size: 13px; font-weight: 600;
         }
@@ -640,6 +966,26 @@ const PendingAuthorizations = () => {
         .pa-chip-n { padding: 0 7px; border-radius: 999px; background: color-mix(in srgb, var(--pa-c) 14%, #fff); font-size: 12px; }
         .pa-chip.is-active .pa-chip-n { background: rgba(255,255,255,.25); color: #fff; }
 
+        .pa-person {
+          display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 6px 12px;
+          border: 1px solid #eceef1; border-radius: 10px; background: #fbfcfd;
+        }
+        .pa-person-who { display: flex; align-items: baseline; gap: 8px; }
+        .pa-person-ico { color: #6b7280; align-self: center; }
+        .pa-person-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 13px; color: #4b5563; }
+        .pa-person-types { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 auto; }
+        .pa-type-pill {
+          position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 2px 4px 2px 10px; border-radius: 999px;
+          border: 1px solid color-mix(in srgb, var(--pa-c) 35%, #fff); background: #fff; color: var(--pa-c); font-size: 12.5px; font-weight: 600;
+        }
+        .pa-type-pill:hover { background: color-mix(in srgb, var(--pa-c) 8%, #fff); }
+        .pa-type-pill.is-active { background: var(--pa-c); border-color: var(--pa-c); color: #fff; }
+        .pa-type-n { min-width: 22px; padding: 0 6px; border-radius: 999px; text-align: center; background: color-mix(in srgb, var(--pa-c) 14%, #fff); color: var(--pa-c); }
+        .pa-type-pill.is-active .pa-type-n { background: rgba(255,255,255,.25); color: #fff; }
+        .pa-type-dot { position: absolute; top: -3px; right: -3px; width: 9px; height: 9px; border-radius: 50%; background: #dc2626; border: 2px solid #fff; }
+        .pa-person-clear { margin-left: auto; border: 1px solid #d1d5db; background: #fff; border-radius: 999px; padding: 2px 10px; font-size: 12px; color: #374151; }
+        button.pa-count { border: 0; cursor: pointer; }
+        button.pa-count:hover { background: var(--pa-c); color: #fff; }
         .pa-filter-pill {
           display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 12px; border-radius: 999px;
           background: #fff3e6; color: #b45309; font-size: 13px; font-weight: 600;
