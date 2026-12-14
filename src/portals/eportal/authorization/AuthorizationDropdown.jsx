@@ -1,7 +1,16 @@
-﻿import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+﻿import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import Badge from "../../../shared/components/Badge";
+import {
+  getMenuTrailVersion,
+  getPortalMenuTrail,
+  subscribeMenuTrail,
+} from "../../../shared/components/breadcrumbMenuStore";
+
+// Admin page with every open authorization task. The link is shown only to users
+// who have it in their menu (Maintenance > Pending Authorizations).
+const ALL_TASKS_PATH = "/eportal/pending-authorizations";
 
 const TASK_CONFIG = {
   109: { icon: "ti-inbox", badgeClass: "badge-danger", active: true },
@@ -76,6 +85,14 @@ const AuthorizationDropdown = () => {
   );
 
   const activities = useMemo(() => normalizeActivities(authState), [authState]);
+
+  // Re-read when the menu loads (it publishes its routes to the menu trail store).
+  const menuVersion = useSyncExternalStore(subscribeMenuTrail, getMenuTrailVersion);
+  const canSeeAll = useMemo(
+    () => getPortalMenuTrail("eportal").some((m) => (m.path || "").toLowerCase() === ALL_TASKS_PATH),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- menuVersion changes when the menu loads
+    [menuVersion]
+  );
 
   const toggleBell = useCallback(() => {
     setBellOpen((prev) => !prev);
@@ -179,6 +196,18 @@ const AuthorizationDropdown = () => {
                 ))
               )}
             </ul>
+          )}
+
+          {canSeeAll && (
+            <Link
+              to={ALL_TASKS_PATH}
+              className="auth-see-all"
+              onClick={handleItemNavigate}
+            >
+              <i className="ti ti-list-search me-1" aria-hidden="true" />
+              See all authorization tasks
+              <i className="ti ti-arrow-right ms-auto" aria-hidden="true" />
+            </Link>
           )}
         </div>
       )}

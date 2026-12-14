@@ -168,5 +168,6 @@ export const EPORTAL_API = {
     STANDEE_IMAGES: "/masters/standeeImages.php",
     STANDEE_IMAGE: "/masters/standeeImage.php",
     DESCRIPTION_MASTERS: "/masters/descriptionMasters.php", // Maintenance > Masters (description-only tables)
+    PENDING_AUTHORIZATIONS: "/authorization/pendingAuthorizations.php", // admin: every open authorization task
   },
 }

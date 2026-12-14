@@ -174,3 +174,18 @@
   .header .hdr-user-name { max-width: 120px; }
   .header .user-menu .hdr-sep { margin: 0 8px !important; }
 }
+
+/* Authorization dropdown: admin link to every pending task (Maintenance > Pending Authorizations) */
+.authorization-dropdown .auth-see-all {
+  display: flex;
+  align-items: center;
+  margin-top: 10px;
+  padding: 9px 10px;
+  border-top: 1px solid #eef0f3;
+  border-radius: 0 0 6px 6px;
+  color: #e8780f;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.authorization-dropdown .auth-see-all:hover { background: #fff7ed; }
