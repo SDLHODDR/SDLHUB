@@ -370,6 +370,9 @@ export const EPP_API = {
   FILE_BIN: {
     GET: "/fileBin/getFileBinTransfer.php",
     TRANSFER: "/fileBin/saveFileBinTransfer.php",
+    // Remove BIN File: take volumes out of their bin.
+    REMOVE_GET: "/fileBin/getFileBinRemove.php",
+    REMOVE: "/fileBin/saveFileBinRemove.php",
   },
   FILE_LABEL: {
     GET: "/fileBin/getFileLabel.php",
@@ -520,5 +523,39 @@ export const EPP_API = {
     OPTIONS: "/purchase/getGrnRetOptions.php",
     SAVE: "/purchase/saveGrnReturn.php",
     ACTION: "/purchase/grnReturnAction.php",
+  },
+  // Admin > Transaction > Outstanding Remarks
+  OUTSTANDING_REMARK: {
+    GET: "/outstandingRemark/getOutstandingRemark.php",
+    SAVE: "/outstandingRemark/saveOutstandingRemark.php",
+    LOG: "/outstandingRemark/getOutstandingRemarkLog.php",
+  },
+  // Admin > Transaction > Address Book
+  ADD_BOOK: {
+    GET: "/addBook/getAddBook.php",
+    SAVE: "/addBook/saveAddBook.php",
+    PHOTO: "/addBook/viewAddBookPhoto.php",
+  },
+  // Admin > Transaction > Nominee Mail
+  NOMINEE_MAIL: {
+    GET: "/nomineeMail/getNomineeMail.php",
+    SEND: "/nomineeMail/sendNomineeMail.php",
+  },
+  // Admin > Transaction > Ticket Booking
+  TICKET_BOOK: {
+    GET: "/ticketBook/getTicketBook.php",
+    SAVE: "/ticketBook/saveTicketBook.php",
+    MAIL: "/ticketBook/sendTicketConf.php",
+    DOC_VIEW: "/ticketBook/viewTicketDoc.php",
+    DOC_DELETE: "/ticketBook/deleteTicketDoc.php",
+  },
+  // Admin > Transaction > Ticket Booking Voucher
+  TICKET_VOUCHER: {
+    GET: "/ticketBook/getTicketVoucher.php",
+    SAVE: "/ticketBook/saveTicketVoucher.php",
+    SAVE_LINES: "/ticketBook/saveTicketVoucherLines.php",
+    TAX: "/ticketBook/getTicketVoucherTax.php",
+    POST: "/ticketBook/postTicketVoucher.php",
+    DOCS: "/ticketBook/saveTicketVoucherDocs.php",
   },
 };
