@@ -34,6 +34,17 @@ const TABS = [
 ];
 
 // One colour per task type (by task id), used for the chips and the task tags.
+// Short column headers for the By Person grid (full name shows on hover),
+// so all the task-type columns fit without a horizontal scroll.
+const TASK_SHORT_NAMES = {
+  109: "Leave",
+  349: "Outdoor Duty",
+  357: "Conference Room",
+  21: "OD Remarks Review",
+  22: "OD Post Remarks",
+  346: "Ticket Booking",
+};
+
 const TASK_COLORS = {
   109: "#2563eb", // Leave
   349: "#d97706", // Outdoor Duty Request
@@ -317,13 +328,15 @@ const PendingAuthorizations = () => {
       header: "Assigned To",
       field: "name",
       sortable: true,
-      style: { width: "26%" },
+      style: { width: "20%" },
       body: (p) => <OwnerCell {...p} />,
     },
     ...visibleTypes.map((tt) => ({
-      header: tt.name,
+      header: <span title={tt.name}>{TASK_SHORT_NAMES[tt.id] || tt.name}</span>,
       field: `c${tt.id}`,
-      style: { width: "100px", textAlign: "center" },
+      align: "center",
+      headerClassName: "pa-head-wrap",
+      style: { width: "100px" },
       body: (p) =>
         p.counts[tt.id] ? (
           <span className="pa-count" style={{ "--pa-c": taskColor(tt.id) }}>
@@ -337,26 +350,30 @@ const PendingAuthorizations = () => {
       header: "Total",
       field: "total",
       sortable: true,
-      style: { width: "80px", textAlign: "center" },
+      align: "center",
+      style: { width: "80px" },
       body: (p) => <strong>{p.total}</strong>,
     },
     {
       header: "Overdue",
       field: "overdue",
       sortable: true,
-      style: { width: "90px", textAlign: "center" },
+      align: "center",
+      style: { width: "90px" },
       body: (p) => (p.overdue ? <span className="pa-over-num">{p.overdue}</span> : <span className="text-muted">0</span>),
     },
     {
       header: "Oldest",
       field: "oldest",
       sortable: true,
-      style: { width: "90px" },
+      align: "center",
+      style: { width: "90px", whiteSpace: "nowrap" },
       body: (p) => `${p.oldest} day${p.oldest === 1 ? "" : "s"}`,
     },
     {
       header: "Action",
-      style: { width: "80px" },
+      align: "center",
+      style: { width: "70px" },
       body: (p) => (
         <button
           type="button"
@@ -553,7 +570,7 @@ const PendingAuthorizations = () => {
                   loading={loading}
                   emptyMessage={loading ? " " : "No pending authorizations."}
                   className="company-policies-grid"
-                  tableStyle={{ width: "100%" }}
+                  tableStyle={{ width: "100%", tableLayout: "fixed" }}
                   removableSort
                   paginator
                   rows={10}
@@ -642,6 +659,7 @@ const PendingAuthorizations = () => {
           background: color-mix(in srgb, var(--pa-c) 12%, #fff); color: var(--pa-c);
         }
         .pa-age { white-space: nowrap; }
+        .pa-head-wrap, .pa-head-wrap .p-column-title { white-space: normal; line-height: 1.25; }
         .pa-age.is-over { color: #c62828; font-weight: 600; }
         .pa-over-tag { margin-left: 6px; padding: 1px 6px; border-radius: 4px; background: #fdecec; color: #c62828; font-size: 11px; font-weight: 700; }
       `}</style>
