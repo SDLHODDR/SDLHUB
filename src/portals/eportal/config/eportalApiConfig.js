@@ -93,6 +93,8 @@ export const EPORTAL_API = {
     CLOSETASKGPData: "/gatepass/gp_svauth.php",
     // Outdoor Duty Authorization: approve or reject several requests at once.
     AUTH_BULK: "/gatepass/gp_auth_bulk.php",
+    // Pending Authorizations: mark several post meeting remarks reviews (task 21) as read.
+    REVIEW_READ_BULK: "/gatepass/gp_review_read_bulk.php",
     CLOSEGPData: "/gatepass/gp_save.php"
   },
 
