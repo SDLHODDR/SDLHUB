@@ -178,8 +178,18 @@ const EppConsOrder = ({ entry, task, onTaskChange }) => {
     { field: "itemCode", header: "Item Code", style: { width: "130px" }, className: "fw-semibold" },
     { field: "descr", header: "Description" },
     { field: "unit", header: "Unit", style: { width: "90px" }, className: "text-center" },
-    { field: "quantity", header: "Quantity", style: { width: "130px" }, className: "text-end" },
-    ...(showIssued ? [{ field: "issueQty", header: "Issued", style: { width: "130px" }, className: "text-end" }] : []),
+    { field: "quantity", header: "Quantity", style: { width: "130px" }, className: "text-end", alignHeader: "right" },
+    ...(showIssued
+      ? [
+          {
+            field: "issueQty",
+            header: "Issued",
+            style: { width: "130px" },
+            className: "text-end",
+            alignHeader: "right",
+          },
+        ]
+      : []),
     ...(editable
       ? [
           {

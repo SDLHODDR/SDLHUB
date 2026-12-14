@@ -210,3 +210,10 @@
   gap: 6px 18px;
   font-size: 13px;
 }
+
+/* Stores > Destruction Stock lots popup: tighter cells so all its columns fit the modal without scrolling. */
+.epp-dst-lots .p-datatable-thead > tr > th,
+.epp-dst-lots .p-datatable-tbody > tr > td {
+  padding-left: 0.4rem;
+  padding-right: 0.4rem;
+}

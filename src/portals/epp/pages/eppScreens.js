@@ -99,6 +99,19 @@ export const EPP_SCREENS = {
   edit_indent: lazy(() => import("./stores/indent/EppIndent")),
   // The "co_auth" task opens cons_order.php too.
   cons_order: lazy(() => import("./stores/consOrder/EppConsOrder")),
+  // The "ai_conf" task opens adj_issue.php too.
+  adj_issue: lazy(() => import("./stores/adjIssue/EppAdjIssue")),
+  // The "ar_conf" task opens adj_receipt.php too.
+  adj_receipt: lazy(() => import("./stores/adjIssue/EppAdjReceipt")),
+  adj_issue_receipt: lazy(() => import("./stores/adjIssue/EppAdjBulk")),
+  // The "stock_transfer" task opens stock_transfer_site.php too.
+  stock_transfer_site: lazy(() => import("./stores/stockTrf/EppStockTrf")),
+  // Allocation Order; the "item_issue" task opens item_issue.php too (issued from there).
+  item_issue: lazy(() => import("./stores/allocOrder/EppAllocOrder")),
+  // Stores > Masters
+  stock_transfer_ctrl: lazy(() => import("./stores/stockTrfCtrl/EppStockTrfCtrl")),
+  // Destruction Stock; the "stock_destruction" task opens stock_transfer.php too.
+  stock_transfer: lazy(() => import("./stores/destruct/EppDestruct")),
   // Admin > Masters
   allow_dedctn: lazy(() => import("./admin/EppAdCode")),
   ad_slabs: lazy(() => import("./admin/EppAdSlabs")),

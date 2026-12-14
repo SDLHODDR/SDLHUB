@@ -172,6 +172,7 @@ const EppIndent = ({ entry, task, onTaskChange }) => {
       body: (l) => `${l.quantity}${l.unit ? ` ${l.unit}` : ""}`,
       style: { width: "120px" },
       className: "text-end",
+      alignHeader: "right",
     },
     { header: "Priority", body: (l) => l.priorityText || l.priority, style: { width: "110px" } },
     { header: "Required Date", body: (l) => formatDashDate(l.reqDate), style: { width: "125px" } },
