@@ -653,7 +653,7 @@ const AuthCFRModal = ({
         aria-modal="true"
       >
 
-        <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+        <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
 
           <div className="modal-content">
 
@@ -663,9 +663,16 @@ const AuthCFRModal = ({
 
             <div className="modal-header">
 
-              <h5 className="modal-title fw-bold">
-                Conference Booking Authorization
-              </h5>
+              {/* Booked By is not editable: shown next to the title */}
+              <div className="d-flex align-items-center flex-wrap gap-2 me-3">
+                <h5 className="modal-title fw-bold mb-0">
+                  Conference Booking Authorization
+                </h5>
+                <span className="cfr-bookedby" title="Booked by">
+                  <i className="ti ti-user me-1" aria-hidden="true" />
+                  {formData.bookByName || formData.book_by_name || "-"}
+                </span>
+              </div>
 
               <button
                 type="button"
@@ -686,242 +693,78 @@ const AuthCFRModal = ({
             <div className="modal-body">
 
               {/* ==================================================
-                  DATE / TIME
+                  REQUEST (read only): one compact strip instead of disabled inputs
               ================================================== */}
 
-              <div className="row mb-3">
+              {(() => {
+                const minutes = Number.parseInt(formData.book_time, 10) || 0;
+                const facilities = [
+                  isSelectedFacility(formData.room_facl1) && "Tea / Coffee",
+                  isSelectedFacility(formData.room_facl2) && "Breakfast",
+                  isSelectedFacility(formData.room_facl3) && "Lunch",
+                ].filter(Boolean);
+                const start = formatTime(formData.starttime);
+                const end = formatTime(formData.endtime);
+                return (
+                  <div className="cfr-hero mb-3">
+                    {/* When: the key facts, large */}
+                    <div className="cfr-hero-when">
+                      <span className="cfr-hero-icon">
+                        <i className="ti ti-calendar-time" aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="cfr-hero-date">{formData.date || "-"}</div>
+                        <div className="cfr-hero-time">
+                          {start || "-"}{end ? ` – ${end}` : ""}
+                          <span className="cfr-hero-dur">
+                            {Math.floor(minutes / 60)} Hr {String(minutes % 60).padStart(2, "0")} Min
+                          </span>
+                        </div>
+                      </div>
+                    </div>
 
-                <div className="col-md-4">
+                    {/* Who / what */}
+                    <div className="cfr-hero-facts">
+                      <div className="cfr-hero-fact">
+                        <i className="ti ti-users" aria-hidden="true" />
+                        <div>
+                          <span className="cfr-fact-label">Attendees</span>
+                          <span className="cfr-fact-value">{formData.noofattd || "-"}</span>
+                        </div>
+                      </div>
+                      <div className="cfr-hero-fact">
+                        <i className="ti ti-building" aria-hidden="true" />
+                        <div>
+                          <span className="cfr-fact-label">Division</span>
+                          <span className="cfr-fact-value">{formData.divsn_desc || formData.divsn_id || "-"}</span>
+                        </div>
+                      </div>
+                      <div className="cfr-hero-fact">
+                        <i className="ti ti-coffee" aria-hidden="true" />
+                        <div>
+                          <span className="cfr-fact-label">Facilities</span>
+                          <span className="cfr-fact-value">
+                            {facilities.length ? facilities.join(", ") : "None"}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
 
-                  <label className="form-label">
-                    Date
-                  </label>
-
-                  <input name="date"
-                    type="text"
-                    className="form-control"
-                    value={
-                      formData.date || "-"
-                    }
-                    disabled
-                  />
-
-                </div>
-
-                <div className="col-md-4">
-
-                  <label className="form-label">
-                    From Time
-                  </label>
-
-                  <input name="startTime"
-                    type="text"
-                    className="form-control"
-                    value={formatTime(
-                      formData.starttime
-                    )}
-                    disabled
-                  />
-
-                </div>
-
-                <div className="col-md-4">
-
-                  <label className="form-label">
-                    Booking Time
-                  </label>
-
-                  <div className="d-flex gap-2">
-
-                    <input name="durationHours"
-                      type="text"
-                      className="form-control"
-                      value={`${Math.floor(
-                        (Number.parseInt(
-                          formData.book_time,
-                          10
-                        ) || 0) / 60
-                      )} Hr`}
-                      disabled
-                    />
-
-                    <input name="durationMinutes"
-                      type="text"
-                      className="form-control"
-                      value={`${String(
-                        (Number.parseInt(
-                          formData.book_time,
-                          10
-                        ) || 0) % 60
-                      ).padStart(2, "0")} Min`}
-                      disabled
-                    />
-
+                    {/* Why */}
+                    <div className="cfr-hero-reason">
+                      <i className="ti ti-message-2" aria-hidden="true" />
+                      <div className="min-w-0">
+                        <span className="cfr-fact-label">Reason</span>
+                        <span className="cfr-fact-value">{formData.REMARKS || "-"}</span>
+                      </div>
+                    </div>
                   </div>
+                );
+              })()}
 
-                </div>
-
-              </div>
-
-              {/* ==================================================
-                  BOOKING DETAILS
-              ================================================== */}
-
-              <div className="row mb-3">
-
-                <div className="col-md-6">
-
-                  <label className="form-label">
-                    Booking By
-                  </label>
-
-                  <input name="bookedBy"
-                    type="text"
-                    className="form-control"
-                    value={
-                      formData.bookByName ||
-                      formData.book_by_name ||
-                      "-"
-                    }
-                    disabled
-                  />
-
-                </div>
-
-                <div className="col-md-6">
-
-                  <label className="form-label">
-                    No of Attendees
-                  </label>
-
-                  <input name="attendees"
-                    type="number"
-                    className="form-control"
-                    value={
-                      formData.noofattd || "-"
-                    }
-                    disabled
-                  />
-
-                </div>
-
-              </div>
-
-              {/* ==================================================
-                  DIVISION / REASON
-              ================================================== */}
-
-              <div className="row mb-3">
-
-                <div className="col-md-6">
-
-                  <label className="form-label">
-                    Division
-                  </label>
-
-                  <input name="division"
-                    type="text"
-                    className="form-control"
-                    value={
-                      formData.divsn_desc || formData.divsn_id || "-"
-                    }
-                    disabled
-                  />
-
-                </div>
-
-                <div className="col-md-6">
-
-                  <label className="form-label">
-                    Reason
-                  </label>
-
-                  <textarea name="remarks"
-                    className="form-control"
-                    rows="2"
-                    value={
-                      formData.REMARKS || ""
-                    }
-                    disabled
-                  />
-
-                </div>
-
-              </div>
-
-              {/* ==================================================
-                  BOOKING FACILITIES
-              ================================================== */}
-
-              <div className="row mb-3">
-
-                <div className="col-md-4">
-
-                  <div className="form-check">
-
-                    <input name="facility1"
-                      className="form-check-input"
-                      type="checkbox"
-                      checked={isSelectedFacility(
-                        formData.room_facl1
-                      )}
-                      disabled
-                      readOnly
-                    />
-
-                    <label className="form-check-label">
-                      Tea / Coffee
-                    </label>
-
-                  </div>
-
-                </div>
-
-                <div className="col-md-4">
-
-                  <div className="form-check">
-
-                    <input name="facility2"
-                      className="form-check-input"
-                      type="checkbox"
-                      checked={isSelectedFacility(
-                        formData.room_facl2
-                      )}
-                      disabled
-                      readOnly
-                    />
-
-                    <label className="form-check-label">
-                      Breakfast
-                    </label>
-
-                  </div>
-
-                </div>
-
-                <div className="col-md-4">
-
-                  <div className="form-check">
-
-                    <input name="facility3"
-                      className="form-check-input"
-                      type="checkbox"
-                      checked={isSelectedFacility(
-                        formData.room_facl3
-                      )}
-                      disabled
-                      readOnly
-                    />
-
-                    <label className="form-check-label">
-                      Lunch
-                    </label>
-
-                  </div>
-
-                </div>
-
-              </div>
+              {/* Left: every room's bookings that day. Right: room choice, room details, remarks. */}
+              <div className="row g-3">
+              <div className="col-lg-7 cfr-left">
 
               {/* ==================================================
                   ALL ROOMS BOOKED ON THIS DATE (no need to pick each room)
@@ -937,6 +780,9 @@ const AuthCFRModal = ({
                 reqEnd={formatTime(formData.endtime)}
                 onPickRoom={(id) => handleRoomChange({ target: { value: String(id) } })}
               />
+
+              </div>
+              <div className="col-lg-5">
 
               {/* ==================================================
                   ROOM
@@ -1116,17 +962,23 @@ const AuthCFRModal = ({
 
               <div className="mb-3">
 
-                <label
-                  className="form-label"
-                  htmlFor="conference-auth-remarks"
-                >
-                  Auth Remarks
-                </label>
+                <div className="d-flex align-items-end justify-content-between">
+                  <label
+                    className="form-label"
+                    htmlFor="conference-auth-remarks"
+                  >
+                    Auth Remarks
+                  </label>
+                  <small className="text-muted mb-2">
+                    {getByteLength(formData.AUTH_REMARKS)} / {AUTH_REMARKS_MAX_BYTES}
+                  </small>
+                </div>
 
                 <textarea
                   id="conference-auth-remarks"
-                  className="form-control"
-                  rows="3"
+                  className="form-control cfr-remarks"
+                  rows="2"
+                  placeholder="Optional: a note for the employee (e.g. room changed)"
                   value={
                     formData.AUTH_REMARKS || ""
                   }
@@ -1134,13 +986,9 @@ const AuthCFRModal = ({
                   disabled={loading}
                 />
 
-                <small className="text-muted d-block text-end">
-                  {getByteLength(
-                    formData.AUTH_REMARKS
-                  )}{" "}
-                  / {AUTH_REMARKS_MAX_BYTES}
-                </small>
+              </div>
 
+              </div>
               </div>
 
             </div>

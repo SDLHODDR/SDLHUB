@@ -170,27 +170,17 @@
   .header .user-menu .hdr-sep { margin: 0 8px !important; }
 }
 
-/* ---------- ePortal / EPP: full-width navbar ----------
-   The header and the menu bar under it use the whole screen width with 16px side gutters
-   (as EPP), instead of the template's centred 1320 / 1170 / 950px box. The logo lines up
-   with the first menu icon (menu links have ~10px padding, hence 6px on the menu row). */
-@media (min-width: 992px) {
-  body.eportal-layout .header .main-header {
-    max-width: none;
-    margin: 0;
-    padding: 0 16px;
-  }
-  body.eportal-layout .header .header-left {
-    width: auto !important;
-    padding-left: 0;
-    padding-right: 0;
-  }
-  body.eportal-layout .header .header-left .logo {
-    width: auto;
-    text-align: left;
-  }
-  body.eportal-layout .sidebar-horizontal.sidebar .sidebar-menu {
-    max-width: none;
-    padding: 0 6px !important;
-  }
+/* Authorization dropdown: admin link to every pending task (Maintenance > Pending Authorizations) */
+.authorization-dropdown .auth-see-all {
+  display: flex;
+  align-items: center;
+  margin-top: 10px;
+  padding: 9px 10px;
+  border-top: 1px solid #eef0f3;
+  border-radius: 0 0 6px 6px;
+  color: #e8780f;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
 }
+.authorization-dropdown .auth-see-all:hover { background: #fff7ed; }

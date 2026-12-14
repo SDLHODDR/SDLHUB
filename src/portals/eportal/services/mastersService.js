@@ -1,5 +1,6 @@
 import { eportalRequest } from "../../../shared/services/request";
 import { EPORTAL_API } from "../config/eportalApiConfig";
+import { downloadFile } from "../../../shared/services/downloadFile";
 
 /* Maintenance masters: Thumb Machine, Visitor, Standee Image. */
 
@@ -46,3 +47,26 @@ export const saveDescriptionMasterRow = (payload) =>
 
 export const deleteDescriptionMasterRow = (master, id) =>
   eportalRequest({ url: EPORTAL_API.MASTERS.DESCRIPTION_MASTERS, method: "POST", data: { action: "delete", master, id } });
+
+/* Maintenance > Pending Authorizations (admin, read only): every open authorization task. */
+export const getPendingAuthorizations = () =>
+  eportalRequest({ url: EPORTAL_API.MASTERS.PENDING_AUTHORIZATIONS, method: "GET" });
+
+export const exportPendingAuthorizations = async () => {
+  const response = await eportalRequest({
+    url: EPORTAL_API.MASTERS.PENDING_AUTHORIZATIONS,
+    method: "GET",
+    params: { export: 1 },
+    responseType: "blob",
+  });
+  downloadFile(response, "Pending_Authorizations.xlsx");
+};
+
+/* One open authorization task, whoever it is with (admin), in the same shape as the task
+   pages get it from getTable.php, so the same popup can be opened. */
+export const getAuthorizationTask = (taskType, userTaskId) =>
+  eportalRequest({
+    url: EPORTAL_API.AUTHORIZATION.TASKTABLEDATA,
+    method: "POST",
+    data: { task_id: String(taskType), user_task_id: String(userTaskId) },
+  });
