@@ -49,7 +49,7 @@ const CCTR = { ACCT_CODE_AR: ["CCTR_CODE_AR", "cctrAr"], ACCT_CODE_ADV: ["CCTR_C
 
 /*
  * Basic Info of a customer (or of a new one: `customer` null), laid out as the old page.
- * Saving sends the customer for authorization. onSaved(data) gets { customer, customers }.
+ * Saving doesn't send the customer for authorization (VendorMasterPage does). onSaved(data) gets { customer, customers }.
  */
 const CustomerBasic = ({ customer, setup, readOnly, onSaved, onCancel }) => (
   <VendorBasicForm

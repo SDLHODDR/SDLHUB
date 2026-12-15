@@ -12,6 +12,7 @@ import { EPP_HOME } from "../../menu/eppMenuData";
 import VendorGrid from "../vendor/common/VendorGrid";
 import VendorRowsTab from "../vendor/common/VendorRowsTab";
 import EppRecordsTable, { EppViewToggle } from "../../components/common/EppRecordsTable";
+import EppChangeLogButton from "../../components/common/EppChangeLogButton";
 import "../../components/common/eppPickerLayout.css";
 import "../system/codeTable/eppCodeTable.css";
 import "../vendor/common/vendorMaster.css";
@@ -215,6 +216,7 @@ const EppAdSlabs = ({ entry }) => {
               )}
             </h5>
             <div className="epp-mst-actions epp-vnd-actions">
+              <EppChangeLogButton screen="ad_slabs" code={code} disabled={setup.failed} />
               <div className="epp-vnd-picker">
                 <SDLReactSelect
                   value={code}

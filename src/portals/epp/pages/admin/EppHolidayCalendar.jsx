@@ -8,6 +8,7 @@ import { handleError } from "../../../../shared/services/errorHandler";
 import { notifySuccess } from "../../../../shared/services/alertService";
 import { getHolidaySetup, saveHolidays } from "../../services/eppHolidayService";
 import { EPP_HOME } from "../../menu/eppMenuData";
+import EppChangeLogButton from "../../components/common/EppChangeLogButton";
 import VendorField from "../vendor/common/VendorField";
 import HolidayMonth from "./holiday/HolidayMonth";
 import HolidayYearModal from "./holiday/HolidayYearModal";
@@ -158,6 +159,9 @@ const EppHolidayCalendar = ({ entry }) => {
         <div className="card-body">
           <div className="epp-mst-toolbar">
             <h5 className="epp-mst-title">Holiday Calendar</h5>
+            <div className="epp-mst-actions">
+              <EppChangeLogButton screen="holiday_cal" />
+            </div>
           </div>
 
           {/* ---------- mark holidays: the days, type and description | the groups ---------- */}

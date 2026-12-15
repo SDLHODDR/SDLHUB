@@ -17,10 +17,23 @@ import {
 } from "../../../services/eppCodeTableService";
 import { EPP_HOME } from "../../../menu/eppMenuData";
 import EppTabs from "../../../components/common/EppTabs";
+import EppChangeLogButton from "../../../components/common/EppChangeLogButton";
 import "../../../components/common/eppPickerLayout.css";
 import "./eppCodeTable.css";
 
 const NEW = null; // `selected` while adding
+
+// kind -> the page's menu name, for its change log.
+const LOG_SCREEN = {
+  state: "edit_state",
+  station: "edit_station",
+  country: "edit_country",
+  currency: "edit_currency",
+  tranref: "edit_tran_ref",
+  distorder: "edit_distorder_type",
+  finent: "finent",
+  site: "site",
+};
 
 /** What a field accepts while typing: whole numbers, decimals (up to `scale` places) or text. */
 const typed = (field, text) => {
@@ -491,6 +504,12 @@ const EppCodeTableScreen = ({ kind, entry, defaultTitle, extra, fieldCols = null
                   : listOptions.find((o) => o.value === selected)?.label || selected}
             </h5>
             <div className="epp-mst-actions epp-ct-actions">
+              <EppChangeLogButton
+                screen={LOG_SCREEN[kind]}
+                code={selected ?? ""}
+                title={listOptions.find((o) => o.value === selected)?.label}
+                disabled={setup.failed}
+              />
               <div className="epp-ct-picker">
                 <SDLReactSelect
                   value={selected ?? ""}

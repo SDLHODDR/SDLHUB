@@ -1,7 +1,7 @@
 import { eppRequest } from "../../../shared/services/request";
 import { EPP_API } from "../config/eppApiConfig";
 
-/* System > Vendor Master > Customer. Every save / delete sends the customer for authorization. */
+/* System > Vendor Master > Customer. Sent for authorization by eppVendorAuthService. */
 
 // { canEdit, customers: [{ code, label, status }], options, sizes }
 export const getCustomerSetup = () => eppRequest({ url: EPP_API.CUSTOMER.SETUP, method: "GET" });

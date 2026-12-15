@@ -10,6 +10,7 @@ import { handleError } from "../../../../shared/services/errorHandler";
 import { notifySuccess } from "../../../../shared/services/alertService";
 import { getItHeads, getItSetup, saveItLimits, saveItSetup } from "../../services/eppItSetupService";
 import { EPP_HOME } from "../../menu/eppMenuData";
+import EppChangeLogButton from "../../components/common/EppChangeLogButton";
 import VendorField from "../vendor/common/VendorField";
 import "../../components/common/eppPickerLayout.css";
 import "../system/codeTable/eppCodeTable.css";
@@ -307,6 +308,7 @@ const EppItReturnSetup = ({ entry }) => {
               <span className="epp-mst-count">{visibleRows.length}</span>
             </h5>
             <div className="epp-mst-actions epp-vnd-actions">
+              <EppChangeLogButton screen="it_return_setup" />
               <div className="epp-vnd-picker">
                 <SDLReactSelect
                   value={fyFilter}

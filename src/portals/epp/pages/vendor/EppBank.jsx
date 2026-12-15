@@ -4,24 +4,28 @@ import VendorBasicForm from "./common/VendorBasicForm";
 
 const TABS = [["basic", "Basic Info", "ti ti-id"]]; // one form, as the old page
 
-// [account, cost centre, record list key, label, required]: the old page's A/c Details pairs.
+// [account, cost centre, record list key, label]
 const ACCOUNTS = [
-  ["ACCT_CODE_BAL", "CCTR_CODE_BAL", "cctrBal", "Balance", true],
-  ["ACCT_CODE_BC", "CCTR_CODE_BC", "cctrBc", "Bank Charges", true],
-  ["ACCT_CODE_CF_AP", "CCTR_CODE_CF_AP", "cctrCfAp", "Payable", true],
-  ["ACCT_CODE_CF_AR", "CCTR_CODE_CF_AR", "cctrCfAr", "Receivable", true],
-  ["ACCT_CODE_OD", "CCTR_CODE_OD", "cctrOd", "Over Draft", false],
-  ["ACCT_CODE_CF", "CCTR_CODE_CF", "cctrCf", "Carry Forward", false],
+  ["ACCT_CODE_BAL", "CCTR_CODE_BAL", "cctrBal", "Balance"],
+  ["ACCT_CODE_BC", "CCTR_CODE_BC", "cctrBc", "Bank Charges"],
 ];
 
-// [name, label, type, optionsKey, required, col] by section, as the old page (a null ends the row).
+// [name, label, type, optionsKey, required, col] by section (a null ends the row).
 const SECTIONS = [
   {
+    title: "Bank Details",
+    icon: "ti ti-building-bank",
     fields: [
       ["BANK_CODE", "Bank Code", "text", null, true],
       ["BANK_NAME", "Bank Name", "text", null, true],
       ["BRANCH_NAME", "Branch Name", "text", null, true],
       ["BANK_TYPE", "Bank Type", "select", "bankTypes"],
+      ["AC_NO", "Account No", "text"],
+      ["SITE_CODE", "Site Code", "select", "sites", true],
+      ...ACCOUNTS.flatMap(([acct, cctr, key, label]) => [
+        [acct, `A/c ${label}`, "select", "accounts", true],
+        [cctr, `Cost Center ${label}`, "select", key, true],
+      ]),
     ],
   },
   {
@@ -41,34 +45,41 @@ const SECTIONS = [
     ],
   },
   {
-    title: "A/c Details",
-    icon: "ti ti-building-bank",
-    fields: ACCOUNTS.flatMap(([acct, cctr, key, label, required]) => [
-      [acct, `A/c ${label}`, "select", "accounts", required],
-      [cctr, `Cost Center ${label}`, "select", key, required],
-    ]),
-  },
-  {
     title: "Other Details",
     icon: "ti ti-list-details",
-    fields: [
-      ["GROUP_CODE", "Group Code", "select", "groups"],
-      ["AC_NO", "Account No", "text"],
-      ["SITE_CODE", "Site", "multi", "sites", true, "col-xl-6 col-md-8"],
-    ],
+    fields: [["GROUP_CODE", "Group Code", "select", "groups"]],
   },
 ];
 const CCTR = Object.fromEntries(ACCOUNTS.map(([acct, cctr, key]) => [acct, [cctr, key]]));
 
+// A bank set up with several sites before: the form changes one, the others are shown and kept.
+const sectionsFor = (record) =>
+  record?.otherSites?.length
+    ? SECTIONS.map((section, i) =>
+        i === 0
+          ? { ...section, extra: () => <small>Also used by site {record.otherSites.join(", ")}</small> }
+          : section,
+      )
+    : SECTIONS;
+
+// The bank's own site stays selectable when it isn't one of your company's.
+const setupFor = (setup, record) => {
+  const site = record?.basic.SITE_CODE;
+  const sites = setup.options?.sites || [];
+  if (!site || sites.some((s) => s.value === site)) return setup;
+  return { ...setup, options: { ...setup.options, sites: [...sites, { value: site, label: site }] } };
+};
+
 /*
- * EPP > System > Vendor Master > Bank (old bank.php): one form (BCS_BANK) with the sites
- * that use it (Site: your company's sites). The bank code is entered when adding, then fixed.
+ * EPP > System > Vendor Master > Bank (old bank.php): one form (BCS_BANK) with the site
+ * that uses it (Site Code: your company's sites). The bank code is entered when adding, then fixed.
  * The page frame, picker and approval are VendorMasterPage's. `task` / onTaskChange: opened
  * from a task.
  */
 const EppBank = ({ entry, task, onTaskChange }) => (
   <VendorMasterPage
-    auditKind="bank"
+    authKind="bank"
+    logScreen="bank"
     entry={entry}
     task={task}
     onTaskChange={onTaskChange}
@@ -78,15 +89,15 @@ const EppBank = ({ entry, task, onTaskChange }) => (
     listKey="banks"
     nameField="BANK_NAME"
     tabs={TABS}
-    newNote="Enter a new bank code; it can't be changed later. Every save sends the bank for authorization."
+    newNote="Enter a new bank code; it can't be changed later. When it is complete, send the bank for authorization."
     renderTab={({ record, isNew, setup, readOnly, onChanged, onCancel }) => (
       <VendorBasicForm
         key={isNew ? "new" : `${record.code}/${record.changedOn}/${record.status}`}
         noun="Bank"
         record={isNew ? null : record}
-        setup={setup}
+        setup={setupFor(setup, record)}
         readOnly={readOnly}
-        sections={SECTIONS}
+        sections={sectionsFor(record)}
         cctr={CCTR}
         sizesTable="BCS_BANK"
         lockedWhenSaved={["BANK_CODE"]}

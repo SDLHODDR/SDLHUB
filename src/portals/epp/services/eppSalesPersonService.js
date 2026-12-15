@@ -1,7 +1,7 @@
 import { eppRequest } from "../../../shared/services/request";
 import { EPP_API } from "../config/eppApiConfig";
 
-/* System > Vendor Master > Sales Person. Every save sends the sales person for authorization. */
+/* System > Vendor Master > Sales Person. Sent for authorization by eppVendorAuthService. */
 
 // { canEdit, salesPersons: [{ code, label, status }], options, sizes }
 export const getSalesPersonSetup = () => eppRequest({ url: EPP_API.SALES_PERSON.SETUP, method: "GET" });

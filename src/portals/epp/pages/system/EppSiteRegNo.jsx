@@ -11,6 +11,7 @@ import { isoToDate } from "../../../../shared/utils/formatUtils";
 import { getSiteRegNos } from "../../services/eppSiteRegNoService";
 import { EPP_HOME } from "../../menu/eppMenuData";
 import EppAddButton from "../../components/common/EppAddButton";
+import EppChangeLogButton from "../../components/common/EppChangeLogButton";
 import SiteRegNoModal from "./siteRegNo/SiteRegNoModal";
 import "../../components/common/eppPickerLayout.css";
 import "./codeTable/eppCodeTable.css";
@@ -225,6 +226,7 @@ const EppSiteRegNo = ({ entry }) => {
               <span className="epp-mst-count">{visibleRows.length}</span>
             </h5>
             <div className="epp-mst-actions epp-srn-actions">
+              <EppChangeLogButton screen="edit_site_regno" disabled={page.failed} />
               <div className="epp-srn-filter">
                 <SDLReactSelect
                   value={company}

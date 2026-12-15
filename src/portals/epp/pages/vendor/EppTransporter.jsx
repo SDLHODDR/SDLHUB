@@ -69,7 +69,8 @@ const CCTR = { ACCT_CODE_AP: ["CCTR_CODE_AP", "cctrAp"], ACCT_CODE_ADV: ["CCTR_C
  */
 const EppTransporter = ({ entry, task, onTaskChange }) => (
   <VendorMasterPage
-    auditKind="transporter"
+    authKind="transporter"
+    logScreen="transporter"
     entry={entry}
     task={task}
     onTaskChange={onTaskChange}
@@ -79,7 +80,7 @@ const EppTransporter = ({ entry, task, onTaskChange }) => (
     listKey="transporters"
     nameField="TRAN_NAME"
     tabs={TABS}
-    newNote="The transporter code is generated when you save. Every save sends the transporter for authorization."
+    newNote="The transporter code is generated when you save. When it is complete, send the transporter for authorization."
     renderTab={({ record, isNew, setup, readOnly, onChanged, onCancel }) => (
       <VendorBasicForm
         key={isNew ? "new" : `${record.code}/${record.changedOn}/${record.status}`}

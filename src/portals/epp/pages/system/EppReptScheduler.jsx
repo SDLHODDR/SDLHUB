@@ -14,6 +14,7 @@ import { isoToDate, toISODate } from "../../../../shared/utils/formatUtils";
 import { getReptScheduler, getReptSchedulers, saveReptScheduler } from "../../services/eppReptSchedulerService";
 import { EPP_HOME } from "../../menu/eppMenuData";
 import EppAddButton from "../../components/common/EppAddButton";
+import EppChangeLogButton from "../../components/common/EppChangeLogButton";
 import "../../components/common/eppPickerLayout.css";
 import "./eppReptScheduler.css";
 
@@ -253,6 +254,7 @@ const EppReptScheduler = ({ entry }) => {
               )}
             </h5>
             <div className="epp-mst-actions epp-rs-actions">
+              <EppChangeLogButton screen="edit_rept_scheduler" code={selected} title={schedule?.label} />
               <div className="epp-rs-picker">
                 <SDLReactSelect
                   value={selected}

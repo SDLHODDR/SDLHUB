@@ -10,6 +10,7 @@ import { notifySuccess } from "../../../../shared/services/alertService";
 import { focusFirstInvalid } from "../../../../shared/utils/focusFirstInvalid";
 import { EPP_HOME } from "../../menu/eppMenuData";
 import EppRecordsTable, { EppRecordsTitle, EppViewToggle } from "../../components/common/EppRecordsTable";
+import EppChangeLogButton from "../../components/common/EppChangeLogButton";
 import ItemField from "./ItemField";
 import { ITEM_STATUS_BADGE, maxLengthOf, requiredMessage } from "./itemConfig";
 import { getCodeMaster, saveCodeMaster } from "../../services/eppItemService";
@@ -208,6 +209,7 @@ const EppCodeMaster = ({ entry, screen, title, what, fields }) => {
               {view === "table" ? `All ${title} (${setup.rows.length})` : isNew ? `New ${what}` : `${what} Details`}
             </h5>
             <div className="epp-mst-actions epp-vnd-actions">
+              <EppChangeLogButton screen={screen} code={isNew ? "" : selected} title={row?.code} disabled={setup.failed} />
               <div className="epp-vnd-picker">
                 <SDLReactSelect
                   value={isNew ? "" : selected}

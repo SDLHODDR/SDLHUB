@@ -67,7 +67,8 @@ const CCTR = { ACCT_CODE_AP: ["CCTR_CODE_AP", "cctrAp"], ACCT_CODE_AP_ADV: ["CCT
  */
 const EppSalesPerson = ({ entry, task, onTaskChange }) => (
   <VendorMasterPage
-    auditKind="salesPerson"
+    authKind="salesPerson"
+    logScreen="sales_person"
     entry={entry}
     task={task}
     onTaskChange={onTaskChange}
@@ -77,7 +78,7 @@ const EppSalesPerson = ({ entry, task, onTaskChange }) => (
     listKey="salesPersons"
     nameField="SP_NAME"
     tabs={TABS}
-    newNote="The sales person code is generated when you save. Every save sends the sales person for authorization."
+    newNote="The sales person code is generated when you save. When it is complete, send the sales person for authorization."
     renderTab={({ record, isNew, setup, readOnly, onChanged, onCancel }) => (
       <VendorBasicForm
         key={isNew ? "new" : `${record.code}/${record.changedOn}/${record.status}`}

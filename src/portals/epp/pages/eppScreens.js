@@ -97,8 +97,19 @@ export const EPP_SCREENS = {
   // Stores > Transaction. The "indent" task opens indent.php (edit_indent kept in case the task master names it).
   indent: lazy(() => import("./stores/indent/EppIndent")),
   edit_indent: lazy(() => import("./stores/indent/EppIndent")),
+  // Cancel Indent: cancel authorized, open indents (the menu names edit_cancel_indent.php).
+  edit_cancel_indent: lazy(() => import("./stores/indent/EppCancelIndent")),
   // The "co_auth" task opens cons_order.php too.
   cons_order: lazy(() => import("./stores/consOrder/EppConsOrder")),
+  // Consumption Return; its "co_isret_conf" task opens edit_cons_order_return.php.
+  edit_cons_order_return: lazy(() => import("./stores/consReturn/EppConsReturn")),
+  cons_order_return: lazy(() => import("./stores/consReturn/EppConsReturn")),
+  cons_return: lazy(() => import("./stores/consReturn/EppConsReturn")),
+  // Dis-Integration and its "dis_int_rcp" task.
+  edit_dis_integration: lazy(() => import("./stores/disInt/EppDisInt")),
+  // Material Gatepass (P-Ret) and its "mat_gpass" task.
+  material_gpass: lazy(() => import("./stores/matGpass/EppMatGpass")),
+  edit_material_gpass: lazy(() => import("./stores/matGpass/EppMatGpass")),
   // The "ai_conf" task opens adj_issue.php too.
   adj_issue: lazy(() => import("./stores/adjIssue/EppAdjIssue")),
   // The "ar_conf" task opens adj_receipt.php too.
@@ -112,10 +123,17 @@ export const EPP_SCREENS = {
   item_issue_item: lazy(() => import("./stores/allocOrder/EppAllocIssue")),
   // Stock Bin Transfer: move a lot's stock to another bin.
   stock_bin_transfer: lazy(() => import("./stores/binTrf/EppBinTrf")),
+  // Stock Balance: add stock of a lot by hand (the menu names edit_stock_balance.php).
+  edit_stock_balance: lazy(() => import("./stores/stockBal/EppStockBal")),
   // Stores > Masters
   stock_transfer_ctrl: lazy(() => import("./stores/stockTrfCtrl/EppStockTrfCtrl")),
   // Destruction Stock; the "stock_destruction" task opens stock_transfer.php too.
   stock_transfer: lazy(() => import("./stores/destruct/EppDestruct")),
+  // Production > Masters. BOM; the "bom" task opens it too.
+  bom: lazy(() => import("./production/bom/EppBom")),
+  edit_bom: lazy(() => import("./production/bom/EppBom")),
+  bom_std: lazy(() => import("./production/bom/EppBomStd")),
+  edit_bom_std: lazy(() => import("./production/bom/EppBomStd")),
   // Admin > Masters
   allow_dedctn: lazy(() => import("./admin/EppAdCode")),
   ad_slabs: lazy(() => import("./admin/EppAdSlabs")),

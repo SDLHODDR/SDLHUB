@@ -7,6 +7,7 @@ import { handleError } from "../../../../shared/services/errorHandler";
 import { notifySuccess } from "../../../../shared/services/alertService";
 import { getShiftRota, getShiftRotaSetup, saveShiftRota } from "../../services/eppShiftRotaService";
 import { EPP_HOME } from "../../menu/eppMenuData";
+import EppChangeLogButton from "../../components/common/EppChangeLogButton";
 import VendorField from "../vendor/common/VendorField";
 import { showIso } from "./holiday/holidayDates";
 import "../../components/common/eppPickerLayout.css";
@@ -185,6 +186,9 @@ const EppShiftRota = ({ entry }) => {
               Employee Shift ROTA
               {rota && <span className="epp-mst-count">{rota.employees.length}</span>}
             </h5>
+            <div className="epp-mst-actions">
+              <EppChangeLogButton screen="emp_shift_rota" />
+            </div>
           </div>
 
           <form

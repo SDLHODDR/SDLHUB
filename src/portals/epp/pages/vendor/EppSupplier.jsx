@@ -18,7 +18,8 @@ const TABS = [
  */
 const EppSupplier = ({ entry, task, onTaskChange }) => (
   <VendorMasterPage
-    auditKind="supplier"
+    authKind="supplier"
+    logScreen="supplier"
     entry={entry}
     task={task}
     onTaskChange={onTaskChange}
@@ -28,7 +29,7 @@ const EppSupplier = ({ entry, task, onTaskChange }) => (
     listKey="suppliers"
     nameField="SUPP_NAME"
     tabs={TABS}
-    newNote="Save the basic info first; the supplier code is generated for your EPP site. Then add its sites and items. Every save sends the supplier for authorization."
+    newNote="Save the basic info first; the supplier code is generated for your EPP site. Then add its sites and items. When it is complete, send the supplier for authorization."
     renderTab={({ tab, record, isNew, setup, readOnly, onChanged, onCancel }) => {
       if (tab === "basic") {
         return (

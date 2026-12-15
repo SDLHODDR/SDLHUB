@@ -8,6 +8,7 @@ import { handleError } from "../../../../shared/services/errorHandler";
 import { notifySuccess } from "../../../../shared/services/alertService";
 import { focusFirstInvalid } from "../../../../shared/utils/focusFirstInvalid";
 import { EPP_HOME } from "../../menu/eppMenuData";
+import EppChangeLogButton from "../../components/common/EppChangeLogButton";
 import EppTaskApproval from "../tasks/EppTaskApproval";
 import EppSearchSelect from "./EppSearchSelect";
 import ItemField from "./ItemField";
@@ -367,6 +368,7 @@ const EppSiteItem = ({ entry, task, onTaskChange }) => {
             </h5>
             {!taskMode && (
               <div className="epp-mst-actions epp-vnd-actions">
+                <EppChangeLogButton screen="site_item" code={selected?.value} title={selected?.label} disabled={setup.failed} />
                 <div className="epp-vnd-picker">
                   <EppSearchSelect
                     value={selected?.value || ""}

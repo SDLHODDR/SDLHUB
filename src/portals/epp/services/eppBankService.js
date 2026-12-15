@@ -1,12 +1,12 @@
 import { eppRequest } from "../../../shared/services/request";
 import { EPP_API } from "../config/eppApiConfig";
 
-/* System > Vendor Master > Bank. Every save sends the bank for authorization. */
+/* System > Vendor Master > Bank. Sent for authorization by eppVendorAuthService. */
 
 // { canEdit, banks: [{ code, label, status }], options, sizes }
 export const getBankSetup = () => eppRequest({ url: EPP_API.BANK.SETUP, method: "GET" });
 
-// { code, status, openTask, basic (SITE_CODE: [sites]), cctrBal, cctrBc, cctrCfAp, cctrCfAr, cctrOd, cctrCf, ... }
+// { code, status, openTask, basic, otherSites: [site], cctrBal, cctrBc, ... }
 export const getBank = (code) => eppRequest({ url: EPP_API.BANK.GET, method: "GET", params: { code } });
 
 // Cost centres of an account.

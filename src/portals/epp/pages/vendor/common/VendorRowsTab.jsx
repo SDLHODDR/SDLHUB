@@ -12,7 +12,7 @@ import EppAddButton from "../../../components/common/EppAddButton";
 /*
  * A list tab of a Vendor Master page (Customer's Address / Site Customer / Email / SO-PO-SO,
  * Supplier's Site Supplier, ...): the rows, Add / Edit (inline above the rows, or in a popup)
- * and (when `canDelete`) Delete. Every change sends the record for authorization;
+ * and (when `canDelete`) Delete. Every change leaves the record to be sent for authorization;
  * onChanged(record) gets it reloaded.
  *
  *   save         row => service promise (row has `id`: '' to add)
@@ -28,7 +28,7 @@ import EppAddButton from "../../../components/common/EppAddButton";
  *   headerGroup  (withAction) => PrimeReact ColumnGroup, for two-level headers
  *   canEditRow   row => false hides the row's Edit / Delete (e.g. expired AD slabs)
  *   canDeleteRow row => false hides just the row's Delete (e.g. confirmed cadre AD codes)
- *   deleteNote   note of the delete question (default: sent for authorization)
+ *   deleteNote   note of the delete question (default: to be sent for authorization)
  *   onCancelNew  inline: Cancel on the empty add form calls it (e.g. to close the parent record)
  */
 const VendorRowsTab = ({
@@ -52,7 +52,7 @@ const VendorRowsTab = ({
   headerGroup,
   canEditRow,
   canDeleteRow,
-  deleteNote = "The record will be sent for authorization.",
+  deleteNote = "The record must then be sent for authorization.",
   onCancelNew,
 }) => {
   // The row being added / edited: { row } (row null = add). Inline, the form is always there.

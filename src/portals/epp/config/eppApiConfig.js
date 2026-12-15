@@ -63,8 +63,12 @@ export const EPP_API = {
     SITE_REGS: "/system/getSiteRegistrations.php",
   },
   // Vendor masters' "Last Update" popup: a record's logged changes (?kind=customer|supplier|...&code=).
-  VENDOR_AUDIT: {
-    GET: "/vendor/getVendorAuditLog.php",
+  // Every master page's change log icon.
+  CHANGE_LOG: {
+    GET: "/common/getChangeLog.php",
+  },
+  VENDOR_AUTH: {
+    SEND: "/vendor/sendVendorAuth.php",
   },
   CUSTOMER: {
     SETUP: "/vendor/getCustomerSetup.php",
@@ -415,6 +419,10 @@ export const EPP_API = {
     SAVE_LINE: "/stores/saveIndentLine.php",
     ACTION: "/stores/indentAction.php",
   },
+  CANCEL_INDENT: {
+    GET: "/stores/getCancelIndent.php",
+    CANCEL: "/stores/cancelIndents.php",
+  },
   CONS_ORDER: {
     GET: "/stores/getConsOrder.php",
     MONTH: "/stores/getConsOrderMonth.php",
@@ -422,6 +430,32 @@ export const EPP_API = {
     SAVE: "/stores/saveConsOrder.php",
     SAVE_LINES: "/stores/saveConsOrderLines.php",
     ACTION: "/stores/consOrderAction.php",
+  },
+  CONS_RETURN: {
+    GET: "/stores/getConsReturn.php",
+    LOTS: "/stores/getConsReturnLots.php",
+    MONTH: "/stores/getConsReturnMonth.php",
+    SAVE: "/stores/saveConsReturn.php",
+  },
+  BOM: {
+    GET: "/production/getBom.php",
+    SAVE: "/production/saveBom.php",
+    ACTION: "/production/bomAction.php",
+  },
+  BOM_STD: {
+    GET: "/production/getBomStd.php",
+    SAVE: "/production/saveBomStd.php",
+    ACTION: "/production/bomStdAction.php",
+  },
+  DIS_INT: {
+    GET: "/stores/getDisInt.php",
+    SAVE: "/stores/saveDisInt.php",
+  },
+  MAT_GPASS: {
+    GET: "/stores/getMatGpass.php",
+    MONTH: "/stores/getMatGpassMonth.php",
+    SAVE: "/stores/saveMatGpass.php",
+    PRINT: "/stores/printMatGpass.php",
   },
   ADJ_ISSUE: {
     GET: "/stores/getAdjIssue.php",
@@ -460,6 +494,10 @@ export const EPP_API = {
     GET: "/stores/getBinTrf.php",
     SAVE: "/stores/saveBinTrf.php",
     CONFIRM: "/stores/confirmBinTrf.php",
+  },
+  STOCK_BAL: {
+    GET: "/stores/getStockBal.php",
+    SAVE: "/stores/saveStockBal.php",
   },
   STOCK_TRF_CTRL: {
     GET: "/stores/getStockTrfCtrl.php",
