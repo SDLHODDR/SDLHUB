@@ -3,7 +3,7 @@ import Badge from "../../../shared/components/Badge";
 import { handleError } from "../../../shared/services/errorHandler";
 import { toDMYDate, isoToDate } from "../../../shared/utils/formatUtils";
 import { openTimesheetDocument } from "../services/timesheetService";
-import { TS_DAY_STATUS_BADGE, TS_TASK_STATUS_BADGE } from "../constants/timesheetConstants";
+import { TS_DAY_STATUS_BADGE, taskStatusBadge } from "../constants/timesheetConstants";
 
 /* One label / value pair of the details grid. */
 const Detail = ({ label, children, wide = false }) => (
@@ -69,7 +69,7 @@ const TimesheetTaskDetailsModal = ({ task, onClose }) => {
               <Detail label="Project">{orDash(task.project)}</Detail>
               <Detail label="Category">{task.category}</Detail>
               <Detail label="Task Status">
-                <Badge text={task.taskStatusText} className={TS_TASK_STATUS_BADGE[task.taskStatus]} />
+                <Badge text={task.taskStatusText} className={taskStatusBadge(task.taskStatus)} />
               </Detail>
               <Detail label="Time Taken">{orDash(task.timeText)}</Detail>
 

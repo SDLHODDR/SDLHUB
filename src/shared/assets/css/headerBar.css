@@ -62,9 +62,12 @@
   width: 36px;
   height: 36px;
   color: var(--hdr-icon, #4b5563);
-  transition: opacity 0.15s;
 }
-.header .hdr-tray-item:hover { opacity: 0.75; }
+/* Only the icon dims on hover. The open menu sits inside the tray item too, so dimming the
+   whole item would make the menu see-through. */
+.header .hdr-tray-item > a:hover,
+.header .hdr-tray-item > div:not(.modal):not(.modal-backdrop) > a:first-child:hover,
+.header .hdr-tray-item > div:not(.modal):not(.modal-backdrop) > button:first-child:hover { opacity: 0.75; }
 
 /* each alert has its own colour, so they are told apart at a glance */
 .header .hdr-tray-bell     { --hdr-icon: #475569; --hdr-icon-bg: #e8edf3; } /* notifications: slate  */
@@ -94,6 +97,7 @@
   border-radius: 50%;
   color: inherit !important;
   box-shadow: none !important;
+  transition: opacity 0.15s;
 }
 .header .hdr-tray-item > a > i,
 .header .hdr-tray-item > div > a:first-child > i,
@@ -169,18 +173,3 @@
   .header .hdr-user-name { max-width: 120px; }
   .header .user-menu .hdr-sep { margin: 0 8px !important; }
 }
-
-/* Authorization dropdown: admin link to every pending task (Maintenance > Pending Authorizations) */
-.authorization-dropdown .auth-see-all {
-  display: flex;
-  align-items: center;
-  margin-top: 10px;
-  padding: 9px 10px;
-  border-top: 1px solid #eef0f3;
-  border-radius: 0 0 6px 6px;
-  color: #e8780f;
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: none;
-}
-.authorization-dropdown .auth-see-all:hover { background: #fff7ed; }

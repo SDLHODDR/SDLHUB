@@ -44,6 +44,7 @@ export const useOutdoorDutyAuthorizationHandler = () => {
         return {
           ...item,
           OUT_TYPE: details.OUT_TYPE || "",
+          OUT_TYPE_TEXT: details.OUT_TYPE_TEXT || "",
           REMARKS: details.REMARKS || "",
           POST_REMARKS: details.POST_REMARKS || "",
           POST_REMARKS_DOC: details.POST_REMARKS_DOC || "",
@@ -74,7 +75,7 @@ export const useOutdoorDutyAuthorizationHandler = () => {
     const query = searchQuery.trim().toLowerCase();
     return scopedData.filter(
       (item) =>
-        (item.OUT_TYPE || "").toLowerCase().includes(query) ||
+        (item.OUT_TYPE_TEXT || item.OUT_TYPE || "").toLowerCase().includes(query) ||
         (item.REMARKS || "").toLowerCase().includes(query) ||
         (item.REQUEST_FOR || "").toLowerCase().includes(query) ||
         (item.CREATED_BY || "").toLowerCase().includes(query),

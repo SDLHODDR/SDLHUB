@@ -22,7 +22,7 @@ import {
   submitTimesheet,
   openTimesheetDocument,
 } from "../../services/timesheetService";
-import { TS_DAY_MARK, TS_DAY_STATUS_BADGE, TS_TASK_STATUS_BADGE } from "../../constants/timesheetConstants";
+import { TS_DAY_MARK, TS_DAY_STATUS_BADGE, TS_TASK_COMPLETED, taskStatusBadge } from "../../constants/timesheetConstants";
 import "../../assets/css/wideContentPages.css";
 import "../../assets/css/timesheet.css";
 
@@ -137,7 +137,7 @@ const Timesheet = () => {
   /* ---------------- actions ---------------- */
   const handleDelete = async (task) => {
     // A task that isn't Completed gets a warning: deleting it also stops it being carried forward.
-    const notCompleted = task.taskStatus !== "C";
+    const notCompleted = task.taskStatus !== TS_TASK_COMPLETED;
     const confirmed = await confirmAction(
       "Delete Task",
       notCompleted
@@ -273,7 +273,7 @@ const Timesheet = () => {
       // nowrap: "Completed" / "In Progress" stay on one line
       body: (row) => (
         <span className="text-nowrap">
-          <Badge text={row.taskStatusText} className={TS_TASK_STATUS_BADGE[row.taskStatus]} />
+          <Badge text={row.taskStatusText} className={taskStatusBadge(row.taskStatus)} />
         </span>
       ),
       style: { width: "120px" },
@@ -421,6 +421,7 @@ const Timesheet = () => {
           task={modal.task}
           projects={dayData?.projects || []}
           categories={dayData?.categories || []}
+          statuses={dayData?.statuses || []}
           managers={managers}
           onClose={() => setModal(null)}
           onSaved={() => {

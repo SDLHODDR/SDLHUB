@@ -18,11 +18,8 @@ export const TS_DOCUMENT = {
   TYPES_LABEL: "PDF, Word, Excel, JPG or PNG",
 };
 
-export const TS_TASK_STATUS_OPTIONS = [
-  { value: "C", label: "Completed" },
-  { value: "P", label: "In Progress" },
-  { value: "H", label: "On Hold" },
-];
+/* Task statuses come from the master table (Maintenance > Masters); the system relies on this one. */
+export const TS_TASK_COMPLETED = "C";
 
 /* Badge colour per day status (D Draft, S Submitted, A Approved, R Rejected). */
 export const TS_DAY_STATUS_BADGE = {
@@ -32,15 +29,18 @@ export const TS_DAY_STATUS_BADGE = {
   R: "bg-danger",
 };
 
-export const TS_TASK_STATUS_BADGE = {
+const TS_TASK_STATUS_BADGE = {
   C: "bg-success",
   P: "bg-info",
   H: "bg-secondary",
 };
 
+/* Badge colour of a task status; statuses added on the Masters page get the default one. */
+export const taskStatusBadge = (status) => TS_TASK_STATUS_BADGE[status] || "bg-warning";
+
 /*
  * Calendar colour of a day by its tasks' status (getTimesheetMonth.php "state"):
- * every task Completed, some Completed, or none Completed (In Progress / On Hold).
+ * every task Completed, some Completed, or none Completed.
  * Styles: timesheet.css.
  */
 export const TS_DAY_MARK = {

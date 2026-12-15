@@ -1,0 +1,37 @@
+/* Nominee Mail: mailed rows green, missing e-mail pink (as the old page). */
+.epp-nom-dt tr.epp-nom-mailed > td {
+  background-color: #dff5e1 !important;
+}
+.epp-nom-dt td.epp-nom-noemail {
+  background-color: #fde2e7 !important;
+}
+.epp-nom-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  margin: 14px 0 8px;
+  font-size: 13px;
+  color: #555;
+}
+.epp-nom-legend .swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 6px;
+  vertical-align: -2px;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+}
+.epp-nom-esi {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  white-space: nowrap;
+}
+.epp-nom-btns {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}

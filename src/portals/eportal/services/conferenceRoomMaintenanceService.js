@@ -23,7 +23,7 @@ export const getConferenceRoomMaintenance = () =>
 
 
 /* ============================================================
-   GET ROOM FACILITIES (master EPT_CONF_ROOM_FACILITIES)
+   GET ROOM FACILITIES (master table EPT_MASTER_DATA)
 ============================================================ */
 
 export const getConferenceRoomFacilities = () =>

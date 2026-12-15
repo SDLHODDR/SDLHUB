@@ -1,14 +1,5 @@
 import { notifyWarning } from "../../../shared/services/alertService"; // adjust path to match your project
 
-export const OUT_TYPE_LABELS = {
-  OI: "In/Out same day",
-  OD: "Out for full day",
-  FO: "First Half Out",
-  SO: "Second Half Out",
-  FW: "Field Work",
-  TO: "Tour",
-};
-
 // Shared guard — used by every clickable cell instead of calling openModal directly.
 // The employee's "Outdoor Duty Post Remarks" task (22) is acted on in the Outdoor Duty
 // page: open it there on that request (submit the remarks, or close the task).
@@ -50,7 +41,7 @@ export const getOutdoorDutyAuthorizationColumns = (openModal, formatDashDate) =>
   {
     header: "Out Type",
     style: { width: "13%" },
-    body: (rowData) => OUT_TYPE_LABELS[rowData?.OUT_TYPE] || rowData?.OUT_TYPE || "-",
+    body: (rowData) => rowData?.OUT_TYPE_TEXT || rowData?.OUT_TYPE || "-",
   },
   {
     field: "REMARKS",

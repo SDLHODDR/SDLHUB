@@ -374,6 +374,9 @@ export const EPP_API = {
   FILE_BIN: {
     GET: "/fileBin/getFileBinTransfer.php",
     TRANSFER: "/fileBin/saveFileBinTransfer.php",
+    // Remove BIN File: take volumes out of their bin.
+    REMOVE_GET: "/fileBin/getFileBinRemove.php",
+    REMOVE: "/fileBin/saveFileBinRemove.php",
   },
   FILE_LABEL: {
     GET: "/fileBin/getFileLabel.php",
@@ -558,5 +561,88 @@ export const EPP_API = {
     OPTIONS: "/purchase/getGrnRetOptions.php",
     SAVE: "/purchase/saveGrnReturn.php",
     ACTION: "/purchase/grnReturnAction.php",
+  },
+  // Admin > Transaction > Outstanding Remarks
+  OUTSTANDING_REMARK: {
+    GET: "/outstandingRemark/getOutstandingRemark.php",
+    SAVE: "/outstandingRemark/saveOutstandingRemark.php",
+    LOG: "/outstandingRemark/getOutstandingRemarkLog.php",
+  },
+  // Admin > Transaction > Address Book
+  ADD_BOOK: {
+    GET: "/addBook/getAddBook.php",
+    SAVE: "/addBook/saveAddBook.php",
+    PHOTO: "/addBook/viewAddBookPhoto.php",
+  },
+  // Admin > Transaction > Nominee Mail
+  NOMINEE_MAIL: {
+    GET: "/nomineeMail/getNomineeMail.php",
+    SEND: "/nomineeMail/sendNomineeMail.php",
+  },
+  // Admin > Transaction > Ticket Booking
+  TICKET_BOOK: {
+    GET: "/ticketBook/getTicketBook.php",
+    SAVE: "/ticketBook/saveTicketBook.php",
+    MAIL: "/ticketBook/sendTicketConf.php",
+    DOC_VIEW: "/ticketBook/viewTicketDoc.php",
+    DOC_DELETE: "/ticketBook/deleteTicketDoc.php",
+  },
+  // Admin > Transaction > Ticket Booking Voucher
+  TICKET_VOUCHER: {
+    GET: "/ticketBook/getTicketVoucher.php",
+    SAVE: "/ticketBook/saveTicketVoucher.php",
+    SAVE_LINES: "/ticketBook/saveTicketVoucherLines.php",
+    TAX: "/ticketBook/getTicketVoucherTax.php",
+    POST: "/ticketBook/postTicketVoucher.php",
+    DOCS: "/ticketBook/saveTicketVoucherDocs.php",
+  },
+  // Admin > Transaction > Payroll Voucher Reversal (approved through the "misc_voucher_rev" task)
+  PAYROLL_REV: {
+    GET: "/payrollRev/getPayrollRev.php",
+    SEND: "/payrollRev/sendPayrollRev.php",
+  },
+  // Admin > Transaction > DMS Setup / DMS Transaction
+  DMS: {
+    SETUP_GET: "/dms/getDmsSetup.php",
+    SETUP_SAVE: "/dms/saveDmsSetup.php",
+    STAGE_SAVE: "/dms/saveDmsStage.php",
+    TRAN_GET: "/dms/getDmsTran.php",
+    TRAN_SAVE: "/dms/saveDmsTran.php",
+    TRAN_STAGES: "/dms/saveDmsTranStages.php",
+    TRAN_ACTION: "/dms/dmsTranAction.php",
+    DOC_VIEW: "/dms/viewDmsDoc.php",
+    TASK_GET: "/dms/getDmsTask.php",
+    TASK_SAVE: "/dms/saveDmsTask.php",
+  },
+  // Admin > Transaction > Insurance Docs / Insurance
+  INSURANCE: {
+    DOCS_GET: "/insurance/getInsuranceDocs.php",
+    DOCS_SAVE: "/insurance/saveInsuranceDocs.php",
+    FILE_VIEW: "/insurance/viewInsuranceFile.php",
+    GET: "/insurance/getInsurance.php",
+    GENERATE: "/insurance/generateInsurance.php",
+    SEND: "/insurance/sendInsuranceMail.php",
+  },
+  // Admin > Transaction > Income Tax Other Heads / Income Tax Verify
+  ITAX: {
+    HEADS_GET: "/itax/getItaxHeads.php",
+    HEAD_SAVE: "/itax/saveItaxHead.php",
+    VERIFY_GET: "/itax/getItVerify.php",
+    VERIFY_SAVE: "/itax/saveItVerify.php",
+  },
+  // Admin > Transaction > Form 16 Upload - Mail
+  FORM16: {
+    GET: "/form16/getForm16.php",
+    UPLOAD: "/form16/uploadForm16.php",
+    VIEW: "/form16/viewForm16.php",
+    SEND: "/form16/sendForm16Mail.php",
+  },
+  // Admin > Transaction > Annual Appraisal / Assessment Form / Annual Appraisal Form
+  APPRAISAL: {
+    INC_GET: "/appraisal/getIncrementProjection.php",
+    INC_SAVE: "/appraisal/saveIncrementProjection.php",
+    ASM_GET: "/appraisal/getAssessment.php",
+    ASM_PRINT: "/appraisal/printAssessment.php",
+    FORM_GET: "/appraisal/getAnnualAppraisal.php",
   },
 };

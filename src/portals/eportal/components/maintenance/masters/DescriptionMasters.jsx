@@ -1,125 +1,145 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
 import SDLDataTable from "../../../../../shared/components/datatable/SDLDataTable";
 import SDLSearch from "../../../../../shared/components/datatable/SDLSearch";
+import SDLSelect from "../../../../../shared/components/form/SDLSelect";
 import SDLActionButtons from "../../../../../shared/components/buttons/SDLActionButtons";
 import { confirmAction, notifyError, notifySuccess } from "../../../../../shared/services/alertService";
 import { focusFirstInvalid } from "../../../../../shared/utils/focusFirstInvalid";
 import {
-  deleteDescriptionMasterRow,
-  getDescriptionMasterRows,
-  getDescriptionMasterTables,
-  saveDescriptionMasterRow,
+  deleteMasterRow,
+  getMasterLists,
+  saveMasterRow,
 } from "../../../services/mastersService";
+import EportalPageLoader from "../../loader/EportalPageLoader";
 import { MasterModal } from "./MasterLayout";
-import { cutToBytes, fieldErrors } from "./masterUtils";
+import { fieldErrors } from "./masterUtils";
 import "../../../assets/css/wideContentPages.css";
 
 /*
- * Maintenance > Masters: tables that hold only a description.
- * Left: the tables (from the API). Right: the chosen table's rows with Add / Edit / Delete.
+ * Maintenance > Masters: the lists of the single master table (EPT_MASTER_DATA).
+ * Left: the categories (from the API). Right: the chosen category's rows with Add / Edit / Delete.
  */
 
+const NAME_MAX = 50;
+const DISPLAY_MAX = 100;
+const ORDER_MAX = 99999;
+
+const clean = (text) => (text || "").trim().replace(/\s+/g, " ");
+const same = (a, b) => clean(a).toLowerCase() === clean(b).toLowerCase();
+
+const NO_ROWS = [];
+
+// The lists as last loaded: shown at once when the page is opened again, while they are refreshed.
+let lastLists = [];
+
 const DescriptionMasters = () => {
-  const [tables, setTables] = useState([]);
-  const [tablesLoading, setTablesLoading] = useState(true);
-  const [active, setActive] = useState(null); // { key, title, maxBytes }
-  const [rows, setRows] = useState([]);
-  const [rowsLoading, setRowsLoading] = useState(false);
+  const [categories, setCategories] = useState(lastLists); // [{ key, title, nameMax, coded, rows }]
+  const [loading, setLoading] = useState(true);
+  const [activeKey, setActiveKey] = useState(null); // null = the first list
   const [searchQuery, setSearchQuery] = useState("");
-  const [form, setForm] = useState(null); // null = closed, { id?, description }
-  const [error, setError] = useState("");
+  const [form, setForm] = useState(null); // null = closed, { id, name, displayValue, displayOrder, status }
+  const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
 
-  const loadRows = useCallback(async (master) => {
-    setRowsLoading(true);
-    try {
-      const res = await getDescriptionMasterRows(master.key);
-      setRows(res?.status && Array.isArray(res.data) ? res.data : []);
-    } catch (err) {
-      setRows([]);
-      notifyError(err?.message || "Unable to load the entries.");
-    } finally {
-      setRowsLoading(false);
-    }
-  }, []);
+  const active = categories.find((c) => c.key === activeKey) || categories[0] || null;
+  const rows = active?.rows || NO_ROWS;
 
-  const selectTable = useCallback(
-    (master) => {
-      setActive(master);
-      setSearchQuery("");
-      setRows([]);
-      loadRows(master);
-    },
-    [loadRows]
-  );
+  const showLists = (lists) => {
+    lastLists = Array.isArray(lists) ? lists : [];
+    setCategories(lastLists);
+  };
 
+  // Every list comes in this one request; choosing another list needs no request.
   useEffect(() => {
     let cancelled = false;
-    (async () => {
-      try {
-        const res = await getDescriptionMasterTables();
-        const list = res?.status && Array.isArray(res.data) ? res.data : [];
+    getMasterLists()
+      .then((res) => {
+        if (!cancelled) showLists(res?.status ? res.data : []);
+      })
+      .catch((err) => {
         if (cancelled) return;
-        setTables(list);
-        if (list.length) selectTable(list[0]);
-      } catch (err) {
-        if (!cancelled) notifyError(err?.message || "Unable to load the masters.");
-      } finally {
-        if (!cancelled) setTablesLoading(false);
-      }
-    })();
+        showLists([]);
+        notifyError(err?.message || "Unable to load the masters.");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
     return () => {
       cancelled = true;
     };
-  }, [selectTable]);
+  }, []);
+
+  const selectCategory = (category) => {
+    setActiveKey(category.key);
+    setSearchQuery("");
+  };
 
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return q ? rows.filter((r) => (r.description || "").toLowerCase().includes(q)) : rows;
+    return q
+      ? rows.filter((r) => `${r.name} ${r.displayValue} ${r.status === "A" ? "active" : "inactive"}`.toLowerCase().includes(q))
+      : rows;
   }, [rows, searchQuery]);
 
   const openAdd = () => {
-    setForm({ id: null, description: "" });
-    setError("");
+    // Next free number; 99 is kept for "Other", which stays last.
+    const orders = rows.map((r) => r.displayOrder).filter((n) => n < 99);
+    setForm({ id: null, name: "", displayValue: "", displayOrder: String(Math.max(0, ...orders) + 1), status: "A" });
+    setErrors({});
   };
 
   const openEdit = (row) => {
-    setForm({ id: row.id, description: row.description || "" });
-    setError("");
+    setForm({ ...row, displayOrder: String(row.displayOrder) });
+    setErrors({});
+  };
+
+  const setField = (field, value) => {
+    setForm((f) => ({ ...f, [field]: value }));
+    setErrors((e) => ({ ...e, [field]: undefined }));
+  };
+
+  const validate = () => {
+    const e = {};
+    const others = rows.filter((r) => r.id !== form.id);
+    if (!clean(form.name)) e.name = "Enter the name.";
+    else if (others.some((r) => same(r.name, form.name))) e.name = `"${clean(form.name)}" already exists.`;
+    if (!clean(form.displayValue)) e.displayValue = "Enter the display value.";
+    else if (others.some((r) => same(r.displayValue, form.displayValue))) e.displayValue = `"${clean(form.displayValue)}" already exists.`;
+    if (form.displayOrder === "") e.displayOrder = "Enter the display order.";
+    return e;
   };
 
   const save = async () => {
-    const description = form.description.trim().replace(/\s+/g, " ");
-    if (!description) {
-      setError("Enter the description.");
-      focusFirstInvalid();
-      return;
-    }
-    const duplicate = rows.some(
-      (r) => r.id !== form.id && (r.description || "").trim().toLowerCase() === description.toLowerCase()
-    );
-    if (duplicate) {
-      setError(`"${description}" already exists.`);
+    const found = validate();
+    setErrors(found);
+    if (Object.keys(found).length) {
       focusFirstInvalid();
       return;
     }
 
     setSaving(true);
     try {
-      const res = await saveDescriptionMasterRow({ master: active.key, id: form.id || undefined, description });
+      const res = await saveMasterRow({
+        category: active.key,
+        id: form.id || undefined,
+        name: clean(form.name),
+        displayValue: clean(form.displayValue),
+        displayOrder: form.displayOrder,
+        status: form.status,
+      });
       if (!res?.status) {
         notifyError(res?.message || "Unable to save.");
         return;
       }
       notifySuccess(res.message);
       setForm(null);
-      loadRows(active);
+      showLists(res.data);
     } catch (err) {
       const fe = fieldErrors(err);
-      if (fe.description) {
-        setError(fe.description);
+      if (Object.keys(fe).length) {
+        setErrors(fe);
         focusFirstInvalid();
       } else {
         notifyError(err?.message || "Unable to save.");
@@ -130,17 +150,17 @@ const DescriptionMasters = () => {
   };
 
   const remove = async (row) => {
-    const ok = await confirmAction("Delete entry?", `"${row.description}" will be deleted from ${active.title}.`);
+    const ok = await confirmAction("Delete entry?", `"${row.displayValue}" will be deleted from ${active.title}.`);
     if (!ok) return;
     setDeletingId(row.id);
     try {
-      const res = await deleteDescriptionMasterRow(active.key, row.id);
+      const res = await deleteMasterRow(active.key, row.id);
       if (!res?.status) {
         notifyError(res?.message || "Unable to delete.");
         return;
       }
       notifySuccess(res.message);
-      loadRows(active);
+      showLists(res.data);
     } catch (err) {
       notifyError(err?.message || "Unable to delete.");
     } finally {
@@ -149,7 +169,16 @@ const DescriptionMasters = () => {
   };
 
   const columns = [
-    { field: "description", header: "Description", sortable: true },
+    { field: "name", header: "Name", sortable: true, style: { width: "26%" }, body: (r) => <span className="text-break">{r.name}</span> },
+    { field: "displayValue", header: "Display Value", sortable: true, style: { width: "30%" }, body: (r) => <span className="text-break">{r.displayValue}</span> },
+    { field: "displayOrder", header: "Display Order", sortable: true, style: { width: "16%" } },
+    {
+      field: "status",
+      header: "Status",
+      sortable: true,
+      style: { width: "13%" },
+      body: (r) => <span className={`mst-pill ${r.status === "A" ? "is-on" : "is-off"}`}>{r.status === "A" ? "Active" : "Inactive"}</span>,
+    },
     {
       header: "Action",
       style: { width: "110px" },
@@ -166,6 +195,9 @@ const DescriptionMasters = () => {
     },
   ];
 
+  // First visit only; later visits show the last lists at once.
+  if (loading && !categories.length) return <EportalPageLoader />;
+
   return (
     <>
       <div className="page-header">
@@ -180,17 +212,16 @@ const DescriptionMasters = () => {
       <div className="card eportal-wide-card">
         <div className="card-body">
           <div className="row g-3">
-            {/* Left: the tables */}
+            {/* Left: the categories */}
             <div className="col-lg-3 col-md-4 col-12">
               <div className="dm-tables">
-                {tablesLoading && <div className="text-muted small p-2">Loading...</div>}
-                {!tablesLoading && !tables.length && <div className="text-muted small p-2">No masters available.</div>}
-                {tables.map((t) => (
+                {!loading && !categories.length && <div className="text-muted small p-2">No masters available.</div>}
+                {categories.map((t) => (
                   <button
                     key={t.key}
                     type="button"
                     className={`dm-table-item${active?.key === t.key ? " is-active" : ""}`}
-                    onClick={() => active?.key !== t.key && selectTable(t)}
+                    onClick={() => active?.key !== t.key && selectCategory(t)}
                   >
                     <i className="ti ti-table me-2" aria-hidden="true" />
                     {t.title}
@@ -199,7 +230,7 @@ const DescriptionMasters = () => {
               </div>
             </div>
 
-            {/* Right: the rows of the chosen table */}
+            {/* Right: the rows of the chosen category */}
             <div className="col-lg-9 col-md-8 col-12">
               {active && (
                 <>
@@ -208,7 +239,7 @@ const DescriptionMasters = () => {
                       <h5 className="mb-0 fw-semibold">{active.title}</h5>
                     </div>
                     <div className="col-md col-xl-5">
-                      <SDLSearch value={searchQuery} onChange={setSearchQuery} placeholder="Search description..." />
+                      <SDLSearch value={searchQuery} onChange={setSearchQuery} placeholder="Search name or display value..." />
                     </div>
                     <div className="col-auto">
                       <button type="button" className="btn btn-primary" onClick={openAdd}>
@@ -222,10 +253,9 @@ const DescriptionMasters = () => {
                     <SDLDataTable
                       data={filtered}
                       columns={columns}
-                      loading={rowsLoading}
-                      emptyMessage={rowsLoading ? " " : searchQuery ? "No entries match your search." : "No entries yet."}
+                      emptyMessage={searchQuery ? "No entries match your search." : "No entries yet."}
                       className="company-policies-grid"
-                      tableStyle={{ width: "100%", tableLayout: "fixed" }}
+                      tableStyle={{ width: "100%", minWidth: "640px", tableLayout: "fixed" }}
                       removableSort
                       paginator
                       rows={10}
@@ -246,21 +276,69 @@ const DescriptionMasters = () => {
           saving={saving}
           isEditing={Boolean(form.id)}
         >
-          <label className="form-label" htmlFor="dm-description">
-            Description <span className="text-danger">*</span>
-          </label>
-          <input
-            id="dm-description"
-            className={`form-control ${error ? "is-invalid" : ""}`}
-            value={form.description}
-            onChange={(e) => {
-              setForm((f) => ({ ...f, description: cutToBytes(e.target.value, active.maxBytes || 100) }));
-              setError("");
-            }}
-            disabled={saving}
-            autoFocus
-          />
-          {error && <div className="invalid-feedback">{error}</div>}
+          <div className="row g-3">
+            <div className="col-12">
+              <label className="form-label" htmlFor="dm-name">
+                Name <span className="text-danger">*</span>
+              </label>
+              <input
+                id="dm-name"
+                className={`form-control ${errors.name ? "is-invalid" : ""}`}
+                value={form.name}
+                maxLength={active.nameMax || NAME_MAX}
+                onChange={(e) => setField("name", e.target.value)}
+                disabled={saving}
+                placeholder="Short code"
+                autoFocus
+              />
+              {errors.name && <div className="invalid-feedback">{errors.name}</div>}
+              {active.coded && (
+                <div className="form-text">
+                  Saved with each record{active.nameMax ? ` (max ${active.nameMax} ${active.nameMax === 1 ? "character" : "characters"})` : ""}; it can&apos;t be changed once used.
+                </div>
+              )}
+            </div>
+            <div className="col-12">
+              <label className="form-label" htmlFor="dm-display">
+                Display Value <span className="text-danger">*</span>
+              </label>
+              <input
+                id="dm-display"
+                className={`form-control ${errors.displayValue ? "is-invalid" : ""}`}
+                value={form.displayValue}
+                maxLength={DISPLAY_MAX}
+                onChange={(e) => setField("displayValue", e.target.value)}
+                disabled={saving}
+                placeholder="Text shown on the forms"
+              />
+              {errors.displayValue && <div className="invalid-feedback">{errors.displayValue}</div>}
+            </div>
+            <div className="col-md-6">
+              <label className="form-label" htmlFor="dm-order">
+                Display Order <span className="text-danger">*</span>
+              </label>
+              <input
+                id="dm-order"
+                className={`form-control ${errors.displayOrder ? "is-invalid" : ""}`}
+                value={form.displayOrder}
+                inputMode="numeric"
+                maxLength={String(ORDER_MAX).length}
+                onChange={(e) => setField("displayOrder", e.target.value.replace(/\D/g, ""))}
+                disabled={saving}
+              />
+              {errors.displayOrder && <div className="invalid-feedback">{errors.displayOrder}</div>}
+            </div>
+            <div className="col-md-6">
+              <label className="form-label">
+                Status <span className="text-danger">*</span>
+              </label>
+              <SDLSelect value={form.status} onChange={(e) => setField("status", e.target.value)} disabled={saving}>
+                <option value="A">Active</option>
+                <option value="I">Inactive</option>
+              </SDLSelect>
+              {errors.status && <div className="invalid-feedback d-block">{errors.status}</div>}
+            </div>
+          </div>
         </MasterModal>
       )}
 
