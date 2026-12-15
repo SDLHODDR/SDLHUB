@@ -246,6 +246,12 @@ const AuthCFRModal = ({
 
   const [loading, setLoading] = useState(false);
 
+  // The task can still be open for a booking that was cancelled, or already confirmed
+  // in the old ePortal without a room.
+  const bookingStatus = formSettings.taskEmployeeConfig?.booking_status || "";
+  const isCancelled = ["X", "D"].includes(bookingStatus);
+  const confirmedWithoutRoom = bookingStatus === "A" && !formSettings.taskEmployeeConfig?.room_id;
+
   const [formData, setFormData] = useState(() =>
     createFormData(
       formSettings.taskEmployeeConfig
@@ -615,9 +621,11 @@ const AuthCFRModal = ({
         }
 
         notifySuccess(
-          flag === "A"
-            ? "Conference booking authorized."
-            : "Conference booking rejected."
+          isCancelled
+            ? "Cancelled booking: task closed."
+            : flag === "A"
+              ? "Conference booking authorized."
+              : "Conference booking rejected."
         );
 
         onSuccess?.();
@@ -691,6 +699,18 @@ const AuthCFRModal = ({
             ================================================== */}
 
             <div className="modal-body">
+
+              {isCancelled && (
+                <div className="alert alert-danger py-2" role="status">
+                  <strong>This booking was cancelled.</strong> No room is needed; close the task.
+                </div>
+              )}
+              {confirmedWithoutRoom && (
+                <div className="alert alert-warning py-2" role="status">
+                  <strong>This booking is already confirmed, but has no room.</strong> Select a room and
+                  authorize it, or reject it.
+                </div>
+              )}
 
               {/* ==================================================
                   REQUEST (read only): one compact strip instead of disabled inputs
@@ -1001,6 +1021,7 @@ const AuthCFRModal = ({
 
               <div className="d-flex gap-2">
 
+                {!isCancelled && (
                 <button
                   type="button"
                   className="btn btn-success"
@@ -1031,6 +1052,7 @@ const AuthCFRModal = ({
                   )}
 
                 </button>
+                )}
 
                 <button
                   type="button"
@@ -1040,7 +1062,7 @@ const AuthCFRModal = ({
                   }
                   disabled={loading}
                 >
-                  Reject
+                  {isCancelled ? "Close Task" : "Reject"}
                 </button>
 
               </div>

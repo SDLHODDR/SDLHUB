@@ -26,6 +26,8 @@ export const conferenceModalConfig = (row) => {
             addedon:row.addedon,
             task: row.task,
             room_id: row.original?.DETAILS?.ROOM_ID || "",
+            // T = pending; A = already confirmed; X / D = cancelled (task still open)
+            booking_status: row.original?.DETAILS?.STATUS || "",
                     starttime: row.original?.DETAILS?.STARTTIME || row.original?.DETAILS?.START_TIME || "",
                     endtime: row.original?.DETAILS?.ENDTIME || row.original?.DETAILS?.END_TIME || "",
             book_time: row.original?.DETAILS?.BOOK_TIME || "",
