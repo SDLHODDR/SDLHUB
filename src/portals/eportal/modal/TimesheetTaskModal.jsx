@@ -6,14 +6,14 @@ import { handleError, apiError } from "../../../shared/services/errorHandler";
 import { notifySuccess } from "../../../shared/services/alertService";
 import { toDMYDate, isoToDate, stripHtmlToText } from "../../../shared/utils/formatUtils";
 import { saveTimesheetTask, openTimesheetDocument } from "../services/timesheetService";
-import { TS_LIMITS, TS_TASK_STATUS_OPTIONS, TS_DOCUMENT } from "../constants/timesheetConstants";
+import { TS_LIMITS, TS_TASK_COMPLETED, TS_DOCUMENT } from "../constants/timesheetConstants";
 
 const EMPTY_TASK = {
   projectId: "",
   categoryId: "",
   title: "",
   description: "",
-  taskStatus: "C",
+  taskStatus: TS_TASK_COMPLETED,
   remarks: "",
   reportTo: "",
   timeHours: "",
@@ -61,10 +61,11 @@ const checkDocument = (file) => {
  *   task        the task being edited, or null to add
  *   projects    [{ value, label }]
  *   categories  [{ value, label }]
+ *   statuses    [{ value, label }]  task statuses
  *   managers    { options: [{ value, label }], defaultCode, deptName }
  *               reporting managers of the employee's department
  */
-const TimesheetTaskModal = ({ date, task, projects = [], categories = [], managers = {}, onClose, onSaved }) => {
+const TimesheetTaskModal = ({ date, task, projects = [], categories = [], statuses = [], managers = {}, onClose, onSaved }) => {
   const isEdit = Boolean(task?.id);
   const fileInputRef = useRef(null);
 
@@ -227,7 +228,7 @@ const TimesheetTaskModal = ({ date, task, projects = [], categories = [], manage
                   </label>
                   <SDLReactSelect
                     value={form.taskStatus}
-                    options={TS_TASK_STATUS_OPTIONS}
+                    options={statuses}
                     onChange={(value) => setField("taskStatus", value)}
                     isClearable={false}
                     hasError={Boolean(errors.taskStatus)}

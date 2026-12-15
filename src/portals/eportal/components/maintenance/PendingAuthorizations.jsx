@@ -163,6 +163,7 @@ const popupRow = (type, item) => {
     return {
       ...item,
       OUT_TYPE: d.OUT_TYPE || "",
+      OUT_TYPE_TEXT: d.OUT_TYPE_TEXT || "",
       REMARKS: d.REMARKS || "",
       POST_REMARKS: d.POST_REMARKS || "",
       POST_REMARKS_DOC: d.POST_REMARKS_DOC || "",

@@ -7,6 +7,7 @@ import {
   saveConferenceRoom,
   updateConferenceRoomStatus,
 } from "../../services/conferenceRoomMaintenanceService";
+import { getMasterOptions } from "../../services/mastersService";
 
 import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 
@@ -103,7 +104,7 @@ const ConferenceRoomMaintenance = () => {
      FACILITIES
   ============================================================ */
 
-  // From the facilities master table (EPT_CONF_ROOM_FACILITIES), loaded once below.
+  // From the master table (EPT_MASTER_DATA), loaded once below.
   const [facilityOptions, setFacilityOptions] = useState([]);
   const [facilityLoadError, setFacilityLoadError] = useState("");
 
@@ -133,7 +134,19 @@ const ConferenceRoomMaintenance = () => {
      LOCATION OPTIONS
   ============================================================ */
 
-  const locationOptions = ["5th Floor", "6th Floor"];
+  // From the master table (EPT_MASTER_DATA): [{ value, label }], loaded once below.
+  const [locationOptions, setLocationOptions] = useState([]);
+
+  const loadLocations = async () => {
+    try {
+      const response = await getMasterOptions("CONF_ROOM_LOCATION");
+      setLocationOptions(response?.status && Array.isArray(response.data) ? response.data : []);
+      if (!response?.status) notifyError(response?.message || "Unable to load room locations.");
+    } catch (error) {
+      setLocationOptions([]);
+      notifyError(error?.message || "Unable to load room locations.");
+    }
+  };
 
   /* ============================================================
      FETCH DATA
@@ -152,6 +165,8 @@ const ConferenceRoomMaintenance = () => {
           roomLabel: item.roomLabel || "-",
 
           roomLocation: item.roomLocation || "-",
+
+          roomLocationCode: item.roomLocationCode || "",
 
           roomCapacity: item.roomCapacity ?? "-",
 
@@ -194,6 +209,7 @@ const ConferenceRoomMaintenance = () => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     loadRooms();
     loadFacilities();
+    loadLocations();
   }, []);
 
   /* ============================================================
@@ -250,8 +266,8 @@ const ConferenceRoomMaintenance = () => {
 
       roomLabel: rowData.roomLabel === "-" ? "" : rowData.roomLabel,
 
-      roomLocation: locationOptions.includes(rowData.roomLocation)
-        ? rowData.roomLocation
+      roomLocation: locationOptions.some((l) => l.value === rowData.roomLocationCode)
+        ? rowData.roomLocationCode
         : "",
 
       roomCapacity:
@@ -897,8 +913,8 @@ const ConferenceRoomMaintenance = () => {
                         <option value="">Select Location</option>
 
                         {locationOptions.map((location) => (
-                          <option key={location} value={location}>
-                            {location}
+                          <option key={location.value} value={location.value}>
+                            {location.label}
                           </option>
                         ))}
                       </SDLSelect>

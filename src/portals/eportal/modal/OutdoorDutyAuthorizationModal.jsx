@@ -17,16 +17,6 @@ const OutdoorDutyAuthorizationModal = ({
   onClose,
   onSuccess,
 }) => {
-  const OUT_TYPE_LABELS = {
-    OI: "In/Out same day",
-    OD: "Out for full day",
-    FO: "First Half Out",
-    SO: "Second Half Out",
-    FW: "Field Work",
-    TO: "Tour",
-    "": "-",
-  };
-
   const location = useLocation();
   const segments = location.pathname.split("/").filter(Boolean);
   const currentTaskId = segments[segments.length - 1]; // "21" or "349"
@@ -227,7 +217,7 @@ const OutdoorDutyAuthorizationModal = ({
                   <div className="col-md-6">
                     <div className="mb-3">
                       <label className="fw-semibold">Out Type :</label>
-                      <span className="ms-2">{OUT_TYPE_LABELS[formData.OUT_TYPE || ""]}</span>
+                      <span className="ms-2">{outddorduty.OUT_TYPE_TEXT || outddorduty.OUT_TYPE || "-"}</span>
                     </div>
                   </div>
                 </div>
