@@ -34,19 +34,21 @@ export const saveStandeeImage = (formData) =>
 export const standeeImageUrl = (id, version = "") =>
   `${String(import.meta.env.VITE_API_URL || "").replace(/\/+$/, "")}/eportal${EPORTAL_API.MASTERS.STANDEE_IMAGE}?id=${encodeURIComponent(id)}${version ? `&v=${encodeURIComponent(version)}` : ""}`;
 
-/* Maintenance > Masters: description-only tables (left list = tables, right = rows). */
-export const getDescriptionMasterTables = () =>
-  eportalRequest({ url: EPORTAL_API.MASTERS.DESCRIPTION_MASTERS, method: "GET", params: { action: "tables" } });
+/* Maintenance > Masters: every list of the master table with its rows, in one request
+   ([{ key, title, nameMax, coded, rows }]). Save and delete answer with the same lists. */
+export const getMasterLists = () =>
+  eportalRequest({ url: EPORTAL_API.MASTERS.DESCRIPTION_MASTERS, method: "GET", dedupe: true });
 
-export const getDescriptionMasterRows = (master) =>
-  eportalRequest({ url: EPORTAL_API.MASTERS.DESCRIPTION_MASTERS, method: "GET", params: { master } });
-
-/* { master, id?, description } */
-export const saveDescriptionMasterRow = (payload) =>
+/* { category, id?, name, displayValue, displayOrder, status } */
+export const saveMasterRow = (payload) =>
   eportalRequest({ url: EPORTAL_API.MASTERS.DESCRIPTION_MASTERS, method: "POST", data: { action: "save", ...payload } });
 
-export const deleteDescriptionMasterRow = (master, id) =>
-  eportalRequest({ url: EPORTAL_API.MASTERS.DESCRIPTION_MASTERS, method: "POST", data: { action: "delete", master, id } });
+export const deleteMasterRow = (category, id) =>
+  eportalRequest({ url: EPORTAL_API.MASTERS.DESCRIPTION_MASTERS, method: "POST", data: { action: "delete", category, id } });
+
+/* Active rows of one master list for a form dropdown: [{ value, label }]. */
+export const getMasterOptions = (category) =>
+  eportalRequest({ url: EPORTAL_API.MASTERS.OPTIONS, method: "GET", params: { category } });
 
 /* Maintenance > Pending Authorizations (admin, read only): every open authorization task. */
 export const getPendingAuthorizations = () =>

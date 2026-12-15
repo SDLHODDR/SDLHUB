@@ -465,9 +465,10 @@ const OutdoorDutyModal = ({
                         disabled={isPostRemarkNwMode}
                       >
                          <option value="">Select</option>
-                       {Object.entries(outTypeField?.options || {}).map(([key, val]) => (
-                          <option key={key} value={key}>
-                            {val}
+                       {/* from the master table: [{ value, label }] */}
+                       {(outTypeField?.options || []).map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
                           </option>
                         ))}
                       </SDLSelect>

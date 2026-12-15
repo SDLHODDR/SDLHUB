@@ -169,7 +169,8 @@ export const EPORTAL_API = {
     VISITORS: "/masters/visitors.php",
     STANDEE_IMAGES: "/masters/standeeImages.php",
     STANDEE_IMAGE: "/masters/standeeImage.php",
-    DESCRIPTION_MASTERS: "/masters/descriptionMasters.php", // Maintenance > Masters (description-only tables)
+    OPTIONS: "/common/getMasterOptions.php", // active rows of one category, for a form dropdown
+    DESCRIPTION_MASTERS: "/masters/descriptionMasters.php", // Maintenance > Masters (EPT_MASTER_DATA, by category)
     PENDING_AUTHORIZATIONS: "/authorization/pendingAuthorizations.php", // admin: every open authorization task
   },
 }

@@ -18,7 +18,7 @@ import {
   exportTimesheetReport,
   openTimesheetDocument,
 } from "../../services/timesheetService";
-import { TS_DAY_STATUS_BADGE, TS_TASK_STATUS_BADGE } from "../../constants/timesheetConstants";
+import { TS_DAY_STATUS_BADGE, taskStatusBadge } from "../../constants/timesheetConstants";
 import "../../assets/css/wideContentPages.css";
 import "../../assets/css/timesheet.css";
 import ExportExcelButton from "../../../../shared/components/buttons/ExportExcelButton";
@@ -188,7 +188,7 @@ const TimesheetReport = () => {
       field: "taskStatus",
       header: "Task Status",
       sortable: true,
-      body: (row) => <Badge text={row.taskStatusText} className={TS_TASK_STATUS_BADGE[row.taskStatus]} />,
+      body: (row) => <Badge text={row.taskStatusText} className={taskStatusBadge(row.taskStatus)} />,
       style: { width: "120px" },
     },
     {

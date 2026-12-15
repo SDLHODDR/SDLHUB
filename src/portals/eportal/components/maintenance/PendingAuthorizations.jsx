@@ -163,6 +163,7 @@ const popupRow = (type, item) => {
     return {
       ...item,
       OUT_TYPE: d.OUT_TYPE || "",
+      OUT_TYPE_TEXT: d.OUT_TYPE_TEXT || "",
       REMARKS: d.REMARKS || "",
       POST_REMARKS: d.POST_REMARKS || "",
       POST_REMARKS_DOC: d.POST_REMARKS_DOC || "",
@@ -730,7 +731,7 @@ const PendingAuthorizations = () => {
       <div className="card eportal-wide-card">
         <div className="card-body">
           {/* Task type chips */}
-          <div className="pa-chips mb-2">
+          <div className="pa-chips">
             <button
               type="button"
               className={`pa-chip${taskFilter === null ? " is-active" : ""}`}
@@ -753,7 +754,7 @@ const PendingAuthorizations = () => {
             ))}
           </div>
 
-          <div className="row g-2 mb-2 align-items-center">
+          <div className={`row g-3 align-items-center ${person && personSummary ? "mb-3" : "mb-4"}`}>
             <div className="col-lg-4 col-md-6 col-12">
               <SDLReactSelect
                 value={personFilter || ""}
@@ -767,14 +768,14 @@ const PendingAuthorizations = () => {
               <SDLSearch value={searchQuery} onChange={setSearchQuery} placeholder="Search name, code, task, details..." />
             </div>
             <div className="col d-none d-lg-block" />
-            <div className="col-auto d-flex gap-2">
+            <div className="col-auto d-flex gap-3">
               <ResetButton onClick={reset} disabled={loading} />
               <ExportExcelButton onClick={doExport} busy={exporting} disabled={loading || !tasks.length} />
             </div>
           </div>
 
           {person && personSummary && (
-            <div className="pa-person mb-2">
+            <div className="pa-person mb-4">
               <div className="pa-person-who">
                 <i className={`ti ${person.isGroup ? "ti-users-group" : "ti-user"} pa-person-ico`} aria-hidden="true" />
                 <span className="pa-owner-name">{person.name}</span>
@@ -955,7 +956,7 @@ const PendingAuthorizations = () => {
         .pa-stat-btn:hover { background: #fdecec; }
         .pa-stat-btn.is-active { background: #dc2626; border-color: #dc2626; color: #fff; }
         .pa-stat-btn.is-active strong { color: #fff; }
-        .pa-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+        .pa-chips { display: flex; flex-wrap: wrap; gap: 10px 12px; margin: 4px 0 20px; }
         .pa-chip {
           display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px;
           border: 1px solid color-mix(in srgb, var(--pa-c) 35%, #fff); background: #fff;

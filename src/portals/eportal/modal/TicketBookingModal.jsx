@@ -235,31 +235,6 @@ const TicketBookingModal = ({
                 }
             });
 
-        // SELECT fields sometimes arrive with the human-readable label as
-        // "value" (e.g. "Train") instead of the option key (e.g. "T").
-        // Reverse-map label -> key so <select value={...}> actually matches
-        // one of the <option value={key}> elements.
-        const selectGroup = types.SELECT || {};
-        Object.values(selectGroup).forEach((field) => {
-            if (!field?.name) return;
-
-            const options = field.options;
-            // Only handle the {key: label} shape (TRVL_MODE-style), not the
-            // array-of-objects shape (TRVL_CLASS/EMP_CODE-style).
-            if (!options || Array.isArray(options)) return;
-
-            const currentVal = initial[field.name];
-            if (currentVal && !(currentVal in options)) {
-                const matchedKey = Object.entries(options).find(
-                    ([, label]) => label === currentVal,
-                )?.[0];
-
-                if (matchedKey) {
-                    initial[field.name] = matchedKey;
-                }
-            }
-        });
-
         // Format Date
         const rawDate = initial["TRVL_DATE"] || modalDate;
         if (rawDate) {
@@ -522,11 +497,10 @@ const TicketBookingModal = ({
                       onChange={handleChange}
                     >
                       <option value="">Select</option>
-                      {Object.entries(
-                        config.type.SELECT?.["TRVL_MODE"]?.options || {},
-                      ).map(([key, val]) => (
-                        <option key={key} value={key}>
-                          {val}
+                      {/* from the master table: [{ value, label }] */}
+                      {(config.type.SELECT?.TRVL_MODE?.options || []).map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
                         </option>
                       ))}
                     </SDLSelect>
@@ -549,9 +523,9 @@ const TicketBookingModal = ({
                     >
                       <option value="">Select</option>
                       {(config.type.SELECT?.TRVL_CLASS?.options || []).map(
-                        (opt, i) => (
-                          <option key={i} value={opt.TRVL_CLASS}>
-                            {opt.TRVL_CLASS}
+                        (opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
                           </option>
                         ),
                       )}

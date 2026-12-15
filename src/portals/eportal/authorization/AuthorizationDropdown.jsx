@@ -1,90 +1,38 @@
-﻿import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
-import Badge from "../../../shared/components/Badge";
 import {
   getMenuTrailVersion,
   getPortalMenuTrail,
   subscribeMenuTrail,
 } from "../../../shared/components/breadcrumbMenuStore";
+import "./authorizationMenu.css";
 
 // Admin page with every open authorization task. The link is shown only to users
 // who have it in their menu (Maintenance > Pending Authorizations).
 const ALL_TASKS_PATH = "/eportal/pending-authorizations";
 
-const TASK_CONFIG = {
-  109: { icon: "ti-inbox", badgeClass: "badge-danger", active: true },
-  346: { icon: "ti-star", badgeClass: "badge-danger", active: false },
-  349: { icon: "ti-rocket", badgeClass: "badge-danger", active: false },
-  357: { icon: "ti-file", badgeClass: "badge-danger", active: false },
-  21:  { icon: "ti-file", badgeClass: "badge-danger", active: false },
-  22:  { icon: "ti-file", badgeClass: "badge-danger", active: false },
+// Icon and colour of each task type.
+const TASK_STYLES = {
+  109: { icon: "ti-calendar-off", tone: "violet" }, // leave
+  346: { icon: "ti-ticket", tone: "blue" }, // ticket booking
+  349: { icon: "ti-map-pin", tone: "green" }, // outdoor duty
+  22: { icon: "ti-message-2", tone: "amber" }, // outdoor duty post remarks
+  21: { icon: "ti-message-check", tone: "teal" }, // review of the post remarks
+  357: { icon: "ti-door", tone: "pink" }, // conference room
 };
+const DEFAULT_TASK_STYLE = { icon: "ti-clipboard-check", tone: "slate" };
 
-const DEFAULT_TASK_CONFIG = {
-  icon: "fas fa-tasks",
-  badgeClass: "",
-  active: false,
-};
-
-const normalizeActivities = (tasks = []) =>
-  tasks.map((task) => {
-    const config = TASK_CONFIG[task.TASK_ID] || DEFAULT_TASK_CONFIG;
-
-    return {
-      href: `/eportal/taskauthorization/${task.TASK_ID}`,
-      icon: config.icon,
-      label: task.TASK_DESC,
-      count: task.TOTAL,
-      badgeClass: config.badgeClass,
-      active: config.active,
-    };
-  });
-
-const ActivityHeader = ({ open, onToggle }) => (
-  <button
-    type="button"
-    className="d-flex align-items-center justify-content-between btn btn-link p-0 text-start text-decoration-none"
-    style={{ fontWeight: 600, marginBottom: open ? "12px" : 0 }}
-    onClick={onToggle}
-  >
-    <span>Activities</span>
-    <i className={`ti ${open ? "ti-chevron-up" : "ti-chevron-down"}`}></i>
-  </button>
-);
-
-const ActivityItem = ({ item, onNavigate }) => {
-  const badgeClass = item.badgeClass
-    ? `${item.badgeClass} badge-xs`
-    : "text-gray";
-  const itemClass = `d-flex align-items-center justify-content-between p-2 rounded ${item.active ? "active" : ""}`;
-
-  return (
-    <li>
-      <Link to={item.href} className={itemClass} onClick={onNavigate}>
-        <span className="d-flex align-items-center fw-medium">
-          <i className={`ti ${item.icon} text-gray me-2`}></i>
-          {item.label}
-        </span>
-        <Badge text={item.count} className={`shadow-none ${badgeClass}`} />
-      </Link>
-    </li>
-  );
-};
-
+/*
+ * Header authorization icon: same icon and badge as EPP's tasks icon. Opens the list of task
+ * types waiting for my authorization, each with its count.
+ */
 const AuthorizationDropdown = () => {
-  const [bellOpen, setBellOpen] = useState(false);
-  const [activitiesOpen, setActivitiesOpen] = useState(true);
-
+  const [open, setOpen] = useState(false);
   const wrapperRef = useRef(null);
 
-  const authState = useSelector((state) => state.eportalAuthCounts.data);
-  const successCnt = useSelector((state) => state.eportalAuthCounts.success);
-  const countTotalData = useSelector(
-    (state) => state.eportalAuthCounts.subtotal,
-  );
-
-  const activities = useMemo(() => normalizeActivities(authState), [authState]);
+  const tasks = useSelector((state) => state.eportalAuthCounts.data) || [];
+  const total = Number(useSelector((state) => state.eportalAuthCounts.subtotal)) || 0;
 
   // Re-read when the menu loads (it publishes its routes to the menu trail store).
   const menuVersion = useSyncExternalStore(subscribeMenuTrail, getMenuTrailVersion);
@@ -94,117 +42,75 @@ const AuthorizationDropdown = () => {
     [menuVersion]
   );
 
-  const toggleBell = useCallback(() => {
-    setBellOpen((prev) => !prev);
-  }, []);
+  const close = useCallback(() => setOpen(false), []);
 
-  const toggleActivities = useCallback(() => {
-    setActivitiesOpen((prev) => !prev);
-  }, []);
-
-  // Close the dropdown after navigating to an activity
-  const handleItemNavigate = useCallback(() => {
-    setBellOpen(false);
-  }, []);
-
+  // Close on a click outside or Esc.
   useEffect(() => {
-    if (!bellOpen) {
-      return undefined;
-    }
+    if (!open) return undefined;
 
     const handleClickOutside = (event) => {
-      if (wrapperRef.current && !wrapperRef.current.contains(event.target)) {
-        setBellOpen(false);
-      }
+      if (wrapperRef.current && !wrapperRef.current.contains(event.target)) close();
+    };
+    const handleKey = (event) => {
+      if (event.key === "Escape") close();
     };
 
     document.addEventListener("mousedown", handleClickOutside);
-
+    document.addEventListener("keydown", handleKey);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKey);
     };
-  }, [bellOpen]);
+  }, [open, close]);
 
   return (
-    <div
-      ref={wrapperRef}
-      className="authorization-dropdown"
-      style={{ position: "relative", marginRight: "14px" }}
-    >
-      {/* Bell Button */}
-      <a
-        href="#"
-        role="button"
-        className="nav-link btn btn-link p-0 position-relative"
-        onClick={(e) => {
-          e.preventDefault();
-          toggleBell();
-        }}
+    <div ref={wrapperRef} className="authorization-dropdown auth-menu">
+      <button
+        type="button"
+        className="auth-menu__trigger"
+        onClick={() => setOpen((prev) => !prev)}
+        title="Authorization tasks"
+        aria-label={`Authorization tasks, ${total} pending`}
+        aria-expanded={open}
       >
-        <i className="fas fa-tasks fs-22"></i>
+        <i className="fas fa-tasks" aria-hidden="true" />
+        {total > 0 && <span className="auth-menu-pill">{total > 999 ? "999+" : total}</span>}
+      </button>
 
-        {successCnt > 0 && (
-          <span
-            className="badge rounded-pill bg-danger position-absolute"
-            style={{
-              top: "-10px",
-              right: "-15px",
-              fontSize: "10px",
-              minWidth: "18px",
-              height: "18px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              padding: "0 4px",
-              lineHeight: 1,
-              zIndex: 5,
-            }}
-          >
-            {countTotalData}
-          </span>
-        )}
-      </a>
+      {open && (
+        <div className="auth-menu__pop" role="dialog" aria-label="Authorization tasks">
+          <div className="auth-menu__head">
+            <span>Authorization</span>
+            <span className="auth-menu__total">{total}</span>
+          </div>
 
-      {/* Dropdown */}
-      {bellOpen && (
-        <div
-          style={{
-            position: "absolute",
-            top: "calc(100% + 8px)",
-            right: 0,
-            zIndex: 1050,
-            background: "#fff",
-            borderRadius: "8px",
-            boxShadow: "0 6px 24px rgba(0,0,0,0.12)",
-            minWidth: "260px",
-            padding: "16px",
-          }}
-        >
-          <ActivityHeader open={activitiesOpen} onToggle={toggleActivities} />
-
-          {activitiesOpen && (
-            <ul className="list-unstyled mb-0">
-              {activities.length === 0 ? (
-                <li className="p-2 text-gray">No activities</li>
-              ) : (
-                activities.map((item) => (
-                  <ActivityItem
-                    key={item.href}
-                    item={item}
-                    onNavigate={handleItemNavigate}
-                  />
-                ))
-              )}
+          {tasks.length === 0 ? (
+            <div className="auth-menu__empty">
+              <i className="ti ti-circle-check" aria-hidden="true" />
+              No authorization tasks
+            </div>
+          ) : (
+            <ul className="auth-menu__list">
+              {tasks.map((task) => {
+                const { icon, tone } = TASK_STYLES[task.TASK_ID] || DEFAULT_TASK_STYLE;
+                return (
+                  <li key={task.TASK_ID}>
+                    <Link to={`/eportal/taskauthorization/${task.TASK_ID}`} className="auth-menu__item" onClick={close}>
+                      <span className={`auth-menu__icon tone-${tone}`}>
+                        <i className={`ti ${icon}`} aria-hidden="true" />
+                      </span>
+                      <span className="auth-menu__label">{task.TASK_DESC}</span>
+                      <span className="auth-menu__count">{task.TOTAL}</span>
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           )}
 
           {canSeeAll && (
-            <Link
-              to={ALL_TASKS_PATH}
-              className="auth-see-all"
-              onClick={handleItemNavigate}
-            >
-              <i className="ti ti-list-search me-1" aria-hidden="true" />
+            <Link to={ALL_TASKS_PATH} className="auth-menu__all" onClick={close}>
+              <i className="ti ti-list-search" aria-hidden="true" />
               See all authorization tasks
               <i className="ti ti-arrow-right ms-auto" aria-hidden="true" />
             </Link>
