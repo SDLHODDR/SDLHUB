@@ -5,11 +5,12 @@ import { EPORTAL_API } from "../config/eportalApiConfig";
    API CALLS
 ---------------------------- */
 
-export const getAttendanceLog = (date) =>
+// The user's own punches; with outdoorDutyId, those of that request's employee on the duty date.
+export const getAttendanceLog = (date, outdoorDutyId) =>
   eportalRequest({
     url: EPORTAL_API.DASHBOARD.ATTENDANCE_LOG,
     method: "GET",
-    params: { date },
+    params: { date, od_id: outdoorDutyId },
     dedupe: true,
     fallback: { records: [] },
   });

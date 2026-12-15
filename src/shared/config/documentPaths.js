@@ -3,7 +3,6 @@
  *
  * Base URLs come from .env:
  *   VITE_HRMS_DOC_BASE_URL   legacy HRMS server (documents uploaded before SDL Hub)
- *   VITE_DOWNLOAD_URL        server serving the backend's input/ folders (gate pass files)
  *   VITE_DOCUMENT_VIEWER_URL optional; defaults to the backend common/view_document.php
  *
  * DOC_FOLDERS mirror sdlhub-backend api/config/path.php. They are the prefixes the
@@ -15,7 +14,6 @@ const cleanPath = path => String(path || '').trim().replace(/^\/+/, '')
 const join = (base, path) => (base ? `${base}/${cleanPath(path)}` : cleanPath(path))
 
 export const LEGACY_DOC_BASE_URL = trimEnd(import.meta.env.VITE_HRMS_DOC_BASE_URL)
-export const DOWNLOAD_BASE_URL = trimEnd(import.meta.env.VITE_DOWNLOAD_URL)
 export const DOCUMENT_VIEWER_URL =
   trimEnd(import.meta.env.VITE_DOCUMENT_VIEWER_URL) ||
   `${trimEnd(import.meta.env.VITE_BASE_URL)}/common/view_document.php`
@@ -41,8 +39,12 @@ export const isInDocFolder = (path, folder) => cleanPath(path).startsWith(`${fol
 /** A document on the legacy HRMS server. */
 export const legacyDocUrl = path => (path ? join(LEGACY_DOC_BASE_URL, path) : '')
 
-/** A file under the backend's download base (input/... folders). */
-export const downloadUrl = path => (path ? join(DOWNLOAD_BASE_URL, path) : '')
+/**
+ * One file attached to an Outdoor Duty's Post Meeting Remarks: request ID and the file's
+ * position (from 0). The backend checks that the user may see the request.
+ */
+export const outdoorDutyDocUrl = (requestId, index) =>
+  `${trimEnd(import.meta.env.VITE_API_URL)}/eportal/gatepass/viewAttachment.php?id=${encodeURIComponent(requestId)}&n=${index}`
 
 /** A file under DOCUMENT_ROOT, streamed by the backend document viewer. */
 export const documentViewerUrl = path =>

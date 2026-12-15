@@ -108,14 +108,15 @@
 /* the birthday icon is hidden when there are no wishes: drop its empty slot */
 .header .hdr-tray-wishes:empty { display: none; }
 
-/* count badges on the triggers: same spot and size on every icon */
+/* count badges on the triggers: same spot and size on every icon (as .auth-menu-pill in
+   authorizationMenu.css), overlapping the icon's top-right corner */
 .header .hdr-tray-item > a > .badge,
 .header .hdr-tray-item > div > a:first-child > .badge,
 .header .hdr-tray-item > div > button:first-child > [class*="__badge"],
 .header .hdr-tray-item > div > button:first-child > [class*="__count"] {
   position: absolute !important;
-  top: 1px !important;
-  right: 0 !important;
+  top: calc(50% - 19px) !important;
+  right: calc(50% - 19px) !important;
   left: auto !important;
   min-width: 17px !important;
   height: 17px !important;
@@ -126,6 +127,7 @@
   border: 2px solid #fff;
   border-radius: 999px !important;
   font-size: 10px !important;
+  font-weight: 700 !important;
   line-height: 1 !important;
   box-sizing: border-box;
 }

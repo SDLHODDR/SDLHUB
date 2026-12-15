@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import SDLSelect from "../../../shared/components/form/SDLSelect";
 import {
     getGPDataDetails,
@@ -23,7 +23,8 @@ const OutdoorDutyModal = ({
     const MAX_REMARKS_BYTES = 500;
     const MAX_POST_REMARKS_BYTES = 3000;                         // typed text
     const MAX_POST_REMARKS_HTML_BYTES = 4000;                    // text + formatting tags (column size)
-    // --- File upload config ---
+    // --- File upload config (same limits in sdlhub-backend gatepass/gp_save.php) ---
+    const MAX_FILES = 5;
     const MAX_FILE_SIZE_MB = 1;
     const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
     const ALLOWED_FILE_EXTENSIONS = [
@@ -47,7 +48,8 @@ const OutdoorDutyModal = ({
     const [gpData, setGPData] = useState({});
     const [formData, setFormData] = useState({});
     const { isOpen, modalDate } = modalState;
-    const [attachment, setAttachment] = useState(null); // File object
+    const [attachments, setAttachments] = useState([]); // File objects
+    const fileInputRef = useRef(null);
     const [existingAttachment, setExistingAttachment] = useState(null); // { name, url } from gpData, for edit mode
     const [errors, setErrors] = useState({});
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -76,8 +78,7 @@ const OutdoorDutyModal = ({
         setErrors(initialErrors);
         setGPData({});
         setIsSubmitting(false);
-        setAttachment(null);         // add
-                    // add
+        setAttachments([]);
         setExistingAttachment(null); // add
     };
 
@@ -133,16 +134,16 @@ const OutdoorDutyModal = ({
       };
 
       // No file selected and nothing to remove → keep the existing JSON flow
-      if (!attachment) {
+      if (!attachments.length) {
         return basePayload;
       }
 
-      // File present → switch to multipart
+      // Files present → switch to multipart
       const fd = new FormData();
       Object.entries(basePayload).forEach(([key, value]) => {
         fd.append(key, value ?? "");
       });
-      fd.append("POST_REMARKS_DOC", attachment, attachment.name); // matches PHP $_FILES key
+      attachments.forEach((file) => fd.append("POST_REMARKS_DOC[]", file, file.name)); // matches PHP $_FILES key
       return fd;
     };
 
@@ -318,35 +319,34 @@ const OutdoorDutyModal = ({
       return "";
     };
 
+    // Adds the picked files to the list. Files that are not allowed are named in the error
+    // and left out; the good ones are kept.
     const handleFileChange = (e) => {
-      const file = e.target.files?.[0] || null;
+      const picked = Array.from(e.target.files || []);
+      e.target.value = ""; // so the same file can be picked again after removing it
+      if (!picked.length) return;
 
-      if (!file) {
-        setAttachment(null);
-        setErrors((prev) => ({ ...prev, ATTACHMENT: "" }));
-        return;
-      }
+      const next = [...attachments];
+      const problems = [];
+      let overLimit = false;
+      picked.forEach((file) => {
+        const isSame = (f) => f.name === file.name && f.size === file.size && f.lastModified === file.lastModified;
+        if (next.some(isSame)) return;
+        const error = validateFile(file);
+        if (error) problems.push(`${file.name}: ${error}`);
+        else if (next.length >= MAX_FILES) overLimit = true;
+        else next.push(file);
+      });
+      if (overLimit) problems.push(`Only ${MAX_FILES} files can be attached. The extra files were not added.`);
 
-      const error = validateFile(file);
-
-      if (error) {
-        setErrors((prev) => ({ ...prev, ATTACHMENT: error }));
-        setAttachment(null);
-        e.target.value = "";
-        return;
-      }
-
-      setErrors((prev) => ({ ...prev, ATTACHMENT: "" }));
-      setAttachment(file);
-      setExistingAttachment(null);
+      setAttachments(next);
+      setErrors((prev) => ({ ...prev, ATTACHMENT: problems.join("\n") }));
+      if (next.length) setExistingAttachment(null);
     };
 
-    const handleRemoveFile = () => {
-      setAttachment(null);
+    const handleRemoveFile = (index) => {
+      setAttachments((prev) => prev.filter((_, i) => i !== index));
       setErrors((prev) => ({ ...prev, ATTACHMENT: "" }));
-      setExistingAttachment(null);
-      const input = document.getElementById("ATTACHMENT");
-      if (input) input.value = "";
     };
 
     const handleChange = (e) => {
@@ -533,50 +533,71 @@ const OutdoorDutyModal = ({
                       </div>
                     </div>
 
-                    {/* Attachment — required alongside Post Remarks */}
+                    {/* Attachments are optional */}
                     <div className="mb-3">
                       <label className="form-label">
-                        Attachment
-                        <span className="text-danger ms-1">*</span>
+                        Attachments <span className="text-muted fw-normal">(optional)</span>
                       </label>
 
+                      {/* The browser's own box would say "No files selected" after each pick
+                          (it is cleared so more files can be added), so a button opens it. */}
                       <input
+                        ref={fileInputRef}
                         type="file"
                         id="ATTACHMENT"
                         name="ATTACHMENT"
-                        className={`form-control ${errors.ATTACHMENT ? "is-invalid" : ""}`}
+                        multiple
+                        className="d-none"
                         accept={ALLOWED_FILE_EXTENSIONS.map((ext) => `.${ext}`).join(",")}
                         onChange={handleFileChange}
                         disabled={isSubmitting}
                       />
+                      <div className={`form-control d-flex align-items-center gap-2 ${errors.ATTACHMENT ? "is-invalid" : ""}`}>
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-outline-primary"
+                          onClick={() => fileInputRef.current?.click()}
+                          disabled={isSubmitting || attachments.length >= MAX_FILES}
+                        >
+                          <i className="ti ti-paperclip me-1" aria-hidden="true" />
+                          {attachments.length ? "Add more files" : "Choose files"}
+                        </button>
+                        <span className="text-muted">
+                          {attachments.length ? `${attachments.length} of ${MAX_FILES} files added` : "No files selected"}
+                        </span>
+                      </div>
 
                       <div className="form-text">
-                        Allowed: PDF, DOC/DOCX, XLS/XLSX, JPG/PNG, MP4/MOV/AVI/MKV — max {MAX_FILE_SIZE_MB} MB.
+                        Up to {MAX_FILES} files, max {MAX_FILE_SIZE_MB} MB each. Allowed: PDF, DOC/DOCX, XLS/XLSX, JPG/PNG, MP4/MOV/AVI/MKV.
                       </div>
 
                       {errors.ATTACHMENT && (
-                        <div className="invalid-feedback d-block">{errors.ATTACHMENT}</div>
+                        <div className="invalid-feedback d-block" style={{ whiteSpace: "pre-line" }}>{errors.ATTACHMENT}</div>
                       )}
 
-                      {attachment && !errors.ATTACHMENT && (
-                        <div className="d-flex align-items-center gap-2 mt-2 p-2 border rounded">
+                      {attachments.map((file, index) => (
+                        <div
+                          key={`${file.name}-${file.size}-${file.lastModified}`}
+                          className="d-flex align-items-center gap-2 mt-2 p-2 border rounded"
+                        >
                           <i className="ti ti-paperclip" />
                           <span className="text-truncate" style={{ maxWidth: "300px" }}>
-                            {attachment.name}
+                            {file.name}
                           </span>
-                          <span className="text-muted small">({formatFileSize(attachment.size)})</span>
+                          <span className="text-muted small">({formatFileSize(file.size)})</span>
                           <button
                             type="button"
                             className="btn btn-sm btn-outline-danger ms-auto"
-                            onClick={handleRemoveFile}
+                            onClick={() => handleRemoveFile(index)}
                             disabled={isSubmitting}
+                            aria-label={`Remove ${file.name}`}
                           >
                             <i className="ti ti-x" />
                           </button>
                         </div>
-                      )}
+                      ))}
 
-                      {existingAttachment && !attachment && (
+                      {existingAttachment && !attachments.length && (
                         <div className="d-flex align-items-center gap-2 mt-2 p-2 border rounded bg-light">
                           <i className="ti ti-paperclip" />
                           <a href={existingAttachment.url} target="_blank" rel="noreferrer" className="text-truncate">

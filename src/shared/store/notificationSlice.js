@@ -106,6 +106,7 @@ const notificationSlice = createSlice({
       .addCase(markNotificationRead.pending, (state, action) => {
         const { id, portal } = action.meta.arg;
         state.markingReadIds.push(`${portal}:${id}`);
+        state.error = null;
       })
       .addCase(markNotificationRead.fulfilled, (state, action) => {
         const { id, portal } = action.payload;

@@ -60,9 +60,49 @@
 }
 
 /* Outdoor Duty Authorization: column widths come from the column config,
-   so drop the shared 250px minimum on the 2nd column (Created By). */
+   so drop the shared 250px minimum on the 2nd column. */
 .company-policies-grid.od-auth-grid .p-datatable-tbody td:nth-child(2) {
   min-width: 0;
+}
+
+/* Clear line and room between requests, so each row reads as one request. */
+.company-policies-grid.od-auth-grid .p-datatable-tbody > tr > td {
+  padding-top: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #d9e0e8;
+}
+
+/* "Action Needed" on the Outdoor Duty Post Remarks page */
+.od-task {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  background: #fff1d6;
+  color: #8a5300;
+}
+
+.od-task .ti {
+  font-size: 14px;
+}
+
+/* "3 files" on the post remarks reviews list */
+.od-files {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #e8f0fe;
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 /* Dashboard: the three top cards (attendance log, work/leave, meetings + birthdays)

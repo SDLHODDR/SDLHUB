@@ -8,7 +8,7 @@ import {
 import { notifySuccess, confirmAction, notifyError } from "../../../shared/services/alertService";
 import { handleError } from "../../../shared/services/errorHandler";
 
-export const createOutdoorDutyHandlers = ({ handleSuccess, openModal, openView }) => {
+export const createOutdoorDutyHandlers = ({ handleSuccess, openModal, openView, openCancel }) => {
   const sendAuth = async (id) => {
     const result = await confirmAction(
       "Send for Authorization?"
@@ -58,15 +58,15 @@ export const createOutdoorDutyHandlers = ({ handleSuccess, openModal, openView }
       };
   
       // Self cancel (only before approval). A request pending authorization is withdrawn
-      // from the manager, who gets a cancellation notice.
+      // from the manager, who is notified with the cancellation remarks: these are asked
+      // in OutdoorDutyCancelModal. Otherwise (not sent / rejected) a plain confirmation.
       const closeTicketGP = async (row) => {
-        const pending = row?.status?.trim()?.toUpperCase() === "T";
+        if (row?.status?.trim()?.toUpperCase() === "T") {
+          openCancel?.(row);
+          return;
+        }
         try {
-          const result = await confirmAction(
-            pending
-              ? "Cancel this Outdoor Duty request? It will be withdrawn from your manager, who will be notified."
-              : "Cancel this Outdoor Duty request?"
-          );
+          const result = await confirmAction("Cancel this Outdoor Duty request?");
 
           if (!result) return;
 

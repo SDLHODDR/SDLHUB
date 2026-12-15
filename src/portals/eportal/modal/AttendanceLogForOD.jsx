@@ -1,78 +1,50 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { getAttendanceLog } from "../services/dashboardService";
-import SDLPageLoader from "../../../shared/components/SDLPageLoader";
 import { handleError } from "../../../shared/services/errorHandler";
-import { toDMYDate } from "../../../shared/utils/formatUtils";
+import "../assets/css/outdoorDutyPopup.css";
 
-const AttendanceLogForOD = ({ empCode = null, gpassDate = null }) => {
-  const [records, setRecords] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  const load = useCallback(async () => {
-    if (!empCode || !gpassDate) {
-      setRecords([]);
-      setLoading(false);
-      return;
-    }
-
-    setLoading(true);
-
-    try {
-      const response = await getAttendanceLog(
-        toDMYDate(new Date(gpassDate)),
-        empCode
-      );
-
-      const data = response?.data || response || {};
-      setRecords(data.records || []);
-    } catch (err) {
-      handleError(err, { context: "Load attendance for outdoor duty", fallback: "Unable to load the attendance log." });
-      setRecords([]);
-    } finally {
-      setLoading(false);
-    }
-  }, [empCode, gpassDate]);
+/* Office in / out punches of the request's employee on the outdoor duty date. */
+const AttendanceLogForOD = ({ requestId }) => {
+  const [records, setRecords] = useState(null); // null while loading
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let active = true;
+    getAttendanceLog(undefined, requestId)
+      .then((response) => active && setRecords(response?.data?.records || []))
+      .catch((err) => {
+        if (!active) return;
+        handleError(err, { context: "Load attendance for outdoor duty", notify: false });
+        setFailed(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [requestId]);
 
-  // Pair consecutive IN/OUT records into columns
+  // Pair consecutive IN / OUT records
   const pairs = [];
-  for (let i = 0; i < records.length; i += 2) {
-    pairs.push({
-      in: records[i],
-      out: records[i + 1] || null,
-    });
-  }
+  for (let i = 0; i < (records || []).length; i += 2) pairs.push([records[i], records[i + 1]]);
 
   return (
-    <div className="card shadow-sm border-0 h-100">
-      <div className="card-body p-2">
-        {loading ? (
-          <SDLPageLoader />
-        ) : pairs.length === 0 ? (
-          <div className="text-center text-muted py-4">
-            No Activity Available
-          </div>
-        ) : (
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))",
-              columnGap: "16px",
-              rowGap: "10px",
-            }}
-          >
-            {pairs.map((pair, index) => (
-              <div key={index} style={{ whiteSpace: "nowrap" }}>
-                <div className="small">IN: {pair.in?.time || "-"}</div>
-                <div className="small">OUT: {pair.out?.time || "-"}</div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+    <div className="la-panel">
+      <h6>Office in / out on that day</h6>
+      {failed ? (
+        <p className="la-note mb-0">Unable to load the attendance.</p>
+      ) : !records ? (
+        <p className="la-note mb-0">Loading...</p>
+      ) : !pairs.length ? (
+        <p className="la-note mb-0">No punches recorded on this day.</p>
+      ) : (
+        <div className="od-punches">
+          {pairs.map(([inRecord, outRecord], index) => (
+            <div key={index} className="od-punch">
+              <div><span>In</span>{inRecord?.time || "-"}</div>
+              <div><span>Out</span>{outRecord?.time || "-"}</div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

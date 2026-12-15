@@ -445,7 +445,8 @@ body.eportal-layout .alert-success i {
   font-size: 15px;
 }
 .od-view-html {
-  background: #f8f9fb;
+  /* white: text pasted from elsewhere often brings its own white background */
+  background: #fff;
   border: 1px solid #e6e9ef;
   border-radius: 6px;
   padding: 10px 12px;
@@ -457,6 +458,7 @@ body.eportal-layout .alert-success i {
 .od-view-html ol { list-style: decimal; padding-left: 1.4rem; margin-bottom: 0.25rem; }
 .od-view-html li { display: list-item; }
 .od-view-html p { margin-bottom: 0.25rem; }
+.od-view-html :is(h1, h2, h3) { font-size: 17px; line-height: 1.4; margin-bottom: 0.25rem; }
 
 /* Grouped HH : MM time dropdowns (SDLTimeSelect) */
 .sdl-time-select {

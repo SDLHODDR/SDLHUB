@@ -22,12 +22,12 @@
   font-size: 20px;
 }
 
-/* Sits above the icon's top-right corner without covering it; longer counts grow to the left,
-   above the icon. Placed from the centre, so it fits the taller mobile button too. */
+/* Overlaps the icon's top-right corner, level with the bell's count (headerBar.css,
+   customStyle.scss). Placed from the centre, so it fits the taller mobile button too. */
 .auth-menu .auth-menu-pill {
   position: absolute;
-  top: calc(50% - 26px);
-  right: calc(50% - 23px);
+  top: calc(50% - 19px);
+  right: calc(50% - 19px);
   display: flex;
   align-items: center;
   justify-content: center;

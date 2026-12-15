@@ -1,3 +1,4 @@
+import { outdoorDutyFiles } from "../utils/outdoorDutyFiles";
 import { notifyWarning } from "../../../shared/services/alertService"; // adjust path to match your project
 
 // Shared guard — used by every clickable cell instead of calling openModal directly.
@@ -22,7 +23,41 @@ export const handleRowClick = (e, rowData, openModal, navigate) => {
   openModal(rowData);
 };
 
-export const getOutdoorDutyAuthorizationColumns = (openModal, formatDashDate) => [
+// The employee's own post remarks task (22) asks for one of two things.
+const taskColumn = {
+  key: "task",
+  header: "Action Needed",
+  style: { width: "19%" },
+  body: (rowData) =>
+    rowData?.POST_REMARKS ? (
+      <span className="od-task"><i className="ti ti-circle-check" aria-hidden="true" />Close Task</span>
+    ) : (
+      <span className="od-task"><i className="ti ti-message-plus" aria-hidden="true" />Add Post Remarks</span>
+    ),
+};
+
+// Post remarks reviews (21): shows which ones have files, so they can be opened before
+// marking many as read together.
+const attachmentsColumn = {
+  key: "attachments",
+  header: "Attachments",
+  style: { width: "14%" },
+  body: (rowData) => {
+    const count = outdoorDutyFiles(rowData.TRAN_CODE, rowData.POST_REMARKS_DOC).length;
+    return count ? (
+      <span className="od-files" title="Click the row to open the attachments">
+        <i className="ti ti-paperclip" aria-hidden="true" />
+        {count} {count === 1 ? "file" : "files"}
+      </span>
+    ) : (
+      <span className="text-muted">None</span>
+    );
+  },
+};
+
+/* taskId: the page's task (349 requests, 21 post remarks reviews, 22 the employee's own). */
+export const getOutdoorDutyAuthorizationColumns = (openModal, formatDashDate, taskId) => [
+  ...(taskId === "22" ? [taskColumn] : []),
   {
     header: "Created On",
     style: { width: "11%" },
@@ -30,7 +65,7 @@ export const getOutdoorDutyAuthorizationColumns = (openModal, formatDashDate) =>
   },
   {
     header: "Created By",
-    style: { width: "17%" },
+    style: { width: "15%" },
     body: (rowData) => rowData?.CREATED_BY || "-",
   },
   {
@@ -43,23 +78,16 @@ export const getOutdoorDutyAuthorizationColumns = (openModal, formatDashDate) =>
     style: { width: "13%" },
     body: (rowData) => rowData?.OUT_TYPE_TEXT || rowData?.OUT_TYPE || "-",
   },
+  ...(taskId === "21" ? [attachmentsColumn] : []),
   {
     field: "REMARKS",
     header: "Remarks",
-    style: { width: "48%" },
+    style: { width: { 22: "31%", 21: "36%" }[taskId] || "50%" },
     body: (rowData) => {
       const text = rowData?.REMARKS || "-";
-      // Review rows on the Outdoor Duty page: say what they are
-      const tag =
-        String(rowData?.TASK_ID) === "21"
-          ? { text: "Review Outdoor Duty Post Remarks", cls: "bg-info-transparent text-info" }
-          : String(rowData?.TASK_ID) === "22"
-            ? { text: "Outdoor Duty Post Remarks", cls: "bg-warning-transparent text-warning" }
-            : null;
       // Up to two lines in the wider column, then "..."; full text on hover.
       return (
         <div className="remarks-wrapper">
-          {tag && <span className={`badge ${tag.cls} mb-1`}>{tag.text}</span>}
           <div
             className="remarks-main"
             title={text}
