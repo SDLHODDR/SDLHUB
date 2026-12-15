@@ -1,0 +1,192 @@
+/* Admin > Transaction screens: Payroll Voucher Reversal, DMS, Annual Appraisal, Assessment / Appraisal Form. */
+
+.epp-atr-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #eef0f4;
+}
+.epp-atr-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #0d2b4d;
+}
+.epp-atr-count {
+  padding: 2px 10px;
+  border-radius: 12px;
+  background: #fff3e8;
+  color: #ff8c32;
+  font-size: 12px;
+  font-weight: 500;
+}
+.epp-atr-picker {
+  flex: 0 1 560px;
+  min-width: 280px;
+}
+.epp-atr-section {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 22px 0 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #0d2b4d;
+}
+.epp-atr-btns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+/* Read-only facts (label over value). */
+.epp-atr-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 10px 18px;
+  padding: 12px 14px;
+  border: 1px solid #eef0f4;
+  border-radius: 8px;
+  background: #fafbfd;
+}
+.epp-atr-facts > div > span {
+  display: block;
+  font-size: 12px;
+  color: #6b7280;
+}
+.epp-atr-facts > div > b {
+  font-weight: 600;
+  color: #1f2937;
+}
+
+/* Plain bordered grid (ledger lines, history of increments, stage plan). */
+.epp-atr-grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.epp-atr-grid th,
+.epp-atr-grid td {
+  padding: 7px 9px;
+  border: 1px solid #e5e7eb;
+  vertical-align: middle;
+}
+.epp-atr-grid thead th {
+  background: #f3f6fa;
+  font-weight: 600;
+  color: #0d2b4d;
+  white-space: nowrap;
+}
+.epp-atr-grid tfoot td,
+.epp-atr-grid tr.epp-atr-total td {
+  background: #fafbfd;
+  font-weight: 600;
+}
+.epp-atr-grid .num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.epp-atr-grid input.form-control {
+  min-width: 90px;
+  padding: 4px 8px;
+  font-size: 13px;
+}
+.epp-atr-scroll {
+  overflow-x: auto;
+}
+
+/* Stage plan status colours (as the old page: in progress with / without a log entry, closed). */
+.epp-atr-grid tr.st-log td {
+  background: #ffe1c4;
+}
+.epp-atr-grid tr.st-open td {
+  background: #fde2e1;
+}
+.epp-atr-grid tr.st-done td {
+  background: #d7f3e4;
+}
+.epp-atr-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 10px 0;
+  font-size: 12px;
+  color: #4b5563;
+}
+.epp-atr-legend .swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 5px;
+  border-radius: 3px;
+  vertical-align: -2px;
+}
+
+/* Collapsible list (Annual Appraisal groups, Appraisal Form employees and sections). */
+.epp-atr-acc {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  background: #fff;
+}
+.epp-atr-acc > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  background: #f6f8fb;
+  color: #1f2937;
+  font-size: 14px;
+  text-align: left;
+}
+.epp-atr-acc > button:hover {
+  background: #eef3f9;
+}
+.epp-atr-acc.open > button {
+  background: #fff3e8;
+  color: #0d2b4d;
+}
+.epp-atr-acc > button i {
+  transition: transform 0.15s;
+}
+.epp-atr-acc.open > button i {
+  transform: rotate(180deg);
+}
+.epp-atr-acc-body {
+  padding: 14px;
+  border-top: 1px solid #eef0f4;
+}
+.epp-atr-sub {
+  border: 1px solid #eef0f4;
+  border-radius: 6px;
+  margin-bottom: 8px;
+}
+.epp-atr-sub > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  background: #fafbfd;
+  font-weight: 600;
+  color: #0d2b4d;
+  text-align: left;
+}
+.epp-atr-sub > div {
+  padding: 12px;
+}
