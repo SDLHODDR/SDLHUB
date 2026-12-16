@@ -4,6 +4,41 @@ export const LeaveStartEndArr = {
   E: "End Of The Day",
 };
 
+/* Whether the request can be approved in bulk; if not, why. Warnings do not stop it. */
+const BulkApprovalCell = ({ state, check }) => {
+  if (!state) return <span className="la-note">Checking...</span>;
+  if (state === "closed") {
+    return (
+      <div className="la-bulk-cell">
+        <span className="la-pill la-pill-muted">{check?.closed}</span>
+        <small>Only the task is closed</small>
+      </div>
+    );
+  }
+
+  const exceptions = check?.exceptions || [];
+  // "Balance · 1 day available" -> "Balance: 1 day available"
+  const text = (exception) => exception.text.replace(" · ", ": ");
+  const blocking = exceptions.filter((exception) => exception.blocksBulk);
+  const warnings = exceptions.filter((exception) => !exception.blocksBulk);
+
+  return (
+    <div className="la-bulk-cell">
+      <span className={`la-pill ${blocking.length ? "la-pill-danger" : "la-pill-ok"}`}>
+        {blocking.length ? "Not possible" : "Possible"}
+      </span>
+      {blocking.map((exception) => (
+        <small key={exception.type} className="is-block">
+          {text(exception)}
+        </small>
+      ))}
+      {warnings.map((exception) => (
+        <small key={exception.type}>Note: {text(exception)}</small>
+      ))}
+    </div>
+  );
+};
+
 export const getLeavesAuthorizationColumns = (openModal, formatDashDate) => [
   {
     header: "Created On",
@@ -65,5 +100,10 @@ export const getLeavesAuthorizationColumns = (openModal, formatDashDate) => [
         </div>
       );
     },
+  },
+  {
+    key: "bulk",
+    header: "Bulk Approval",
+    body: (rowData) => <BulkApprovalCell state={rowData.__state} check={rowData.__check} />,
   },
 ];

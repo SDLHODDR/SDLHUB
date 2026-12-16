@@ -90,14 +90,17 @@ export const useLeavesAuthorizationHandler = () => {
     };
   }, [listData]);
 
-  /** "ready" (no exceptions), "review" (has one), "closed" (already decided) or "" while loading. */
+  /**
+   * "ready" (can be approved in bulk, maybe with a warning), "review" (a check stops the bulk
+   * approval), "closed" (already decided) or "" while loading.
+   */
   const rowState = useCallback(
     (row) => {
       const item = insights[String(row.TRAN_CODE)];
       if (!item) return "";
       // Task still open, but the request was already decided (nothing to approve).
       if (item.closed) return "closed";
-      return item.exceptions.length ? "review" : "ready";
+      return item.exceptions.some((exception) => exception.blocksBulk) ? "review" : "ready";
     },
     [insights],
   );
@@ -163,7 +166,7 @@ export const useLeavesAuthorizationHandler = () => {
   );
 
   /**
-   * Approves the selected requests that have no exceptions (the others stay pending), and
+   * Approves the selected requests that no check stops (the others stay pending), and
    * closes the tasks of selected requests that were already decided, with the remark from
    * the bulk popup saved on each. Returns true when the request was sent.
    */

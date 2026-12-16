@@ -6,6 +6,7 @@ import "../../../shared/assets/css/companyPolicies.css";
 import ConferenceRoomAuthorizationModal from "../modal/ConferenceRoomAuthorizationModal";
 import { useDispatch, useSelector } from "react-redux";
 import { getAuthDataResponse } from "../store/ePortalAuthorizationDataSlice";
+import { getAuthroizationTaskCount } from "../store/ePortalAuthorizationCountSlice";
 import { formatDashDate } from "../../../shared/utils/formatUtils";
 import { getCFColumns } from "./CFAuthorizationColumns";
 import { conferenceModalConfig } from "./conferenceAuthConfig";
@@ -190,6 +191,7 @@ const handleSearch = (value) => setSearchQuery(value);
               formSettings={modalConfig}
               onSuccess={() => {
                   setRefreshKey(prev => prev + 1);
+                  dispatch(getAuthroizationTaskCount()); // header badge
               }}
               onClose={closeModal}
           />

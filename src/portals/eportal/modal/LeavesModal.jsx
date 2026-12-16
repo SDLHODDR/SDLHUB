@@ -205,11 +205,21 @@ const LeavesModal = ({
     /*
      * Validate after state has been updated.
      */
+    const changed = {
+      ...formData,
+      [fieldName]: formatted,
+    };
+
+    // The days of the new dates, not the ones counted before this change.
+    changed.NO_DAYS = calculateLeaveDays(
+      changed.LVE_DATE_FR,
+      changed.LVE_DATE_TO,
+      changed.LEAVE_STARTS,
+      changed.LEAVE_ENDS,
+    );
+
     setTimeout(() => {
-      validateCurrentLeave({
-        ...formData,
-        [fieldName]: formatted,
-      });
+      validateCurrentLeave(changed);
     }, 0);
   };
 

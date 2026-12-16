@@ -57,7 +57,8 @@ const TicketBookingModal = ({
   const { isOpen, modalDate } = modalState;
 
   const [errors, setErrors] = useState({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submittingAction, setSubmittingAction] = useState(null); // button clicked: "save" | "save_and_send"
+  const isSubmitting = submittingAction !== null;
 
   // ===========================
   // Field Controls
@@ -71,7 +72,7 @@ const TicketBookingModal = ({
   if (isOpen !== prevIsOpen) {
       setPrevIsOpen(isOpen);
       if (isOpen) {
-          setIsSubmitting(false);
+          setSubmittingAction(null);
       }
   }
 
@@ -96,7 +97,7 @@ const TicketBookingModal = ({
     setFormData(initialFormData);
     setErrors(initialErrors);
     setTBData({});
-    setIsSubmitting(false);
+    setSubmittingAction(null);
     setLoading(false);
   };
 
@@ -111,7 +112,7 @@ const TicketBookingModal = ({
     const isValid = validateForm(formData);
     if (!isValid) return;
 
-    setIsSubmitting(true); // disable immediately
+    setSubmittingAction("save"); // disable immediately
 
     try {
       const isEdit = modalState.mode === "edit";
@@ -129,14 +130,14 @@ const TicketBookingModal = ({
         onSuccess?.();
         closeModal();
       } else {
-        setIsSubmitting(false); // re-enable
+        setSubmittingAction(null); // re-enable
         notifyError(response?.message || "Unable to save Ticket Booking Request.");
       }
     } catch (err) {
       handleError(err, { context: "Save ticket booking request", fallback: "Unable to save Ticket Booking Request." });
-      setIsSubmitting(false); // re-enable on error
+      setSubmittingAction(null); // re-enable on error
     } finally {
-      setIsSubmitting(false); // ALWAYS reset
+      setSubmittingAction(null); // ALWAYS reset
       setLoading(false);
     }
   };
@@ -147,7 +148,7 @@ const TicketBookingModal = ({
     const isValid = validateForm(formData);
     if (!isValid) return;
 
-    setIsSubmitting(true); // disable immediately
+    setSubmittingAction("save_and_send"); // disable immediately
 
     try {
       const isEdit = modalState.mode === "edit";
@@ -165,14 +166,14 @@ const TicketBookingModal = ({
         onSuccess?.();
         closeModal();
       } else {
-        setIsSubmitting(false); // re-enable
+        setSubmittingAction(null); // re-enable
         notifyError(response?.message || "Unable to save Ticket Booking.");
       }
     } catch (err) {
       handleError(err, { context: "Save ticket booking", fallback: "Unable to save Ticket Booking." });
-      setIsSubmitting(false); // re-enable on error
+      setSubmittingAction(null); // re-enable on error
     } finally {
-      setIsSubmitting(false); // ALWAYS reset
+      setSubmittingAction(null); // ALWAYS reset
       setLoading(false);
     }
   };
@@ -707,7 +708,7 @@ const TicketBookingModal = ({
                       onClick={handleSave}
                       disabled={isSubmitting}
                     >
-                      {isSubmitting ? (
+                      {submittingAction === "save" ? (
                         <>
                           <span className="spinner-border spinner-border-sm me-2"></span>
                           Processing...
@@ -724,7 +725,14 @@ const TicketBookingModal = ({
                     onClick={handleSaveAuth}
                     disabled={isSubmitting}
                   >
-                    Save and Send for Auth
+                    {submittingAction === "save_and_send" ? (
+                      <>
+                        <span className="spinner-border spinner-border-sm me-2"></span>
+                        Processing...
+                      </>
+                    ) : (
+                      "Save and Send for Auth"
+                    )}
                   </button>
 
                   <button

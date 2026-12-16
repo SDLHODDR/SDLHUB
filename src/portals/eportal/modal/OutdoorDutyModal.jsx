@@ -52,7 +52,8 @@ const OutdoorDutyModal = ({
     const fileInputRef = useRef(null);
     const [existingAttachment, setExistingAttachment] = useState(null); // { name, url } from gpData, for edit mode
     const [errors, setErrors] = useState({});
-    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [submittingAction, setSubmittingAction] = useState(null); // button clicked: "save" | "save_and_send"
+    const isSubmitting = submittingAction !== null;
     const isPostRemarkNwMode = modalState.isPostRemark;
     const [postRemarksKey, setPostRemarksKey] = useState(0);
 
@@ -60,7 +61,7 @@ const OutdoorDutyModal = ({
     if (isOpen !== prevIsOpen) {
         setPrevIsOpen(isOpen);
         if (isOpen) {
-            setIsSubmitting(false);
+            setSubmittingAction(null);
         }
     }
 
@@ -77,7 +78,7 @@ const OutdoorDutyModal = ({
         setFormData(initialFormData);
         setErrors(initialErrors);
         setGPData({});
-        setIsSubmitting(false);
+        setSubmittingAction(null);
         setAttachments([]);
         setExistingAttachment(null); // add
     };
@@ -153,7 +154,7 @@ const OutdoorDutyModal = ({
         const isValid = validateForm();
         if (!isValid) return;
 
-        setIsSubmitting(true); // disable immediately
+        setSubmittingAction("save"); // disable immediately
 
         try {
             let isEditPM = modalState.mode === "edit";
@@ -169,14 +170,14 @@ const OutdoorDutyModal = ({
                 onSuccess?.();
                 closeModal();
             } else {
-                setIsSubmitting(false); // re-enable
+                setSubmittingAction(null); // re-enable
                 notifyError(response?.message || "Unable to save Outdoor Duty");
             }
         } catch (err) {
             handleError(err, { context: "Save outdoor duty", fallback: "Unable to save Outdoor Duty." });
-            setIsSubmitting(false); // re-enable on error
+            setSubmittingAction(null); // re-enable on error
         } finally {
-            setIsSubmitting(false); // ALWAYS reset
+            setSubmittingAction(null); // ALWAYS reset
         }
     };
 
@@ -186,7 +187,7 @@ const OutdoorDutyModal = ({
         const isValid = validateForm();
         if (!isValid) return;
 
-        setIsSubmitting(true); // disable immediately
+        setSubmittingAction("save_and_send"); // disable immediately
 
         try {
             const isEdit = modalState.mode === "edit";
@@ -202,14 +203,14 @@ const OutdoorDutyModal = ({
                 onSuccess?.();
                 closeModal();
             } else {
-                setIsSubmitting(false); // re-enable
+                setSubmittingAction(null); // re-enable
                 notifyError(response?.message || "Unable to save Outdoor Duty.");
             }
         } catch (err) {
             handleError(err, { context: "Save outdoor duty", fallback: "Unable to save Outdoor Duty." });
-            setIsSubmitting(false); // re-enable on error
+            setSubmittingAction(null); // re-enable on error
         } finally {
-            setIsSubmitting(false); // ALWAYS reset
+            setSubmittingAction(null); // ALWAYS reset
         }
     };
 
@@ -633,7 +634,7 @@ const OutdoorDutyModal = ({
                       onClick={handleSave} 
                       disabled={isSubmitting}
                     >
-                      {isSubmitting ? (
+                      {submittingAction === "save" ? (
                         <>
                           <span className="spinner-border spinner-border-sm me-2"></span>
                           Processing...
@@ -648,7 +649,14 @@ const OutdoorDutyModal = ({
                       onClick={handleSaveAuth} 
                       disabled={isSubmitting}
                     >
-                      Save and Send for Auth 
+                      {submittingAction === "save_and_send" ? (
+                        <>
+                          <span className="spinner-border spinner-border-sm me-2"></span>
+                          Processing...
+                        </>
+                      ) : (
+                        "Save and Send for Auth"
+                      )}
                     </button>
                 )}
                   

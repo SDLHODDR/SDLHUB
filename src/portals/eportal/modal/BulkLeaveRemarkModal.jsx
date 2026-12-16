@@ -7,7 +7,7 @@ const byteLength = (text) => new TextEncoder().encode(text || "").length;
  * Bulk approve / reject popup (Leaves Authorization): one remark, saved on every request
  * acted on. The Approve / Reject button is enabled once a remark is entered.
  * action: "A" (approve) | "R" (reject); count: requests that will be acted on;
- * skipped: selected requests left pending (approve only: they have exceptions);
+ * skipped: selected requests left pending (approve only: a check stops the bulk approval);
  * closedCount: selected requests already decided earlier, whose open task is only closed;
  * noun: what is being approved ("leave request", "outdoor duty request").
  */
@@ -69,7 +69,7 @@ const BulkLeaveRemarkModal = ({
             )}
             {isApprove && skipped > 0 && (
               <div className="alert alert-warning py-2 mb-2">
-                {skipped} selected request{skipped === 1 ? " has" : "s have"} exceptions and will stay pending. Open{" "}
+                {skipped} selected request{skipped === 1 ? "" : "s"} can&apos;t be approved in bulk and will stay pending. Open{" "}
                 {skipped === 1 ? "it" : "them"} from the list to approve one by one.
               </div>
             )}

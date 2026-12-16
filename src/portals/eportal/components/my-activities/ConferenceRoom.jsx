@@ -895,7 +895,7 @@ const ConferenceRoom = () => {
                   removableSort
                   responsiveLayout="scroll"
                   scrollable
-                  paginatorDropdownAppendTo="self"
+                  paginatorDropdownAppendTo={document.body}
                   paginatorTemplate="CurrentPageReport FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown"
                   currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
                   emptyMessage="No bookings found"

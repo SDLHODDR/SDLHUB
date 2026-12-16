@@ -7,7 +7,7 @@ import {
 } from "../store/notificationSlice";
 import { getPortalFromPath } from "../config/portalConfig";
 import { formatDate } from "../utils/commonUtils";
-import { parseOutdoorDutyCancel } from "../utils/notificationText";
+import { describeRequestDecision, isRequestDecision, parseOutdoorDutyCancel } from "../utils/notificationText";
 
 const DESCRIPTION_TAGS = new Set([
   "b", "strong", "i", "em", "u", "s", "del", "ins", "mark",
@@ -41,11 +41,39 @@ const renderDescription = (description) => {
   );
 };
 
-/* Popup text: an outdoor duty cancellation in labelled parts, anything else as it is. */
+/* An approved or rejected request (leave, outdoor duty, ticket, conference room), with the approver's remarks. */
+const DecisionMessage = ({ decision }) => (
+  <div className="sdlhub-notification__od">
+    <div className={`sdlhub-notification__od-title ${decision.approved ? "is-approved" : ""}`}>
+      <i className={`ti ${decision.approved ? "ti-calendar-check" : "ti-calendar-x"}`} aria-hidden="true" />
+      {decision.title}
+    </div>
+    <dl className="sdlhub-notification__od-facts">
+      {decision.facts.map(([label, value]) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+    {decision.remarks && (
+      <div className={`sdlhub-notification__od-remarks ${decision.approved ? "" : "is-cancel"}`}>
+        <span>{decision.approved ? "Remarks" : "Reason for Rejection"}</span>
+        <p>{decision.remarks}</p>
+      </div>
+    )}
+    {decision.note && <p className="sdlhub-notification__od-note">{decision.note}</p>}
+  </div>
+);
+
+/* Popup text: an outdoor duty cancellation, or a decision on a request, in labelled parts, anything else as it is. */
 const NotificationMessage = ({ item }) => {
   const description = item.DESCR ?? item.descr;
-  const cancel =
-    (item.ATTN_TYPE ?? item.attn_type) === "OD_CANCEL" ? parseOutdoorDutyCancel(description) : null;
+  const type = item.ATTN_TYPE ?? item.attn_type;
+  const decision = describeRequestDecision(type, description);
+  if (decision) return <DecisionMessage decision={decision} />;
+
+  const cancel = type === "OD_CANCEL" ? parseOutdoorDutyCancel(description) : null;
   if (!cancel) return description;
 
   return (
@@ -95,7 +123,7 @@ const SDLHUBNotification = () => {
   const [activeTab, setActiveTab] = useState("unread");
   const [selectedNotification, setSelectedNotification] = useState(null);
   const [selectedPortal, setSelectedPortal] = useState(null);
-  const [markError, setMarkError] = useState(""); // shown inside the popup
+  const [markError, setMarkError] = useState(null); // { id, message }, shown inside that popup
   const { items, unreadCount, status, error, markingReadIds } = useSelector(
     (state) => state.notifications,
   );
@@ -136,23 +164,33 @@ const SDLHUBNotification = () => {
   );
   const visibleItems = activeTab === "unread" ? unreadItems : archivedItems;
 
+  // Moves the notification to the Archived tab and lowers the bell count.
+  const markRead = async (id) => {
+    setMarkError(null);
+    const result = await dispatch(markNotificationRead({ id, portal: activePortal }));
+    if (markNotificationRead.fulfilled.match(result)) return true;
+    if (!result.meta?.condition) {
+      setMarkError({ id, message: result.payload || "Unable to mark the notification as read." });
+    }
+    return false;
+  };
+
   const handleOpenNotification = (item) => {
-    setMarkError("");
+    setMarkError(null);
     setSelectedNotification(item);
     setSelectedPortal(activePortal);
+
+    // A decision on a request needs no action here: opening it is reading it.
+    const id = item.ID ?? item.id;
+    const isUnread = !(item.VIEWED_ON ?? item.viewed_on);
+    if (id != null && isUnread && isRequestDecision(item.ATTN_TYPE ?? item.attn_type)) markRead(id);
   };
 
   const handleMarkSelectedRead = async () => {
     const id = selectedNotification?.ID ?? selectedNotification?.id;
     if (id == null) return;
 
-    setMarkError("");
-    const result = await dispatch(markNotificationRead({ id, portal: activePortal }));
-    if (markNotificationRead.fulfilled.match(result)) {
-      setSelectedNotification(null); // it is now in the Archived tab
-    } else if (!result.meta?.condition) {
-      setMarkError(result.payload || "Unable to mark the notification as read.");
-    }
+    if (await markRead(id)) setSelectedNotification(null);
   };
 
   const handleRetry = () => dispatch(getNotifications(activePortal));
@@ -280,6 +318,10 @@ const SDLHUBNotification = () => {
         const selectedId = selectedNotification.ID ?? selectedNotification.id;
         const selectedReadKey = `${activePortal}:${selectedId}`;
         const isMarkingSelectedRead = markingReadIds.includes(selectedReadKey);
+        const selectedError = markError?.id === selectedId ? markError.message : "";
+        // A decision is marked as read on opening; the button is only for a retry.
+        const showMarkRead = isSelectedUnread
+          && (!isRequestDecision(selectedNotification.ATTN_TYPE ?? selectedNotification.attn_type) || selectedError);
         const selectedDate = isSelectedUnread
           ? selectedNotification.ASON_DATE_date ?? selectedNotification.ASON_DATE ?? selectedNotification.ason_date
           : selectedNotification.VIEWED_ON ?? selectedNotification.viewed_on;
@@ -317,11 +359,11 @@ const SDLHUBNotification = () => {
               <div className="sdlhub-notification__modal-message">
                 <NotificationMessage item={selectedNotification} />
               </div>
-              {markError && (
-                <p className="sdlhub-notification__error" role="alert">{markError}</p>
+              {selectedError && (
+                <p className="sdlhub-notification__error" role="alert">{selectedError}</p>
               )}
               <footer className="sdlhub-notification__modal-actions">
-                {isSelectedUnread && (
+                {showMarkRead && (
                   <button
                     type="button"
                     className="btn btn-success"
@@ -336,7 +378,7 @@ const SDLHUBNotification = () => {
                   className="btn btn-secondary"
                   onClick={() => setSelectedNotification(null)}
                 >
-                  Cancel
+                  {showMarkRead ? "Cancel" : "Close"}
                 </button>
               </footer>
             </section>

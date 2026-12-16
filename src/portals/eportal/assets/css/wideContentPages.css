@@ -55,9 +55,74 @@
   }
 }
 
-.leaves-request-table .p-datatable-thead > tr > th:nth-child(6) .p-column-header-content {
-  justify-content: center !important;
+/* Leave Requests table: even row height and text size, headers in line with the cells. */
+.leaves-request-table .p-datatable-thead > tr > th {
+  padding: 10px 8px;
+  font-size: 13px;
 }
+
+.leaves-request-table .p-datatable-tbody > tr > td {
+  height: 44px;
+  padding: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+  vertical-align: middle;
+}
+
+.leaves-request-table .leave-type {
+  font-weight: 600;
+  color: #0d2b4d;
+}
+
+.leaves-request-table .leave-nowrap {
+  white-space: nowrap;
+}
+
+.leaves-request-table .leave-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.leaves-request-table .leave-reject-text {
+  color: #b42318;
+}
+
+/* "Pending from Admin": dark text, white is hard to read on yellow. */
+.leaves-request-table .badge.badge-warning {
+  color: #3d2c00;
+}
+
+.leaves-request-table .badge {
+  max-width: 100%;
+  white-space: normal;
+}
+
+/* Outdoor Duty Requests: badges and headings wrap between words, never inside one. */
+.outdoor-duty-page .eportal-fit-table .badge,
+.outdoor-duty-page .eportal-fit-table .p-datatable-thead > tr > th {
+  overflow-wrap: normal;
+}
+
+/* Outdoor Duty Requests: "Status Details" column, at most three lines. */
+.od-list-note {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.od-list-note.is-pending { color: #a15c00; }
+.od-list-note.is-waiting { color: #1d4ed8; }
+.od-list-note.is-read { color: #15803d; }
+.od-list-note.is-rejected { color: #b42318; }
+.od-list-note.is-muted { color: #6b7280; }
 
 /* Outdoor Duty Authorization: column widths come from the column config,
    so drop the shared 250px minimum on the 2nd column. */

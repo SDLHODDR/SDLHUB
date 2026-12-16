@@ -79,7 +79,7 @@ const BULK_TYPES = {
     verbs: { A: "Approve", R: "Reject" },
     send: (action, remarks, rows) => bulkLeaveAuth({ action, remarks, ids: rows.map((t) => t.tranCode) }),
     rowOf: (rows, id) => rows.find((t) => String(t.tranCode) === String(id)),
-    note: "Leave requests with an exception (balance, applied late, teammate on leave) are not approved in bulk; open them one by one.",
+    note: "Leave requests without enough balance, or applied late (except sick leave), are not approved in bulk; open them one by one.",
   },
   349: {
     noun: "outdoor duty request",

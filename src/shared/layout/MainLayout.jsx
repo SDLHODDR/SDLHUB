@@ -7,6 +7,7 @@ import RouteLoader from "./RouteLoader";
 import ErrorBoundary from "../components/ErrorBoundary";
 
 import EportalMenu from "../../portals/eportal/components/horizontal-menu/HorizontalMenu";
+import EportalTableTooltip from "../../portals/eportal/components/TableTooltip";
 import HrmsMenu from "../../portals/hrms/components/horizontal-menu/HorizontalMenu";
 
 import { getPortalFromPath } from "../config/portalConfig";
@@ -146,7 +147,10 @@ const MainLayout = () => {
       ========================================================= */}
 
       {portal.key === "eportal" && (
-        <EportalMenu />
+        <>
+          <EportalMenu />
+          <EportalTableTooltip />
+        </>
       )}
 
       {portal.key === "hrms" && (

@@ -1,6 +1,12 @@
 import Badge from "../../../../shared/components/Badge";
-import { IconWithTooltip } from "../tooltipHelper";
-import { formatDashDate } from "../../../../shared/utils/formatUtils";
+import { ClampedText } from "../tooltipHelper";
+
+/* "One" -> "One Day", "Two" -> "Two Days"; "Half Day" stays. */
+const daysText = (value) => {
+  const text = String(value || "").trim();
+  if (!text || text === "-" || /day/i.test(text)) return text || "-";
+  return `${text} ${/^one$/i.test(text) ? "Day" : "Days"}`;
+};
 
 export const leavesColumns = () => [
   {
@@ -9,81 +15,49 @@ export const leavesColumns = () => [
     sortable: true,
     // Only CL / SL / PL / OL, so a narrow column is enough.
     style: { width: "8%" },
+    body: (rowData) => <span className="leave-type">{rowData.LVE_CODE}</span>,
   },
+  // The API already sends the dates as 16-Dec-2026.
   {
     header: "From Date",
-    style: { width: "15%" },
-    body: (rowData) => {
-      return (
-        formatDashDate(rowData.LVE_DATE_FR)
-      )
-    }
+    style: { width: "12%" },
+    body: (rowData) => <span className="leave-nowrap">{rowData.LVE_DATE_FR || "-"}</span>,
   },
   {
     header: "To Date",
-    style: { width: "15%" },
-    body: (rowData) => {
-      return (
-        formatDashDate(rowData.LVE_DATE_TO)
-      )
-    }
+    style: { width: "12%" },
+    body: (rowData) => <span className="leave-nowrap">{rowData.LVE_DATE_TO || "-"}</span>,
   },
   {
     field: "NO_DAYS",
     header: "Days",
     sortable: true,
     style: { width: "11%" },
-   
+    body: (rowData) => daysText(rowData.NO_DAYS),
   },
   {
     field: "REMARKS",
     header: "Reason",
     sortable: true,
-    style: { width: "30%" },
-    body: (rowData) => {
-      const text = rowData.REMARKS || "";
-
-      // Show as much as fits in two lines of the column, then "..."; full text on hover.
-      return (
-        <span
-          title={text}
-          style={{
-            display: "-webkit-box",
-            WebkitLineClamp: 2,
-            WebkitBoxOrient: "vertical",
-            overflow: "hidden",
-            wordBreak: "break-word",
-          }}
-        >
-          {text}
-        </span>
-      );
-    },
-    
+    style: { width: "20%" },
+    body: (rowData) => (rowData.REMARKS ? <ClampedText text={rowData.REMARKS} className="leave-text" /> : "-"),
   },
-  
   {
     field: "statusText",
     header: "Status",
-    style: { width: "21%" },
-    body: (rowData) => {
-      const hasAuthRemark = rowData?.status === "R" && rowData?.authremarks;
-
-      return hasAuthRemark ? (
-        <IconWithTooltip text={rowData.authremarks}>
-          <Badge
-            text={rowData.statusText}
-            className={`badge-${rowData.statusColor}`}
-          />
-        </IconWithTooltip>
-      ) : (
-        <Badge
-          text={rowData.statusText}
-          className={`badge-${rowData.statusColor}`}
-        />
-      );
-    },
-   
+    style: { width: "13%" },
+    body: (rowData) => <Badge text={rowData.statusText} className={`badge-${rowData.statusColor}`} />,
   },
-  
+  {
+    // The remark the manager entered while rejecting the leave.
+    field: "authremarks",
+    header: "Rejection Remarks",
+    style: { width: "24%" },
+    body: (rowData) =>
+      rowData.status === "R" && rowData.authremarks ? (
+        <ClampedText text={rowData.authremarks} className="leave-text leave-reject-text" />
+      ) : (
+        <span className="text-muted">-</span>
+      ),
+  },
 ];

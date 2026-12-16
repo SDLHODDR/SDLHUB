@@ -38,7 +38,7 @@ const DescriptionMasters = () => {
   const [loading, setLoading] = useState(true);
   const [activeKey, setActiveKey] = useState(null); // null = the first list
   const [searchQuery, setSearchQuery] = useState("");
-  const [form, setForm] = useState(null); // null = closed, { id, name, displayValue, displayOrder, status }
+  const [form, setForm] = useState(null); // null = closed, { id, name, displayValue, displayOrder, status, nameLock }
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
@@ -281,18 +281,28 @@ const DescriptionMasters = () => {
               <label className="form-label" htmlFor="dm-name">
                 Name <span className="text-danger">*</span>
               </label>
-              <input
-                id="dm-name"
-                className={`form-control ${errors.name ? "is-invalid" : ""}`}
-                value={form.name}
-                maxLength={active.nameMax || NAME_MAX}
-                onChange={(e) => setField("name", e.target.value)}
-                disabled={saving}
-                placeholder="Short code"
-                autoFocus
-              />
-              {errors.name && <div className="invalid-feedback">{errors.name}</div>}
-              {active.coded && (
+              {/* A name already stored in records cannot be changed: shown locked (nameLock from the API). */}
+              <div className={form.nameLock ? "dm-locked" : undefined}>
+                <input
+                  id="dm-name"
+                  className={`form-control ${errors.name ? "is-invalid" : ""}`}
+                  value={form.name}
+                  maxLength={active.nameMax || NAME_MAX}
+                  onChange={(e) => setField("name", e.target.value)}
+                  disabled={saving || Boolean(form.nameLock)}
+                  aria-describedby={form.nameLock ? "dm-name-lock" : undefined}
+                  placeholder="Short code"
+                  autoFocus={!form.nameLock}
+                />
+                {form.nameLock && <i className="ti ti-lock" aria-hidden="true" />}
+              </div>
+              {errors.name && <div className="invalid-feedback d-block">{errors.name}</div>}
+              {form.nameLock && (
+                <div className="dm-lock-note" id="dm-name-lock">
+                  {form.nameLock === "fixed" ? "The system needs this name" : "Already used in saved records"}, so it can&apos;t be changed. You can change the display value.
+                </div>
+              )}
+              {active.coded && !form.nameLock && (
                 <div className="form-text">
                   Saved with each record{active.nameMax ? ` (max ${active.nameMax} ${active.nameMax === 1 ? "character" : "characters"})` : ""}; it can&apos;t be changed once used.
                 </div>
@@ -310,6 +320,7 @@ const DescriptionMasters = () => {
                 onChange={(e) => setField("displayValue", e.target.value)}
                 disabled={saving}
                 placeholder="Text shown on the forms"
+                autoFocus={Boolean(form.nameLock)}
               />
               {errors.displayValue && <div className="invalid-feedback">{errors.displayValue}</div>}
             </div>
@@ -352,6 +363,13 @@ const DescriptionMasters = () => {
         .dm-table-item + .dm-table-item { margin-top: 2px; }
         .dm-table-item:hover { background: #fff3e6; color: #d9630b; }
         .dm-table-item.is-active { background: #fe9f43; color: #fff; }
+        .dm-locked { position: relative; }
+        .dm-locked .form-control:disabled {
+          background: #eef0f3; border-color: #cbd5e1; color: #4b5563;
+          padding-right: 38px; cursor: not-allowed; opacity: 1;
+        }
+        .dm-locked .ti-lock { position: absolute; right: 13px; top: 50%; transform: translateY(-50%); color: #6b7280; font-size: 17px; pointer-events: none; }
+        .dm-lock-note { margin-top: 5px; color: #b45309; font-size: 12.5px; }
       `}</style>
     </>
   );

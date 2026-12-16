@@ -23,3 +23,120 @@ export const parseOutdoorDutyCancel = (text) => {
   const [, employee, date, outType, requestRemarks = ""] = match;
   return { employee, date, outType, cancelRemarks: "", requestRemarks };
 };
+
+/*
+ * Parts of a "Leave approved" / "Leave rejected" notification (ATTN_TYPE LV_APPROVE /
+ * LV_REJECT), whose text is built in lr_auth_common.php (lrNotifyDecision): keep the
+ * wording here and there the same.
+ */
+const LEAVE_DECISION =
+  /^Leave (approved|rejected): (.+?) has \1 your (.+?) leave request from (\S+) to (\S+) \((.+?)\)\.(?: It is now pending from Admin\.)?(?: (?:Remarks|Reason for rejection): ([\s\S]*))?$/;
+
+const parseLeaveDecision = (text) => {
+  const match = String(text || "").trim().match(LEAVE_DECISION);
+  if (!match) return null;
+  const [, decision, decidedBy, leaveType, from, to, days, remarks = ""] = match;
+  return { approved: decision === "approved", decidedBy, leaveType, from, to, days, remarks };
+};
+
+/*
+ * Parts of an "Outdoor Duty approved" / "Outdoor Duty rejected" notification (ATTN_TYPE
+ * OD_APPROVE / OD_REJECT), whose text is built in gp_auth_common.php (gpNotifyDecision):
+ * keep the wording here and there the same.
+ */
+const OUTDOOR_DUTY_DECISION =
+  /^Outdoor Duty (approved|rejected): (.+?) has \1 your Outdoor Duty request dated (\S+) \((.+?)\)\.( Please submit your Post Meeting Remarks\.)?(?: (?:Remarks|Reason for rejection): ([\s\S]*))?$/;
+
+const parseOutdoorDutyDecision = (text) => {
+  const match = String(text || "").trim().match(OUTDOOR_DUTY_DECISION);
+  if (!match) return null;
+  const [, decision, decidedBy, date, outType, postRemarks, remarks = ""] = match;
+  return {
+    approved: decision === "approved", decidedBy, date, outType, needsPostRemarks: Boolean(postRemarks), remarks,
+  };
+};
+
+/*
+ * Parts of a "Ticket Booking approved / rejected" notification (ATTN_TYPE TB_APPROVE /
+ * TB_REJECT), whose text is built in tb_auth_common.php (tbNotifyDecision).
+ */
+const TICKET_DECISION =
+  /^Ticket Booking (approved|rejected): (.+?) has \1 the ticket request of (.+?) dated (\S+) \((.+?)(?:, ([^,]+?))?\)\.(?: It is now with the travel desk for booking\.)?(?: (?:Remarks|Reason for rejection): ([\s\S]*))?$/;
+
+const parseTicketDecision = (text) => {
+  const match = String(text || "").trim().match(TICKET_DECISION);
+  if (!match) return null;
+  const [, decision, decidedBy, person, date, route, mode = "", remarks = ""] = match;
+  return { approved: decision === "approved", decidedBy, person, date, route, mode, remarks };
+};
+
+/*
+ * Parts of a "Conference Room approved / rejected" notification (ATTN_TYPE CB_APPROVE /
+ * CB_REJECT), whose text is built in authConferenceRooms.php (confNotifyDecision).
+ */
+const CONFERENCE_DECISION =
+  /^Conference Room (approved|rejected): (.+?) has \1 the booking of (.+?) for (\S+), (\d\d:\d\d) to (\d\d:\d\d)(?: \((.+?)\))?\.(?: (?:Remarks|Reason for rejection): ([\s\S]*))?$/;
+
+const parseConferenceDecision = (text) => {
+  const match = String(text || "").trim().match(CONFERENCE_DECISION);
+  if (!match) return null;
+  const [, decision, decidedBy, person, date, from, to, room = "", remarks = ""] = match;
+  return { approved: decision === "approved", decidedBy, person, date, from, to, room, remarks };
+};
+
+/* How the popup shows each decision: its parser, title, [label, value] facts and closing note. */
+const LEAVE = {
+  parse: parseLeaveDecision,
+  title: (d) => (d.approved ? "Leave Approved by Manager" : "Leave Rejected"),
+  facts: (d) => [
+    ["Leave Type", d.leaveType],
+    ["Dates", d.from === d.to ? d.from : `${d.from} to ${d.to}`],
+    ["Duration", d.days],
+  ],
+  note: (d) => (d.approved ? "Pending from Admin: your leave is final once Admin confirms it." : ""),
+};
+const OUTDOOR_DUTY = {
+  parse: parseOutdoorDutyDecision,
+  title: (d) => `Outdoor Duty ${d.approved ? "Approved" : "Rejected"}`,
+  facts: (d) => [["Duty Date", d.date], ["Out Type", d.outType]],
+  note: (d) => (d.needsPostRemarks ? "Next step: submit your Post Meeting Remarks from the Outdoor Duty page." : ""),
+};
+const TICKET = {
+  parse: parseTicketDecision,
+  title: (d) => `Ticket Booking ${d.approved ? "Approved" : "Rejected"}`,
+  facts: (d) => [["Traveller", d.person], ["Travel Date", d.date], ["Route", d.route], ["Mode", d.mode]],
+  note: (d) => (d.approved ? "Next step: the travel desk will book the ticket." : ""),
+};
+const CONFERENCE = {
+  parse: parseConferenceDecision,
+  title: (d) => `Conference Room ${d.approved ? "Approved" : "Rejected"}`,
+  facts: (d) => [["Booked For", d.person], ["Date", d.date], ["Time", `${d.from} to ${d.to}`], ["Room", d.room]],
+  note: () => "",
+};
+const DECISIONS = {
+  LV_APPROVE: LEAVE, LV_REJECT: LEAVE,
+  OD_APPROVE: OUTDOOR_DUTY, OD_REJECT: OUTDOOR_DUTY,
+  TB_APPROVE: TICKET, TB_REJECT: TICKET,
+  CB_APPROVE: CONFERENCE, CB_REJECT: CONFERENCE,
+};
+
+/* A decision on the employee's own request: it needs no action, so opening it is reading it. */
+export const isRequestDecision = (type) => Object.hasOwn(DECISIONS, type ?? "");
+
+/* { approved, title, facts, remarks, note } for the popup; null when it is not a decision or not in the known wording. */
+export const describeRequestDecision = (type, text) => {
+  if (!isRequestDecision(type)) return null;
+  const { parse, title, facts, note } = DECISIONS[type];
+  const decision = parse(text);
+  if (!decision) return null;
+  return {
+    approved: decision.approved,
+    title: title(decision),
+    facts: [
+      ...facts(decision),
+      [decision.approved ? "Approved By" : "Rejected By", decision.decidedBy],
+    ].filter(([, value]) => value),
+    remarks: decision.remarks,
+    note: note(decision),
+  };
+};

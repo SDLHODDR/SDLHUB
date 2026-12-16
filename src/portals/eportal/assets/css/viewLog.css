@@ -104,6 +104,82 @@
     background: #fafafa;
 }
 
+/* Details popup: everything visible at once, without scrolling. Only a very long query (or a
+   phone) still scrolls, inside the popup, so the title and Close always stay in view.
+   (.modal-dialog-scrollable: the HRMS log popup has the same id and must not change.) */
+#logModal .modal-dialog.modal-dialog-scrollable {
+    max-width: 1000px;
+}
+
+#logModal .modal-dialog-scrollable .modal-header,
+#logModal .modal-dialog-scrollable .modal-footer {
+    padding: 10px 20px;
+}
+
+#logModal .modal-dialog-scrollable .modal-body {
+    padding: 14px 20px;
+    overflow-y: auto;
+}
+
+.log-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 20px;
+    margin: 0 0 14px;
+}
+
+.log-facts dt {
+    font-size: 12px;
+    font-weight: 500;
+    color: #6c757d;
+}
+
+.log-facts dd {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #212b36;
+    overflow-wrap: anywhere;
+}
+
+.log-block-title {
+    margin: 0 0 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #495057;
+}
+
+.log-text {
+    margin: 0;
+    padding: 8px 12px;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    background: #f8f9fa;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #212b36;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.log-text-error {
+    margin-bottom: 14px;
+    border-color: #f5c2c7;
+    background: #fff5f5;
+    color: #842029;
+}
+
+.log-text-sql {
+    font-family: Consolas, Monaco, monospace;
+    font-size: 12px;
+}
+
+@media (max-width: 575px) {
+    .log-facts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 /* ==========================================================
    Detail Box
 ========================================================== */
