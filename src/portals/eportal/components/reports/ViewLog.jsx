@@ -15,6 +15,32 @@ import "../../assets/css/wideContentPages.css";
 import EportalPageLoader from "../loader/EportalPageLoader";
 import { toISODate, isoToDate } from "../../../../shared/utils/formatUtils";
 
+/**
+ * SQL for the details popup: columns run on across the width and only the main clauses
+ * start a new line, so the whole query fits without scrolling. A query with "--" comments
+ * is left as it is (joining its lines would comment out the rest).
+ */
+const compactSql = (sql = "") => {
+  if (sql.includes("--")) return sql;
+
+  let depth = 0;
+
+  return sql
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(
+      / ?(?:[()]|\b(?:FROM|WHERE|GROUP BY|ORDER BY|HAVING|UNION|SET|VALUES|(?:(?:LEFT|RIGHT|FULL|INNER|CROSS) (?:OUTER )?)?JOIN)\b)/gi,
+      (part) => {
+        const word = part.trim();
+        if (word === "(") depth += 1;
+        if (word === ")") depth -= 1;
+        if (word === "(" || word === ")" || depth > 0) return part;
+        return `\n${word}`;
+      },
+    )
+    .trim();
+};
+
 const ViewLog = () => {
   /* ==========================================
         TODAY
@@ -352,7 +378,7 @@ const ViewLog = () => {
         tabIndex="-1"
         aria-hidden="true"
       >
-        <div className="modal-dialog modal-lg modal-dialog-centered">
+        <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable">
           <div className="modal-content">
             <div className="modal-header">
               <h5 className="modal-title">Error Details</h5>
@@ -368,89 +394,35 @@ const ViewLog = () => {
             <div className="modal-body">
               {selectedLog && (
                 <>
-                  <div className="row">
-                    <div className="col-md-6 mb-3">
-                      <label className="fw-semibold">Error Time</label>
-
-                      <div className="detail-box">{selectedLog.time}</div>
-                    </div>
-
-                    <div className="col-md-6 mb-3">
-                      <label className="fw-semibold">Login User</label>
-
-                      <div className="detail-box">{selectedLog.user}</div>
-                    </div>
-
-                    <div className="col-md-6 mb-3">
-                      <label className="fw-semibold">Error Code</label>
-
-                      <div className="detail-box">
-                        <Badge
-                          text={selectedLog.errorCode}
-                          className={getBadgeClass(selectedLog.errorCode)}
-                        />
+                  <dl className="log-facts">
+                    {[
+                      ["Log Date", logDate],
+                      ["Error Time", selectedLog.time],
+                      ["Login User", selectedLog.user],
+                      ["Error Code", errorBadge(selectedLog)],
+                      ["Source File", selectedLog.file],
+                      ["Oracle Backtrace", selectedLog.line],
+                    ].map(([label, value]) => (
+                      <div key={label}>
+                        <dt>{label}</dt>
+                        <dd>{value || "-"}</dd>
                       </div>
-                    </div>
+                    ))}
+                  </dl>
 
-                    <div className="col-md-6 mb-3">
-                      <label className="fw-semibold">Log Date</label>
-
-                      <div className="detail-box">{logDate}</div>
-                    </div>
-
-                    <div className="col-md-12 mb-3">
-                      <label className="fw-semibold">Oracle Backtrace</label>
-
-                      <div className="detail-box">
-                        {selectedLog.line || "-"}
-                      </div>
-                    </div>
-
-                    {selectedLog.file && (
-                        <div className="col-md-12 mb-3">
-                            <label className="fw-semibold">Source File</label>
-
-                            <div className="detail-box">
-                                {selectedLog.file}
-                            </div>
-                        </div>
-                    )}
-
-                    {selectedLog.sql && (
-                        <div className="col-md-12 mb-3">
-                            <label className="fw-semibold">SQL Query</label>
-
-                            <div className="alert alert-light border">
-                                <pre
-                                    className="mb-0"
-                                    style={{
-                                        whiteSpace: "pre-wrap",
-                                        fontFamily: "Consolas, monospace",
-                                        fontSize: "13px",
-                                    }}
-                                >
-                                    {selectedLog.sql}
-                                </pre>
-                            </div>
-                        </div>
-                    )}
-
-                    <div className="col-md-12">
-                      <label className="fw-semibold">Error Message</label>
-
-                      <div className="alert alert-danger">
-                        <pre
-                          className="mb-0"
-                          style={{
-                            whiteSpace: "pre-wrap",
-                            fontFamily: "inherit",
-                          }}
-                        >
-                          {formatMessage(selectedLog.message)}
-                        </pre>
-                      </div>
-                    </div>
+                  <h6 className="log-block-title">Error Message</h6>
+                  <div className="log-text log-text-error">
+                    {formatMessage(selectedLog.message)}
                   </div>
+
+                  {selectedLog.sql && (
+                    <>
+                      <h6 className="log-block-title">SQL Query</h6>
+                      <pre className="log-text log-text-sql">
+                        {compactSql(selectedLog.sql)}
+                      </pre>
+                    </>
+                  )}
                 </>
               )}
             </div>

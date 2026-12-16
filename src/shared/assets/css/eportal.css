@@ -28,6 +28,51 @@
     line-height: 1;
 }
 
+/* Hover tooltips (react-bootstrap <Tooltip>): white card that stands out from
+   the white page by its shadow. */
+body.eportal-layout .tooltip {
+    --bs-tooltip-bg: #fff; /* the arrow */
+    --bs-tooltip-opacity: 1;
+    --bs-tooltip-max-width: 280px;
+    font-family: 'Nunito', sans-serif;
+    /* on the whole tooltip, so the white arrow has an edge too */
+    filter: drop-shadow(0 0 1px rgba(9, 44, 76, 0.6)) drop-shadow(0 6px 14px rgba(9, 44, 76, 0.38));
+}
+
+body.eportal-layout .tooltip .tooltip-inner {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 8px;
+    background-color: #fff;
+    color: #374151;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+/* Tooltips of table cells and buttons (TableTooltip.jsx) */
+body.eportal-layout .tooltip.table-tooltip {
+    pointer-events: none;
+}
+
+body.eportal-layout .tooltip.table-tooltip .tooltip-inner {
+    white-space: pre-line;
+}
+
+/* Long text, e.g. an error message: wider, at most 10 lines */
+body.eportal-layout .tooltip.table-tooltip.is-long {
+    --bs-tooltip-max-width: 420px;
+}
+
+body.eportal-layout .tooltip.table-tooltip.is-long .tooltip-inner {
+    display: -webkit-box;
+    -webkit-line-clamp: 10;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-align: left;
+}
+
 .eportal-page-loading {
     position: fixed;
     inset: 0;
@@ -445,7 +490,8 @@ body.eportal-layout .alert-success i {
   font-size: 15px;
 }
 .od-view-html {
-  background: #f8f9fb;
+  /* white: text pasted from elsewhere often brings its own white background */
+  background: #fff;
   border: 1px solid #e6e9ef;
   border-radius: 6px;
   padding: 10px 12px;
@@ -457,6 +503,7 @@ body.eportal-layout .alert-success i {
 .od-view-html ol { list-style: decimal; padding-left: 1.4rem; margin-bottom: 0.25rem; }
 .od-view-html li { display: list-item; }
 .od-view-html p { margin-bottom: 0.25rem; }
+.od-view-html :is(h1, h2, h3) { font-size: 17px; line-height: 1.4; margin-bottom: 0.25rem; }
 
 /* Grouped HH : MM time dropdowns (SDLTimeSelect) */
 .sdl-time-select {

@@ -4,9 +4,22 @@ import { getGPDataDetails, authGPData, rejectGPData, closeTaskData } from "../se
 import { notifyError, notifySuccess } from "../../../shared/services/alertService";
 import SDLAuthorizationActionButtons from "../../../shared/components/buttons/SDLAuthorizationActionButtons";
 import AttendanceLogForOD from "./AttendanceLogForOD";
-import { DOC_FOLDERS, downloadUrl } from "../../../shared/config/documentPaths";
+import OutdoorDutyAttachments from "./OutdoorDutyAttachments";
 import { handleError } from "../../../shared/services/errorHandler";
 import { sanitizeHtml } from "../../../shared/utils/safeHtml";
+import { formatDashDate } from "../../../shared/utils/formatUtils";
+import "../assets/css/leaveAuthorization.css";
+import "../assets/css/outdoorDutyPopup.css";
+
+const initials = (name) =>
+  String(name || "").trim().split(/\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase();
+
+// Status of the request itself: normally pending, but a task can stay open after a decision.
+const REQUEST_STATUS = {
+  A: { text: "Approved", cls: "la-pill-ok" },
+  R: { text: "Rejected", cls: "la-pill-danger" },
+  X: { text: "Cancelled", cls: "la-pill-danger" },
+};
 
 // Auth remarks are saved in EPT_USER_TASKS / EPT_USER_TASKS_LOG.REMARKS (500 BYTE).
 const MAX_AUTH_REMARKS_BYTES = 500;
@@ -20,18 +33,13 @@ const OutdoorDutyAuthorizationModal = ({
   const location = useLocation();
   const segments = location.pathname.split("/").filter(Boolean);
   const currentTaskId = segments[segments.length - 1]; // "21" or "349"
-  // read-only review of the post meeting remarks (task 21, also listed on the 349 page)
+  // read-only review of the post meeting remarks (task 21, also opened from Pending Authorizations)
   const isPostRemarksView = currentTaskId === "21" || String(outddorduty?.TASK_ID) === "21";
 
   const [gpAttdData, setGPAttdData] = useState({});
+  const [saving, setSaving] = useState(false);
 
   const getByteLength = (str) => new TextEncoder().encode(str || "").length;
-
-  const buildFileUrl = (path) => {
-  if (!path) return "";
-  if (/^https?:\/\//i.test(path)) return path; // already a full URL, don't double-prefix
-  return downloadUrl(path);
-};
 
   const [formData, setFormData] = useState(() => ({
     ID: outddorduty.TRAN_CODE,
@@ -44,7 +52,6 @@ const OutdoorDutyAuthorizationModal = ({
     REMARKS: outddorduty.REMARKS,
     POST_REMARKS: outddorduty.POST_REMARKS,
     GPASS_DATE: outddorduty.GPASS_DATE,
-    ATTACHMENT_URL: buildFileUrl(outddorduty.POST_REMARKS_DOC),
   }));
 
   const fetchGPAttdData = async (frmDt) => {
@@ -145,6 +152,7 @@ const OutdoorDutyAuthorizationModal = ({
   };
 
   const handleCloseTask = async () => {
+    setSaving(true);
     try {
       const response = await closeTaskData({
         ...formData,
@@ -160,47 +168,34 @@ const OutdoorDutyAuthorizationModal = ({
       onSuccess?.();
     } catch (err) {
       handleActionError(err, "Close outdoor duty review", "Unable to close the request.");
+    } finally {
+      setSaving(false);
     }
   };
-
-  const attachmentFileName = formData.ATTACHMENT_URL
-  ? formData.ATTACHMENT_URL.split("/").pop()
-  : "";
-
-  const attachmentUrl = attachmentFileName
-    ? downloadUrl(`${DOC_FOLDERS.GATEPASS}/${attachmentFileName}`)
-    : "";
 
   const hasGpAttdInfo =
   gpAttdData && gpAttdData.keyRt && gpAttdData.valRt;
 
+  const status = isPostRemarksView
+    ? { text: "Pending review", cls: "la-pill-warn" }
+    : REQUEST_STATUS[outddorduty.DETAIL_STATUS] || { text: "Pending approval", cls: "la-pill-warn" };
+
   return (
     <>
       <div
-        className={`modal fade ${isOpen ? "show d-block" : ""}`}
+        className={`modal fade la-modal od-popup ${isOpen ? "show d-block" : ""}`}
         tabIndex="-1"
         aria-hidden={!isOpen}
         role="dialog"
         style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
       >
         {/* wide for the post meeting remarks review; standard for approve / reject */}
-        <div className={`modal-dialog modal-dialog-centered${isPostRemarksView ? " modal-lg" : ""}`}>
+        <div className={`modal-dialog modal-dialog-centered modal-dialog-scrollable${isPostRemarksView ? " modal-lg" : ""}`}>
           <div className="modal-content">
             <div className="modal-header">
-              <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                <h4 className="modal-title">
-                  <div>
-                    {formData.TabId == 21
-                      ? "Post Meeting Remarks Review Request for "
-                      : "OutDoor Duty Request for "}
-                    &nbsp;
-                    <span className="fw-semibold">{formData.empName ?? ""}</span>
-                    <span className="text-muted ms-2" style={{ fontSize: "14px" }}>
-                      ({formData.GPASS_DATE || ""})
-                    </span>
-                  </div>
-                </h4>
-              </div>
+              <h4 className="modal-title">
+                {isPostRemarksView ? "Review Post Meeting Remarks" : "Outdoor Duty Authorization"}
+              </h4>
               <button
                 type="button"
                 className="btn-close custom-btn-close p-0"
@@ -211,109 +206,72 @@ const OutdoorDutyAuthorizationModal = ({
               </button>
             </div>
 
-            <form>
-              <div className="modal-body">
-                <div className="row">
-                  <div className="col-md-6">
-                    <div className="mb-3">
-                      <label className="fw-semibold">Out Type :</label>
-                      <span className="ms-2">{outddorduty.OUT_TYPE_TEXT || outddorduty.OUT_TYPE || "-"}</span>
+            <div className="modal-body">
+                <div className="la-panel">
+                  <div className="d-flex justify-content-between align-items-start gap-2">
+                    <div className="la-person">
+                      <div className="la-avatar" aria-hidden="true">{initials(formData.empName)}</div>
+                      <div>
+                        <div className="la-person-name">{formData.empName || "-"}</div>
+                        <div className="la-person-sub">Outdoor duty on {formatDashDate(formData.GPASS_DATE)}</div>
+                      </div>
+                    </div>
+                    <span className={`la-pill ${status.cls}`}>{status.text}</span>
+                  </div>
+                  <div className="la-facts">
+                    <div className="la-fact">
+                      <div className="la-fact-label">Out type</div>
+                      <div className="la-fact-value">{outddorduty.OUT_TYPE_TEXT || outddorduty.OUT_TYPE || "-"}</div>
+                    </div>
+                    <div className="la-fact">
+                      <div className="la-fact-label">Purpose</div>
+                      <div className="la-fact-value">{formData.REMARKS || "-"}</div>
                     </div>
                   </div>
                 </div>
 
-                <div className="row">
-                  <div className="col-md-12">
-                    <div className="mb-3">
-                      <label className="form-label fw-semibold">Remarks :</label>
-                      <span className="ms-2">{formData.REMARKS || ""}</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Post Remarks + Attachment: only in the /21 read-only view */}
                 {isPostRemarksView && (
                   <>
-                    {formData.POST_REMARKS && (
-                      <div className="row">
-                        <div className="col-md-12">
-                          <div className="mb-3">
-                            <label className="form-label fw-semibold">Post Meeting Remarks :</label>
-                            <div
-                              className="od-view-html mt-1"
-                              dangerouslySetInnerHTML={{ __html: sanitizeHtml(formData.POST_REMARKS) }}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {formData.ATTACHMENT_URL && (
-                      <div className="row">
-                        <div className="col-md-12">
-                          <div className="mb-3">
-                            <label className="form-label fw-semibold">Attachment :</label>
-                            <span className="ms-2 d-inline-flex gap-3 align-items-center">
-                              <span className="text-muted">{attachmentFileName}</span>
-                              <a
-                                href={attachmentUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                              >
-                                <i className="ti ti-eye me-1" />
-                                View
-                              </a>
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                    {formData.TabId == 21 && (
-                      <div className="row">
-                         <div className="col-12">
-                          <AttendanceLogForOD
-                            empCode={formData.empCode}
-                            gpassDate={formData.GPASS_DATE}
-                          />
-                        </div>
-                      </div>
-                    )}
+                    <div className="la-panel">
+                      <h6>Post meeting remarks</h6>
+                      {formData.POST_REMARKS ? (
+                        <div
+                          className="od-view-html"
+                          dangerouslySetInnerHTML={{ __html: sanitizeHtml(formData.POST_REMARKS) }}
+                        />
+                      ) : (
+                        <p className="la-note mb-0">Not submitted yet.</p>
+                      )}
+                      <OutdoorDutyAttachments requestId={outddorduty.TRAN_CODE} value={outddorduty.POST_REMARKS_DOC} />
+                    </div>
+                    <AttendanceLogForOD requestId={outddorduty.TRAN_CODE} />
                   </>
                 )}
 
                 {/* Auth Remarks + attendance info: only in the /349 action view */}
                 {!isPostRemarksView && (
-                  <>
-                    <div className="row">
-                      <div className="col-12">
-                        <div className="form-group mb-3">
-                          <label className="form-label">Auth Remarks:</label>
-                          <textarea
-                            className="form-control"
-                            name="AUTH_REMARKS"
-                            value={formData.AUTH_REMARKS || ""}
-                            onChange={handleChange}
-                          />
-                          <div className="char-counter">
-                            {getByteLength(formData.AUTH_REMARKS || "")} / {MAX_AUTH_REMARKS_BYTES}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
+                  <div className="la-panel">
                     {hasGpAttdInfo && (
-                      <div className="row">
-                        <div className="col-12">
-                          <div className="form-group mb-3">
-                            <label className="form-label">{gpAttdData.keyRt}:</label>
-                            <span className="ms-2">{gpAttdData.valRt}</span>
-                          </div>
-                        </div>
-                      </div>
+                      <p className="mb-2">
+                        <span className="la-note">{gpAttdData.keyRt}: </span>
+                        <strong>{gpAttdData.valRt}</strong>
+                      </p>
                     )}
-                  </>
+                    <label className="form-label" htmlFor="OD_AUTH_REMARKS">Authorization remarks</label>
+                    <textarea
+                      id="OD_AUTH_REMARKS"
+                      className="form-control"
+                      name="AUTH_REMARKS"
+                      rows={3}
+                      value={formData.AUTH_REMARKS || ""}
+                      onChange={handleChange}
+                    />
+                    <div className="char-counter">
+                      {getByteLength(formData.AUTH_REMARKS || "")} / {MAX_AUTH_REMARKS_BYTES}
+                    </div>
+                  </div>
                 )}
-              </div>
+            </div>
 
               {/* Authorize / Reject: only in the /349 action view */}
               <div className="modal-footer">
@@ -322,10 +280,10 @@ const OutdoorDutyAuthorizationModal = ({
                     type="button"
                     className="btn btn-success"
                     onClick={handleCloseTask}
-                    disabled={!formData.POST_REMARKS?.trim()}
+                    disabled={saving || !formData.POST_REMARKS?.trim()}
                   >
                     <i className="ti ti-checks me-1" />
-                    Mark as Read
+                    {saving ? "Processing..." : "Mark as Read"}
                   </button>
                 ) : (
                   <SDLAuthorizationActionButtons
@@ -334,7 +292,6 @@ const OutdoorDutyAuthorizationModal = ({
                   />
                 )}
               </div>
-            </form>
           </div>
         </div>
       </div>

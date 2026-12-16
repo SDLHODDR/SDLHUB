@@ -2345,19 +2345,25 @@ textarea {
   cursor: pointer;
 }
 
+/* Same spot and size as the authorization tasks badge (.auth-menu-pill) beside it */
 .sdlhub-notification__count {
   position: absolute;
-  top: 1px;
-  right: 0;
-  min-width: 18px;
-  height: 18px;
+  top: calc(50% - 19px);
+  right: calc(50% - 19px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
   padding: 0 4px;
+  border: 2px solid #fff;
   border-radius: 999px;
   background: #dc3545;
   color: #fff;
   font-size: 10px;
-  line-height: 18px;
-  text-align: center;
+  font-weight: 700;
+  line-height: 1;
+  box-sizing: border-box;
 }
 
 .sdlhub-notification__panel {
@@ -2569,6 +2575,19 @@ textarea {
   font-weight: 600;
 }
 
+/* Red round close button, as in the other popups */
+.sdlhub-notification__modal-header .sdlhub-notification__close {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 50%;
+  background: #f00;
+  color: #fff;
+  font-size: 13px;
+  line-height: 1;
+}
+
 .sdlhub-notification__modal-meta {
   padding: 12px 18px 0;
   color: #778294;
@@ -2584,6 +2603,84 @@ textarea {
   line-height: 1.6;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* Outdoor duty cancellation, in labelled parts */
+.sdlhub-notification__od {
+  white-space: normal;
+}
+
+.sdlhub-notification__od-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  color: #b91c1c;
+  font-size: 15px;
+  font-weight: 700;
+
+  .ti { font-size: 18px; }
+
+  &.is-approved { color: #15803d; }
+}
+
+.sdlhub-notification__od-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  margin: 0 0 14px;
+
+  dt {
+    color: #778294;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  dd {
+    margin: 0;
+    color: #202938;
+    font-weight: 600;
+  }
+}
+
+.sdlhub-notification__od-remarks {
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border-left: 3px solid #cbd5e1;
+  border-radius: 4px;
+  background: #f8fafc;
+
+  span {
+    display: block;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 2px 0 0;
+    color: #364152;
+    white-space: pre-wrap;
+  }
+
+  &.is-cancel {
+    border-left-color: #dc2626;
+    background: #fef2f2;
+
+    span { color: #b91c1c; }
+
+    p {
+      color: #202938;
+      font-size: 15px;
+      font-weight: 600;
+    }
+  }
+}
+
+.sdlhub-notification__od-note {
+  margin: 12px 0 0;
+  color: #778294;
+  font-size: 12px;
 }
 
 .sdlhub-notification__modal-actions {

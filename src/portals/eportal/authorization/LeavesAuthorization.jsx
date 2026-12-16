@@ -13,8 +13,9 @@ import SDLPageLoader from "../../../shared/components/SDLPageLoader";
 
 /*
  * Leaves Authorization: pending leave requests of the logged-in authorizer. Each request is
- * checked (lr_auth_insights.php); selected requests with no exceptions can be approved together,
- * and any selected requests can be rejected together with one remark. Clicking a row opens
+ * checked (lr_auth_insights.php); the Bulk Approval column says whether it can be approved
+ * together with others and, if not, why. Any selected requests can be rejected together with
+ * one remark, which is sent to the employees. Clicking a row opens
  * the request popup to approve or reject it on its own.
  */
 const LeavesAuthorization = () => {
@@ -23,6 +24,7 @@ const LeavesAuthorization = () => {
     searchQuery,
     setSearchQuery,
     filteredData,
+    insights,
     rowState,
     selectedIds,
     selectedRows,
@@ -50,10 +52,12 @@ const LeavesAuthorization = () => {
   };
 
   // The table redraws a row only when its data changes, so each row carries whether it
-  // is selected.
+  // is selected and its checks.
   const tableData = filteredData.map((row) => ({
     ...row,
     __selected: selectedIds.has(String(row.TRAN_CODE)),
+    __state: rowState(row),
+    __check: insights[String(row.TRAN_CODE)],
   }));
 
   const columns = [
@@ -81,7 +85,7 @@ const LeavesAuthorization = () => {
               type="checkbox"
               checked={row.__selected}
               onChange={() => toggleSelected(row)}
-              title={state === "review" ? "Can be rejected in bulk; approve it from its popup" : "Select"}
+              title={state === "review" ? "Can be rejected in bulk; to approve it, open the request" : "Select"}
               aria-label={`Select ${row.REQUEST_FOR || "request"}`}
             />
           </div>
@@ -93,7 +97,7 @@ const LeavesAuthorization = () => {
 
   if (loading) return <SDLPageLoader />;
 
-  // Selected requests with an exception (not ready, not already decided).
+  // Selected requests a check keeps out of the bulk approval (not ready, not already decided).
   const flaggedSelected = selectedRows.length - selectedReady.length - selectedClosed.length;
   const approvable = selectedReady.length + selectedClosed.length;
 
@@ -137,18 +141,18 @@ const LeavesAuthorization = () => {
             <div>
               <div className="la-bulk-count">
                 {selectedRows.length} selected
-                {selectedRows.length > 0 && ` · ${selectedReady.length} ready to approve/reject`}
+                {selectedRows.length > 0 && ` · ${selectedReady.length} can be approved in bulk`}
                 {selectedClosed.length > 0 && ` · ${selectedClosed.length} already decided`}
               </div>
               <small>
                 {[
                   flaggedSelected > 0 &&
-                    `${flaggedSelected} with exceptions: they can be rejected here, or approved one by one from their popup.`,
+                    `${flaggedSelected} can't be approved in bulk (reason in the Bulk Approval column): click the row to approve, or reject here.`,
                   selectedClosed.length > 0 &&
                     `${selectedClosed.length} already approved or rejected earlier: approving or rejecting only closes the task.`,
                 ]
                   .filter(Boolean)
-                  .join(" ") || "Requests with exceptions stay pending for individual review."}
+                  .join(" ") || "The Bulk Approval column shows which requests must be opened and approved one by one."}
               </small>
             </div>
             <div className="d-flex gap-2">
@@ -179,6 +183,11 @@ const LeavesAuthorization = () => {
           count={bulkAction === "A" ? approvable : selectedRows.length}
           skipped={bulkAction === "A" ? flaggedSelected : 0}
           closedCount={selectedClosed.length}
+          info={
+            bulkAction === "R"
+              ? "This remark is the reason for rejection. Each employee gets it by email and as a notification, and sees it in their Leave Requests."
+              : undefined
+          }
           busy={bulkBusy}
           onSubmit={submitBulk}
           onClose={() => setBulkAction(null)}

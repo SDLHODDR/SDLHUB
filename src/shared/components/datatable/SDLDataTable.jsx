@@ -37,7 +37,8 @@ const SDLDataTable = ({
             showGridlines
             responsiveLayout="scroll"
             scrollable
-            paginatorDropdownAppendTo="self"
+            // On the page itself: inside the table, the card's edge cut the list off on short tables.
+            paginatorDropdownAppendTo={document.body}
             pt={DATATABLE_PT}
             tableStyle={tableStyle}
             emptyMessage={loading ? " " : emptyMessage}

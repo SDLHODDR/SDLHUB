@@ -4,6 +4,30 @@ import { IconWithTooltip } from "../tooltipHelper";
 import { formatDashDate } from "../../../../shared/utils/formatUtils";
 import Badge from "../../../../shared/components/Badge";
 
+/* What the status still needs: why it was rejected, or how far the post meeting remarks
+   of an approved request are. null when there is nothing to say. */
+const statusNote = (row) => {
+  if (row?.status === "R") {
+    const reason = String(row.authremarks || "").trim();
+    return reason && reason !== "_" ? { text: reason, tone: "rejected" } : null; // "_" = no remark
+  }
+  if (row?.status !== "A") return null;
+
+  if (!row.postremarks) {
+    // Post meeting remarks open on the duty date (Update Remarks button)
+    const notYet = Number.isFinite(row.dateTimePass) && row.dateTimePass > 0;
+    return notYet
+      ? { text: `Post remarks from ${formatDashDate(row.asonDate)}`, tone: "muted" }
+      : { text: "Post remarks pending", tone: "pending" };
+  }
+  if (row.reviewStatus === "pending") return { text: "Awaiting manager review", tone: "waiting" };
+  if (row.reviewStatus === "read" && row.postTaskOpen) {
+    return { text: `Read by manager${row.readOn ? ` on ${row.readOn}` : ""}`, tone: "read" };
+  }
+  if (row.reviewStatus === "read" || row.postTaskClosed) return { text: "Task closed", tone: "muted" };
+  return null;
+};
+
 export const outdoorDutyColumns = (handlers) => {
   const actions = getOutdoorDutyActions(handlers);
 
@@ -11,24 +35,27 @@ export const outdoorDutyColumns = (handlers) => {
     {
       header: "Date",
       sortable: true,
+      style: { width: "13%" },
       body: (rowData) => formatDashDate(rowData.asonDate),
     },
     {
       field: "outType",
       header: "Out Type",
       sortable: true,
-      style: { width: "150px", whiteSpace: "nowrap" },
+      style: { width: "15%" },
     },
     {
       header: "Created On",
       sortable: true,
+      style: { width: "13%" },
       body: (rowData) => formatDashDate(rowData.createdOn),
     },
     {
       field: "remarks",
       header: "Remarks",
+      style: { width: "15%" },
       body: (rowData) => {
-        const text = rowData?.remarks || "-";
+        const text = String(rowData?.remarks || "").trim() || "-";
         const trimmed = text.length > 15 ? `${text.substring(0, 15)}...` : text;
         return (
           <div className="remarks-wrapper">
@@ -42,38 +69,20 @@ export const outdoorDutyColumns = (handlers) => {
     {
       field: "statusText",
       header: "Status",
+      style: { width: "12%" },
+      body: (rowData) => (
+        <Badge text={rowData.statusText} className={`badge-${rowData.statusColor}`} />
+      ),
+    },
+    {
+      key: "col_status_details",
+      header: "Status Details",
+      style: { width: "20%" },
       body: (rowData) => {
-        const hasAuthRemark = rowData?.status === "R" && rowData?.authremarks;
-        const badge = hasAuthRemark ? (
-          <IconWithTooltip text={rowData.authremarks}>
-            <Badge text={rowData.statusText} className={`badge-${rowData.statusColor}`} />
-          </IconWithTooltip>
-        ) : (
-          <Badge text={rowData.statusText} className={`badge-${rowData.statusColor}`} />
-        );
-
-        // Post meeting remarks progress (approved requests)
-        let note = null;
-        if (rowData?.status === "A") {
-          if (!rowData.postremarks) {
-            // Post meeting remarks open on the duty date (Update Remarks button)
-            const notYet = Number.isFinite(rowData.dateTimePass) && rowData.dateTimePass > 0;
-            note = notYet
-              ? { text: `Post remarks from ${formatDashDate(rowData.asonDate)}`, cls: "text-muted" }
-              : { text: "Post remarks pending", cls: "text-warning" };
-          }
-          else if (rowData.reviewStatus === "pending") note = { text: "Awaiting manager review", cls: "text-info" };
-          else if (rowData.reviewStatus === "read" && rowData.postTaskOpen)
-            note = { text: `Read by manager${rowData.readOn ? ` on ${rowData.readOn}` : ""}`, cls: "text-success" };
-          else if (rowData.reviewStatus === "read" || rowData.postTaskClosed) note = { text: "Task closed", cls: "text-muted" };
-        }
-
-        return (
-          <div>
-            {badge}
-            {note && <div className={`small mt-1 ${note.cls}`}>{note.text}</div>}
-          </div>
-        );
+        const note = statusNote(rowData);
+        if (!note) return <span className="text-muted">-</span>;
+        const text = <span className={`od-list-note is-${note.tone}`}>{note.text}</span>;
+        return note.tone === "rejected" ? <IconWithTooltip text={note.text}>{text}</IconWithTooltip> : text;
       },
     },
     {

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import moment from "moment";
 import { authLRData, rejectLRData, getLeaveAuthInsights } from "../services/leavesService";
 import { notifyError, notifySuccess } from "../../../shared/services/alertService";
@@ -45,6 +45,8 @@ const LeavesAuthorizationModal = ({ leaves, isOpen, onClose, onSuccess }) => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [remarks, setRemarks] = useState("");
+  const [remarksError, setRemarksError] = useState("");
+  const remarksRef = useRef(null);
 
   const details = leaves?.DETAILS || {};
   const requestId = String(leaves?.TRAN_CODE || "");
@@ -76,9 +78,16 @@ const LeavesAuthorizationModal = ({ leaves, isOpen, onClose, onSuccess }) => {
     let value = event.target.value;
     while (new TextEncoder().encode(value).length > 200) value = value.slice(0, -1);
     setRemarks(value);
+    if (value.trim()) setRemarksError("");
   };
 
   const submit = async (flag) => {
+    // The employee is told why the leave was rejected.
+    if (flag === "R" && !remarks.trim()) {
+      setRemarksError("Enter the reason for rejection.");
+      remarksRef.current?.focus();
+      return;
+    }
     setSaving(true);
     try {
       const payload = {
@@ -224,8 +233,21 @@ const LeavesAuthorizationModal = ({ leaves, isOpen, onClose, onSuccess }) => {
                     </div>
                   </div>
 
-                  <label className="form-label mb-1">Authorization remarks</label>
-                  <textarea className="form-control" rows={2} value={remarks} onChange={handleRemarks} />
+                  <label className="form-label mb-1" htmlFor="leave-auth-remarks">
+                    Authorization remarks{" "}
+                    <small className="text-muted">
+                      (required to reject<span className="text-danger">*</span>, sent to the employee as the reason)
+                    </small>
+                  </label>
+                  <textarea
+                    id="leave-auth-remarks"
+                    ref={remarksRef}
+                    className={`form-control ${remarksError ? "is-invalid" : ""}`}
+                    rows={2}
+                    value={remarks}
+                    onChange={handleRemarks}
+                  />
+                  {remarksError && <div className="invalid-feedback d-block">{remarksError}</div>}
                   <div className="text-end small mt-1" style={{ color: remarksBytes > 180 ? "red" : "#666" }}>
                     {remarksBytes} / 200
                   </div>
@@ -291,9 +313,9 @@ const LeavesAuthorizationModal = ({ leaves, isOpen, onClose, onSuccess }) => {
                     <p className="la-note mb-0">{loading ? "Loading..." : "-"}</p>
                   ) : (
                     <>
-                      {exceptions.length === 0 && (
+                      {!exceptions.some((exception) => exception.blocksBulk) && (
                         <div className="la-check la-check-ok">
-                          <strong>No exceptions</strong>
+                          <strong>{exceptions.length ? "Can be approved in bulk" : "No exceptions"}</strong>
                           This request can also be approved in bulk from the list.
                         </div>
                       )}
@@ -309,7 +331,8 @@ const LeavesAuthorizationModal = ({ leaves, isOpen, onClose, onSuccess }) => {
                                 ? "Applied late"
                                 : "Teammate on leave"}
                           </strong>
-                          {exception.text}. Approve it here with a remark if it is acceptable.
+                          {exception.text}.
+                          {exception.blocksBulk && " Approve it here with a remark if it is acceptable."}
                         </div>
                       ))}
                       {passed.length > 0 && <div className="la-note">{passed.join(" · ")}</div>}

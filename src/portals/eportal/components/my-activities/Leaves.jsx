@@ -119,6 +119,9 @@ const Leaves = () => {
           STATUS: displayStatus || "-",
 
           statusColor: item?.statusColor || "secondary",
+
+          // Why it was rejected (rejected requests only)
+          authremarks: item?.authremarks || "",
         };
       });
     } catch (error) {
@@ -199,6 +202,8 @@ const Leaves = () => {
 
       const status = String(item?.statusText ?? "").toLowerCase();
 
+      const rejectRemarks = String(item?.authremarks ?? "").toLowerCase();
+
       const fromDate = String(item?.LVE_DATE_FR ?? "").toLowerCase();
 
       const toDate = String(item?.LVE_DATE_TO ?? "").toLowerCase();
@@ -207,6 +212,7 @@ const Leaves = () => {
         leaveCode.includes(query) ||
         remarks.includes(query) ||
         status.includes(query) ||
+        rejectRemarks.includes(query) ||
         fromDate.includes(query) ||
         toDate.includes(query)
       );

@@ -26,7 +26,7 @@ const OutdoorDutyAuthorization = () => {
     closeModal,
     handleModalSuccess,
     currentTaskId,
-    bulkEnabled,
+    bulkMode,
     selectedIds,
     selectedRows,
     selectedClosed,
@@ -34,8 +34,11 @@ const OutdoorDutyAuthorization = () => {
     allListedSelected,
     toggleAllListed,
     submitBulk,
+    markSelectedRead,
     bulkBusy,
   } = useOutdoorDutyAuthorizationHandler();
+
+  const selectedWithFiles = selectedRows.filter((row) => row.POST_REMARKS_DOC).length;
 
   // Bulk action waiting for its remark: "A" (approve) | "R" (reject) | null.
   const [bulkAction, setBulkAction] = useState(null);
@@ -44,7 +47,7 @@ const OutdoorDutyAuthorization = () => {
     if (await submitBulk(bulkAction, remarks)) setBulkAction(null);
   };
 
-  // Select column (approval list only): the header checkbox ticks every listed request.
+  // Select column (lists with a bulk action): the header checkbox ticks every listed request.
   const selectColumn = {
     key: "select",
     headerClassName: "la-select-th",
@@ -55,35 +58,33 @@ const OutdoorDutyAuthorization = () => {
           type="checkbox"
           checked={allListedSelected}
           onChange={toggleAllListed}
-          disabled={!filteredData.some((row) => String(row.TASK_ID) === "349")}
+          disabled={!filteredData.length}
           title="Select all listed requests"
           aria-label="Select all listed requests"
         />
       </div>
     ),
-    // review rows (21 / 22) are opened, not bulk approved: no checkbox
-    body: (row) =>
-      String(row.TASK_ID) === "349" ? (
-        <div className="la-select-cell" onClick={(event) => event.stopPropagation()}>
-          <input
-            type="checkbox"
-            checked={row.__selected}
-            onChange={() => toggleSelected(row)}
-            aria-label={`Select ${row.REQUEST_FOR || "request"}`}
-          />
-        </div>
-      ) : null,
+    body: (row) => (
+      <div className="la-select-cell" onClick={(event) => event.stopPropagation()}>
+        <input
+          type="checkbox"
+          checked={row.__selected}
+          onChange={() => toggleSelected(row)}
+          aria-label={`Select ${row.REQUEST_FOR || "request"}`}
+        />
+      </div>
+    ),
   };
 
   const columns = [
-    ...(bulkEnabled ? [selectColumn] : []),
-    ...getOutdoorDutyAuthorizationColumns(openModal, formatDashDate),
+    ...(bulkMode ? [selectColumn] : []),
+    ...getOutdoorDutyAuthorizationColumns(openModal, formatDashDate, currentTaskId),
   ];
 
   // The table redraws a row only when its data changes, so each row carries whether it is selected.
   const tableData = filteredData.map((row) => ({
     ...row,
-    __selected: String(row.TASK_ID) === "349" && selectedIds.has(String(row.TRAN_CODE)),
+    __selected: selectedIds.has(String(row.ID)),
   }));
 
   if (loading) return <SDLPageLoader />;
@@ -129,7 +130,7 @@ const OutdoorDutyAuthorization = () => {
           </div>
 
           {/* Bulk approve / reject for the selected requests (approval list only). */}
-          {bulkEnabled && (
+          {bulkMode === "approve" && (
             <div className="la-bulk-bar">
               <div>
                 <div className="la-bulk-count">
@@ -162,6 +163,32 @@ const OutdoorDutyAuthorization = () => {
                   {bulkBusy ? "Processing..." : "Approve"}
                 </button>
               </div>
+            </div>
+          )}
+
+          {/* Bulk mark as read (post remarks reviews, 21) */}
+          {bulkMode === "read" && (
+            <div className="la-bulk-bar">
+              <div>
+                <div className="la-bulk-count">
+                  {selectedRows.length} selected
+                  {selectedWithFiles > 0 && ` · ${selectedWithFiles} with attachments`}
+                </div>
+                <small>
+                  {selectedWithFiles > 0
+                    ? "Click a row to open its remarks and attachments before marking it as read."
+                    : "Select reviews to mark them as read together, or click a row to open it."}
+                </small>
+              </div>
+              <button
+                type="button"
+                className="btn btn-success"
+                onClick={markSelectedRead}
+                disabled={bulkBusy || !selectedRows.length}
+              >
+                <i className="ti ti-checks me-1" aria-hidden="true" />
+                {bulkBusy ? "Processing..." : "Mark as Read"}
+              </button>
             </div>
           )}
         </div>

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import ModalPortal from "../../../shared/components/ModalPortal";
 import Badge from "../../../shared/components/Badge";
 import { viewGPDetails } from "../services/outdoorDutyService";
-import { DOC_FOLDERS, downloadUrl } from "../../../shared/config/documentPaths";
+import OutdoorDutyAttachments from "./OutdoorDutyAttachments";
 import { sanitizeHtml } from "../../../shared/utils/safeHtml";
 import { handleError } from "../../../shared/services/errorHandler";
 
@@ -42,9 +42,6 @@ const OutdoorDutyViewModal = ({ requestId, onClose }) => {
     };
   }, [requestId]);
 
-  const docName = data?.post_remarks_doc ? String(data.post_remarks_doc).split("/").pop() : "";
-  const docUrl = docName ? downloadUrl(`${DOC_FOLDERS.GATEPASS}/${docName}`) : "";
-
   return (
     <ModalPortal>
       <div className="modal fade show d-block" tabIndex="-1" style={{ backgroundColor: "rgba(0,0,0,0.5)" }}>
@@ -81,16 +78,7 @@ const OutdoorDutyViewModal = ({ requestId, onClose }) => {
                   ) : (
                     <div className="text-muted">Not submitted yet.</div>
                   )}
-                  {docUrl && (
-                    <div className="mt-2">
-                      <i className="ti ti-paperclip me-1 text-muted" />
-                      <span className="text-muted me-2">{docName}</span>
-                      <a href={docUrl} target="_blank" rel="noopener noreferrer">
-                        <i className="ti ti-eye me-1" />
-                        View
-                      </a>
-                    </div>
-                  )}
+                  <OutdoorDutyAttachments requestId={requestId} value={data.post_remarks_doc} />
                   {data.post_remarks && (
                     <div className="mt-2">
                       <Row label="Manager Review">

@@ -15,7 +15,7 @@
 /* The table fits the card (no horizontal scrollbar): the shared grid's 900px table minimum
    and 250px second column (here Created On) are dropped. Dates, type and days stay on one
    line; Created By and Reason wrap. Columns: 1 Select, 2 Created On, 3 Created By, 4 From,
-   5 To, 6 Start, 7 End, 8 Leave Type, 9 Days, 10 Reason. */
+   5 To, 6 Start, 7 End, 8 Leave Type, 9 Days, 10 Reason, 11 Bulk Approval. */
 .la-table .p-datatable-table {
   min-width: 0;
   width: 100%;
@@ -31,8 +31,27 @@
 }
 
 .la-table .p-datatable-tbody > tr > td:nth-child(3),
-.la-table .p-datatable-tbody > tr > td:nth-child(10) {
+.la-table .p-datatable-tbody > tr > td:nth-child(10),
+.la-table .p-datatable-tbody > tr > td:nth-child(11) {
   white-space: normal;
+}
+
+/* Bulk Approval column: possible or not, then the reason. */
+.la-bulk-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 170px;
+}
+
+.la-bulk-cell small {
+  color: #5b6b7d;
+  line-height: 1.35;
+}
+
+.la-bulk-cell small.is-block {
+  color: #b42318;
 }
 
 .la-table .p-datatable-thead > tr > th {

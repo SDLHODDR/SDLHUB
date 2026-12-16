@@ -12,10 +12,12 @@ export const fetchNotifications = async (portal) => {
     });
 };
 
-export const markNotificationRead = async (payload = {}) => {
+// portal goes in the URL, as for the list: the API picks the database and table from it.
+export const markNotificationRead = async ({ ID, portal } = {}) => {
     return hrmsRequest({
         url: HRMS_API.NOTIFICATIONS.MARK_READ,
         method: "POST",
-        data: typeof payload === "object" ? payload : { ID: payload },
+        params: { portal },
+        data: { ID },
     });
-}
+};

@@ -9,6 +9,7 @@ import SDLDataTable from "../../../../shared/components/datatable/SDLDataTable";
 import SDLCalendar from "../../../../shared/components/calendar/SDLCalendar";
 import OutdoorDutyModal from "../../modal/OutdoorDutyModal";
 import OutdoorDutyViewModal from "../../modal/OutdoorDutyViewModal";
+import OutdoorDutyCancelModal from "../../modal/OutdoorDutyCancelModal";
 import { outdoorDutyColumns } from "../../utils/columnHandlers/outdoorDutyColumns";
 import { notifyInfo, notifyWarning } from "../../../../shared/services/alertService";
 import { getAuthroizationTaskCount } from "../../store/ePortalAuthorizationCountSlice";
@@ -174,11 +175,14 @@ const OutdoorDuty = () => {
 
   // Read-only "View" popup (request, post meeting remarks, attachment, approver)
   const [viewId, setViewId] = useState(null);
+  // Request being cancelled after it was sent for authorization (asks for remarks)
+  const [cancelRow, setCancelRow] = useState(null);
 
   const handlers = createOutdoorDutyHandlers({
     handleSuccess,
     openModal,
     openView: setViewId,
+    openCancel: setCancelRow,
   });
   const columns = outdoorDutyColumns(handlers);
 
@@ -286,6 +290,10 @@ const OutdoorDuty = () => {
       )}
 
       {viewId && <OutdoorDutyViewModal requestId={viewId} onClose={() => setViewId(null)} />}
+
+      {cancelRow && (
+        <OutdoorDutyCancelModal request={cancelRow} onClose={() => setCancelRow(null)} onSuccess={handleSuccess} />
+      )}
     </div>
   );
 };

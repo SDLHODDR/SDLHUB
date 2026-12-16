@@ -3,9 +3,10 @@ import { useDispatch, useSelector } from "react-redux";
 import { getAuthDataResponse } from "../store/ePortalAuthorizationDataSlice";
 import { getAuthroizationTaskCount } from "../store/ePortalAuthorizationCountSlice";
 import { useLocation } from "react-router-dom";
+import { formatDashDate } from "../../../shared/utils/formatUtils";
 import { handleError } from "../../../shared/services/errorHandler";
-import { bulkGPAuth } from "../services/outdoorDutyService";
-import { notifyError, notifySuccess, notifyWarning } from "../../../shared/services/alertService";
+import { bulkGPAuth, bulkGPReviewRead } from "../services/outdoorDutyService";
+import { confirmAction, notifyError, notifySuccess, notifyWarning } from "../../../shared/services/alertService";
 
 export const useOutdoorDutyAuthorizationHandler = () => {
   const dispatch = useDispatch();
@@ -17,7 +18,7 @@ export const useOutdoorDutyAuthorizationHandler = () => {
   const [refreshKey, setRefreshKey] = useState(0);
   const [selectedOutduty, setSelectedOutduty] = useState(null);
   const [showModal, setShowModal] = useState(false);
-  // Selected request IDs (bulk approve / reject on the Outdoor Duty Authorization list, 349).
+  // Selected task IDs (bulk approve / reject on 349, bulk mark as read on 21).
   const [selectedIds, setSelectedIds] = useState(() => new Set());
   const [bulkBusy, setBulkBusy] = useState(false);
 
@@ -64,11 +65,9 @@ export const useOutdoorDutyAuthorizationHandler = () => {
 
   const filteredData = useMemo(() => {
 
-    // Scope to the current route's task. The Outdoor Duty page (349) also lists the
-    // post meeting remarks reviews (21) and the employee's own remarks task (22),
-    // which getTable.php returns with it (and the badge counts under it).
-    const pageTasks = currentTaskId === "349" ? ["349", "21", "22"] : [currentTaskId];
-    const scopedData = listData.filter((item) => pageTasks.includes(String(item.TASK_ID)));
+    // Only the current route's task: 349 (requests), 21 (post remarks reviews) and
+    // 22 (the employee's own post remarks) each have their own page and menu entry.
+    const scopedData = listData.filter((item) => String(item.TASK_ID) === currentTaskId);
 
     if (!searchQuery.trim()) return scopedData;
 
@@ -82,17 +81,18 @@ export const useOutdoorDutyAuthorizationHandler = () => {
     );
   }, [searchQuery, listData, currentTaskId]);
 
-  // Bulk approve / reject only on the approval list (not the post remarks reviews 21 / 22).
-  const bulkEnabled = currentTaskId === "349";
+  // Bulk action of this list: approve / reject the requests (349), mark the post remarks
+  // reviews as read (21), none on the employee's own tasks (22).
+  const bulkMode = { 349: "approve", 21: "read" }[currentTaskId] || null;
 
   // Requests no longer listed are no longer selected.
   useEffect(() => {
-    const ids = new Set(listData.map((row) => String(row.TRAN_CODE)));
+    const ids = new Set(listData.map((row) => String(row.ID)));
     setSelectedIds((current) => new Set([...current].filter((id) => ids.has(id)))); // eslint-disable-line react-hooks/set-state-in-effect
   }, [listData]);
 
   const toggleSelected = useCallback((row) => {
-    const id = String(row.TRAN_CODE);
+    const id = String(row.ID);
     setSelectedIds((current) => {
       const next = new Set(current);
       if (next.has(id)) next.delete(id);
@@ -101,25 +101,22 @@ export const useOutdoorDutyAuthorizationHandler = () => {
     });
   }, []);
 
-  // Only approval rows (349) can be bulk approved / rejected; review rows share the request ID.
-  const approvalRows = useMemo(() => filteredData.filter((row) => String(row.TASK_ID) === "349"), [filteredData]);
-
   /** Header checkbox: ticks every listed request (after the search), or unticks them all. */
   const allListedSelected =
-    approvalRows.length > 0 && approvalRows.every((row) => selectedIds.has(String(row.TRAN_CODE)));
+    filteredData.length > 0 && filteredData.every((row) => selectedIds.has(String(row.ID)));
   const toggleAllListed = useCallback(() => {
     setSelectedIds((current) => {
       const next = new Set(current);
-      const ids = approvalRows.map((row) => String(row.TRAN_CODE));
+      const ids = filteredData.map((row) => String(row.ID));
       const allSelected = ids.length > 0 && ids.every((id) => next.has(id));
       ids.forEach((id) => (allSelected ? next.delete(id) : next.add(id)));
       return next;
     });
-  }, [approvalRows]);
+  }, [filteredData]);
 
   const selectedRows = useMemo(
-    () => approvalRows.filter((row) => selectedIds.has(String(row.TRAN_CODE))),
-    [approvalRows, selectedIds],
+    () => filteredData.filter((row) => selectedIds.has(String(row.ID))),
+    [filteredData, selectedIds],
   );
   // Already approved / rejected earlier, task still open: approve / reject only closes the task.
   const selectedClosed = selectedRows.filter((row) => row.DETAIL_STATUS && row.DETAIL_STATUS !== "T");
@@ -154,6 +151,50 @@ export const useOutdoorDutyAuthorizationHandler = () => {
     [selectedRows, dispatch],
   );
 
+  /** Marks the selected post remarks reviews as read, naming those with attachments first. */
+  const markSelectedRead = useCallback(async () => {
+    if (!selectedRows.length) return;
+    const label = (row) => `${row.REQUEST_FOR || row.CREATED_BY} (${formatDashDate(row.GPASS_DATE)})`;
+    const withFiles = selectedRows.filter((row) => row.POST_REMARKS_DOC);
+    const count = selectedRows.length;
+    const confirmed = await confirmAction(
+      `Mark ${count} ${count === 1 ? "review" : "reviews"} as read?`,
+      "The employees will be informed that you have read their remarks.",
+      withFiles.length
+        ? {
+            note: `${withFiles.length} with attachments: ${withFiles.slice(0, 5).map(label).join(", ")}${
+              withFiles.length > 5 ? ` and ${withFiles.length - 5} more` : ""
+            }. Cancel if you want to open them first.`,
+          }
+        : {},
+    );
+    if (!confirmed) return;
+
+    setBulkBusy(true);
+    try {
+      const response = await bulkGPReviewRead({ task_ids: selectedRows.map((row) => String(row.ID)) });
+      const skipped = response?.data?.skipped || [];
+      if (skipped.length) {
+        const lines = skipped.map((item) => {
+          const row = selectedRows.find((r) => String(r.ID) === String(item.id));
+          return `${row ? label(row) : item.id}: ${item.reason}`;
+        });
+        notifyWarning(`${response.message}\n${lines.join("\n")}`, "Some reviews were skipped");
+      } else if (!response?.status) {
+        throw new Error(response?.message);
+      } else {
+        notifySuccess(response.message);
+      }
+      setSelectedIds(new Set());
+      setRefreshKey((prev) => prev + 1);
+      dispatch(getAuthroizationTaskCount());
+    } catch (error) {
+      notifyError(error?.message || "Unable to mark the remarks as read.");
+    } finally {
+      setBulkBusy(false);
+    }
+  }, [selectedRows, dispatch]);
+
   const openModal = useCallback((row = null) => {
     setSelectedOutduty(row || {});
     setShowModal(true);
@@ -180,7 +221,7 @@ export const useOutdoorDutyAuthorizationHandler = () => {
     closeModal,
     handleModalSuccess,
     currentTaskId,
-    bulkEnabled,
+    bulkMode,
     selectedIds,
     selectedRows,
     selectedClosed,
@@ -188,6 +229,7 @@ export const useOutdoorDutyAuthorizationHandler = () => {
     allListedSelected,
     toggleAllListed,
     submitBulk,
+    markSelectedRead,
     bulkBusy,
   };
 };
