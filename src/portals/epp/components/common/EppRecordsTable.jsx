@@ -34,6 +34,7 @@ export const EppRecordsTitle = ({ children }) => <h6 className="epp-ct-list-titl
  *   openCode  code of the record open in the form (highlighted), or null
  *   onOpen    (code, row) => open it in the form
  *   view      true (or row => true): the action only views the record (eye icon) - records that can't be changed
+ *   changedWidth  width of the Last Changed column; a wider one keeps the date on one line
  *   isOpen    row => highlighted, in place of matching openCode (e.g. every slab of the open AD code)
  */
 const EppRecordsTable = ({
@@ -45,6 +46,7 @@ const EppRecordsTable = ({
   disabled = false,
   view = false,
   isOpen = null,
+  changedWidth = null,
 }) => {
   const viewOnly = (r) => (typeof view === "function" ? view(r) : view);
   const showChanged = rows.some((r) => r.changedOn);
@@ -54,7 +56,8 @@ const EppRecordsTable = ({
       ? [
           {
             header: "Last Changed",
-            style: { width: "110px" },
+            style: { width: changedWidth || "110px" },
+            className: changedWidth ? "text-nowrap" : "",
             body: (r) =>
               r.changedOn && (
                 <>

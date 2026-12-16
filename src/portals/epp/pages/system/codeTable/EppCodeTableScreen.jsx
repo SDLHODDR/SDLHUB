@@ -18,6 +18,7 @@ import {
 import { EPP_HOME } from "../../../menu/eppMenuData";
 import EppTabs from "../../../components/common/EppTabs";
 import EppChangeLogButton from "../../../components/common/EppChangeLogButton";
+import { lastChangedFirst } from "../../../components/common/eppRecordsUtils";
 import "../../../components/common/eppPickerLayout.css";
 import "./eppCodeTable.css";
 
@@ -33,6 +34,7 @@ const LOG_SCREEN = {
   distorder: "edit_distorder_type",
   finent: "finent",
   site: "site",
+  location: "edit_location",
 };
 
 /** What a field accepts while typing: whole numbers, decimals (up to `scale` places) or text. */
@@ -74,13 +76,14 @@ const sectionsOf = (fields) =>
  * The toggle next to the dropdown swaps the form for a table of every record with its values
  * (selects shown by their option text); a row's Update button opens it in the form, and
  * toggling back shows the empty form.
+ * recentFirst: the tables start with the last changed record and have a wider Last Changed column (Location).
  * Opt-in layout (Sites):
  *   fieldCols  { [fieldName | "code"]: "col-..." } column classes in place of the defaults
  *   tabs       { formLabel, label, render({ code, record }) } the form on a first tab, and a second tab
  *              (disabled until a record is open) with render's content; the section heading named
  *              like the first tab is left out (the tab says it)
  */
-const EppCodeTableScreen = ({ kind, entry, defaultTitle, extra, fieldCols = null, tabs = null }) => {
+const EppCodeTableScreen = ({ kind, entry, defaultTitle, extra, fieldCols = null, tabs = null, recentFirst = false }) => {
   const [setup, setSetup] = useState(null); // {config, options, list}
   const [selected, setSelected] = useState(NEW); // record code, NEW = adding
   // The open record: {key: code, data}; loading until key matches.
@@ -339,7 +342,8 @@ const EppCodeTableScreen = ({ kind, entry, defaultTitle, extra, fieldCols = null
       ? [
           {
             header: "Last Changed",
-            style: { width: "110px" },
+            style: { width: recentFirst ? "18%" : "110px" },
+            className: recentFirst ? "text-nowrap" : "",
             body: (r) =>
               r.changedOn && (
                 <>
@@ -363,7 +367,7 @@ const EppCodeTableScreen = ({ kind, entry, defaultTitle, extra, fieldCols = null
 
   const recordsTable = (
     <SDLDataTable
-      data={rows.data}
+      data={recentFirst ? lastChangedFirst(rows.data) : rows.data}
       columns={tableColumns}
       dataKey="code"
       loading={!rows.loaded}

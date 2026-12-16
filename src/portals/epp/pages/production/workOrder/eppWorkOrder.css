@@ -1,0 +1,25 @@
+/* Production > Work Order */
+
+.epp-wo-materials .p-datatable-tbody > tr.epp-wo-short > td {
+  background: #ffe3e7;
+}
+
+.epp-wo-materials .p-datatable-tbody > tr.p-rowgroup-header > td {
+  background: #f6f8fb;
+  color: #0d2b4d;
+}
+
+.epp-wo-alt-code {
+  padding-left: 16px;
+}
+
+.epp-wo-legend {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 5px;
+  border: 1px solid #f3b6bf;
+  border-radius: 2px;
+  background: #ffe3e7;
+  vertical-align: -1px;
+}

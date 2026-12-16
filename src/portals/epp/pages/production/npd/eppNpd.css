@@ -1,0 +1,59 @@
+/* NPD summary: stages, activities and their progress entries. */
+.epp-npd-table {
+  width: 100%;
+  min-width: 920px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.epp-npd-table th,
+.epp-npd-table td {
+  padding: 8px 10px;
+  border: 1px solid #e5e7eb;
+  vertical-align: middle;
+}
+.epp-npd-table thead th {
+  background: #f3f6fa;
+  color: #0d2b4d;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.epp-npd-table tr.can-open {
+  cursor: pointer;
+}
+.epp-npd-stage > td {
+  font-weight: 600;
+}
+.epp-npd-stage.can-open > td {
+  background: #d8dce6;
+}
+.epp-npd-activity.can-open > td {
+  background: #d9fbdc;
+}
+.epp-npd-log > td {
+  background: #f7f7f8;
+}
+.epp-npd-toggle {
+  flex: none;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: #0d2b4d;
+  line-height: 1.4;
+}
+.epp-npd-bar .progress {
+  height: 10px;
+  background: #e9ecef;
+}
+.epp-npd-bar span {
+  font-size: 11px;
+}
+.epp-npd-comment {
+  margin: 4px 0 0 14px;
+  padding: 4px 8px;
+  border-left: 3px solid #ffcfa6;
+  background: #fffaf5;
+}
+.epp-npd-descr {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

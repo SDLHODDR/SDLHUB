@@ -153,6 +153,20 @@ export const EPP_SCREENS = {
   edit_bom: lazy(() => import("./production/bom/EppBom")),
   bom_std: lazy(() => import("./production/bom/EppBomStd")),
   edit_bom_std: lazy(() => import("./production/bom/EppBomStd")),
+  edit_location: lazy(() => import("./production/EppLocation")),
+  bmr_machine_edit: lazy(() => import("./production/bmrMachine/EppBmrMachine")),
+  bmr_machine_process_edit: lazy(() => import("./production/bmrProcMap/EppBmrProcMap")),
+  bmr_template_edit: lazy(() => import("./production/bmrTemplate/EppBmrTemplate")),
+  npd: lazy(() => import("./production/npd/EppNpd")),
+  npd_viewer: lazy(() => import("./production/npd/EppNpdViewer")),
+  npd_act: lazy(() => import("./production/npd/EppNpdTask")),
+  // Production > Transaction. Work Order; its "pnd_wo" task opens it too.
+  work_order_mfg: lazy(() => import("./production/workOrder/EppWorkOrder")),
+  work_order_pkg: lazy(() => import("./production/workOrder/EppWorkOrderPkg")),
+  // Work Order Issue; its tasks "iss_wo" (issue the materials) and "mat_wo" (authorize an issue) open it too.
+  work_order_issue: lazy(() => import("./production/woIssue/EppWoIssue")),
+  // WO Issue Return; its "mat_wo_ret" task opens it too.
+  work_order_issue_return: lazy(() => import("./production/woIssue/EppWoIssueReturn")),
   // Admin > Masters
   allow_dedctn: lazy(() => import("./admin/EppAdCode")),
   ad_slabs: lazy(() => import("./admin/EppAdSlabs")),

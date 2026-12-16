@@ -450,6 +450,40 @@ export const EPP_API = {
     SAVE: "/production/saveBomStd.php",
     ACTION: "/production/bomStdAction.php",
   },
+  BMR_MACHINE: {
+    GET: "/production/getBmrMachines.php",
+    SAVE: "/production/saveBmrMachine.php",
+  },
+  BMR_PROC_MAP: {
+    GET: "/production/getBmrProcMap.php",
+    SAVE: "/production/saveBmrProcMap.php",
+  },
+  BMR_TEMPLATE: {
+    GET: "/production/getBmrTemplates.php",
+    SAVE: "/production/saveBmrTemplate.php",
+    PRINT: "/production/printBmrTemplate.php",
+  },
+  WORK_ORDER: {
+    GET: "/production/getWorkOrder.php",
+    CREATE: "/production/createWorkOrder.php",
+    PRINT: "/production/printWorkOrder.php",
+  },
+  WO_ISSUE: {
+    GET: "/production/getWoIssue.php",
+    SAVE: "/production/saveWoIssue.php",
+  },
+  WO_ISSUE_RETURN: {
+    GET: "/production/getWoIssueReturn.php",
+    SAVE: "/production/saveWoIssueReturn.php",
+  },
+  NPD: {
+    GET: "/production/getNpd.php",
+    SAVE: "/production/saveNpd.php",
+    ACTION: "/production/npdAction.php",
+    PROGRESS: "/production/saveNpdProgress.php",
+    COMMENT: "/production/saveNpdComment.php",
+    DOC: "/production/viewNpdDoc.php",
+  },
   DIS_INT: {
     GET: "/stores/getDisInt.php",
     SAVE: "/stores/saveDisInt.php",
