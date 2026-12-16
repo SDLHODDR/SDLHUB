@@ -41,6 +41,27 @@ const compactSql = (sql = "") => {
     .trim();
 };
 
+const SQL_WORDS =
+  /\b(SELECT|DISTINCT|FROM|WHERE|AND|OR|NOT|IN|IS|NULL|LIKE|BETWEEN|EXISTS|CASE|WHEN|THEN|ELSE|END|AS|ON|LEFT|RIGHT|FULL|INNER|OUTER|CROSS|JOIN|GROUP|ORDER|BY|HAVING|UNION|ALL|ASC|DESC|INSERT|INTO|VALUES|UPDATE|SET|DELETE|MERGE|BEGIN|DECLARE)\b|('(?:[^']|'')*')/gi;
+
+/** The query with its keywords and 'text values' coloured. */
+const highlightSql = (sql) => {
+  const parts = [];
+  let last = 0;
+
+  for (const match of sql.matchAll(SQL_WORDS)) {
+    parts.push(sql.slice(last, match.index));
+    parts.push(
+      <span key={match.index} className={match[2] ? "log-sql-text" : "log-sql-word"}>
+        {match[0]}
+      </span>,
+    );
+    last = match.index + match[0].length;
+  }
+
+  return [...parts, sql.slice(last)];
+};
+
 const ViewLog = () => {
   /* ==========================================
         TODAY
@@ -169,11 +190,11 @@ const ViewLog = () => {
     ========================================== */
 
   const formatMessage = (message = "") => {
-    return message
-      .replace(/^ORA-\d+:\s*/i, "")
-      .replace("(actual:", "\n\nActual :")
-      .replace("maximum:", "Maximum :")
-      .replace(")", "");
+    // The error code has its own badge next to the message.
+    const text = message.replace(/^(?:Oracle Error\s*:\s*)?(?:ORA-\d+:\s*)?/i, "");
+
+    // ORA-12899: value too large for column ... (actual: 12, maximum: 10)
+    return text.replace(/\s*\(actual:\s*(\d+),\s*maximum:\s*(\d+)\)/i, "\nActual: $1, maximum: $2");
   };
 
   /* ==========================================
@@ -373,15 +394,28 @@ const ViewLog = () => {
       {/* ================= MODAL ================= */}
 
       <div
-        className="modal fade"
+        className="modal fade log-details"
         id="logModal"
         tabIndex="-1"
+        aria-labelledby="logModalTitle"
         aria-hidden="true"
       >
         <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable">
           <div className="modal-content">
             <div className="modal-header">
-              <h5 className="modal-title">Error Details</h5>
+              <div className="log-head">
+                <span className="log-head-icon">
+                  <i className="ti ti-alert-triangle" />
+                </span>
+                <div>
+                  <h5 className="modal-title" id="logModalTitle">Error Details</h5>
+                  {selectedLog && (
+                    <div className="log-head-sub">
+                      {logDate} at {selectedLog.time || "-"}
+                    </div>
+                  )}
+                </div>
+              </div>
 
               <button
                 type="button"
@@ -394,34 +428,40 @@ const ViewLog = () => {
             <div className="modal-body">
               {selectedLog && (
                 <>
+                  <div className="log-error">
+                    {selectedLog.errorCode && (
+                      <span className="log-error-code">{selectedLog.errorCode}</span>
+                    )}
+                    <div className="log-error-text">
+                      {formatMessage(selectedLog.message) || "-"}
+                    </div>
+                  </div>
+
                   <dl className="log-facts">
                     {[
-                      ["Log Date", logDate],
-                      ["Error Time", selectedLog.time],
-                      ["Login User", selectedLog.user],
-                      ["Error Code", errorBadge(selectedLog)],
-                      ["Source File", selectedLog.file],
-                      ["Oracle Backtrace", selectedLog.line],
-                    ].map(([label, value]) => (
-                      <div key={label}>
-                        <dt>{label}</dt>
-                        <dd>{value || "-"}</dd>
+                      ["ti-user", "Login User", selectedLog.user],
+                      ["ti-file-code", "Source File", selectedLog.file],
+                      // Only there when the error came from a procedure.
+                      ...(selectedLog.line ? [["ti-git-branch", "Oracle Backtrace", selectedLog.line]] : []),
+                    ].map(([icon, label, value]) => (
+                      <div key={label} className="log-fact">
+                        <i className={`ti ${icon}`} />
+                        <div>
+                          <dt>{label}</dt>
+                          <dd>{value || "-"}</dd>
+                        </div>
                       </div>
                     ))}
                   </dl>
 
-                  <h6 className="log-block-title">Error Message</h6>
-                  <div className="log-text log-text-error">
-                    {formatMessage(selectedLog.message)}
-                  </div>
-
                   {selectedLog.sql && (
-                    <>
-                      <h6 className="log-block-title">SQL Query</h6>
-                      <pre className="log-text log-text-sql">
-                        {compactSql(selectedLog.sql)}
-                      </pre>
-                    </>
+                    <div className="log-sql">
+                      <div className="log-sql-title">
+                        <i className="ti ti-database" />
+                        SQL Query
+                      </div>
+                      <pre>{highlightSql(compactSql(selectedLog.sql))}</pre>
+                    </div>
                   )}
                 </>
               )}
