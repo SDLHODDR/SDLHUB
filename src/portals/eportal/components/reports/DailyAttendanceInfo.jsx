@@ -139,7 +139,7 @@ const DailyAttendanceInfo = () => {
 
     // Full words instead of the old W / H / leave code.
     const leaveWoHolBody = (row) => {
-        if (row.status === "W") return <span className="att-tag att-tag-W">Week Off</span>;
+        if (row.status === "W") return <span className="att-tag att-tag-W">Weekly Off</span>;
         if (row.status === "H") return <span className="att-tag att-tag-H">Holiday</span>;
         if (row.status === "L") {
             return <span className="att-tag att-tag-L">Leave{row.leaveWoHol ? ` (${row.leaveWoHol})` : ""}</span>;
@@ -183,7 +183,7 @@ const DailyAttendanceInfo = () => {
         col("out", "Out", "8%", { body: timeCell("out") }),
         col("late", "Late", "8%", { body: timeCell("late", "late") }),
         col("early", "Early", "8%", { body: timeCell("early", "late") }),
-        col("leaveWoHol", "Leave / Week Off / Holiday", "11%", { body: leaveWoHolBody }),
+        col("leaveWoHol", "Leave / Weekly Off / Holiday", "11%", { body: leaveWoHolBody }),
         col("tour", "Tour", "6%", { body: tourBody, sortable: false }),
         col("workHr", "Work Hr", "7%", { body: timeCell("workHr", "strong") }),
         col("onDesk", "On Desk", "7%", { body: timeCell("onDesk") }),
@@ -278,6 +278,7 @@ const DailyAttendanceInfo = () => {
                             <MiniStat label="Absent Days" value={summary.absent} color="bg-danger-transparent" />
                             <MiniStat label="Leave Days" value={summary.leave} color="bg-warning-transparent" />
                             <MiniStat label="Late Days" value={summary.lateDays} color="bg-info-transparent" />
+                            <MiniStat label="Weekly Off Days" value={summary.weekoff} color="bg-secondary-transparent" />
                             <MiniStat label="Holiday Days" value={summary.holidays} color="bg-purple-transparent" />
                         </div>
                     </div>

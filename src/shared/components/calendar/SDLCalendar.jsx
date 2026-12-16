@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useId } from "react";
+import { useState, useMemo, useEffect, useId, useRef } from "react";
 import { Calendar } from "primereact/calendar";
 import { OverlayTrigger, Tooltip } from "react-bootstrap";
 import { getCalendarData } from "../../services/calendarService";
@@ -59,6 +59,7 @@ const SDLCalendar = ({
      INTERNAL STATE
   ========================================================= */
   const generatedId = useId();
+  const calendarRef = useRef(null);
   const [internalDate, setInternalDate] = useState(null);
   const [holidays, setHolidays] = useState([]);
 
@@ -303,6 +304,19 @@ const SDLCalendar = ({
   };
 
   /* =========================================================
+     OPEN ON CLICK ONLY
+  ========================================================= */
+  // A popup form puts the cursor in its first field (utils/modalAutoFocus.js), and a failed
+  // save in the first wrong one. With PrimeReact's showOnFocus that opened the picker over
+  // the form, so it is off: the picker opens on a click in the field, the icon or Arrow Down.
+  const handleFieldClick = (event) => {
+    const calendar = calendarRef.current;
+    if (!isInline && calendar && event.target === calendar.getInput() && !calendar.getOverlay()) {
+      calendar.show();
+    }
+  };
+
+  /* =========================================================
      RENDER
   ========================================================= */
   return (
@@ -312,8 +326,11 @@ const SDLCalendar = ({
           ? "sdl-calendar-wrapper sdl-calendar-inline-wrapper"
           : `sdl-calendar-wrapper ${wrapperClassName}`.trim()
       }
+      onClick={handleFieldClick}
     >
       <Calendar
+        ref={calendarRef}
+        showOnFocus={false}
         className={isInline ? "sdl-inline-calendar" : className}
         inputClassName={inputClassName}
         inputId={id || generatedId}
