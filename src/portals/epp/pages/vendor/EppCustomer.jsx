@@ -20,7 +20,8 @@ const LIST_TABS = { address: AddressTab, site: SitesTab, email: EmailsTab, link:
  */
 const EppCustomer = ({ entry, task, onTaskChange }) => (
   <VendorMasterPage
-    auditKind="customer"
+    authKind="customer"
+    logScreen="customer"
     entry={entry}
     task={task}
     onTaskChange={onTaskChange}
@@ -30,7 +31,7 @@ const EppCustomer = ({ entry, task, onTaskChange }) => (
     listKey="customers"
     nameField="CUST_NAME"
     tabs={TABS}
-    newNote="Save the basic info first; the customer code is generated for your EPP site. Then add its addresses, sites, emails and SO-PO-SO links. Every save sends the customer for authorization."
+    newNote="Save the basic info first; the customer code is generated for your EPP site. Then add its addresses, sites, emails and SO-PO-SO links. When it is complete, send the customer for authorization."
     renderTab={({ tab, record, isNew, setup, readOnly, onChanged, onCancel }) => {
       if (tab === "basic") {
         return (

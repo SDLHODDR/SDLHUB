@@ -6,6 +6,7 @@ import Badge from "../../../../shared/components/Badge";
 import { handleError } from "../../../../shared/services/errorHandler";
 import { EPP_HOME } from "../../menu/eppMenuData";
 import EppTabs from "../../components/common/EppTabs";
+import EppChangeLogButton from "../../components/common/EppChangeLogButton";
 import EppTaskApproval from "../tasks/EppTaskApproval";
 import VendorBasicForm from "../vendor/common/VendorBasicForm";
 import { getEmployee, getEmployeeSetup, saveEmployee } from "../../services/eppEmployeeService";
@@ -221,6 +222,7 @@ const EppEmployee = ({ entry, task, onTaskChange }) => {
             </h5>
             {!taskMode && (
               <div className="epp-mst-actions epp-vnd-actions">
+                <EppChangeLogButton screen="employee" code={selected} disabled={setup.failed} />
                 <div className="epp-vnd-picker">
                   <SDLReactSelect
                     value={selected}

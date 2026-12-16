@@ -4,6 +4,7 @@ import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
 import { handleError } from "../../../../shared/services/errorHandler";
 import { deleteHolidayRule, getHolidayRuleSetup, saveHolidayRule } from "../../services/eppHolidayRuleService";
 import { EPP_HOME } from "../../menu/eppMenuData";
+import EppChangeLogButton from "../../components/common/EppChangeLogButton";
 import VendorField from "../vendor/common/VendorField";
 import VendorRowsTab from "../vendor/common/VendorRowsTab";
 import HolidayRuleEditor from "./holiday/HolidayRuleEditor";
@@ -170,6 +171,9 @@ const EppHolidayRules = ({ entry }) => {
               Holiday Maintenance
               <span className="epp-mst-count">{page.rules.length}</span>
             </h5>
+            <div className="epp-mst-actions">
+              <EppChangeLogButton screen="holiday" />
+            </div>
           </div>
 
           <VendorRowsTab

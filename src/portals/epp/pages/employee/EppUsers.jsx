@@ -5,6 +5,7 @@ import SDLReactSelect from "../../../../shared/components/form/SDLReactSelect";
 import Badge from "../../../../shared/components/Badge";
 import { handleError } from "../../../../shared/services/errorHandler";
 import { EPP_HOME } from "../../menu/eppMenuData";
+import EppChangeLogButton from "../../components/common/EppChangeLogButton";
 import { getUser, getUserSetup } from "../../services/eppUserService";
 import UserForm from "./UserForm";
 import "../../components/common/eppPickerLayout.css";
@@ -108,6 +109,7 @@ const EppUsers = ({ entry }) => {
               {!record && <span className="epp-mst-count">{pickerOptions.length}</span>}
             </h5>
             <div className="epp-mst-actions epp-vnd-actions">
+              <EppChangeLogButton screen="users" code={selected} disabled={setup.failed} />
               <div className="epp-vnd-picker">
                 <SDLReactSelect
                   value={selected}

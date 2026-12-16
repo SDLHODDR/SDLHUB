@@ -1,7 +1,7 @@
 import { eppRequest } from "../../../shared/services/request";
 import { EPP_API } from "../config/eppApiConfig";
 
-/* System > Vendor Master > Supplier. Every save sends the supplier for authorization. */
+/* System > Vendor Master > Supplier. Sent for authorization by eppVendorAuthService. */
 
 // { canEdit, suppliers: [{ code, label, status }], options, sizes }
 export const getSupplierSetup = () => eppRequest({ url: EPP_API.SUPPLIER.SETUP, method: "GET" });

@@ -3,13 +3,16 @@ import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import Badge from "../../../../../shared/components/Badge";
+import SaveButton from "../../../../../shared/components/buttons/SaveButton";
 import { handleError } from "../../../../../shared/services/errorHandler";
+import { confirmAction, notifySuccess } from "../../../../../shared/services/alertService";
 import { EPP_HOME } from "../../../menu/eppMenuData";
 import EppAddButton from "../../../components/common/EppAddButton";
 import EppTabs from "../../../components/common/EppTabs";
+import EppChangeLogButton from "../../../components/common/EppChangeLogButton";
 import EppRecordsTable, { EppRecordsTitle, EppViewToggle } from "../../../components/common/EppRecordsTable";
 import EppTaskApproval from "../../tasks/EppTaskApproval";
-import VendorAuditModal from "./VendorAuditModal";
+import { sendVendorAuth } from "../../../services/eppVendorAuthService";
 import "../../../components/common/eppPickerLayout.css";
 import "../../system/codeTable/eppCodeTable.css";
 import "./vendorMaster.css";
@@ -21,11 +24,17 @@ const STATUS = {
   N: ["Inactive", "bg-secondary"],
 };
 
+// Vendor masters (authKind): N is a record whose changes aren't sent for authorization yet.
+const AUTH_STATUS = { N: ["Not Sent", "bg-secondary"] };
+
 /*
  * The frame of a Vendor Master page (Customer, Supplier, ...): the record picker and Add New,
  * the tabs on their own row, the record's code / status bar and notes, then the open tab.
- * Opens on an empty new-record form (users who may change records). Every save sends the
- * record for authorization; a pending record can still be changed.
+ * Opens on an empty new-record form (users who may change records).
+ *
+ * Vendor masters (`authKind`): saving any tab leaves the record Not Sent (N); Send For Authorization
+ * on the record's bar sends all of it as one task (T, then A once authorized). A pending record can
+ * still be changed: that takes the request back.
  *
  * Opened from a task (`task`, by EppTaskOpen): the task's record, read-only, with Authorize /
  * Reject on top; onTaskChange(task) gets the task after a decision.
@@ -44,8 +53,8 @@ const STATUS = {
  *   records      optional table view: { title, load: () => promise [{code, changedOn, changedBy, ...}],
  *                columns: setup => record columns }. Adds the navy toggle beside the picker (every record in a
  *                table, Update opens one) and the table below an open record; no Add New.
- *   auditKind    optional: customer | supplier | ... - a history icon beside the picker opens "Last Update"
- *                (the open record's logged changes, as the old page's list icon)
+ *   authKind     customer | supplier | transporter | bank | salesPerson: adds Send For Authorization
+ *   logScreen    the page's name for the change log icon before the picker (EppChangeLogButton)
  */
 const VendorMasterPage = ({
   entry,
@@ -61,7 +70,8 @@ const VendorMasterPage = ({
   renderTab,
   hideAdd = false,
   records = null,
-  auditKind = null,
+  authKind = null,
+  logScreen,
 }) => {
   const taskMode = Boolean(task);
   const lower = noun.toLowerCase();
@@ -73,7 +83,7 @@ const VendorMasterPage = ({
   const [tab, setTab] = useState(firstTab);
   const [view, setView] = useState("form"); // form | table (with `records`)
   const [rows, setRows] = useState({ data: [], loaded: false }); // every record, for the table
-  const [showAudit, setShowAudit] = useState(false); // the "Last Update" popup
+  const [sending, setSending] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -171,6 +181,25 @@ const VendorMasterPage = ({
     setResult({ key: `${record.code}/${reload}`, data: record });
   };
 
+  // The whole record (all tabs, as saved) goes for authorization as one task.
+  const handleSend = async (record, name) => {
+    const ok = await confirmAction("Send for authorization?", `${record.code}${name ? ` - ${name}` : ""}`, {
+      note: `The whole ${lower} is sent as last saved. Save any open changes first.`,
+    });
+    if (!ok) return;
+    setSending(true);
+    try {
+      const res = await sendVendorAuth(authKind, record.code);
+      if (!res?.status) throw Object.assign(new Error(res?.message || "Unable to send."), { data: res });
+      notifySuccess(res.message || "Sent for authorization.");
+      handleChanged(res.data.record, res.data.list);
+    } catch (error) {
+      handleError(error, { context: `Send ${lower} for authorization`, fallback: "Unable to send for authorization." });
+    } finally {
+      setSending(false);
+    }
+  };
+
   const pageTitle = entry?.screen.name || noun;
   if (setup === null) return <SDLPageLoader />;
 
@@ -179,8 +208,18 @@ const VendorMasterPage = ({
   const record = !isNew && !loading ? result.data : null;
   const awaiting = Boolean(record?.openTask);
   const readOnly = taskMode || !setup.canEdit;
-  const status = STATUS[record?.status] || [record?.status || "-", "bg-secondary"];
+  const status = (authKind && AUTH_STATUS[record?.status]) ||
+    STATUS[record?.status] || [record?.status || "-", "bg-secondary"];
+  const toSend = Boolean(authKind && record) && !awaiting && record.status !== "A";
   const name = record?.basic?.[nameField];
+  const changeLog = logScreen && (
+    <EppChangeLogButton
+      screen={logScreen}
+      code={record?.code}
+      title={record ? `${record.code}${name ? ` - ${name}` : ""}` : ""}
+      disabled={setup.failed || loading}
+    />
+  );
   const tableOn = Boolean(records) && !taskMode;
   const showTable = tableOn && view === "table";
   const recordsTable = tableOn && (
@@ -227,6 +266,11 @@ const VendorMasterPage = ({
               )}
             </span>
           )}
+          {toSend && !readOnly && (
+            <SaveButton className="epp-vnd-send" onClick={() => handleSend(record, name)} isSubmitting={sending}>
+              Send For Authorization
+            </SaveButton>
+          )}
         </div>
       )}
 
@@ -234,15 +278,20 @@ const VendorMasterPage = ({
         <div className="epp-vnd-note">
           <i className="ti ti-clock" />
           <span>
-            This {lower} is awaiting authorization. You can still change it; further changes go into the same request.
+            This {lower} is awaiting authorization. You can still change it;{" "}
+            {authKind
+              ? "saving a change takes the request back, so send it again afterwards."
+              : "further changes go into the same request."}
           </span>
         </div>
       )}
-      {record && !taskMode && !awaiting && record.status === "T" && (
+      {record && !taskMode && (toSend || (!awaiting && record.status === "T")) && (
         <div className="epp-vnd-note">
           <i className="ti ti-alert-triangle" />
           <span>
-            This {lower} isn't authorized (the last change was rejected). Correct it and save to send it again.
+            {authKind
+              ? `This ${lower} has changes that aren't authorized. Complete and save its details, then send the whole ${lower} for authorization.`
+              : `This ${lower} isn't authorized (the last change was rejected). Correct it and save to send it again.`}
           </span>
         </div>
       )}
@@ -301,8 +350,10 @@ const VendorMasterPage = ({
                 </>
               )}
             </h5>
+            {taskMode && <div className="epp-mst-actions">{changeLog}</div>}
             {!taskMode && (
               <div className="epp-mst-actions epp-vnd-actions">
+                {changeLog}
                 <div className="epp-vnd-picker">
                   <SDLReactSelect
                     value={isNew ? "" : selected}
@@ -313,18 +364,6 @@ const VendorMasterPage = ({
                     isDisabled={setup.failed}
                   />
                 </div>
-                {auditKind && (
-                  <button
-                    type="button"
-                    className="btn btn-outline-secondary epp-ct-view-btn"
-                    onClick={() => setShowAudit(true)}
-                    disabled={!record || showTable}
-                    title={record ? "Last update (logged changes)" : `Select a ${lower} to see its changes`}
-                    aria-label="Last update"
-                  >
-                    <i className="ti ti-history" />
-                  </button>
-                )}
                 {tableOn && <EppViewToggle view={view} onToggle={toggleView} disabled={setup.failed} />}
                 {setup.canEdit && !hideAdd && !tableOn && (
                   <EppAddButton onClick={() => open(VENDOR_NEW)} disabled={setup.failed || isNew} />
@@ -363,15 +402,6 @@ const VendorMasterPage = ({
           )}
         </div>
       </div>
-
-      {showAudit && record && (
-        <VendorAuditModal
-          kind={auditKind}
-          code={record.code}
-          title={`${record.code}${record.basic?.[nameField] ? ` - ${record.basic[nameField]}` : ""}`}
-          onClose={() => setShowAudit(false)}
-        />
-      )}
     </>
   );
 };

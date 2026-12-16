@@ -14,6 +14,7 @@ import { isoToDate, toISODate } from "../../../../shared/utils/formatUtils";
 import { getAcctPeriod, getAcctPeriods, saveAcctPeriod } from "../../services/eppAcctPeriodService";
 import { EPP_HOME } from "../../menu/eppMenuData";
 import EppRecordsTable, { EppRecordsTitle, EppViewToggle } from "../../components/common/EppRecordsTable";
+import EppChangeLogButton from "../../components/common/EppChangeLogButton";
 import "../../components/common/eppPickerLayout.css";
 import "./codeTable/eppCodeTable.css";
 
@@ -243,6 +244,11 @@ const EppAcctPeriod = ({ entry }) => {
               )}
             </h5>
             <div className="epp-mst-actions epp-ct-actions">
+              <EppChangeLogButton
+                screen="acct_period"
+                code={selected === NEW ? "" : selected}
+                disabled={setup.failed}
+              />
               <div className="epp-ct-picker">
                 <SDLReactSelect
                   value={selected ?? ""}

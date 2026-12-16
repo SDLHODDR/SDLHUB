@@ -14,6 +14,19 @@ const TABS = [["basic", "Details", "ti ti-id"]]; // one form, as the old pages
  * the table below an open record) and drops Add New, e.g. "Purchase Terms".
  */
 
+// kind -> the page's menu name, for its change log.
+const LOG_SCREEN = {
+  purchase: "purchase_terms",
+  delivery: "delivery_terms",
+  credit: "credit_terms",
+  declaration: "site_declaration",
+  interest: "interest_terms",
+  adcode: "allow_dedctn",
+  grade: "grade",
+  leave: "leaves",
+  loanscheme: "loan_schemes",
+};
+
 // Short values (Yes / No, status, numbers) get a narrow column.
 const NARROW_OPTIONS = ["yesNo", "statuses"];
 const TermsPage = ({
@@ -62,6 +75,7 @@ const TermsPage = ({
 
   return (
     <VendorMasterPage
+      logScreen={LOG_SCREEN[kind]}
       entry={entry}
       task={task}
       onTaskChange={onTaskChange}

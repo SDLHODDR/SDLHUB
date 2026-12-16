@@ -57,12 +57,12 @@ export const allocOrderAction = (action, id, extra = {}) =>
 export const allocOrderIssue = (action, id, taskId, extra = {}) =>
   eppRequest({ url: A.ISSUE, method: "POST", data: { action, id, taskId, ...extra } });
 
-/* Opens an issue's print (kind: letter | address) in a new tab; a JSON error becomes the thrown error's message. */
-export const printAllocIssue = async (issueId, kind = "letter") => {
+/* Opens a PDF endpoint in a new tab; a JSON error becomes the thrown error's message. */
+export const openEppPdf = async (url, params) => {
   // Opened before the request so the browser does not block it as a pop-up.
   const tab = window.open("", "_blank");
   try {
-    const response = await eppAPI.get(A.PRINT, { params: { issueId, kind }, responseType: "blob" });
+    const response = await eppAPI.get(url, { params, responseType: "blob" });
     if (response.data?.type?.includes("application/json")) {
       const body = JSON.parse(await response.data.text());
       throw new Error(body?.message || "Unable to print.");
@@ -85,6 +85,9 @@ export const printAllocIssue = async (issueId, kind = "letter") => {
     throw error;
   }
 };
+
+/* Opens an issue's print (kind: letter | address) in a new tab. */
+export const printAllocIssue = (issueId, kind = "letter") => openEppPdf(A.PRINT, { issueId, kind });
 
 /* Stores > Transaction > Allocation Issue (prints with printAllocIssue). */
 

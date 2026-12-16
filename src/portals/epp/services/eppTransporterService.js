@@ -1,7 +1,7 @@
 import { eppRequest } from "../../../shared/services/request";
 import { EPP_API } from "../config/eppApiConfig";
 
-/* System > Vendor Master > Transporter. Every save sends the transporter for authorization. */
+/* System > Vendor Master > Transporter. Sent for authorization by eppVendorAuthService. */
 
 // { canEdit, transporters: [{ code, label, status }], options, sizes }
 export const getTransporterSetup = () => eppRequest({ url: EPP_API.TRANSPORTER.SETUP, method: "GET" });

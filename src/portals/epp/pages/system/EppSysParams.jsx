@@ -10,6 +10,7 @@ import { handleError } from "../../../../shared/services/errorHandler";
 import { getSysParams } from "../../services/eppSysParamService";
 import { EPP_HOME } from "../../menu/eppMenuData";
 import EppAddButton from "../../components/common/EppAddButton";
+import EppChangeLogButton from "../../components/common/EppChangeLogButton";
 import SysParamModal from "./sysParams/SysParamModal";
 import "../../components/common/eppPickerLayout.css";
 import "./sysParams/eppSysParams.css";
@@ -179,6 +180,7 @@ const EppSysParams = ({ entry }) => {
               <span className="epp-mst-count">{visibleRows.length}</span>
             </h5>
             <div className="epp-mst-actions epp-sysp-actions">
+              <EppChangeLogButton screen="edit_sys_params" />
               <div className="epp-sysp-filter">
                 <SDLReactSelect
                   value={site}

@@ -92,7 +92,7 @@ const CCTR = { ACCT_CODE_AP: ["CCTR_CODE_AP", "cctrAp"], ACCT_CODE_AP_ADV: ["CCT
 
 /*
  * Basic Info of a supplier (or of a new one: `supplier` null), laid out as the old page.
- * Saving sends the supplier for authorization. onSaved(data) gets { supplier, suppliers }.
+ * Saving doesn't send the supplier for authorization (VendorMasterPage does). onSaved(data) gets { supplier, suppliers }.
  */
 const SupplierBasic = ({ supplier, setup, readOnly, onSaved, onCancel }) => (
   <VendorBasicForm

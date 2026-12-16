@@ -8,6 +8,7 @@ import { handleError } from "../../../../shared/services/errorHandler";
 import { notifySuccess } from "../../../../shared/services/alertService";
 import { EPP_HOME } from "../../menu/eppMenuData";
 import EppAddButton from "../../components/common/EppAddButton";
+import EppChangeLogButton from "../../components/common/EppChangeLogButton";
 import EppTabs from "../../components/common/EppTabs";
 import VendorField from "../vendor/common/VendorField";
 import { getProfile, getProfileSetup, saveProfile } from "../../services/eppProfileService";
@@ -202,6 +203,7 @@ const EppUserProfiles = ({ entry }) => {
           <div className="epp-mst-toolbar">
             <h5 className="epp-mst-title">{isNew ? "New Profile" : "Profile Details"}</h5>
             <div className="epp-mst-actions epp-vnd-actions">
+              <EppChangeLogButton screen="user_rights" code={isNew ? "" : selected} disabled={setup.failed} />
               <div className="epp-vnd-picker">
                 <SDLReactSelect
                   value={isNew ? "" : selected}

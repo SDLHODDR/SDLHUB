@@ -9,6 +9,7 @@ import { notifySuccess } from "../../../../../shared/services/alertService";
 import { getStockTrfCtrl, saveStockTrfCtrl } from "../../../services/eppStockTrfCtrlService";
 import { EPP_HOME } from "../../../menu/eppMenuData";
 import EppRecordsTable, { EppRecordsTitle, EppViewToggle } from "../../../components/common/EppRecordsTable";
+import EppChangeLogButton from "../../../components/common/EppChangeLogButton";
 import VendorGrid from "../../vendor/common/VendorGrid";
 import { fieldErrors } from "../../attendance/attendanceUtils";
 import { ok } from "../../outward/outwardUtils";
@@ -166,6 +167,12 @@ const EppStockTrfCtrl = ({ entry }) => {
               )}
             </h5>
             <div className="epp-mst-actions epp-ct-actions">
+              <EppChangeLogButton
+                screen="stock_transfer_ctrl"
+                code={selected}
+                title={record ? `${record.siteFrom} → ${record.siteTo}` : ""}
+                disabled={data.failed}
+              />
               <div className="epp-ct-picker">
                 <SDLReactSelect
                   value={selected}

@@ -10,6 +10,7 @@ import { notifySuccess } from "../../../../shared/services/alertService";
 import { focusFirstInvalid } from "../../../../shared/utils/focusFirstInvalid";
 import { EPP_HOME } from "../../menu/eppMenuData";
 import EppRecordsTable, { EppRecordsTitle, EppViewToggle } from "../../components/common/EppRecordsTable";
+import EppChangeLogButton from "../../components/common/EppChangeLogButton";
 import VendorField from "../vendor/common/VendorField";
 import { getItemTypes, saveItemType } from "../../services/eppItemService";
 import { ITEM_STATUS_BADGE, ITEM_STATUS_OPTIONS } from "./itemConfig";
@@ -211,6 +212,7 @@ const EppItemType = ({ entry }) => {
                   : "Item Type Details"}
             </h5>
             <div className="epp-mst-actions epp-vnd-actions">
+              <EppChangeLogButton screen="item_type" code={isNew ? "" : selected} disabled={data.failed} />
               <div className="epp-vnd-picker">
                 <SDLReactSelect
                   value={isNew ? "" : selected}

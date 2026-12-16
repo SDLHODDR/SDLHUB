@@ -69,6 +69,11 @@
   font-weight: 700;
 }
 
+/* Send For Authorization, at the right end of the record's bar */
+.epp-vnd-head .epp-vnd-send {
+  margin-left: auto;
+}
+
 .epp-vnd-note {
   display: flex;
   gap: 8px;

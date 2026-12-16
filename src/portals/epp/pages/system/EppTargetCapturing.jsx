@@ -9,6 +9,7 @@ import { handleError } from "../../../../shared/services/errorHandler";
 import { getR4Targets } from "../../services/eppR4TargetService";
 import { EPP_HOME } from "../../menu/eppMenuData";
 import EppAddButton from "../../components/common/EppAddButton";
+import EppChangeLogButton from "../../components/common/EppChangeLogButton";
 import R4TargetModal from "./targetCapturing/R4TargetModal";
 import "../../components/common/eppPickerLayout.css";
 import "./codeTable/eppCodeTable.css";
@@ -164,6 +165,7 @@ const EppTargetCapturing = ({ entry }) => {
               </span>
             </h5>
             <div className="epp-mst-actions epp-r4-actions">
+              <EppChangeLogButton screen="edit_target_capturing" disabled={page.failed} />
               <div className="epp-r4-filter">
                 <SDLReactSelect
                   value={flag}

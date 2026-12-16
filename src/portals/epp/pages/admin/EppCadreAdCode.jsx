@@ -9,6 +9,7 @@ import { formatDashDate } from "../../../../shared/utils/formatUtils";
 import { deleteCadreAd, getCadreAds, getCadreAdSetup, saveCadreAd } from "../../services/eppCadreAdService";
 import { EPP_HOME } from "../../menu/eppMenuData";
 import EppTabs from "../../components/common/EppTabs";
+import EppChangeLogButton from "../../components/common/EppChangeLogButton";
 import VendorGrid from "../vendor/common/VendorGrid";
 import VendorRowsTab from "../vendor/common/VendorRowsTab";
 import CadreCopyTab from "./cadreAd/CadreCopyTab";
@@ -154,6 +155,7 @@ const EppCadreAdCode = ({ entry }) => {
               {loaded && <span className="epp-mst-count">{loaded.rows.length}</span>}
             </h5>
             <div className="epp-mst-actions epp-vnd-actions">
+              <EppChangeLogButton screen="cadre_allw_dedn" disabled={setup.failed} />
               {[
                 ["payTable", "Pay Table", setup.payTables],
                 ["cadre", "Cadre", setup.cadres],

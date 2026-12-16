@@ -8,6 +8,7 @@ import { handleError } from "../../../../shared/services/errorHandler";
 import { notifySuccess } from "../../../../shared/services/alertService";
 import { getEppMasterRows, getEppMasterTables, saveEppMasterRow } from "../../services/eppMasterService";
 import { EPP_HOME } from "../../menu/eppMenuData";
+import EppChangeLogButton from "../../components/common/EppChangeLogButton";
 import EppPickerLayout from "../../components/common/EppPickerLayout";
 
 const NEW_ID = "__new"; // the inline "add" row
@@ -324,6 +325,13 @@ const EppLookupScreen = ({ kind, entry, defaultTitle }) => {
           listTitle="Masters"
           title={current?.title || "Master"}
           count={rowsLoading ? null : rows.length}
+          toolbar={
+            <EppChangeLogButton
+              screen={hasCode ? "master_code" : "master"}
+              tab={current?.tab}
+              disabled={!current}
+            />
+          }
           search={search}
           onSearch={(value) => {
             setSearch(value);

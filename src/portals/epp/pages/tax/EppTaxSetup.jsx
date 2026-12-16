@@ -7,6 +7,7 @@ import { handleError } from "../../../../shared/services/errorHandler";
 import { confirmAction, notifySuccess } from "../../../../shared/services/alertService";
 import { EPP_HOME } from "../../menu/eppMenuData";
 import EppAddButton from "../../components/common/EppAddButton";
+import EppChangeLogButton from "../../components/common/EppChangeLogButton";
 import SDLTabsComponent from "../../../hrms/components/tabs/SDLTabsComponent";
 import EppTaskApproval from "../tasks/EppTaskApproval";
 import { getTaxCode, getTaxEnv, getTaxSetup, sendTaxEnvAuth } from "../../services/eppTaxSetupService";
@@ -467,6 +468,7 @@ const EppTaxSetup = ({ entry, task, onTaskChange }) => {
             <h5 className="epp-mst-title">{envIsNew ? "New Tax Environment" : "Tax Environment"}</h5>
             {!taskMode && (
               <div className="epp-mst-actions epp-vnd-actions">
+                <EppChangeLogButton screen="tax_environments" code={envIsNew ? "" : envSel} disabled={setup.failed} />
                 <div className="epp-vnd-picker">
                   <SDLReactSelect
                     value={envIsNew ? "" : envSel}

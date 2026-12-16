@@ -10,6 +10,7 @@ import { confirmAction, notifySuccess } from "../../../../shared/services/alertS
 import { focusFirstInvalid } from "../../../../shared/utils/focusFirstInvalid";
 import { EPP_HOME } from "../../menu/eppMenuData";
 import EppAddButton from "../../components/common/EppAddButton";
+import EppChangeLogButton from "../../components/common/EppChangeLogButton";
 import EppSearchSelect from "./EppSearchSelect";
 import ItemField from "./ItemField";
 import { ITEM_STATUS_BADGE, maxLengthOf, requiredMessage, withGroups } from "./itemConfig";
@@ -364,6 +365,7 @@ const EppItem = ({ entry }) => {
           <div className="epp-mst-toolbar">
             <h5 className="epp-mst-title">{isNew ? "New Item" : "Item Details"}</h5>
             <div className="epp-mst-actions epp-vnd-actions">
+              <EppChangeLogButton screen="item" code={isNew ? "" : selected.value} title={isNew ? "" : selected.label} disabled={setup.failed} />
               <div className="epp-vnd-picker">
                 <EppSearchSelect
                   value={isNew ? "" : selected.value}
