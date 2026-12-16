@@ -129,4 +129,6 @@ export const normalizeUser = (user) => ({
   role: user.ROLE || user.role || "User",
   empcode: user.EMP_CODE || user.emp_code,
   profile_image: user.PROFILE_IMAGE || user.profile_image,
+  // EPP portal: only for the users the server allows (backend config/eppAccess.php).
+  eppAccess: user.epp_access === true,
 });

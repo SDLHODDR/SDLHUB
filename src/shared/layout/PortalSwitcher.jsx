@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   PORTALS,
   getPortalFromPath,
 } from "../config/portalConfig";
 
+import AuthContext from "../auth/AuthContext";
 import {
   notifyError,
 } from "../services/alertService";
@@ -51,6 +52,12 @@ const PortalSwitcher = ({ compact = false }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const activePortal = getPortalFromPath(location.pathname);
+
+  // EPP is listed only for the users the server lets in.
+  const { user } = useContext(AuthContext);
+  const portals = Object.values(PORTALS).filter(
+    (portal) => portal.key !== "epp" || user?.eppAccess
+  );
 
   // EPP asks for the year and company the first time it is opened in a login (as the old
   // EPP login did); the choice stays in the server session until logout, so later
@@ -116,7 +123,7 @@ const PortalSwitcher = ({ compact = false }) => {
 
       {open && (
         <div className="portal-menu" role="menu">
-          {Object.values(PORTALS).map((portal) => (
+          {portals.map((portal) => (
 
             // A real link, so Ctrl/Cmd-click, middle-click and right-click
             // "Open in new tab" work.

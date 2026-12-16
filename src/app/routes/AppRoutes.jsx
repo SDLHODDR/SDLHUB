@@ -1,4 +1,6 @@
+import { useContext } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
+import AuthContext from "../../shared/auth/AuthContext";
 import MainLayout from "../../shared/layout/MainLayout";
 import ProtectedRoute from "../../shared/auth/ProtectedRoute";
 import { routeConfig } from "./routeConfig"; 
@@ -9,6 +11,11 @@ import PolicyLayout from "../../shared/layout/PolicyLayout";
 import NotFound from "../../shared/pages/NotFound"; 
 
 const AppRoutes = () => {
+  // A logged-in user without EPP access gets Not Found on the /epp pages. Logged out, the
+  // routes stay, so an /epp link goes to the login page like any other.
+  const { user } = useContext(AuthContext);
+  const hideEpp = Boolean(user) && !user.eppAccess;
+
   return (
 
     <Routes>
@@ -48,6 +55,7 @@ const AppRoutes = () => {
         >
             {routeConfig.protected
             .filter(r => r.path !== "/policy-acceptance")
+            .filter(r => !(hideEpp && /^\/?epp\//.test(r.path)))
             .map((route, index) => (
                 <Route
                 key={index}
