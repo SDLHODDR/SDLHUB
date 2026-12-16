@@ -18,9 +18,10 @@ const TASK_STATUS = {
  * Approval bar on top of a screen opened from an EPP task: what is to be authorized, who sent
  * it, and Authorize / Reject (reject asks for the reason) when this user may decide.
  * onDecided(task) gets the task reloaded.
+ * getExtra(): what the screen also asks for when authorizing, sent as "extra"; null when it isn't filled in (nothing is sent).
  * closeOnly: the task is only closed (Close Task, no reject), e.g. the employee task.
  */
-const EppTaskApproval = ({ task, onDecided, closeOnly = false }) => {
+const EppTaskApproval = ({ task, onDecided, getExtra, closeOnly = false }) => {
   const [busy, setBusy] = useState(false);
   const [reject, setReject] = useState(null); // { remarks, error } while the reject popup is open
   const status =
@@ -28,10 +29,10 @@ const EppTaskApproval = ({ task, onDecided, closeOnly = false }) => {
       ? [task.status === "O" ? "Open" : "Closed", task.status === "O" ? "bg-warning" : "bg-success"]
       : TASK_STATUS[task.status] || [task.status, "bg-secondary"];
 
-  const decide = async (decision, remarks = "") => {
+  const decide = async (decision, remarks = "", extra = undefined) => {
     setBusy(true);
     try {
-      const res = await decideEppTask(task.id, decision, remarks);
+      const res = await decideEppTask(task.id, decision, remarks, extra);
       if (!res?.status) throw Object.assign(new Error(res?.message || "Unable to save the decision."), { data: res });
       notifySuccess(res.message || "Saved.");
       setReject(null);
@@ -46,10 +47,12 @@ const EppTaskApproval = ({ task, onDecided, closeOnly = false }) => {
 
   const handleAuthorize = async () => {
     if (busy) return;
+    const extra = getExtra?.();
+    if (extra === null) return;
     const ok = await confirmAction(closeOnly ? "Close task?" : "Authorize?", task.description || task.tranCode, {
       confirmButtonClass: "dreampos-btn-primary",
     });
-    if (ok) decide("C");
+    if (ok) decide("C", "", extra);
   };
 
   const handleReject = () => {

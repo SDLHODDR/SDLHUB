@@ -1,0 +1,17 @@
+/* Production > Work Order Issue */
+
+.epp-wi-grid > tbody > tr.epp-wi-done > td {
+  background: #dff5e3;
+}
+
+.epp-wi-grid > tbody > tr.epp-wi-open > td {
+  background: #ffe3e7;
+}
+
+.epp-wi-grid td {
+  vertical-align: middle;
+}
+
+.epp-wi-grid > tbody > tr.epp-wi-item > td {
+  background: #f4f6f9;
+}
