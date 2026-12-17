@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import AuthContext from "../auth/AuthContext";
 import {
   PORTALS,
@@ -7,7 +7,6 @@ import {
   getPortalFromPath,
 } from "../config/portalConfig";
 
-import AuthContext from "../auth/AuthContext";
 import {
   notifyError,
 } from "../services/alertService";
@@ -52,13 +51,13 @@ const isPlainLeftClick = (event) =>
 const PortalSwitcher = ({ compact = false }) => {
 
   const location = useLocation();
+  const navigate = useNavigate();
   const { user } = useContext(AuthContext);
   const activePortal = getPortalFromPath(location.pathname);
 
-  // EPP is listed only for the users the server lets in.
-  const { user } = useContext(AuthContext);
+  // EPP and HRMS are listed only for the users the server lets in.
   const portals = Object.values(PORTALS).filter(
-    (portal) => portal.key !== "epp" || user?.eppAccess
+    (portal) => (portal.key !== "epp" || user?.eppAccess) && canOpenPortal(portal, user)
   );
 
   // EPP asks for the year and company the first time it is opened in a login (as the old
@@ -125,7 +124,7 @@ const PortalSwitcher = ({ compact = false }) => {
 
       {open && (
         <div className="portal-menu" role="menu">
-          {Object.values(PORTALS).filter((portal) => canOpenPortal(portal, user)).map((portal) => (
+          {portals.map((portal) => (
 
             // A real link, so Ctrl/Cmd-click, middle-click and right-click
             // "Open in new tab" work.
