@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <!--
+    Car reading page for drivers, the old myspace/vehicle.php?phone=...&uuid=...
+    A plain page, not part of the React app: drivers' phones can have old browsers. Keep the
+    script to old JavaScript (var, function, XMLHttpRequest: no let, arrow functions, fetch...).
+    Data: /api/eportal/vehicle/vehicle.php. No login.
+  -->
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Car Reading</title>
+    <link rel="icon" href="/favicon.ico" />
+    <style>
+      * { -webkit-box-sizing: border-box; box-sizing: border-box; }
+      body { margin: 0; padding: 16px; background: #f4f6f9; color: #212529; font-family: Roboto, Arial, Helvetica, sans-serif; font-size: 16px; line-height: 1.4; }
+      #page { max-width: 480px; margin: 0 auto; }
+      .driver { margin-bottom: 16px; padding: 14px; border-radius: 6px; background: #c82333; color: #fff; text-align: center; }
+      .driver b { display: block; font-size: 20px; }
+      .card { margin-bottom: 16px; border: 1px solid #d5dbe1; border-radius: 6px; background: #fff; overflow: hidden; }
+      .head { padding: 10px; background: #117a8b; color: #fff; text-align: center; }
+      .head b { display: block; font-size: 20px; }
+      .invalid .head { background: #c82333; }
+      .body { padding: 16px; }
+      .invalid .body { text-align: center; }
+      .last { margin-bottom: 14px; }
+      .last b { font-size: 20px; }
+      .last small { display: block; color: #5c6670; font-size: 14px; }
+      label { display: block; margin-bottom: 6px; font-weight: bold; }
+      .star { color: #c82333; }
+      input { display: block; width: 100%; height: 48px; padding: 8px 12px; border: 1px solid #8a949e; border-radius: 4px; font-size: 20px; font-family: inherit; }
+      input.bad { border-color: #c82333; }
+      .note { min-height: 22px; margin: 6px 0 10px; font-size: 15px; }
+      .error { color: #c82333; }
+      .saved { color: #1c7430; font-weight: bold; }
+      button { display: block; width: 100%; height: 48px; border: 0; border-radius: 4px; background: #1e7e34; color: #fff; font-size: 18px; font-family: inherit; }
+      button[disabled] { opacity: 0.6; }
+      .wait { padding: 40px 0; text-align: center; }
+    </style>
+  </head>
+  <body>
+    <div id="page"><div class="wait">Loading...</div></div>
+    <noscript>Please turn on JavaScript to use this page.</noscript>
+
+    <script>
+      (function () {
+        var API = "/api/eportal/vehicle/vehicle.php";
+        var NO_ANSWER = "No connection. Please check the internet and try again.";
+        var page = document.getElementById("page");
+        var phone = param("phone");
+        var uuid = param("uuid");
+
+        function param(name) {
+          var match = new RegExp("[?&]" + name + "=([^&]*)").exec(window.location.search);
+          if (!match) return "";
+          try { return decodeURIComponent(match[1].replace(/\+/g, " ")); } catch (e) { return ""; }
+        }
+
+        // Text goes in as a text node, never as HTML.
+        function el(tag, className, text) {
+          var node = document.createElement(tag);
+          if (className) node.className = className;
+          if (text || text === 0) node.appendChild(document.createTextNode(text));
+          return node;
+        }
+        function setText(node, text) {
+          while (node.firstChild) node.removeChild(node.firstChild);
+          node.appendChild(document.createTextNode(text));
+        }
+        function clearPage() {
+          while (page.firstChild) page.removeChild(page.firstChild);
+        }
+
+        // done(answer, httpStatus); answer is null when the server gave no proper answer.
+        function send(data, done) {
+          var xhr = new XMLHttpRequest();
+          data.phone = phone;
+          data.uuid = uuid;
+          xhr.onreadystatechange = function () {
+            var answer = null;
+            if (xhr.readyState !== 4) return;
+            try { answer = JSON.parse(xhr.responseText); } catch (e) { answer = null; }
+            done(answer, xhr.status);
+          };
+          xhr.open("POST", API, true);
+          xhr.timeout = 30000;
+          xhr.setRequestHeader("Content-Type", "application/json");
+          xhr.send(JSON.stringify(data));
+        }
+
+        function showProblem(title, text, retry) {
+          var card = el("div", "card invalid");
+          var head = el("div", "head");
+          var body = el("div", "body");
+          var button;
+          head.appendChild(el("b", "", title));
+          body.appendChild(el("div", "note", text));
+          if (retry) {
+            button = el("button", "", "Try Again");
+            button.type = "button";
+            button.onclick = load;
+            body.appendChild(button);
+          }
+          card.appendChild(head);
+          card.appendChild(body);
+          clearPage();
+          page.appendChild(card);
+        }
+
+        function addCar(car) {
+          var card = el("div", "card");
+          var head = el("div", "head");
+          var form = el("form", "body");
+          var last = el("div", "last");
+          var lastReading = el("b");
+          var lastOn = el("small");
+          var label = el("label", "", "Current Reading ");
+          var input = el("input");
+          var note = el("div", "note");
+          var button = el("button", "", "Submit");
+
+          function showLast(row) {
+            car = row;
+            setText(lastReading, row.LAST_READING);
+            setText(lastOn, row.LAST_ON || "");
+          }
+          function say(text, isError) {
+            note.className = isError ? "note error" : "note saved";
+            input.className = isError ? "bad" : "";
+            setText(note, text);
+            if (isError) input.focus();
+          }
+
+          head.appendChild(el("b", "", car.CAR_TYPE));
+          head.appendChild(document.createTextNode(car.CAR_NO || ""));
+          last.appendChild(document.createTextNode("Last Reading : "));
+          last.appendChild(lastReading);
+          last.appendChild(lastOn);
+          showLast(car);
+
+          input.id = "reading" + car.CAR_ID;
+          input.type = "tel"; // number keypad, also on old phones
+          input.maxLength = 7;
+          input.setAttribute("autocomplete", "off");
+          input.oninput = function () {
+            var digits = input.value.replace(/\D/g, "");
+            if (digits !== input.value) input.value = digits;
+            input.className = "";
+            setText(note, "");
+          };
+          label.htmlFor = input.id;
+          label.appendChild(el("span", "star", "*"));
+          note.setAttribute("role", "status");
+          button.type = "submit";
+
+          form.setAttribute("novalidate", "novalidate");
+          form.onsubmit = function () {
+            var reading = input.value;
+            if (button.disabled) return false;
+            if (!reading) { say("Please enter the current reading.", true); return false; }
+            if (parseInt(reading, 10) < parseInt(car.LAST_READING, 10)) {
+              say("Reading cannot be less than the last reading (" + car.LAST_READING + ").", true);
+              return false;
+            }
+            button.disabled = true;
+            input.disabled = true;
+            setText(button, "Saving...");
+            send({ car_id: String(car.CAR_ID), reading: reading }, function (answer) {
+              var i;
+              button.disabled = false;
+              input.disabled = false;
+              setText(button, "Submit");
+              if (!answer || !answer.status) {
+                say((answer && answer.message) || NO_ANSWER, true);
+                return;
+              }
+              for (i = 0; i < answer.data.cars.length; i++) {
+                if (String(answer.data.cars[i].CAR_ID) === String(car.CAR_ID)) showLast(answer.data.cars[i]);
+              }
+              input.value = "";
+              say("Reading " + parseInt(reading, 10) + " saved.", false);
+            });
+            return false;
+          };
+
+          form.appendChild(last);
+          form.appendChild(label);
+          form.appendChild(input);
+          form.appendChild(note);
+          form.appendChild(button);
+          card.appendChild(head);
+          card.appendChild(form);
+          page.appendChild(card);
+        }
+
+        function load() {
+          clearPage();
+          page.appendChild(el("div", "wait", "Loading..."));
+          send({}, function (answer, status) {
+            var driver, i;
+            if (status === 403 && answer) { showProblem("Invalid Driver", answer.message, false); return; }
+            if (!answer || !answer.status) {
+              showProblem("Page Not Loaded", (answer && answer.message) || NO_ANSWER, true);
+              return;
+            }
+            clearPage();
+            driver = el("div", "driver");
+            driver.appendChild(el("b", "", answer.data.driver));
+            driver.appendChild(document.createTextNode(answer.data.phone));
+            page.appendChild(driver);
+            for (i = 0; i < answer.data.cars.length; i++) addCar(answer.data.cars[i]);
+          });
+        }
+
+        load();
+      })();
+    </script>
+  </body>
+</html>
