@@ -129,4 +129,5 @@ export const normalizeUser = (user) => ({
   role: user.ROLE || user.role || "User",
   empcode: user.EMP_CODE || user.emp_code,
   profile_image: user.PROFILE_IMAGE || user.profile_image,
+  hrmsAccess: (user.HRMS_ACCESS ?? user.hrms_access) === true,
 });

@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import AuthContext from "../auth/AuthContext";
 import {
   PORTALS,
+  canOpenPortal,
   getPortalFromPath,
 } from "../config/portalConfig";
 
@@ -47,6 +49,7 @@ const isPlainLeftClick = (event) =>
 const PortalSwitcher = ({ compact = false }) => {
 
   const location = useLocation();
+  const { user } = useContext(AuthContext);
   const activePortal = getPortalFromPath(location.pathname);
 
   // The dropdown: closes on a pick, a click outside it and Escape.
@@ -92,7 +95,7 @@ const PortalSwitcher = ({ compact = false }) => {
 
       {open && (
         <div className="portal-menu" role="menu">
-          {Object.values(PORTALS).map((portal) => (
+          {Object.values(PORTALS).filter((portal) => canOpenPortal(portal, user)).map((portal) => (
 
             // A real link, so Ctrl/Cmd-click, middle-click and right-click
             // "Open in new tab" work.
