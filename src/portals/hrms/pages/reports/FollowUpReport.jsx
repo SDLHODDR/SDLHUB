@@ -42,7 +42,7 @@ const FollowUpReport = () => {
       }}
     >
       <ReportField label='Employee' error={errors.employee} className='col-md-6 col-lg-4'>
-        {/* Active employees; searches on Enter after 3 letters. */}
+        {/* Active employees; searches while typing, from 3 letters. */}
         <EmployeeSearchSelect
           value={form.employee}
           placeholder='Search Employee'

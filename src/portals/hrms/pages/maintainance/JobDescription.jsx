@@ -3176,7 +3176,7 @@ if (!isValid) {
                 </div>
 
                 <div className='d-flex align-items-center gap-2'>
-                    {/* Searches the loaded JDs on Enter after 3 letters (ID, label or division). */}
+                    {/* Searches the JDs while typing, from 3 letters (ID, label or division). */}
                     <SDLSearchSelect
                       value={selectedJobId}
                       valueOption={

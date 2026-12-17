@@ -281,7 +281,7 @@ const RehireEmployee = () => {
                   <label className='form-label'>
                     Relieved Employee <RequiredMark />
                   </label>
-                  {/* Searches relieved employees on Enter after 3 letters of the name or code. */}
+                  {/* Searches relieved employees while typing, from 3 letters of the name or code. */}
                   <SDLSearchSelect
                     value={empCode}
                     valueOption={employee ? { value: employee.empCode, label: `${employee.name} - ${employee.empCode}` } : null}
