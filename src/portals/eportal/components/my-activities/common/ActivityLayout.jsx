@@ -24,12 +24,12 @@ export const ActivityPageLayout = ({ calendarTitle, calendarSubtitle, calendar, 
     {overlay}
     <div className="card-body">
       <div className="row">
-        <div className="col-12 col-xl-3 border-end activity-calendar-column">
+        <div className="col-12 col-lg-3 border-end activity-calendar-column">
           <ActivitySectionHead title={calendarTitle} subtitle={calendarSubtitle} />
           {calendar}
         </div>
 
-        <div className="col-12 col-xl-9 d-flex flex-column activity-list-column">
+        <div className="col-12 col-lg-9 d-flex flex-column activity-list-column">
           {children}
         </div>
       </div>
