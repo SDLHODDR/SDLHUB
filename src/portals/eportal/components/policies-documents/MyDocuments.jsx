@@ -134,7 +134,7 @@ const MyDocuments = () => {
       </div>
 
       {/* ================= MAIN CARD ================= */}
-      <div className="card vh-100 eportal-wide-card">
+      <div className="card eportal-wide-card">
         <div className="card-body">
 
           <SDLTabsComponent tabs={DOC_TABS} selectedTab={activeTab} onTabChange={setActiveTab}>
@@ -146,8 +146,8 @@ const MyDocuments = () => {
               <div className="row h-100">
 
                 {/* LEFT LIST */}
-                <div className="col-xl-3 border-end">
-                  <nav className="nav nav-tabs flex-column nav-style-5">
+                <div className="col-lg-3 border-end">
+                  <nav className="nav nav-tabs flex-column flex-nowrap nav-style-5 eportal-doc-list">
 
                     {loadingPayslip && (
                       <div className="text-muted p-2">
@@ -189,7 +189,7 @@ const MyDocuments = () => {
                 </div>
 
                 {/* RIGHT PREVIEW */}
-                <div className="col-xl-9 d-flex flex-column">
+                <div className="col-lg-9 d-flex flex-column">
 
                   {selectedPdf ? (
                     <>
@@ -209,11 +209,11 @@ const MyDocuments = () => {
                           src={`${selectedPdf}#navpanes=0`}
                           title="Payslip Preview"
                           width="100%"
+                          className="eportal-doc-preview"
                           onLoad={() => setPdfLoading(false)}
                           style={{
                             border: "1px solid #ddd",
                             borderRadius: "6px",
-                            height: "85vh",
                             opacity: pdfLoading ? 0 : 1,
                             transition: "opacity 0.3s ease-in-out"
                           }}
@@ -236,8 +236,8 @@ const MyDocuments = () => {
               <div className="row h-100">
 
                 {/* LEFT LIST */}
-                <div className="col-xl-3 border-end">
-                  <nav className="nav nav-tabs flex-column nav-style-5">
+                <div className="col-lg-3 border-end">
+                  <nav className="nav nav-tabs flex-column flex-nowrap nav-style-5 eportal-doc-list">
 
                     {loadingDocs && (
                       <div className="text-muted p-2">
@@ -275,7 +275,7 @@ const MyDocuments = () => {
                 </div>
 
                 {/* RIGHT DOCUMENT PREVIEW */}
-                <div className="col-xl-9 d-flex flex-column">
+                <div className="col-lg-9 d-flex flex-column">
 
                   {selectedDoc ? (
                     <>
@@ -295,11 +295,11 @@ const MyDocuments = () => {
                           src={`${selectedDoc}#navpanes=0`}
                           title="Document Preview"
                           width="100%"
+                          className="eportal-doc-preview"
                           onLoad={() => setDocLoading(false)}
                           style={{
                             border: "1px solid #ddd",
                             borderRadius: "6px",
-                            height: "85vh",
                             opacity: docLoading ? 0 : 1,
                             transition: "opacity 0.3s ease-in-out"
                           }}

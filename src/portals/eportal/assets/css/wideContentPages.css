@@ -55,6 +55,26 @@
   }
 }
 
+/* My Documents: the whole preview, with its scrollbars, fits on the screen below the fixed
+   header, and a long list of documents scrolls on its own beside it (above it on tablets). */
+.eportal-doc-preview {
+  display: block;
+  height: calc(100vh - 150px);
+  min-height: 360px;
+}
+
+.eportal-doc-list {
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+}
+
+@media (max-width: 991.98px) {
+  .eportal-doc-list {
+    max-height: 220px;
+    margin-bottom: 16px;
+  }
+}
+
 /* Leave Requests table: even row height and text size, headers in line with the cells. */
 .leaves-request-table .p-datatable-thead > tr > th {
   padding: 10px 8px;

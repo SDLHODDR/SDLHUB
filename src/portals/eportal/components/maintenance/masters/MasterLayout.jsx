@@ -97,8 +97,8 @@ export const MasterModal = ({ title, onClose, onSave, saving, isEditing, size = 
         </div>
         <div className="modal-body">{children}</div>
         <div className="modal-footer gap-2">
-          <CancelButton onClick={onClose} disabled={saving} />
           <SaveButton onClick={onSave} isSubmitting={saving} isEditing={isEditing} />
+          <CancelButton onClick={onClose} disabled={saving} />
         </div>
       </div>
     </div>

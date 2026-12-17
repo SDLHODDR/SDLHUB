@@ -131,4 +131,5 @@ export const normalizeUser = (user) => ({
   profile_image: user.PROFILE_IMAGE || user.profile_image,
   // EPP portal: only for the users the server allows (backend config/eppAccess.php).
   eppAccess: user.epp_access === true,
+  hrmsAccess: (user.HRMS_ACCESS ?? user.hrms_access) === true,
 });
