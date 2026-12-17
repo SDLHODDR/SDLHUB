@@ -5,6 +5,7 @@ import AuthContext from "./AuthContext";
 import { LOGOS, IMAGES } from "../assets/assets";
 import { getPendingPolicies } from "../services/policyEndorsement";
 import { API_MESSAGES } from "../services/apiMessages";
+import { confirmAction } from "../services/alertService";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -65,11 +66,28 @@ const Login = () => {
     try {
       setLoading(true);
 
-      const response = await login({
-        login_code: trimmedCode,
-        password,
-        captcha: captcha.trim(),
-      });
+      const credentials = { login_code: trimmedCode, password };
+      let response;
+
+      try {
+        response = await login({ ...credentials, captcha: captcha.trim() });
+      } catch (err) {
+        // Correct login, but an earlier session is still open (other device, or a
+        // browser / computer that crashed): offer to end it and continue here.
+        if (!err?.response?.data?.data?.can_takeover) throw err;
+
+        const confirmed = await confirmAction(
+          "Already Logged In",
+          "Your account is already logged in on another device or browser. Do you want to log out there and continue here?",
+          { note: "Any unsaved work there will be lost." },
+        );
+        if (!confirmed) {
+          setError(err.response.data.message);
+          return;
+        }
+
+        response = await login({ ...credentials, takeover: true });
+      }
 
       if (!response?.status) {
         setError(response?.message || "Invalid login");
