@@ -423,7 +423,7 @@ const EmployeeAccess = () => {
                 <div className='col-md-4'>
                   <div className='form-group'>
                     <label className='form-label'>Employee</label>
-                    {/* Active employees; searches on Enter after 3 letters. */}
+                    {/* Active employees; searches while typing, from 3 letters. */}
                     <EmployeeSearchSelect
                       value={selectedEmployee}
                       onChange={handleEmployeeChange}

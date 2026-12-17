@@ -14,6 +14,22 @@ const LeaveSummary = ({ data = [] }) => {
       <div className="leave-summary">
         {data.map((item) => {
           const consumed = Number(item.consumed || 0);
+
+          // LWP has no balance: only the days taken, without a bar.
+          if (item.balance === null) {
+            return (
+              <div key={item.type} className="leave-item mb-2 px-2 py-1">
+                <div className="d-flex justify-content-between mb-1">
+                  <span className="fw-medium">{item.type}</span>
+                  <span className="text-muted small">
+                    {consumed} {consumed > 1 ? "days" : "day"}
+                  </span>
+                </div>
+                <div className="small text-muted">Leave without pay, this year</div>
+              </div>
+            );
+          }
+
           const balance = Number(item.balance || 0);
 
           const total = consumed + balance;
