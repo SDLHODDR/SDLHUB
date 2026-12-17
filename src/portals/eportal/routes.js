@@ -21,6 +21,7 @@ import ItrDownloadReport from "./components/reports/ItrDownloadReport";
 import PolicyEndorsementReport from "./components/reports/PolicyEndorsementReport";
 import ViewLogs from "./components/reports/ViewLog";
 import TimesheetReport from "./components/reports/TimesheetReport";
+import TelephoneExtensionList from "./components/reports/TelephoneExtensionList";
 
 import OutdoorDutyAuthorization from "./authorization/OutdoorDutyAuthorization";
 import TicketBookingAuthorization from "./authorization/TicketBookingAuthorization";
@@ -70,6 +71,7 @@ export const eportalRoutes = [
 	{ path: "eportal/policy-endorsement-report", element: PolicyEndorsementReport, },
 	{ path: "eportal/view-logs", element: ViewLogs, },
 	{ path: "eportal/timesheet-report", element: TimesheetReport, },
+	{ path: "eportal/telephone-extension-list", element: TelephoneExtensionList, },
 
 	// Profile
 	{ path: "eportal/my-profile", element: MyProfile, },
