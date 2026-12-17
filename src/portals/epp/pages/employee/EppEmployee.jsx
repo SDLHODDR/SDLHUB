@@ -42,6 +42,7 @@ const SECTIONS = [
       ["COFF_OT_FLAG", "Extra Hours", "select", "extraHours"],
       ["SHORT_NAME", "Cheque Name", "text", null, true],
       ["WITH_HELD_FPF", "FPF Applicability", "select", "fpf"],
+      ["TEL_EXTN", "Telephone Extension", "text"], // shown in ePortal > Reports > Telephone Extension List
     ],
   },
   {
@@ -117,7 +118,7 @@ const EppEmployee = ({ entry, task, onTaskChange }) => {
   if (setup === null) return <SDLPageLoader />;
 
   const loading = Boolean(requestKey) && result.key !== requestKey;
-  const record = !loading ? result.data : null;
+  const record = selected && !loading ? result.data : null;
   // Changed by Employee screen users, and by the task's closer while it is open.
   const canChange = setup.canEdit || (taskMode && task.status === "O" && task.canDecide);
   const status = STATUS[record?.status] || [record?.status || "-", "bg-secondary"];
@@ -162,7 +163,7 @@ const EppEmployee = ({ entry, task, onTaskChange }) => {
         </div>
       )}
 
-      {/* No employee picked: both tabs show empty (the form disabled until one is picked). */}
+      {/* No employee picked: both tabs show empty; Save asks to pick one first. */}
       {(record || !selected) && tab === "basic" && <EmployeeInfo info={record?.info || {}} />}
 
       {(record || !selected) && tab === "other" && (
@@ -171,7 +172,8 @@ const EppEmployee = ({ entry, task, onTaskChange }) => {
           noun="Employee"
           record={record}
           setup={setup}
-          readOnly={!record || !canChange}
+          readOnly={!canChange}
+          saveBlocked={record ? "" : "Please select an employee first."}
           sections={SECTIONS}
           sizesTable="BCS_EMPLOYEE"
           save={(values) => saveEmployee(record?.code || "", values, taskMode ? task.id : "")}

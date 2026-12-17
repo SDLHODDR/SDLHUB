@@ -2,7 +2,7 @@ import { useState } from "react";
 import SaveButton from "../../../../../shared/components/buttons/SaveButton";
 import CancelButton from "../../../../../shared/components/buttons/CancelButton";
 import { handleError } from "../../../../../shared/services/errorHandler";
-import { notifySuccess } from "../../../../../shared/services/alertService";
+import { notifyError, notifySuccess } from "../../../../../shared/services/alertService";
 import VendorField from "./VendorField";
 
 const COL = "col-xl-3 col-md-4 col-sm-6";
@@ -19,6 +19,7 @@ const COL = "col-xl-3 col-md-4 col-sm-6";
  *   sizesTable setup.sizes table for maxLength; loadCctr(acct) => service promise
  *   lockedWhenSaved field names entered only for a new record (e.g. a user-entered code)
  *   save(values) => service promise; onSaved(data) gets the server's data
+ *   saveBlocked message shown by Save instead of saving (e.g. no record picked yet)
  *   onCancel   Cancel on a saved record closes it (back to the empty form, as the old pages'
  *              Cancel); without it (or on a new record) Cancel puts back the saved / empty values
  * `record` null = new. Cancel puts back the saved values.
@@ -36,6 +37,7 @@ const VendorBasicForm = ({
   save,
   onSaved,
   onCancel,
+  saveBlocked = "",
   noun,
 }) => {
   const blankOf = (type) => (type === "multi" ? [] : "");
@@ -83,6 +85,10 @@ const VendorBasicForm = ({
 
   const handleSave = async () => {
     if (saving || readOnly) return;
+    if (saveBlocked) {
+      notifyError(saveBlocked);
+      return;
+    }
     const next = {};
     sections.forEach((s) =>
       s.fields.filter(Boolean).forEach(([name, label, type, , required]) => {
