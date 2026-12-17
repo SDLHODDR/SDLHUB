@@ -159,7 +159,8 @@ const DailyAttendanceInfo = () => {
         if (row.status === "W") return <span className="att-tag att-tag-W">Weekly Off</span>;
         if (row.status === "H") return <span className="att-tag att-tag-H">Holiday</span>;
         if (row.status === "L") {
-            return <span className="att-tag att-tag-L">Leave{row.leaveWoHol ? ` (${row.leaveWoHol})` : ""}</span>;
+            const label = row.leaveDays === 0.5 ? "Half Day" : "Leave";
+            return <span className="att-tag att-tag-L">{label}{row.leaveWoHol ? ` (${row.leaveWoHol})` : ""}</span>;
         }
         return nil;
     };
@@ -178,7 +179,9 @@ const DailyAttendanceInfo = () => {
         <span className={`att-pill att-pill-${row.status || "U"}`}>
             <span className="att-pill-dot" />
             {/* a leave day holds the leave code (PL, SL): keep its capitals */}
-            {row.status === "L" ? row.description : niceText(row.description || "")}
+            {row.status === "L"
+                ? `${row.description}${row.leaveDays === 0.5 ? " (Half Day)" : ""}`
+                : niceText(row.description || "")}
         </span>
     );
 
