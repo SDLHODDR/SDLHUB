@@ -516,11 +516,17 @@ const ProfileMaintenance = () => {
 
   const reloadProfileUsers = () => loadTab("profileUsers", profileId, { force: true });
 
+  // Removes the employee from the selected profile only; their other profiles are kept.
   const handleRemoveUser = async (row) => {
+    const others = row.otherProfiles || [];
     const ok = await confirmAction(
       "Remove employee?",
       `Remove ${row.empCode} - ${row.empName} from the "${selectedProfileName}" profile?`,
-      { note: "The employee loses the menus, tasks and dashboards given by this profile." },
+      {
+        note: others.length
+          ? `Only the "${selectedProfileName}" profile will be removed. These profiles will be kept: ${others.join(", ")}.`
+          : `"${selectedProfileName}" is this employee's only profile. Without it, they will have no menus in ePortal.`,
+      },
     );
     if (!ok) return;
     try {
@@ -567,9 +573,13 @@ const ProfileMaintenance = () => {
       style: { width: "90px", textAlign: "center" },
       body: (row) => (
         <DeleteButton
-          ariaLabel="Remove from profile"
+          ariaLabel={
+            row.isMe
+              ? "You can't remove yourself. Please ask another admin."
+              : `Remove from the ${selectedProfileName} profile only`
+          }
           loading={removingUser === row.empCode}
-          disabled={Boolean(removingUser)}
+          disabled={Boolean(removingUser) || row.isMe}
           onClick={() => handleRemoveUser(row)}
         />
       ),

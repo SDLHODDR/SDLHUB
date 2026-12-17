@@ -10,6 +10,17 @@ import EportalPageLoader from "../loader/EportalPageLoader";
 // Fixed names: en-GB gives "Sept"; other pages use dd-Mon-yyyy.
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
+// Summary tiles: key = field of meta.summary, tone = colour in attendanceInfo.css.
+const STATS = [
+    { key: "totalDays", label: "Total Days", icon: "ti-calendar", tone: "total" },
+    { key: "present", label: "Present Days", icon: "ti-user-check", tone: "present" },
+    { key: "absent", label: "Absent Days", icon: "ti-user-x", tone: "absent" },
+    { key: "leave", label: "Leave Days", icon: "ti-plane-departure", tone: "leave" },
+    { key: "lateDays", label: "Late Days", icon: "ti-clock-exclamation", tone: "late" },
+    { key: "weekoff", label: "Weekly Offs", icon: "ti-home", tone: "weekoff" },
+    { key: "holidays", label: "Holidays", icon: "ti-confetti", tone: "holiday" },
+];
+
 const DailyAttendanceInfo = () => {
 
     const [data, setData] = useState([]);
@@ -35,22 +46,16 @@ const DailyAttendanceInfo = () => {
 
     /* ================= MONTH ================= */
 
-    const formatMonthParam = (date) => date.toISOString().slice(0, 7);
+    // Local month: toISOString() is UTC, the previous month till 05:30 on the 1st.
+    const formatMonthParam = (date) =>
+        `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 
     const formatMonthLabel = (date) =>
         `${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
 
-    const prevMonth = () => {
-        const d = new Date(selectedMonth);
-        d.setMonth(d.getMonth() - 1);
-        setSelectedMonth(d);
-    };
-
-    const nextMonth = () => {
-        const d = new Date(selectedMonth);
-        d.setMonth(d.getMonth() + 1);
-        setSelectedMonth(d);
-    };
+    // Always the 1st: from the 31st, "month + 1" would skip a shorter month.
+    const moveMonth = (step) =>
+        setSelectedMonth((d) => new Date(d.getFullYear(), d.getMonth() + step, 1));
 
     /* ================= FETCH ================= */
 
@@ -118,6 +123,18 @@ const DailyAttendanceInfo = () => {
     const todayKey = `${time.getFullYear()}-${time.getMonth()}-${time.getDate()}`;
     const monthKey = `${selectedMonth.getFullYear()}-${selectedMonth.getMonth()}`;
 
+    // In / Out with the arrows of the dashboard's "Last 10 Days" widget.
+    const punchCell = (field, icon) => (row) => {
+        const v = row[field];
+        if (!v || v === "-") return nil;
+        return (
+            <span className="att-time">
+                <i className={`ti ${icon} att-arrow-${field}`} />
+                {v}
+            </span>
+        );
+    };
+
     const nil = <span className="att-nil">–</span>;
 
     // Blank / "-" / a 00:00 on a day nobody worked shows a soft dash.
@@ -160,7 +177,8 @@ const DailyAttendanceInfo = () => {
     const statusBody = (row) => (
         <span className={`att-pill att-pill-${row.status || "U"}`}>
             <span className="att-pill-dot" />
-            {niceText(row.description || "")}
+            {/* a leave day holds the leave code (PL, SL): keep its capitals */}
+            {row.status === "L" ? row.description : niceText(row.description || "")}
         </span>
     );
 
@@ -179,18 +197,18 @@ const DailyAttendanceInfo = () => {
 
     const columns = [
         col("date", "Date", "7%", { body: dateBody, headerStyle: { whiteSpace: "nowrap" } }),
-        col("in", "In", "8%", { body: timeCell("in") }),
-        col("out", "Out", "8%", { body: timeCell("out") }),
-        col("late", "Late", "8%", { body: timeCell("late", "late") }),
-        col("early", "Early", "8%", { body: timeCell("early", "late") }),
-        col("leaveWoHol", "Leave / Weekly Off / Holiday", "11%", { body: leaveWoHolBody }),
-        col("tour", "Tour", "6%", { body: tourBody, sortable: false }),
+        col("in", "In", "8%", { body: punchCell("in", "ti-arrow-down-right") }),
+        col("out", "Out", "8%", { body: punchCell("out", "ti-arrow-up-right") }),
+        col("late", "Late", "7.5%", { body: timeCell("late", "late") }),
+        col("early", "Early", "7.5%", { body: timeCell("early", "late") }),
+        col("leaveWoHol", "Leave / Weekly Off / Holiday", "10%", { body: leaveWoHolBody }),
+        col("tour", "Tour", "6.5%", { body: tourBody, sortable: false }),
         col("workHr", "Work Hr", "7%", { body: timeCell("workHr", "strong") }),
         col("onDesk", "On Desk", "7%", { body: timeCell("onDesk") }),
         col("offDesk", "Off Desk", "7%", { body: timeCell("offDesk") }),
-        col("terrace", "Terrace Hr", "7%", { body: timeCell("terrace") }),
+        col("terrace", "Terrace Hr", "7.5%", { body: timeCell("terrace") }),
         col("extra", "Extra", "7%", { body: timeCell("extra", "extra") }),
-        col("status", "Description", "9%", { body: statusBody }),
+        col("status", "Description", "10%", { body: statusBody }),
     ];
 
     return (
@@ -214,75 +232,36 @@ const DailyAttendanceInfo = () => {
 
             </div>
 
-            {/* META */}
-            <div className="card mb-2 eportal-wide-card">
-                <div className="card-body py-2 px-3 d-flex justify-content-between align-items-center flex-wrap gap-2 attendance-meta">
-                    <div>
-                        <strong>Shift:</strong>{" "}
-                        {meta?.shift?.START_TIME} - {meta?.shift?.END_TIME}
+            {/* MONTH, SHIFT AND TODAY */}
+            <div className="card mb-3 eportal-wide-card">
+                <div className="card-body att-head">
+                    <div className="att-month">
+                        <button type="button" className="att-month-btn" onClick={() => moveMonth(-1)} title="Previous month" aria-label="Previous month">
+                            <i className="ti ti-chevron-left" />
+                        </button>
+                        <div className="att-month-text">
+                            <strong>{formatMonthLabel(selectedMonth)}</strong>
+                            <span>{meta?.startDate} to {meta?.endDate}</span>
+                        </div>
+                        <button type="button" className="att-month-btn" onClick={() => moveMonth(1)} title="Next month" aria-label="Next month">
+                            <i className="ti ti-chevron-right" />
+                        </button>
                     </div>
-                    <div><strong>From:</strong> {meta?.startDate}</div>
-                    <div><strong>To:</strong> {meta?.endDate}</div>
-                    <div><strong>Grace:</strong> {meta?.shift?.GRACE_HRS}</div>
-                    <div className="d-flex align-items-center gap-2 attendance-month-nav">
-                        <button className="btn btn-light" onClick={prevMonth} title="Previous month">
-                            <i className="fas fa-chevron-left" />
-                        </button>
 
-                        <span className="attendance-month-label">
-                            {formatMonthLabel(selectedMonth)}
-                        </span>
-
-                        <button className="btn btn-light" onClick={nextMonth} title="Next month">
-                            <i className="fas fa-chevron-right" />
-                        </button>
+                    <div className="att-facts">
+                        <Fact icon="ti-briefcase" label="Shift" value={`${meta?.shift?.START_TIME || "-"} - ${meta?.shift?.END_TIME || "-"}`} />
+                        <Fact icon="ti-hourglass" label="Grace" value={meta?.shift?.GRACE_HRS || "-"} />
+                        <Fact icon="ti-calendar-event" label="Today" value={formatDate(time)} />
+                        <Fact icon="ti-clock" label="Time" value={formatTime(time)} />
                     </div>
                 </div>
-
             </div>
 
-            {/* TOP BAR */}
-            <div className="card mb-2 position-relative eportal-wide-card">
-
-                <div className="card-body py-2 px-3">
-                    <div className="d-flex justify-content-between align-items-center flex-wrap">
-
-                        {/* LEFT */}
-                        <div className="d-flex align-items-center gap-4">
-                            <div>
-                                <div className="attendance-today-label">Today</div>
-                                <div className="attendance-today-value">
-                                    {formatDate(time)}
-                                </div>
-                            </div>
-
-                            <div>
-                                <div className="attendance-today-label">Time</div>
-                                <div className="attendance-today-value">
-                                    {formatTime(time)}
-                                </div>
-                            </div>
-
-                            <div>
-                                <div className="attendance-today-label">Break</div>
-                                <div className="attendance-today-value">
-                                    {meta?.todayBreak || "00:00"}
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* RIGHT */}
-                        <div className="d-flex align-items-center gap-3 flex-wrap">
-                            <MiniStat label="Total Days" value={summary.totalDays} color="bg-primary-transparent" />
-                            <MiniStat label="Present Days" value={summary.present} color="bg-success-transparent" />
-                            <MiniStat label="Absent Days" value={summary.absent} color="bg-danger-transparent" />
-                            <MiniStat label="Leave Days" value={summary.leave} color="bg-warning-transparent" />
-                            <MiniStat label="Late Days" value={summary.lateDays} color="bg-info-transparent" />
-                            <MiniStat label="Weekly Off Days" value={summary.weekoff} color="bg-secondary-transparent" />
-                            <MiniStat label="Holiday Days" value={summary.holidays} color="bg-purple-transparent" />
-                        </div>
-                    </div>
-                </div>
+            {/* SUMMARY */}
+            <div className="att-stats eportal-wide-card mb-3">
+                {STATS.map(({ key, ...stat }) => (
+                    <MiniStat key={key} value={summary[key]} {...stat} />
+                ))}
             </div>
 
             {/* TABLE */}
@@ -310,25 +289,26 @@ const DailyAttendanceInfo = () => {
     );
 };
 
-/* ================= MINI STAT ================= */
+/* ================= HEADER FACT / SUMMARY TILE ================= */
 
-const MiniStat = ({ label, value, color }) => {
-    const isLightBg = color?.includes("transparent");
-
-    return (
-        <div className="attendance-stat">
-            <div
-                className={`avatar attendance-stat-value ${color}`}
-                style={{ color: isLightBg ? "#212b36" : "#fff" }}
-            >
-                {value ?? 0}
-            </div>
-
-            <div className="attendance-stat-label">
-                {label}
-            </div>
+const Fact = ({ icon, label, value }) => (
+    <div className="att-fact">
+        <i className={`ti ${icon}`} />
+        <div>
+            <span>{label}</span>
+            <strong>{value}</strong>
         </div>
-    );
-};
+    </div>
+);
+
+const MiniStat = ({ icon, label, value, tone }) => (
+    <div className={`att-stat att-stat-${tone}`}>
+        <span className="att-stat-icon"><i className={`ti ${icon}`} /></span>
+        <div>
+            <strong>{value ?? 0}</strong>
+            <span>{label}</span>
+        </div>
+    </div>
+);
 
 export default DailyAttendanceInfo;
