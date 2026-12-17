@@ -151,6 +151,9 @@ export const EPORTAL_API = {
     GET_REPORT: "/reports/getItrDownloadReport.php",
     EXPORT_REPORT: "/reports/exportItrDownloadReport.php",
   },
+  TELEPHONE_EXTENSION: {
+    LIST: "/reports/getTelephoneExtensionList.php",
+  },
   POLICY_ENDORSEMENT: {
     GET_ENDORSEMENT_REPORT: "/reports/getPolicyEndorsementReport.php",
     GET_ACCEPTANCE_DETAILS: "/reports/getPolicyAcceptanceDetails.php",

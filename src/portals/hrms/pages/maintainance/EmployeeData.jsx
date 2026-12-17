@@ -2496,7 +2496,7 @@ const renderSelect = (name, label, options, config = {}) => {
             <div className='card-body'>
               {/* EMPLOYEE SELECT */}
               <div className='d-flex justify-content-end align-items-center mb-3'>
-                {/* Searches on Enter after 3 letters; includes resigned / inactive employees. */}
+                {/* Searches while typing, from 3 letters; includes resigned / inactive employees. */}
                 <EmployeeSearchSelect
                   value={selectedEmployeeId}
                   onChange={(value, option) => handleEmployeeChange(option)}

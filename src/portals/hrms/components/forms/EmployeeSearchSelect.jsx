@@ -9,7 +9,7 @@ const defaultGetOption = row => ({
 
 /*
  * Employee search field. Instead of loading every employee, the user types at least three
- * characters (code or any part of the name, words in any order) and presses Enter; the server
+ * characters (code or any part of the name, words in any order); after a short pause the server
  * returns up to 50 matches (searchEmployees.php).
  *
  * Works like SDLReactSelect: `value` is the raw value and onChange(value, option) gets the raw

@@ -175,8 +175,8 @@ const AttendanceLog = ({ initialData = null }) => {
       )}
 
       {/* Body */}
-      <div className="card-body p-2">
-        <div style={{ maxHeight: 270, overflowY: "auto" }}>
+      <div className="card-body p-2 attendance-log-body">
+        <div className="attendance-log-list">
           {loading ? (
             <div className="text-center py-4 text-muted">
               Loading...
