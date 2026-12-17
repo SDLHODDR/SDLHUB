@@ -8,6 +8,11 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Shree Dhootapapeshwar Ltd.</title>
+    <!-- Drivers' phone app: the old ePortal's address opens the plain page (public/vehicle.html),
+         with the phone and uuid it sent. Done here because old phones may not run the app itself. -->
+    <script>
+      if (/^\/myspace\/vehicle(\.php)?\/?$/.test(location.pathname)) location.replace("/vehicle.html" + location.search);
+    </script>
   </head>
   <body >
     <div id="root"></div>
