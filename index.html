@@ -2,6 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- Reception screen: the old ePortal's address opens the plain board page (public/standee.html).
+         Done here because the screen's browser may be too old to run the app itself. -->
+    <script>
+      if (/^\/myspace\/standee(\.php)?\/?$/.test(location.pathname)) location.replace("/standee.html");
+    </script>
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />

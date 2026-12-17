@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <!--
+    Reception board (digital standee), the old myspace/standee.php.
+    A plain page, not part of the React app: the screen's browser can be very old. Keep the
+    script to old JavaScript (var, function, XMLHttpRequest: no let, arrow functions, fetch...)
+    and the CSS simple. Data: /api/eportal/standee/board.php. No login.
+  -->
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Standee</title>
+    <link rel="icon" href="/favicon.ico" />
+    <style>
+      html, body { margin: 0; padding: 0; background: #fff; overflow-x: hidden; scrollbar-width: none; }
+      body { font-family: Arial, Helvetica, sans-serif; }
+      html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
+
+      .slide { position: relative; display: none; }
+      .slide.active { display: block; -webkit-animation: fade 0.6s ease-out; animation: fade 0.6s ease-out; }
+      .bg { display: block; width: 100%; }
+      .caption { position: absolute; top: 56px; left: 5%; right: 5%; padding: 20px 0; color: #fff; text-align: center; }
+      .logo { max-width: 80%; height: auto; margin-bottom: 16px; }
+      .yellow { color: #bbf828; }
+
+      .meeting { font-family: "Anton", Arial, sans-serif; font-size: 56px; line-height: 1.2; }
+      .meetings { width: 100%; border-collapse: collapse; font-size: 36px; line-height: 1.3; }
+      .meetings th, .meetings td { padding: 6px 10px; border: 1px solid #9cc3e6; }
+      .meetings th { color: #bbf828; }
+      .time { white-space: nowrap; }
+
+      .birthday { position: absolute; top: 50%; left: 19%; width: 60%; -webkit-transform: translateY(-50%); transform: translateY(-50%); }
+      .birthday div { font-size: 64px; font-weight: bold; line-height: 1.2; color: #397943; text-align: center; }
+
+      .welcome { font-family: "Pattaya", cursive; font-size: 104px; line-height: 1.2; color: #f00; text-shadow: 2px 2px 3px #fff; }
+      .visitor { font-size: 64px; font-weight: bold; line-height: 1.2; color: #bbf828; }
+      .company { font-size: 40px; }
+
+      .up { -webkit-animation: up 1s both; animation: up 1s both; }
+      .down { -webkit-animation: down 1s both; animation: down 1s both; }
+      .zoom { -webkit-animation: zoom 1s 0.3s both; animation: zoom 1s 0.3s both; }
+      @-webkit-keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+      @-webkit-keyframes up { from { opacity: 0; -webkit-transform: translateY(80px); } to { opacity: 1; -webkit-transform: none; } }
+      @keyframes up { from { opacity: 0; transform: translateY(80px); } to { opacity: 1; transform: none; } }
+      @-webkit-keyframes down { from { opacity: 0; -webkit-transform: translateY(-80px); } to { opacity: 1; -webkit-transform: none; } }
+      @keyframes down { from { opacity: 0; transform: translateY(-80px); } to { opacity: 1; transform: none; } }
+      @-webkit-keyframes zoom { from { opacity: 0; -webkit-transform: scale(0.3); } to { opacity: 1; -webkit-transform: none; } }
+      @keyframes zoom { from { opacity: 0; transform: scale(0.3); } to { opacity: 1; transform: none; } }
+    </style>
+  </head>
+  <body>
+    <div id="board">
+      <!-- In the page itself, so the screen shows this even when the script or the server fails. -->
+      <div class="slide active"><img class="bg" src="/standee/standee-welcome.jpg" alt="Welcome" /></div>
+    </div>
+
+    <script>
+      (function () {
+        var API = "/api/eportal/standee/";
+        var SLIDE_MS = 6000;
+        var REFRESH_MS = 60 * 1000;
+        var RELOAD_MS = 60 * 60 * 1000; // picks up a new version of this page after a deploy
+        var MAX_FAILURES = 5; // then old bookings and visitors are no longer shown
+
+        var board = document.getElementById("board");
+        var openedAt = new Date().getTime();
+        var failures = 0;
+        var current = 0;
+        var shown = ""; // the data on the board now, as text
+
+        // Text goes in as a text node, never as HTML.
+        function el(tag, className, text) {
+          var node = document.createElement(tag);
+          if (className) node.className = className;
+          if (text) node.appendChild(document.createTextNode(text));
+          return node;
+        }
+        function image(src, className) {
+          var img = el("img", className);
+          img.alt = "";
+          img.src = src;
+          return img;
+        }
+        function addSlide(background) {
+          var slide = el("div", "slide");
+          var img = image(background, "bg");
+          slide.appendChild(img);
+          board.appendChild(slide);
+          return slide;
+        }
+        function addCaption(slide) {
+          var caption = el("div", "caption");
+          caption.appendChild(image("/standee/standee-logo.png", "logo up"));
+          slide.appendChild(caption);
+          return caption;
+        }
+
+        function addConferences(rows) {
+          var caption = addCaption(addSlide("/standee/standee-background.jpg"));
+          var box, table, tr, i, r;
+          if (rows.length === 1) {
+            r = rows[0];
+            box = el("div", "meeting down");
+            box.appendChild(document.createTextNode((r.FACILITY || "") + " "));
+            box.appendChild(el("span", "yellow", r.ROOM));
+            box.appendChild(el("br"));
+            box.appendChild(el("span", "yellow", r.MEETING_OF));
+            box.appendChild(document.createTextNode(" " + r.MEETING_TYPE + " Meeting"));
+            box.appendChild(el("br"));
+            box.appendChild(document.createTextNode(r.FROM_TIME + " to " + r.TO_TIME + " hrs"));
+            caption.appendChild(box);
+            return;
+          }
+          table = el("table", "meetings down");
+          tr = table.insertRow(-1);
+          tr.appendChild(el("th", "", "Room"));
+          tr.appendChild(el("th", "", "Meeting"));
+          tr.appendChild(el("th", "", "Timing"));
+          for (i = 0; i < rows.length; i++) {
+            r = rows[i];
+            tr = table.insertRow(-1);
+            tr.appendChild(el("td", "", r.ROOM));
+            tr.appendChild(el("td", "", r.MEETING_OF));
+            tr.appendChild(el("td", "time", r.FROM_TIME + " - " + r.TO_TIME));
+          }
+          caption.appendChild(table);
+        }
+
+        function addBirthday(row) {
+          var box = el("div", "birthday");
+          box.appendChild(el("div", "zoom", row.NAME));
+          addSlide("/standee/standee-birthday.jpg").appendChild(box);
+        }
+
+        function addVisitor(row) {
+          var caption = addCaption(addSlide("/standee/standee-background.jpg"));
+          caption.appendChild(el("div", "welcome zoom", "Welcome"));
+          caption.appendChild(el("div", "visitor up", row.NAME));
+          if (row.DESCR) caption.appendChild(el("div", "company up", "(" + row.DESCR + ")"));
+        }
+
+        function addImage(row) {
+          var slide = addSlide(API + "image.php?id=" + encodeURIComponent(row.ID) + "&v=" + encodeURIComponent(row.VERSION));
+          slide.firstChild.onerror = function () { // the file is missing: skip this slide
+            if (slide.parentNode) slide.parentNode.removeChild(slide);
+            if (current >= board.children.length) show(0);
+          };
+        }
+
+        function show(index) {
+          var i;
+          current = index;
+          for (i = 0; i < board.children.length; i++) {
+            board.children[i].className = i === index ? "slide active" : "slide";
+          }
+        }
+
+        // Rebuilt only when something changed; the welcome slide (the first) always stays.
+        function draw(data) {
+          var text = JSON.stringify(data);
+          var i;
+          if (text === shown) return;
+          shown = text;
+          while (board.children.length > 1) board.removeChild(board.lastElementChild);
+          if (data.conferences && data.conferences.length) addConferences(data.conferences);
+          for (i = 0; data.birthdays && i < data.birthdays.length; i++) addBirthday(data.birthdays[i]);
+          for (i = 0; data.visitors && i < data.visitors.length; i++) addVisitor(data.visitors[i]);
+          for (i = 0; data.images && i < data.images.length; i++) addImage(data.images[i]);
+          show(0);
+        }
+
+        function failed() {
+          failures += 1;
+          if (failures >= MAX_FAILURES) draw({});
+        }
+
+        function load() {
+          var xhr = new XMLHttpRequest();
+          xhr.onreadystatechange = function () {
+            var answer = null;
+            if (xhr.readyState !== 4) return;
+            try { answer = JSON.parse(xhr.responseText); } catch (e) { answer = null; }
+            if (xhr.status !== 200 || !answer || !answer.status) { failed(); return; }
+            failures = 0;
+            // Only while the server answers: an offline reload would leave a browser error page.
+            if (new Date().getTime() - openedAt > RELOAD_MS) { window.location.reload(); return; }
+            draw(answer.data);
+          };
+          xhr.open("GET", API + "board.php?t=" + new Date().getTime(), true);
+          xhr.timeout = 30000;
+          xhr.send();
+        }
+
+        load();
+        setInterval(load, REFRESH_MS);
+        setInterval(function () {
+          if (board.children.length > 1) show((current + 1) % board.children.length);
+        }, SLIDE_MS);
+      })();
+    </script>
+
+    <!-- Last and not waited for: without internet the board still works, in plain fonts. -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Pattaya&amp;display=swap" />
+  </body>
+</html>
