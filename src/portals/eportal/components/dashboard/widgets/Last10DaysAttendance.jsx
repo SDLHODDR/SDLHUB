@@ -5,7 +5,7 @@
  * workingHrs ("HH:MM", e.g. "09:10", or "Day Off"), onDesk, offDesk, terrace ("HH:MM"),
  * leaveType ("--", "CL(1.0)", a holiday name, or SATURDAY / SUNDAY),
  * late, early, extra ("HH:MM:SS" or null), tour ("T" approved / "R" requested / ""),
- * status (P A L W H U) + description: same rules as Daily Attendance Info.
+ * leaveDays (0.5 = half-day leave), status (P A L W H U) + description: same rules as Daily Attendance Info.
  */
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -87,7 +87,7 @@ const StatusBadge = ({ row, isToday }) => {
   if (!row.status) return <span className="l10-muted">—</span>;
   // Today's punches reach the register only after the day is processed: not "Absent" yet.
   if (row.status === "I" || (isToday && row.status === "A")) return <span className="l10-status l10-st-upcoming"><i />In progress</span>;
-  const text = row.description || "";
+  const text = `${row.description || ""}${row.leaveDays === 0.5 ? " (Half Day)" : ""}`;
   return (
     <span className={`l10-status l10-st-${STATUS_TONE[row.status] || "upcoming"}`} title={text}>
       <i />
@@ -136,7 +136,7 @@ const Last10DaysAttendance = ({ data = [] }) => {
             <col style={{ width: "78px" }} />
             <col style={{ width: "78px" }} />
             <col style={{ width: "84px" }} />
-            <col style={{ width: "120px" }} />
+            <col style={{ width: "146px" }} />
           </colgroup>
           <thead>
             <tr>

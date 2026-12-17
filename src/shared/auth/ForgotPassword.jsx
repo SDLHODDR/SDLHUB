@@ -7,9 +7,11 @@ import {
 } from "../services/authService";
 import { LOGOS, IMAGES } from "../assets/assets";
 import { isAllowedInput } from "../validation";
+import { getReturnPortal } from "./returnPortal";
 
 const ForgotPassword = () => {
   const navigate = useNavigate();
+  const [returnPortal] = useState(getReturnPortal); // old EPP / SFM, or null
 
   const [step, setStep] = useState(1); // 1=empCode, 2=otp, 3=reset
   const [empCode, setEmpCode] = useState("");
@@ -169,9 +171,14 @@ const ForgotPassword = () => {
         return;
       }
 
-      setMessage("Password reset successfully. Redirecting...");
+      setMessage(
+        returnPortal
+          ? `Password reset successfully. Redirecting to ${returnPortal.name} login...`
+          : "Password reset successfully. Redirecting...",
+      );
       setTimeout(() => {
-        navigate("/login");
+        if (returnPortal) window.location.replace(returnPortal.loginUrl);
+        else navigate("/login");
       }, 2000);
     } catch (err) {
       setError(
@@ -387,10 +394,17 @@ const ForgotPassword = () => {
                     <div className="signinform text-center mt-3">
                       <h4>
                         Return to
-                        <Link to="/login" className="hover-a">
-                          {" "}
-                          login{" "}
-                        </Link>
+                        {returnPortal ? (
+                          <a href={returnPortal.loginUrl} className="hover-a">
+                            {" "}
+                            {returnPortal.name} login{" "}
+                          </a>
+                        ) : (
+                          <Link to="/login" className="hover-a">
+                            {" "}
+                            login{" "}
+                          </Link>
+                        )}
                       </h4>
                     </div>
                   </div>
