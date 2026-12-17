@@ -1,6 +1,7 @@
 import Login from "../../shared/auth/Login";
 import ForgotPassword from "../../shared/auth/ForgotPassword";
 import CareersApp from "../../portals/careers/CareersApp";
+import StandeeBoard from "../../portals/eportal/components/standee/StandeeBoard";
 
 export const publicRoutes = [
   {
@@ -15,5 +16,10 @@ export const publicRoutes = [
   {
     path: "/careers/*",
     element: CareersApp,
+  },
+  // Reception board: no login. The old ePortal's address, which the screen opens.
+  {
+    path: "/myspace/standee.php",
+    element: StandeeBoard,
   },
 ];
