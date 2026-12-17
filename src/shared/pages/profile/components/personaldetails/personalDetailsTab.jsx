@@ -135,20 +135,10 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated, onRequireReveal }) => {
     );
   };
 
-  const getMaritalStatus = (value) => {
-    switch (String(value)) {
-      case "1":
-        return "Married";
-      case "0":
-        return "Single";
-      case "2":
-        return "Divorced";
-      case "3":
-        return "Widowed";
-      default:
-        return displayValue(value);
-    }
-  };
+  // HRMS master list (HR_MARITAL) as [{ value, label }], sent with the profile.
+  const maritalStatuses = profile?.marital_statuses || [];
+  const getMaritalStatus = (value) =>
+    displayValue(maritalStatuses.find((status) => status.value === String(value ?? ""))?.label);
 
   /* Address split into its street line and "City, State - Pincode" */
   const addressParts = (address, city, state, pincode) => {
@@ -284,7 +274,7 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated, onRequireReveal }) => {
         break;
 
       case "maritalStatus":
-        if (!["0", "1", "2", "3"].includes(String(value))) {
+        if (!maritalStatuses.some((status) => status.value === String(value))) {
           error = "Please select marital status.";
         }
         break;
@@ -870,7 +860,7 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated, onRequireReveal }) => {
             label="Marital Status:"
             value={getMaritalStatus(employee?.M_STATUS)}
           />
-          <DetailItem label="Blood Group:" value={employee?.BLOOD_GRP} />
+          <DetailItem label="Blood Group:" value={employee?.BLOOD_GRP_NAME} />
         </div>
       </div>
 
@@ -1012,10 +1002,11 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated, onRequireReveal }) => {
                             onChange={(e) => handleContactChange("maritalStatus", e.target.value)}
                           >
                             <option value="">Select Marital Status</option>
-                            <option value="0">Single</option>
-                            <option value="1">Married</option>
-                            <option value="2">Divorced</option>
-                            <option value="3">Widowed</option>
+                            {maritalStatuses.map((status) => (
+                              <option key={status.value} value={status.value}>
+                                {status.label}
+                              </option>
+                            ))}
                           </select>
                           <ValidTick
                             field="maritalStatus"
