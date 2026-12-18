@@ -499,6 +499,124 @@ body.eportal-layout .alert-success i {
   overflow-y: auto;
   overflow-wrap: anywhere;
 }
+/* Outdoor Duty > View: summary strip and progress steps */
+.od-view-subtitle {
+  margin-top: 2px;
+  font-size: 13px;
+  color: #6b7280;
+}
+.od-view .od-view-section {
+  margin: 18px 0 10px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6b7280;
+}
+.od-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.od-summary-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid #eef0f4;
+  border-radius: 8px;
+  background: #f9fafc;
+  min-width: 0;
+}
+.od-summary-label {
+  font-size: 12px;
+  color: #6b7280;
+}
+.od-summary-value {
+  font-weight: 600;
+  color: #1b2850;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 575px) {
+  .od-summary { grid-template-columns: 1fr; }
+}
+.od-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.od-step {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding-bottom: 16px;
+}
+.od-step::before {          /* line to the next step */
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: 28px;
+  bottom: 0;
+  width: 2px;
+  background: #e6e9ef;
+}
+.od-step.is-last { padding-bottom: 0; }
+.od-step.is-last::before { display: none; }
+.od-step-dot {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  background: #f0f1f4;
+  color: #9aa1ad;
+  position: relative;
+  z-index: 1;
+}
+.od-step.is-done .od-step-dot { background: #e6f6ee; color: #1f9d55; }
+.od-step.is-wait .od-step-dot { background: #fff4e0; color: #d97706; }
+.od-step.is-bad  .od-step-dot { background: #fdeaea; color: #d33; }
+.od-step.is-done::before { background: #bfe6cf; }
+.od-step-body {
+  flex: 1;
+  min-width: 0;
+  padding-top: 3px;
+}
+.od-step-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: 6px;
+}
+.od-step-title {
+  font-weight: 600;
+  color: #1b2850;
+}
+.od-step.is-off .od-step-title { color: #8a919c; }
+.od-step-meta {
+  font-size: 12px;
+  color: #6b7280;
+}
+.od-quote {
+  background: #f9fafc;
+  border-left: 3px solid #ff9800;
+  border-radius: 0 6px 6px 0;
+  padding: 8px 12px;
+  overflow-wrap: anywhere;
+}
+.od-step.is-bad .od-quote { border-left-color: #d33; }
+.od-quote-label {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6b7280;
+  margin-bottom: 2px;
+}
 .od-view-html ul { list-style: disc; padding-left: 1.4rem; margin-bottom: 0.25rem; }
 .od-view-html ol { list-style: decimal; padding-left: 1.4rem; margin-bottom: 0.25rem; }
 .od-view-html li { display: list-item; }
@@ -841,4 +959,38 @@ body.eportal-layout .alert-success i {
 }
 @media (max-width: 575.98px) {
   .cfr-hero-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Conference booking details (ConferenceBookingDetails.jsx; summary and steps use the od- classes) */
+.cfr-details {
+  border: 1px solid #eef0f4;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.cfr-details-row {
+  display: flex;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #f0f1f4;
+}
+.cfr-details-row:last-child { border-bottom: 0; }
+.cfr-details-row > span:first-child {
+  flex: 0 0 120px;
+  color: #6b7280;
+  font-size: 13px;
+}
+.cfr-details-row > span:last-child {
+  flex: 1;
+  min-width: 0;
+  color: #1b2850;
+  overflow-wrap: anywhere;
+}
+.cfr-chip {
+  display: inline-block;
+  margin: 0 6px 2px 0;
+  padding: 1px 8px;
+  border-radius: 10px;
+  background: #fff4e0;
+  color: #8a5300;
+  font-size: 12px;
 }
