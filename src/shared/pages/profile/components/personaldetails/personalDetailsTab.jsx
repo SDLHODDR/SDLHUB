@@ -14,6 +14,7 @@ import {
   notifyWarning,
 } from "../../../../services/alertService";
 import ModalPortal from "../../../../components/ModalPortal";
+import SDLReactSelect from "../../../../components/form/SDLReactSelect";
 
 /* =========================================================
    PERSONAL DETAILS TAB
@@ -139,6 +140,11 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated, onRequireReveal }) => {
   const maritalStatuses = profile?.marital_statuses || [];
   const getMaritalStatus = (value) =>
     displayValue(maritalStatuses.find((status) => status.value === String(value ?? ""))?.label);
+
+  /* States from HRMS (getProfileData.php): the address stores the GST state code ("27"). */
+  const stateOptions = Array.isArray(employee?.STATE_OPTIONS) ? employee.STATE_OPTIONS : [];
+  const stateLabel = (code) =>
+    stateOptions.find((option) => option.value === String(code ?? "").trim())?.label || code;
 
   /* Address split into its street line and "City, State - Pincode" */
   const addressParts = (address, city, state, pincode) => {
@@ -889,7 +895,7 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated, onRequireReveal }) => {
           <AddressCard
             title="Present / Current Address"
             icon="ti-map-pin"
-            parts={addressParts(employee?.ADDRESS, employee?.CITY, employee?.STATE, employee?.PINCODE)}
+            parts={addressParts(employee?.ADDRESS, employee?.CITY, employee?.STATE_NAME || stateLabel(employee?.STATE), employee?.PINCODE)}
           />
           <AddressCard
             title="Permanent Address"
@@ -897,7 +903,7 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated, onRequireReveal }) => {
             parts={addressParts(
               employee?.PERMNT_ADDRESS,
               employee?.PERMNT_CITY,
-              employee?.PERMNT_STATE,
+              employee?.PERMNT_STATE_NAME || stateLabel(employee?.PERMNT_STATE),
               employee?.PERMNT_PINCODE,
             )}
           />
@@ -1264,7 +1270,7 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated, onRequireReveal }) => {
                             </div>
                             <div className="col-md-4 mb-2">
                               <div className="text-muted" style={{ fontSize: "12px" }}>State</div>
-                              <div className="fw-semibold">{displayValue(pendingAddressRequest?.new_address?.state)}</div>
+                              <div className="fw-semibold">{displayValue(stateLabel(pendingAddressRequest?.new_address?.state))}</div>
                             </div>
                             <div className="col-md-4 mb-2">
                               <div className="text-muted" style={{ fontSize: "12px" }}>Pincode</div>
@@ -1290,7 +1296,7 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated, onRequireReveal }) => {
                             </div>
                             <div className="col-md-4 mb-2">
                               <div className="text-muted" style={{ fontSize: "12px" }}>State</div>
-                              <div className="fw-semibold">{displayValue(pendingAddressRequest?.new_permanent_address?.state)}</div>
+                              <div className="fw-semibold">{displayValue(stateLabel(pendingAddressRequest?.new_permanent_address?.state))}</div>
                             </div>
                             <div className="col-md-4 mb-2">
                               <div className="text-muted" style={{ fontSize: "12px" }}>Pincode</div>
@@ -1388,11 +1394,11 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated, onRequireReveal }) => {
                       <label className="form-label">
                         State <span className="text-danger ms-1">*</span>
                       </label>
-                      <input name="state"
-                        type="text"
-                        className={getAddressInputClass("state")}
+                      <SDLReactSelect
                         value={addressForm.state}
-                        onChange={(e) => handleAddressChange("state", e.target.value)}
+                        options={stateOptions}
+                        onChange={(value) => handleAddressChange("state", value ?? "")}
+                        hasError={Boolean(addressValidated.state && addressErrors.state)}
                       />
                       <FieldError message={addressErrors.state} />
                     </div>
@@ -1460,12 +1466,12 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated, onRequireReveal }) => {
                       <label className="form-label">
                         State <span className="text-danger ms-1">*</span>
                       </label>
-                      <input name="permnt_state"
-                        type="text"
-                        className={getAddressInputClass("permnt_state")}
+                      <SDLReactSelect
                         value={addressForm.permnt_state}
-                        disabled={addressForm.sameAsCurrent}
-                        onChange={(e) => handleAddressChange("permnt_state", e.target.value)}
+                        options={stateOptions}
+                        isDisabled={addressForm.sameAsCurrent}
+                        onChange={(value) => handleAddressChange("permnt_state", value ?? "")}
+                        hasError={Boolean(addressValidated.permnt_state && addressErrors.permnt_state)}
                       />
                       <FieldError message={addressErrors.permnt_state} />
                     </div>

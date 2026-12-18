@@ -580,7 +580,7 @@ body.eportal-layout .alert-success i {
   white-space: nowrap;
 }
 .cfr-cap-pill.is-ok { background: #e8f5ec; color: #1e7b45; }
-.cfr-cap-pill.is-over { background: #fdecec; color: #c62828; }
+.cfr-cap-pill.is-over { background: #fff6e8; color: #8a5300; } /* over capacity is a warning, not an error */
 .cfr-room-foot { padding: 7px 12px; }
 .cfr-label {
   font-size: 11px;

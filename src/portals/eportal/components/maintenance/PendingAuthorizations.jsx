@@ -697,35 +697,57 @@ const PendingAuthorizations = () => {
       <div className="page-header">
         <div className="page-title">
           <h4>Pending Authorizations</h4>
-          <div className="pa-stats">
-            <span className="pa-stat">
-              <i className="ti ti-list-check" aria-hidden="true" style={{ color: "#ea7a12" }} />
-              <strong>{loading ? "…" : stats.total}</strong> pending
-            </span>
-            <button
-              type="button"
-              className={`pa-stat pa-stat-btn${onlyOverdue ? " is-active" : ""}`}
-              onClick={() => setOnlyOverdue((v) => !v)}
-              title={onlyOverdue ? "Show all tasks" : "Show only overdue tasks"}
-            >
-              <i className="ti ti-alarm" aria-hidden="true" />
-              <strong>{loading ? "…" : stats.overdue}</strong> overdue
-              {onlyOverdue && <i className="ti ti-x ms-1" aria-hidden="true" />}
-            </button>
-            <span className="pa-stat">
-              <i className="ti ti-users" aria-hidden="true" style={{ color: "#2563eb" }} />
-              <strong>{loading ? "…" : stats.people}</strong> people / groups
-            </span>
-            <span className="pa-stat">
-              <i className="ti ti-hourglass" aria-hidden="true" style={{ color: "#475569" }} />
-              oldest <strong>{loading ? "…" : stats.oldest}</strong> days
-            </span>
-            {generatedOn && <span className="pa-stat text-muted">as of {generatedOn}</span>}
-          </div>
         </div>
         <BreadcrumbNav
           items={[{ text: "Home", link: "/eportal/dashboard" }, { text: "Maintenance" }, { text: "Pending Authorizations" }]}
         />
+      </div>
+
+      {/* Summary: what is pending, overdue, with how many people, and the oldest. */}
+      <div className="pa-kpis">
+        <div className="pa-kpi" style={{ "--pa-k": "#ea7a12" }}>
+          <span className="pa-kpi-ico"><i className="ti ti-list-check" aria-hidden="true" /></span>
+          <div className="pa-kpi-body">
+            <div className="pa-kpi-val">{loading ? "…" : stats.total}</div>
+            <div className="pa-kpi-lbl">Pending tasks</div>
+          </div>
+        </div>
+        <button
+          type="button"
+          className={`pa-kpi pa-kpi-btn${onlyOverdue ? " is-active" : ""}`}
+          style={{ "--pa-k": "#dc2626" }}
+          onClick={() => setOnlyOverdue((v) => !v)}
+          title={onlyOverdue ? "Showing only overdue tasks: click to show all" : "Click to show only overdue tasks"}
+          aria-pressed={onlyOverdue}
+          data-sdl-tip
+        >
+          <span className="pa-kpi-ico"><i className="ti ti-alarm" aria-hidden="true" /></span>
+          <span className="pa-kpi-body">
+            <span className="pa-kpi-val">{loading ? "…" : stats.overdue}</span>
+            <span className="pa-kpi-lbl">
+              Overdue
+              {!loading && stats.total > 0 && ` · ${Math.round((stats.overdue * 100) / stats.total)}%`}
+            </span>
+            {onlyOverdue && <span className="pa-kpi-hint">· showing only these</span>}
+          </span>
+        </button>
+        <div className="pa-kpi" style={{ "--pa-k": "#2563eb" }}>
+          <span className="pa-kpi-ico"><i className="ti ti-users" aria-hidden="true" /></span>
+          <div className="pa-kpi-body">
+            <div className="pa-kpi-val">{loading ? "…" : stats.people}</div>
+            <div className="pa-kpi-lbl">People / groups</div>
+          </div>
+        </div>
+        <div className="pa-kpi" style={{ "--pa-k": "#475569" }}>
+          <span className="pa-kpi-ico"><i className="ti ti-hourglass" aria-hidden="true" /></span>
+          <div className="pa-kpi-body">
+            <div className="pa-kpi-val">
+              {loading ? "…" : stats.oldest}
+              <span className="pa-kpi-unit"> days</span>
+            </div>
+            <div className="pa-kpi-lbl">Oldest pending</div>
+          </div>
+        </div>
       </div>
 
       <div className="card eportal-wide-card">
@@ -752,6 +774,11 @@ const PendingAuthorizations = () => {
                 {TASK_SHORT_NAMES[tt.id] || tt.name} <span className="pa-chip-n">{tt.count}</span>
               </button>
             ))}
+            {generatedOn && (
+              <span className="pa-updated" title="When this list was loaded">
+                <i className="ti ti-clock" aria-hidden="true" /> Updated {generatedOn}
+              </span>
+            )}
           </div>
 
           <div className={`row g-3 align-items-center ${person && personSummary ? "mb-3" : "mb-4"}`}>
@@ -947,15 +974,25 @@ const PendingAuthorizations = () => {
       )}
 
       <style>{`
-        .pa-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 4px; font-size: 14px; color: #4b5563; }
-        .pa-stat { display: inline-flex; align-items: center; gap: 5px; }
-        .pa-stat strong { color: #111827; font-size: 15px; }
-        .pa-stat .ti { font-size: 17px; }
-        .pa-stat-btn { border: 1px solid #fecaca; background: #fff5f5; color: #b91c1c; border-radius: 999px; padding: 1px 10px; }
-        .pa-stat-btn strong { color: #b91c1c; }
-        .pa-stat-btn:hover { background: #fdecec; }
-        .pa-stat-btn.is-active { background: #dc2626; border-color: #dc2626; color: #fff; }
-        .pa-stat-btn.is-active strong { color: #fff; }
+        .pa-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 0 0 12px; }
+        .pa-kpi {
+          display: flex; align-items: center; gap: 10px; padding: 7px 12px; text-align: left;
+          background: #fff; border: 1px solid #eceef1; border-left: 3px solid var(--pa-k); border-radius: 8px;
+        }
+        .pa-kpi-body { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 6px; min-width: 0; }
+        .pa-kpi-ico {
+          flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px;
+          border-radius: 7px; background: color-mix(in srgb, var(--pa-k) 12%, #fff); color: var(--pa-k); font-size: 16px;
+        }
+        .pa-kpi-val { font-size: 18px; font-weight: 700; line-height: 1.2; color: #111827; }
+        .pa-kpi-unit { font-size: 13px; font-weight: 600; color: #6b7280; }
+        .pa-kpi-lbl { font-size: 13px; color: #4b5563; }
+        .pa-kpi-hint { font-size: 12px; color: #b91c1c; }
+        .pa-kpi-btn { cursor: pointer; transition: background .15s; }
+        .pa-kpi-btn .pa-kpi-val { color: #b91c1c; }
+        .pa-kpi-btn:hover { background: #fff7f7; }
+        .pa-kpi-btn.is-active { background: #fef2f2; border-color: #fecaca; border-left-color: #dc2626; }
+        .pa-updated { margin-left: auto; align-self: center; font-size: 12.5px; color: #6b7280; display: inline-flex; align-items: center; gap: 4px; }
         .pa-chips { display: flex; flex-wrap: wrap; gap: 10px 12px; margin: 4px 0 20px; }
         .pa-chip {
           display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px;
