@@ -713,13 +713,9 @@ const LeavesModal = ({
       }
 
       /* --------------------------------------------------------
-         API VALIDATION SUCCESS
+         API VALIDATION SUCCESS: go on to the balance check below
+         (CL needs enough balance like every type except LWP).
       -------------------------------------------------------- */
-
-      return {
-        status: true,
-        message: "",
-      };
 
     } catch (error) {
       console.error(
