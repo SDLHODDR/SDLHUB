@@ -28,6 +28,8 @@ import { focusFirstInvalid } from '../../../shared/utils/focusFirstInvalid'
 
 // EPT_CONF_ROOM_TRAN.REMARKS is counted in bytes (Marathi/Hindi letters take 3 each).
 const REASON_MAX_BYTES = 200
+// EPT_CONF_ROOM_TRAN.NOOF_ATTD is NUMBER(2); the same limit is checked in conferenceAction.php.
+const MAX_ATTENDEES = 99
 const reasonBytes = value => new TextEncoder().encode(value || '').length
 const cutReasonToBytes = value => {
   let v = value || ''
@@ -95,7 +97,12 @@ const ConferenceBookingModal = ({
 
   const readOnly = !isAddMode && (!isPlanned || !isOwner)
 
-  const canCancelBooking = !isAddMode && booking?.STATUS === 'T' && isOwner
+  // A confirmed booking can be cancelled until it ends (conferenceAction.php checks the same)
+  const isConfirmed = booking?.STATUS === 'A'
+  const canCancelBooking =
+    !isAddMode &&
+    isOwner &&
+    (booking?.STATUS === 'T' || (isConfirmed && booking?.IS_OVER === 'N'))
 
   /* ============================================================
      DATE HELPERS
@@ -354,17 +361,11 @@ const ConferenceBookingModal = ({
       newValue = newValue.replace(/\D/g, '')
 
       /*
-       * Maximum 3 digits
+       * Not more than MAX_ATTENDEES
        */
 
-      newValue = newValue.slice(0, 3)
-
-      /*
-       * Maximum 100
-       */
-
-      if (newValue !== '' && Number(newValue) > 100) {
-        newValue = '100'
+      if (newValue !== '' && Number(newValue) > MAX_ATTENDEES) {
+        newValue = String(MAX_ATTENDEES)
       }
     }
 
@@ -523,6 +524,8 @@ const ConferenceBookingModal = ({
 
     if (formData.attendees < 1) {
       newErrors.attendees = 'Minimum 1 attendee required'
+    } else if (formData.attendees > MAX_ATTENDEES) {
+      newErrors.attendees = `Maximum ${MAX_ATTENDEES} attendees allowed`
     }
 
     const totalMinutes =
@@ -666,8 +669,10 @@ const ConferenceBookingModal = ({
       } else {
         notifyError(res.message)
       }
-    } catch {
-      notifyError(CONFERENCE_MESSAGES.ACTION_FAILED)
+    } catch (err) {
+      notifyError(
+        err?.response?.data?.message || CONFERENCE_MESSAGES.ACTION_FAILED
+      )
     } finally {
       setSubmittingAction(null)
     }
@@ -681,7 +686,9 @@ const ConferenceBookingModal = ({
     const confirmed = await confirmAction(
       CONFERENCE_MESSAGES.CONFIRM_CANCEL_TITLE,
 
-      CONFERENCE_MESSAGES.CONFIRM_CANCEL_MESSAGE
+      isConfirmed
+        ? CONFERENCE_MESSAGES.CONFIRM_CANCEL_CONFIRMED_MESSAGE
+        : CONFERENCE_MESSAGES.CONFIRM_CANCEL_MESSAGE
     )
 
     if (!confirmed) {
@@ -706,8 +713,10 @@ const ConferenceBookingModal = ({
       } else {
         notifyError(res.message)
       }
-    } catch {
-      notifyError(CONFERENCE_MESSAGES.CANCEL_FAILED)
+    } catch (err) {
+      notifyError(
+        err?.response?.data?.message || CONFERENCE_MESSAGES.CANCEL_FAILED
+      )
     } finally {
       setSubmittingAction(null)
     }
@@ -993,7 +1002,7 @@ const ConferenceBookingModal = ({
                     name='attendees'
                     value={formData.attendees}
                     min={1}
-                    max={100}
+                    max={MAX_ATTENDEES}
                     step={1}
                     disabled={readOnly}
                     onKeyDown={e => {
@@ -1011,12 +1020,8 @@ const ConferenceBookingModal = ({
                     onChange={e => {
                       let value = e.target.value
 
-                      if (value.length > 3) {
-                        value = value.slice(0, 3)
-                      }
-
-                      if (value !== '' && Number(value) > 100) {
-                        value = '100'
+                      if (value !== '' && Number(value) > MAX_ATTENDEES) {
+                        value = String(MAX_ATTENDEES)
                       }
 
                       setFormData(prev => ({
@@ -1265,7 +1270,7 @@ const ConferenceBookingModal = ({
                 >
                   {submittingAction === 'cancel'
                     ? 'Cancelling...'
-                    : 'Cancel'}
+                    : 'Cancel Booking'}
                 </button>
               )}
             </div>

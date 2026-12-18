@@ -21,6 +21,8 @@ export const CONFERENCE_MESSAGES = {
 
   CONFIRM_CANCEL_TITLE: "Cancel Booking?",
   CONFIRM_CANCEL_MESSAGE: "Do you really want to cancel this booking?",
+  CONFIRM_CANCEL_CONFIRMED_MESSAGE:
+    "This booking is confirmed. Cancelling it releases the room. Do you want to continue?",
 
   CONFIRM_DISCARD_TITLE: "Discard changes?",
   CONFIRM_DISCARD_MESSAGE: "Unsaved changes will be lost.",
