@@ -167,6 +167,15 @@ export const EPP_SCREENS = {
   work_order_issue: lazy(() => import("./production/woIssue/EppWoIssue")),
   // WO Issue Return; its "mat_wo_ret" task opens it too.
   work_order_issue_return: lazy(() => import("./production/woIssue/EppWoIssueReturn")),
+  // Work Order (Contract); its "wo_subcontract" task opens it too.
+  subcontrct_wo: lazy(() => import("./production/woContract/EppWoContract")),
+  intrm_test: lazy(() => import("./production/interimTest/EppInterimTest")),
+  edit_intrm_test_mst: lazy(() => import("./production/itMaster/EppItMaster")),
+  adhoc_issue_req: lazy(() => import("./production/adhocReq/EppAdhocReq")),
+  work_order_receipt: lazy(() => import("./production/woReceipt/EppWoReceipt")),
+  mrp_calc: lazy(() => import("./production/mrpCalc/EppMrpCalc")),
+  edit_production_plan: lazy(() => import("./production/prodPlan/EppProdPlan")),
+  close_work_order: lazy(() => import("./production/closeWo/EppCloseWo")),
   // Admin > Masters
   allow_dedctn: lazy(() => import("./admin/EppAdCode")),
   ad_slabs: lazy(() => import("./admin/EppAdSlabs")),

@@ -1,0 +1,51 @@
+/* MRP Calculation: the filling plan and level tables. */
+.epp-mrp-scroll {
+  max-height: 62vh;
+  overflow: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+}
+.epp-mrp-table {
+  width: 100%;
+  min-width: 1100px;
+  margin-bottom: 0;
+  font-size: 0.85rem;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.epp-mrp-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 8px;
+  font-weight: 600;
+  white-space: nowrap;
+  vertical-align: middle;
+  color: #fff;
+  background: #3f4254;
+  border-right: 1px solid #5a5d70;
+}
+.epp-mrp-table thead tr + tr th {
+  top: 37px;
+}
+.epp-mrp-table td {
+  padding: 6px 8px;
+  vertical-align: middle;
+  border-bottom: 1px solid #f0f2f5;
+}
+.epp-mrp-table .epp-mrp-group td {
+  background: #f6f7f9;
+}
+.epp-mrp-table tr.epp-mrp-bad td {
+  background: #fff5f5;
+}
+.epp-mrp-table .epp-mrp-descr {
+  min-width: 220px;
+}
+.epp-mrp-table .epp-mrp-num {
+  width: 110px;
+  min-width: 100px;
+}
+.epp-mrp-table .epp-mrp-bom {
+  min-width: 240px;
+}

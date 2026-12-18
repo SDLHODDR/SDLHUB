@@ -476,6 +476,39 @@ export const EPP_API = {
     GET: "/production/getWoIssueReturn.php",
     SAVE: "/production/saveWoIssueReturn.php",
   },
+  WO_CONTRACT: {
+    GET: "/production/getWoContract.php",
+    SAVE: "/production/saveWoContract.php",
+  },
+  INTERIM_TEST: {
+    GET: "/production/getInterimTest.php",
+    SAVE: "/production/saveInterimTest.php",
+  },
+  ADHOC_REQ: {
+    GET: "/production/getAdhocReq.php",
+    SAVE: "/production/saveAdhocReq.php",
+  },
+  WO_RECEIPT: {
+    GET: "/production/getWoReceipt.php",
+    SAVE: "/production/saveWoReceipt.php",
+  },
+  INTRM_TEST_MST: {
+    GET: "/production/getItMaster.php",
+    SAVE: "/production/saveItMaster.php",
+  },
+  CLOSE_WO: {
+    GET: "/production/getCloseWo.php",
+    SAVE: "/production/saveCloseWo.php",
+  },
+  PROD_PLAN: {
+    GET: "/production/getProdPlan.php",
+    SAVE: "/production/saveProdPlan.php",
+  },
+  MRP_CALC: {
+    GET: "/production/getMrpCalc.php",
+    SAVE: "/production/saveMrpCalc.php",
+    PRINT: "/production/printMrpCalc.php",
+  },
   NPD: {
     GET: "/production/getNpd.php",
     SAVE: "/production/saveNpd.php",

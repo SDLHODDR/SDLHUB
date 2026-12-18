@@ -1,0 +1,12 @@
+/* Production > Work Order (Contract) */
+
+.epp-wc-pack-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 22px;
+}
+
+.epp-wc-pack-head b {
+  color: #0d2b4d;
+}
