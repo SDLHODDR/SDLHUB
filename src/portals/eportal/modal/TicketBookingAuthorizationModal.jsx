@@ -4,6 +4,10 @@ import { notifyError, notifySuccess } from "../../../shared/services/alertServic
 import SDLFormField from "../../../shared/components/form/SDLFormField"
 import SDLAuthorizationActionButtons from "../../../shared/components/buttons/SDLAuthorizationActionButtons";
 import { handleError } from "../../../shared/services/errorHandler";
+import { focusFirstInvalid } from "../../../shared/utils/focusFirstInvalid";
+
+// EPT_USER_TASKS.REMARKS is 200 BYTE (tb_auth_common.php TB_AUTH_REMARKS_MAX).
+const AUTH_REMARKS_MAX = 200;
 
 const TicketBookingAuthorizationModal = ({
   ticketbooking,
@@ -33,17 +37,17 @@ const TicketBookingAuthorizationModal = ({
     TTNT_DEPR_TIME: ticketbooking.TTNT_DEPR_TIME,
   }));
 
+  const [remarksError, setRemarksError] = useState("");
+  const [saving, setSaving] = useState(false);
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     let newValue = value;
 
-    if (["REMARKS", "POST_REMARKS", "AUTH_REMARKS"].includes(name)) {
-      const encoder = new TextEncoder();
-      let bytes = encoder.encode(newValue);
-
-      if (bytes.length > 200) {
-        newValue = newValue.slice(0, 200); // simple cut
-      }
+    // Cut at the column size in bytes (Marathi / Hindi letters take 3 bytes each).
+    if (name === "AUTH_REMARKS") {
+      while (getByteLength(newValue) > AUTH_REMARKS_MAX) newValue = Array.from(newValue).slice(0, -1).join("");
+      if (newValue.trim()) setRemarksError("");
     }
 
     setFormData((prev) => ({
@@ -52,48 +56,33 @@ const TicketBookingAuthorizationModal = ({
     }));
   };
 
-  const handleReject = async () => {
+  // Approve (A) or reject (R). A reject needs the reason (the employee is told it),
+  // the same as the bulk reject on the authorization page.
+  const decide = async (flag) => {
+    if (flag === "R" && !(formData.AUTH_REMARKS || "").trim()) {
+      setRemarksError("Enter the reason for rejection");
+      focusFirstInvalid();
+      return;
+    }
+    setSaving(true);
     try {
-      const latestData = formData;
-
-      const response = await rejectTBRData({
-        ...latestData,
-        authForm: true,
-        flag: "R",
-      });
+      const apiCall = flag === "A" ? authTBRData : rejectTBRData;
+      const response = await apiCall({ ...formData, authForm: true, flag });
 
       if (!response?.status) {
-        notifyError("Error Occurred!");
+        notifyError(response?.message || "Unable to save the decision.");
         return; // keep modal open so user can retry
       }
-
       onClose?.();
-      notifySuccess("Request rejected successfully");
+      notifySuccess(flag === "A" ? "Request authorized successfully" : "Request rejected successfully");
       onSuccess?.(); // only refetch on actual success
     } catch (err) {
-      handleError(err, { context: "Reject ticket booking request", fallback: "Unable to reject the request." });
-    }
-  };
-
-  const handleAuthorize = async () => {
-    try {
-      const latestData = formData;
-      const response = await authTBRData({
-        ...latestData,
-        authForm: true,
-        flag: "A",
+      handleError(err, {
+        context: flag === "A" ? "Authorize ticket booking request" : "Reject ticket booking request",
+        fallback: flag === "A" ? "Unable to authorize the request." : "Unable to reject the request.",
       });
-
-      if (!response?.status) {
-        notifyError("Error Occurred!");
-        return;
-      }
-      onClose?.();
-      notifySuccess("Request authorized successfully")
-      onSuccess?.(); // only refetch on actual success
-    } catch (err) {
-      console.error(err);
-      notifyError("Something went wrong");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -151,8 +140,8 @@ const TicketBookingAuthorizationModal = ({
                   <SDLFormField label="to" value={formData.TRVL_TO_LOC || ""} />
                 </div>
                  <div className="row">
-                  <SDLFormField label="departure time" value={formData.TTNT_ARVL_TIME || ""} />
-                  <SDLFormField label="arrival time" value={formData.TTNT_DEPR_TIME || ""} />
+                  <SDLFormField label="departure time" value={formData.TTNT_DEPR_TIME || ""} />
+                  <SDLFormField label="arrival time" value={formData.TTNT_ARVL_TIME || ""} />
                 </div>
                 <div className="row">
                   <SDLFormField label="flight/train name"
@@ -174,15 +163,19 @@ const TicketBookingAuthorizationModal = ({
                 <div className="row">
                   <div className="col-12">
                     <div className="form-group mb-3">
-                      <label className="form-label">Auth Remarks:</label>
+                      <label className="form-label" htmlFor="tb-auth-remarks">
+                        Auth Remarks: <span className="text-muted small">(required to reject)</span>
+                      </label>
                       <textarea
-                        className="form-control"
+                        id="tb-auth-remarks"
+                        className={`form-control ${remarksError ? "is-invalid" : ""}`}
                         name="AUTH_REMARKS"
                         value={formData.AUTH_REMARKS || ""}
                         onChange={handleChange}
                       />
+                      {remarksError && <div className="invalid-feedback">{remarksError}</div>}
                       <div className="char-counter">
-                        {getByteLength(formData.AUTH_REMARKS || "")} / 200
+                        {getByteLength(formData.AUTH_REMARKS || "")} / {AUTH_REMARKS_MAX}
                       </div>
                     </div>
                   </div>
@@ -191,8 +184,9 @@ const TicketBookingAuthorizationModal = ({
               {/* Footer */}
               <div className="modal-footer">
                 <SDLAuthorizationActionButtons
-                  onAuthorize={handleAuthorize}
-                  onReject={handleReject}
+                  onAuthorize={() => decide("A")}
+                  onReject={() => decide("R")}
+                  loading={saving}
                 />
                 
               </div>
