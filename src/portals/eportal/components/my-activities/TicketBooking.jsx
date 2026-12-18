@@ -45,6 +45,7 @@ const TicketBooking = () => {
         trvl_ft_no: item.trvl_ft_no || "-",
         statusText: item.approval || "-",
         remarks: item.remarks || "-",
+        authremarks: item.authremarks || "", // authoriser's remark (Auth Remarks column)
         statusColor: item.statusColor || "-",
         status: item.status || "-",
       }));

@@ -12,7 +12,7 @@ export const ticketBookingColumns = (handlers) => {
       field: "person_name",
       header: "Person Name",
       sortable: true,
-      style: { width: "17%" },
+      style: { width: "14%" },
     },
     {
       header: "Travel Date",
@@ -58,15 +58,16 @@ export const ticketBookingColumns = (handlers) => {
     {
       field: "authremarks",
       header: "Auth Remarks",
-      style: { width: "8%" },
+      style: { width: "13%", whiteSpace: "nowrap" },
+      // The authoriser's remark for an approval or a rejection (red for a rejection).
       body: (rowData) => {
-        const text =
-          rowData?.status === "R" && rowData?.authremarks ? rowData.authremarks : "-";
-        const trimmed = text.length > 15 ? `${text.substring(0, 15)}...` : text;
+        const remark = (rowData?.authremarks || "").trim();
+        if (!remark) return <span className="text-muted">-</span>;
+        const trimmed = remark.length > 15 ? `${remark.substring(0, 15)}...` : remark;
         return (
           <div className="remarks-wrapper">
-            <IconWithTooltip text={rowData.authremarks}>
-              <span className="text-danger small ms-1">{trimmed}</span>
+            <IconWithTooltip text={remark}>
+              <span className={`small text-nowrap ${rowData?.status === "R" ? "text-danger" : "text-dark"}`}>{trimmed}</span>
             </IconWithTooltip>
           </div>
         );
@@ -75,7 +76,7 @@ export const ticketBookingColumns = (handlers) => {
     {
       field: "statusText",
       header: "Status",
-      style: { width: "12%" },
+      style: { width: "10%" },
       body: (rowData) => {
         const hasAuthRemark = rowData?.status === "R" && rowData?.authremarks;
         return hasAuthRemark ? (

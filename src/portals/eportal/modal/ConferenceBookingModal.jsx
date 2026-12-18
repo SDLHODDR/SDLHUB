@@ -21,6 +21,8 @@ import { getAuthroizationTaskCount } from '../store/ePortalAuthorizationCountSli
 import { isAllowedInput } from '../../../shared/validation'
 import { handleError } from '../../../shared/services/errorHandler'
 import { focusFirstInvalid } from '../../../shared/utils/focusFirstInvalid'
+import ConferenceBookingDetails from './ConferenceBookingDetails'
+import CancelButton from '../../../shared/components/buttons/CancelButton'
 
 /* ============================================================
    DEFAULT FORM DATA
@@ -820,7 +822,9 @@ const ConferenceBookingModal = ({
               <h5 className='modal-title fw-bold'>
                 {isAddMode
                   ? 'Add Conference Booking'
-                  : 'Edit Conference Booking'}
+                  : readOnly
+                    ? 'Conference Booking Details'
+                    : 'Edit Conference Booking'}
               </h5>
 
               <button
@@ -838,6 +842,16 @@ const ConferenceBookingModal = ({
                 BODY
             ================================================== */}
 
+            {/* Not editable (sent, confirmed, rejected, cancelled or not the user's own):
+                the details, not a form with every field disabled. */}
+            {readOnly ? (
+              <div className='modal-body'>
+                <ConferenceBookingDetails
+                  booking={booking}
+                  divisionLabel={divisionOptions.find(d => String(d.value) === String(booking?.DIVSN_ID))?.label || ''}
+                />
+              </div>
+            ) : (
             <div className='modal-body'>
               {/* =================================================
                   ROW 1
@@ -1182,6 +1196,8 @@ const ConferenceBookingModal = ({
               </div>
             </div>
 
+            )}
+
             {/* ==================================================
                 FOOTER
             ================================================== */}
@@ -1261,17 +1277,21 @@ const ConferenceBookingModal = ({
                 <button
                   type='button'
                   disabled={loading}
-                  className='btn btn-secondary'
-                  style={{
-                    backgroundColor: '#FE9F43',
-                    color: '#fff'
-                  }}
+                  className='btn btn-outline-danger me-2'
                   onClick={handleCancelBooking}
                 >
+                  <i className='ti ti-calendar-x me-1' />
                   {submittingAction === 'cancel'
                     ? 'Cancelling...'
                     : 'Cancel Booking'}
                 </button>
+              )}
+
+              {/* Details only: a way out besides the X */}
+              {readOnly && (
+                <CancelButton disabled={loading} onClick={handleCloseModal}>
+                  Close
+                </CancelButton>
               )}
             </div>
           </div>
