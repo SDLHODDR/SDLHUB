@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { STOREIMAGES } from "../../../assets/assets";
 
@@ -6,7 +6,9 @@ import { uploadProfileImage } from "../../../services/profile/profileService";
 
 import { notifySuccess, notifyError } from "../../../services/alertService";
 
-const profileHeader = ({ profile = {}, onProfileImageUpdated }) => {
+import SDLImageViewer from "../../../components/SDLImageViewer";
+
+const ProfileHeader = ({ profile = {}, onProfileImageUpdated }) => {
   /* =========================================================
      EMPLOYEE DATA
   ========================================================= */
@@ -26,6 +28,10 @@ const profileHeader = ({ profile = {}, onProfileImageUpdated }) => {
   const DEFAULT_PROFILE_IMAGE = STOREIMAGES?.PROFILE?.AVATAR_1 || "";
 
   const [imgSrc, setImgSrc] = useState(DEFAULT_PROFILE_IMAGE);
+
+  // Large photo view (click on the picture)
+  const [viewerOpen, setViewerOpen] = useState(false);
+  const hasPhoto = !!imgSrc && imgSrc !== DEFAULT_PROFILE_IMAGE;
 
   /* =========================================================
      PROFILE IMAGE
@@ -104,7 +110,7 @@ const profileHeader = ({ profile = {}, onProfileImageUpdated }) => {
       };
 
       return `${weekday}, ${day}${getOrdinal(Number(day))} ${month} ${year}`;
-    } catch (error) {
+    } catch {
       return dob;
     }
   };
@@ -133,6 +139,12 @@ const profileHeader = ({ profile = {}, onProfileImageUpdated }) => {
     e?.preventDefault();
 
     fileInputRef.current?.click();
+  };
+
+  // The photo itself: show it large; with no photo yet, choose one.
+  const handlePhotoClick = () => {
+    if (hasPhoto) setViewerOpen(true);
+    else fileInputRef.current?.click();
   };
 
   /* =========================================================
@@ -245,11 +257,16 @@ const profileHeader = ({ profile = {}, onProfileImageUpdated }) => {
             flexShrink: 0,
           }}
         >
-          <span
-            className="avatar avatar-xl avatar-rounded border border-white border-3"
+          <button
+            type="button"
+            className="avatar avatar-xl avatar-rounded border border-white border-3 profile-photo-btn"
+            title={hasPhoto ? "View photo" : "Add photo"}
+            aria-label={hasPhoto ? "View profile photo" : "Add profile photo"}
+            onClick={handlePhotoClick}
             style={{
               width: "76px",
               height: "76px",
+              cursor: hasPhoto ? "zoom-in" : "pointer",
             }}
           >
             <img
@@ -266,7 +283,7 @@ const profileHeader = ({ profile = {}, onProfileImageUpdated }) => {
                 }
               }}
             />
-          </span>
+          </button>
 
           {/* =================================================
               EDIT IMAGE
@@ -334,6 +351,26 @@ const profileHeader = ({ profile = {}, onProfileImageUpdated }) => {
           </span>
         </div>
       </div>
+
+      {viewerOpen && (
+        <SDLImageViewer
+          src={imgSrc}
+          alt={`${getFullName()} profile photo`}
+          caption={getFullName()}
+          subCaption={getDesignation()}
+          actions={[
+            {
+              label: "Change photo",
+              icon: "ti ti-pencil",
+              onClick: () => {
+                setViewerOpen(false);
+                fileInputRef.current?.click();
+              },
+            },
+          ]}
+          onClose={() => setViewerOpen(false)}
+        />
+      )}
 
       {/* =====================================================
           EMPLOYEE DETAILS
@@ -453,4 +490,4 @@ const profileHeader = ({ profile = {}, onProfileImageUpdated }) => {
   );
 };
 
-export default profileHeader;
+export default ProfileHeader;
