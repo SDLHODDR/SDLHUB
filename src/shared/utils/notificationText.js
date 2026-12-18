@@ -57,6 +57,20 @@ const parseOutdoorDutyDecision = (text) => {
 };
 
 /*
+ * Parts of an "Outdoor Duty remarks read" notification (ATTN_TYPE OD_READ): the manager has
+ * read the Post Meeting Remarks. Text built in gp_auth_common.php (gpMarkReviewRead).
+ */
+const OUTDOOR_DUTY_READ =
+  /^Outdoor Duty remarks read: (.+?) has read your Post Meeting Remarks for the Outdoor Duty dated (\S+) \((.+?)\)\.(?: You can now close the task from the Outdoor Duty page\.)?$/;
+
+const parseOutdoorDutyRead = (text) => {
+  const match = String(text || "").trim().match(OUTDOOR_DUTY_READ);
+  if (!match) return null;
+  const [, decidedBy, date, outType] = match;
+  return { approved: true, decidedBy, date, outType, remarks: "" };
+};
+
+/*
  * Parts of a "Ticket Booking approved / rejected" notification (ATTN_TYPE TB_APPROVE /
  * TB_REJECT), whose text is built in tb_auth_common.php (tbNotifyDecision).
  */
@@ -101,6 +115,13 @@ const OUTDOOR_DUTY = {
   facts: (d) => [["Duty Date", d.date], ["Out Type", d.outType]],
   note: (d) => (d.needsPostRemarks ? "Next step: submit your Post Meeting Remarks from the Outdoor Duty page." : ""),
 };
+const OUTDOOR_DUTY_READ_VIEW = {
+  parse: parseOutdoorDutyRead,
+  title: () => "Post Meeting Remarks Read",
+  facts: (d) => [["Duty Date", d.date], ["Out Type", d.outType]],
+  note: () => "Next step: close the Post Meeting Remarks task from the Outdoor Duty page.",
+  byLabel: "Read By",
+};
 const TICKET = {
   parse: parseTicketDecision,
   title: (d) => `Ticket Booking ${d.approved ? "Approved" : "Rejected"}`,
@@ -115,7 +136,7 @@ const CONFERENCE = {
 };
 const DECISIONS = {
   LV_APPROVE: LEAVE, LV_REJECT: LEAVE,
-  OD_APPROVE: OUTDOOR_DUTY, OD_REJECT: OUTDOOR_DUTY,
+  OD_APPROVE: OUTDOOR_DUTY, OD_REJECT: OUTDOOR_DUTY, OD_READ: OUTDOOR_DUTY_READ_VIEW,
   TB_APPROVE: TICKET, TB_REJECT: TICKET,
   CB_APPROVE: CONFERENCE, CB_REJECT: CONFERENCE,
 };
@@ -126,7 +147,7 @@ export const isRequestDecision = (type) => Object.hasOwn(DECISIONS, type ?? "");
 /* { approved, title, facts, remarks, note } for the popup; null when it is not a decision or not in the known wording. */
 export const describeRequestDecision = (type, text) => {
   if (!isRequestDecision(type)) return null;
-  const { parse, title, facts, note } = DECISIONS[type];
+  const { parse, title, facts, note, byLabel } = DECISIONS[type];
   const decision = parse(text);
   if (!decision) return null;
   return {
@@ -134,7 +155,7 @@ export const describeRequestDecision = (type, text) => {
     title: title(decision),
     facts: [
       ...facts(decision),
-      [decision.approved ? "Approved By" : "Rejected By", decision.decidedBy],
+      [byLabel || (decision.approved ? "Approved By" : "Rejected By"), decision.decidedBy],
     ].filter(([, value]) => value),
     remarks: decision.remarks,
     note: note(decision),

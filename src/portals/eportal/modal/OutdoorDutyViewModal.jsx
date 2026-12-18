@@ -6,12 +6,27 @@ import OutdoorDutyAttachments from "./OutdoorDutyAttachments";
 import { sanitizeHtml } from "../../../shared/utils/safeHtml";
 import { handleError } from "../../../shared/services/errorHandler";
 
-const Row = ({ label, children }) => (
-  <div className="od-view-row">
-    <div className="od-view-label">{label}</div>
-    <div className="od-view-value">{children}</div>
-  </div>
+/*
+ * One step of the request's progress. state: done (green), wait (amber, pending),
+ * bad (red, rejected), off (grey, not reached / cancelled).
+ */
+const STEP_ICON = { done: "ti ti-check", wait: "ti ti-clock", bad: "ti ti-x", off: "ti ti-minus" };
+const Step = ({ state = "off", title, meta, children, last = false }) => (
+  <li className={`od-step is-${state}${last ? " is-last" : ""}`}>
+    <span className="od-step-dot" aria-hidden="true">
+      <i className={STEP_ICON[state]} />
+    </span>
+    <div className="od-step-body">
+      <div className="od-step-head">
+        <span className="od-step-title">{title}</span>
+        {meta && <span className="od-step-meta">{meta}</span>}
+      </div>
+      {children}
+    </div>
+  </li>
 );
+
+const Quote = ({ children }) => <div className="od-quote">{children}</div>;
 
 /*
  * Outdoor Duty list > View: read-only details of the employee's own request,
@@ -48,10 +63,15 @@ const OutdoorDutyViewModal = ({ requestId, onClose }) => {
         <div className="modal-dialog modal-dialog-centered modal-lg">
           <div className="modal-content">
             <div className="modal-header">
-              <h4 className="modal-title">
-                Outdoor Duty Details
-                {data?.gpass_date && <span className="text-danger ms-2">({data.gpass_date})</span>}
-              </h4>
+              <div>
+                <h4 className="modal-title mb-0">Outdoor Duty Details</h4>
+                {data?.gpass_date && (
+                  <div className="od-view-subtitle">
+                    {data.employee_name ? `${data.employee_name} · ` : ""}
+                    {data.gpass_date}
+                  </div>
+                )}
+              </div>
               <button type="button" className="close" onClick={onClose}>
                 <span aria-hidden="true">×</span>
               </button>
@@ -61,56 +81,85 @@ const OutdoorDutyViewModal = ({ requestId, onClose }) => {
               {loading && <div className="text-muted">Loading...</div>}
               {!loading && error && <div className="text-danger">{error}</div>}
 
-              {!loading && !error && data && (
-                <>
-                  <Row label="Out Type">{data.out_type || "-"}</Row>
-                  <Row label="Status">
-                    <Badge text={data.status_text} className={`badge-${data.status_color}`} />
-                  </Row>
-                  <Row label="Remarks">{data.remarks || "-"}</Row>
-
-                  <div className="od-view-section">Post Meeting Remarks</div>
-                  {data.post_remarks ? (
-                    <div
-                      className="od-view-html"
-                      dangerouslySetInnerHTML={{ __html: sanitizeHtml(data.post_remarks) }}
-                    />
-                  ) : (
-                    <div className="text-muted">Not submitted yet.</div>
-                  )}
-                  <OutdoorDutyAttachments requestId={requestId} value={data.post_remarks_doc} />
-                  {data.post_remarks && (
-                    <div className="mt-2">
-                      <Row label="Manager Review">
-                        {data.review_status === "read" ? (
-                          <span className="text-success">
-                            <i className="ti ti-checks me-1" />
-                            Read{data.read_by ? ` by ${data.read_by}` : ""}
-                            {data.read_on && <span className="text-muted ms-1">on {data.read_on}</span>}
-                          </span>
-                        ) : data.review_status === "pending" ? (
-                          <span className="text-info">Not read yet</span>
-                        ) : (
-                          <span className="text-muted">Sent for review once the request is approved</span>
-                        )}
-                      </Row>
+              {!loading && !error && data && (() => {
+                const status = data.status;
+                const decided = status === "A" || status === "R";
+                const decisionState = status === "A" ? "done" : status === "R" ? "bad" : status === "T" ? "wait" : "off";
+                const decisionTitle = {
+                  A: "Authorized", R: "Rejected", T: "Waiting for your manager", N: "Not sent for authorization", X: "Cancelled",
+                }[status] || "Authorization";
+                const postState = data.post_remarks ? "done" : status === "A" ? "wait" : "off";
+                const reviewState = data.review_status === "read" ? "done" : data.review_status === "pending" ? "wait" : "off";
+                return (
+                  <>
+                    <div className="od-summary">
+                      <div className="od-summary-item">
+                        <span className="od-summary-label"><i className="ti ti-calendar me-1" />Duty Date</span>
+                        <span className="od-summary-value">{data.gpass_date || "-"}</span>
+                      </div>
+                      <div className="od-summary-item">
+                        <span className="od-summary-label"><i className="ti ti-briefcase me-1" />Out Type</span>
+                        <span className="od-summary-value">{data.out_type || "-"}</span>
+                      </div>
+                      <div className="od-summary-item">
+                        <span className="od-summary-label"><i className="ti ti-progress-check me-1" />Status</span>
+                        <span className="od-summary-value">
+                          <Badge text={data.status_text} className={`badge-${data.status_color}`} />
+                        </span>
+                      </div>
                     </div>
-                  )}
 
-                  {(data.auth_by || data.auth_remarks) && (
-                    <>
-                      <div className="od-view-section">Authorization</div>
-                      {data.auth_by && (
-                        <Row label={data.status === "R" ? "Rejected By" : "Authorized By"}>
-                          {data.auth_by}
-                          {data.auth_on && <span className="text-muted ms-2">on {data.auth_on}</span>}
-                        </Row>
+                    <div className="od-view-section">Progress</div>
+                    <ol className="od-steps">
+                      <Step state="done" title="Request raised" meta={data.employee_name}>
+                        {data.remarks ? <Quote>{data.remarks}</Quote> : <div className="text-muted small">No remarks</div>}
+                      </Step>
+
+                      <Step
+                        state={decisionState}
+                        title={decisionTitle}
+                        meta={decided && data.auth_by ? `${data.auth_by}${data.auth_on ? ` · ${data.auth_on}` : ""}` : ""}
+                        last={status !== "A" && !data.post_remarks}
+                      >
+                        {decided && data.auth_remarks && (
+                          <Quote>
+                            <span className="od-quote-label">{status === "R" ? "Reason" : "Remarks"}</span>
+                            {data.auth_remarks}
+                          </Quote>
+                        )}
+                      </Step>
+
+                      {(status === "A" || data.post_remarks) && (
+                        <Step state={postState} title="Post Meeting Remarks" meta={data.post_remarks ? "Submitted" : ""}>
+                          {data.post_remarks ? (
+                            <div
+                              className="od-view-html"
+                              dangerouslySetInnerHTML={{ __html: sanitizeHtml(data.post_remarks) }}
+                            />
+                          ) : (
+                            <div className="text-muted small">Not submitted yet. Add them from the Outdoor Duty list.</div>
+                          )}
+                          <OutdoorDutyAttachments requestId={requestId} value={data.post_remarks_doc} />
+                        </Step>
                       )}
-                      {data.auth_remarks && <Row label="Auth Remarks">{data.auth_remarks}</Row>}
-                    </>
-                  )}
-                </>
-              )}
+
+                      {(status === "A" || data.post_remarks) && (
+                        <Step
+                          state={reviewState}
+                          title={reviewState === "done" ? "Read by manager" : "Manager review"}
+                          meta={reviewState === "done" ? `${data.read_by || ""}${data.read_on ? ` · ${data.read_on}` : ""}` : ""}
+                          last
+                        >
+                          {reviewState === "wait" && <div className="text-muted small">Your manager has not read the remarks yet.</div>}
+                          {reviewState === "off" && (
+                            <div className="text-muted small">Sent to your manager once the remarks are submitted.</div>
+                          )}
+                        </Step>
+                      )}
+                    </ol>
+                  </>
+                );
+              })()}
             </div>
 
             <div className="modal-footer">

@@ -28,6 +28,19 @@ import { installModalAutoFocus } from "./shared/utils/modalAutoFocus";
 // Keyboard use: every modal opens with the cursor in its first field.
 installModalAutoFocus();
 
+// After a deploy, a tab opened before it still runs the old build, whose screen files
+// (assets/*-hash.js) are gone from the server: opening such a screen failed. Reload the
+// page once to get the new build (at most once a minute, so a real network fault cannot
+// make the page reload over and over).
+window.addEventListener("vite:preloadError", (event) => {
+    let last = 0;
+    try { last = Number(sessionStorage.getItem("sdlhub:reloadedForNewBuild") || 0); } catch { /* storage blocked */ }
+    if (Date.now() - last < 60000) return; // already reloaded: show the error instead
+    event.preventDefault();
+    try { sessionStorage.setItem("sdlhub:reloadedForNewBuild", String(Date.now())); } catch { /* storage blocked */ }
+    window.location.reload();
+});
+
 ReactDOM.createRoot(document.getElementById("root")).render(
     <StrictMode>
         {/* Last resort for errors outside the page area (header, menu, login). */}
