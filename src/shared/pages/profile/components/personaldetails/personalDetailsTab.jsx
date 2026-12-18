@@ -442,7 +442,7 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated, onRequireReveal }) => {
         otp: "",
       }));
 
-      notifySuccess(res?.message || "OTP sent successfully to your mobile number.");
+      notifySuccess(res?.message || "OTP sent to your official email address.");
     } catch (error) {
       console.error("SEND OTP ERROR:", error);
       setContactStepError(
@@ -1048,7 +1048,8 @@ const PersonalDetailsTab = ({ profile, onProfileUpdated, onRequireReveal }) => {
                       {!otpSent ? (
                         <div className="text-center py-3">
                           <p className="text-muted mb-3" style={{ fontSize: "14px" }}>
-                            Click <strong>"Send OTP"</strong> to receive a 6-digit verification code by SMS on <strong>{contactForm.mobile}</strong>.
+                            Click <strong>"Send OTP"</strong> to receive a 6-digit verification code on your official email
+                            {employee?.COM_EMAIL ? <> <strong>{employee.COM_EMAIL}</strong></> : " address"}.
                           </p>
                           <button
                             type="button"
