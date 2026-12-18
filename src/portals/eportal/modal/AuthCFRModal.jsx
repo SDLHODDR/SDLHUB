@@ -602,14 +602,7 @@ const AuthCFRModal = ({
           return;
         }
 
-        if (capacityExceeded) {
-
-          setRoomError(
-            `Selected room capacity is ${roomCapacity}, but booking is for ${attendeeCount} attendees.`
-          );
-
-          return;
-        }
+        // Over capacity is only a warning (shown under the room); the admin may still authorize.
 
         if (roomTaken) {
 
@@ -931,7 +924,7 @@ const AuthCFRModal = ({
                       className={`cfr-cap-pill ms-auto ${capacityExceeded ? "is-over" : "is-ok"}`}
                       title={
                         capacityExceeded
-                          ? `Capacity exceeded: room holds ${roomCapacity}, booking is for ${attendeeCount}`
+                          ? `Over capacity: room holds ${roomCapacity}, booking is for ${attendeeCount} (warning only)`
                           : "Attendees / room capacity"
                       }
                     >
@@ -990,6 +983,15 @@ const AuthCFRModal = ({
                         </div>
                       );
                     })()}
+                    {capacityExceeded && (
+                      <div className="cfr-note is-warn mt-2">
+                        <i className="ti ti-users me-1" aria-hidden="true" />
+                        <span>
+                          <strong>Over capacity:</strong> {selectedRoom?.ROOM_LABEL || "This room"} holds {roomCapacity},
+                          the booking is for {attendeeCount} attendees. You can still authorize it.
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
@@ -1049,7 +1051,6 @@ const AuthCFRModal = ({
                   disabled={
                     loading ||
                     loadingAvailability ||
-                    capacityExceeded ||
                     roomTaken
                   }
                 >

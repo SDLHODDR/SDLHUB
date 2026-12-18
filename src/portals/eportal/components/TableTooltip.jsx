@@ -22,7 +22,7 @@ const addsNothing = (el, title) =>
 /*
  * The ePortal tooltip for every title="" inside a table (popups too), in place of the
  * browser's own black one, which CSS cannot style. Mounted once in MainLayout: a table
- * only needs the usual title attribute. The look is in shared/assets/css/eportal.css.
+ * only needs the usual title attribute; elsewhere add data-sdl-tip to the element too. The look is in shared/assets/css/eportal.css.
  */
 const TableTooltip = () => {
   const [tip, setTip] = useState(null); // { el, text }
@@ -50,7 +50,8 @@ const TableTooltip = () => {
 
       leave();
       const title = el?.getAttribute("title");
-      if (!title || !el.closest("table")) return;
+      // Inside a table, or outside one where the element (or a parent) has data-sdl-tip.
+      if (!title || !el.closest("table, [data-sdl-tip]")) return;
 
       current = { el, title };
       el.removeAttribute("title"); // or the browser shows its own as well
