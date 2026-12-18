@@ -553,6 +553,32 @@ const AuthCFRModal = ({
 
 
   /* ==========================================================
+     OTHER BOOKINGS OF THE SELECTED ROOM THAT DAY
+  ========================================================== */
+
+  const toMinutes = (value) => {
+    const match = /^(\d{1,2}):(\d{2})/.exec(formatTime(value));
+    return match ? Number(match[1]) * 60 + Number(match[2]) : null;
+  };
+
+  // Same bookings as the day list: those that hold a room.
+  const others = roomAvailability.filter((b) => ["A", "T", "N"].includes(b.STATUS));
+
+  const reqFrom = toMinutes(formData.starttime);
+  const reqTo = toMinutes(formData.endtime);
+
+  const clashes = others.filter((b) => {
+    const from = toMinutes(b.START_TIME);
+    const to = toMinutes(b.END_TIME);
+    return reqFrom !== null && reqTo !== null && from !== null && to !== null &&
+      from < reqTo && to > reqFrom;
+  });
+
+  // A confirmed booking at the same time: the room cannot be given twice.
+  // authConferenceRooms.php makes the final check.
+  const roomTaken = clashes.some((b) => b.STATUS === "A");
+
+  /* ==========================================================
      SUBMIT AUTHORIZATION
   ========================================================== */
 
@@ -585,13 +611,14 @@ const AuthCFRModal = ({
           return;
         }
 
-        /*
-         * If availability has bookings, don't automatically
-         * reject here because the backend should ultimately
-         * perform the final overlap check.
-         *
-         * We display the bookings to admin.
-         */
+        if (roomTaken) {
+
+          setRoomError(
+            "This room is already booked at the requested time. Please select another room."
+          );
+
+          return;
+        }
       }
 
       try {
@@ -611,6 +638,12 @@ const AuthCFRModal = ({
           });
 
         if (!response?.status) {
+
+          // Room problem found by the server (taken, too small, inactive): shown under Room
+          if (response?.field === "room") {
+            setRoomError(response.message);
+            return;
+          }
 
           notifyError(
             response?.message ||
@@ -920,21 +953,6 @@ const AuthCFRModal = ({
                           </div>
                         );
                       }
-                      // Same bookings as the list above: those that hold a room.
-                      const others = roomAvailability.filter((b) => ["A", "T", "N"].includes(b.STATUS));
-                      const toMin = (v) => {
-                        const m = /^(\d{1,2}):(\d{2})/.exec(formatTime(v));
-                        return m ? Number(m[1]) * 60 + Number(m[2]) : null;
-                      };
-                      const reqFrom = toMin(formData.starttime);
-                      const reqTo = toMin(formData.endtime);
-                      const clashes = others.filter((b) => {
-                        const from = toMin(b.START_TIME);
-                        const to = toMin(b.END_TIME);
-                        return reqFrom !== null && reqTo !== null && from !== null && to !== null &&
-                          from < reqTo && to > reqFrom;
-                      });
-
                       if (others.length === 0) {
                         return (
                           <div className="cfr-note is-ok">
@@ -1031,7 +1049,8 @@ const AuthCFRModal = ({
                   disabled={
                     loading ||
                     loadingAvailability ||
-                    capacityExceeded
+                    capacityExceeded ||
+                    roomTaken
                   }
                 >
 
