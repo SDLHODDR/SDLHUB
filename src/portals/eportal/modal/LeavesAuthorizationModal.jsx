@@ -124,9 +124,11 @@ const LeavesAuthorizationModal = ({ leaves, isOpen, onClose, onSuccess }) => {
       byType[row.type] = (byType[row.type] || 0) + Number(row.days || 0);
     });
     const late = rows.filter((row) => row.retroactive).length;
+    const lateMarks = rows.filter((row) => row.lateMark).length;
     const types = Object.entries(byType).map(([type, days]) => `${type} ${plural(days, "day")}`);
+    const lateMarkText = lateMarks ? ` ${plural(lateMarks, "late-mark deduction")}.` : "";
     return rows.length
-      ? `${types.join(" · ")}. ${late} applied on or after the leave date.`
+      ? `${types.join(" · ")}. ${late} applied on or after the leave date.${lateMarkText}`
       : "No approved leave in this period.";
   }, [detail]);
 
@@ -290,8 +292,8 @@ const LeavesAuthorizationModal = ({ leaves, isOpen, onClose, onSuccess }) => {
                         </tr>
                       </thead>
                       <tbody>
-                        {detail.history.map((row) => (
-                          <tr key={`${row.fromIso}-${row.type}`}>
+                        {detail.history.map((row, index) => (
+                          <tr key={`${row.fromIso}-${row.type}-${index}`}>
                             <td>{fmtRange(row.fromIso, row.toIso)}</td>
                             <td>{row.type}</td>
                             <td>{fmtDays(row.days)}</td>
@@ -301,7 +303,7 @@ const LeavesAuthorizationModal = ({ leaves, isOpen, onClose, onSuccess }) => {
                       </tbody>
                     </table>
                   )}
-                  <div className="la-note mt-2">Approved leave only. Pending requests are counted in Leave balances.</div>
+                  <div className="la-note mt-2">Approved leave, including late-mark deductions and leave entered by HR. Pending requests are counted in Leave balances.</div>
                 </div>
               </div>
 
