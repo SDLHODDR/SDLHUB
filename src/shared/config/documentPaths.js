@@ -3,7 +3,7 @@
  *
  * Base URLs come from .env:
  *   VITE_HRMS_DOC_BASE_URL   legacy HRMS server (documents uploaded before SDL Hub)
- *   VITE_DOCUMENT_VIEWER_URL optional; defaults to the backend common/view_document.php
+ *   VITE_DOCUMENT_VIEWER_URL optional; defaults to VITE_API_URL + /common/view_document.php
  *
  * DOC_FOLDERS mirror sdlhub-backend api/config/path.php. They are the prefixes the
  * DOC_PATH columns store, so change them there and here together.
@@ -14,9 +14,12 @@ const cleanPath = path => String(path || '').trim().replace(/^\/+/, '')
 const join = (base, path) => (base ? `${base}/${cleanPath(path)}` : cleanPath(path))
 
 export const LEGACY_DOC_BASE_URL = trimEnd(import.meta.env.VITE_HRMS_DOC_BASE_URL)
+// Same-origin API path (like the other viewers below), so the login cookie goes
+// with it. VITE_BASE_URL is the server-side backend address (an internal IP on
+// live) and cannot be opened from the user's browser.
 export const DOCUMENT_VIEWER_URL =
   trimEnd(import.meta.env.VITE_DOCUMENT_VIEWER_URL) ||
-  `${trimEnd(import.meta.env.VITE_BASE_URL)}/common/view_document.php`
+  `${trimEnd(import.meta.env.VITE_API_URL)}/common/view_document.php`
 
 export const DOC_FOLDERS = Object.freeze({
   // Backend input/ folders (legacy hradmin layout)
