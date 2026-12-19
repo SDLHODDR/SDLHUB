@@ -13,6 +13,13 @@ import {
 // Correct import from HRMS slice
 import { getHRMSAuthroizationTaskCount } from "../../store/hrmsAuthorizationCountSlice";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader"
+import { DOC_FOLDERS, documentViewerUrl } from "../../../../shared/config/documentPaths";
+
+// Supporting documents of a bank change request (saveBankDetails.php)
+const BANK_DOCS = [
+  { path: "DOC_PATH1", name: "DOC_NAME1", label: "Cancelled Cheque", icon: "ti-file-invoice" },
+  { path: "DOC_PATH2", name: "DOC_NAME2", label: "Nominee Aadhaar Card", icon: "ti-id" },
+];
 
 const BankAuthorizationModal = ({ show, record, onClose, onSuccess }) => {
   const [loading, setLoading] = useState(false);
@@ -239,7 +246,36 @@ const BankAuthorizationModal = ({ show, record, onClose, onSuccess }) => {
                   </table>
                 </div>
 
-                <div className="mb-2">
+                {/* SUPPORTING DOCUMENTS */}
+                {BANK_DOCS.filter((doc) => details[doc.path]).map((doc) => (
+                  <div
+                    key={doc.path}
+                    className="alert alert-light border d-flex justify-content-between align-items-center py-2 px-3 mb-2"
+                  >
+                    <div className="d-flex align-items-center gap-2" style={{ minWidth: 0 }}>
+                      <i className={`ti ${doc.icon} fs-5 text-primary`} aria-hidden="true"></i>
+                      <div className="text-truncate" style={{ fontSize: "13px" }}>
+                        <span className="fw-semibold">{doc.label}:</span> {details[doc.name] || "Attachment"}
+                      </div>
+                    </div>
+                    <a
+                      href={documentViewerUrl(`${DOC_FOLDERS.BANK_DOCS}/${details[doc.path]}`)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-sm btn-outline-primary flex-shrink-0"
+                    >
+                      <i className="ti ti-eye me-1"></i> View Document
+                    </a>
+                  </div>
+                ))}
+                {!BANK_DOCS.some((doc) => details[doc.path]) && (
+                  <div className="text-muted small mb-2">
+                    <i className="ti ti-paperclip me-1" aria-hidden="true"></i>
+                    No supporting document attached.
+                  </div>
+                )}
+
+                <div className="mb-2 mt-3">
                   <label className="form-label fw-semibold">
                     Authorization Remarks{" "}
                     <span className="text-muted">(Required for Rejection)</span>

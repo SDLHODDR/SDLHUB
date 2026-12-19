@@ -71,6 +71,35 @@ const parseOutdoorDutyRead = (text) => {
 };
 
 /*
+ * Bank details change approved / rejected by HR (ATTN_TYPE BK_APPROVE / BK_REJECT).
+ * Text built in hrms/authorization/masters/authorizeBankDetails.php (bankNotifyDecision).
+ */
+const BANK_DECISION =
+  /^Bank details (approved|rejected): (.+?) has \1 your bank details change request(?: dated (\S+))?(?: \((.+?)\))?\.(?: Your new bank details are now in your profile\.)?(?: (?:Remarks|Reason for rejection): ([\s\S]*))?$/;
+
+const parseBankDecision = (text) => {
+  const match = String(text || "").trim().match(BANK_DECISION);
+  if (!match) return null;
+  const [, decision, decidedBy, date = "", changed = "", remarks = ""] = match;
+  return { approved: decision === "approved", decidedBy, date, changed, remarks };
+};
+
+/*
+ * Family member add / update / remove approved or rejected by HR (ATTN_TYPE FM_APPROVE /
+ * FM_REJECT). Text built in authorizeFamilyMember.php (familyNotifyDecision).
+ */
+const FAMILY_DECISION =
+  /^Family member (approved|rejected): (.+?) has \1 your request to (add|update the details of|remove|change) (.+?)(?: dated (\S+))?\.(?: (?:Remarks|Reason for rejection): ([\s\S]*))?$/;
+const FAMILY_ACTIONS = { add: "Add", "update the details of": "Update", remove: "Remove", change: "Change" };
+
+const parseFamilyDecision = (text) => {
+  const match = String(text || "").trim().match(FAMILY_DECISION);
+  if (!match) return null;
+  const [, decision, decidedBy, action, member, date = "", remarks = ""] = match;
+  return { approved: decision === "approved", decidedBy, action: FAMILY_ACTIONS[action], member, date, remarks };
+};
+
+/*
  * Birthday wish liked / thanked (ATTN_TYPE BW_LIKE / BW_THANKS): the birthday person
  * reacted to the wish. Text built in birthdayWishReact.php: keep the wording the same.
  */
@@ -143,6 +172,26 @@ const OUTDOOR_DUTY_READ_VIEW = {
   note: () => "Next step: close the Post Meeting Remarks task from the Outdoor Duty page.",
   byLabel: "Read By",
 };
+const BANK = {
+  parse: parseBankDecision,
+  title: (d) => `Bank Details Change ${d.approved ? "Approved" : "Rejected"}`,
+  facts: (d) => [["Requested On", d.date], ["Changed", d.changed]],
+  note: (d) =>
+    d.approved
+      ? "Your new bank details are now in your profile."
+      : "Your bank details are unchanged. You can send a new request from My Profile.",
+  icon: "ti-building-bank",
+};
+const FAMILY = {
+  parse: parseFamilyDecision,
+  title: (d) => `Family Member ${d.action} ${d.approved ? "Approved" : "Rejected"}`,
+  facts: (d) => [["Family Member", d.member], ["Request", d.action], ["Requested On", d.date]],
+  note: (d) =>
+    d.approved
+      ? "Your family details in My Profile are updated."
+      : "Your family details are unchanged. You can send a new request from My Profile.",
+  icon: "ti-users",
+};
 const BIRTHDAY_LIKE_VIEW = {
   parse: parseBirthdayLike,
   title: (d) => `${d.decidedBy} liked your birthday wish`,
@@ -177,6 +226,8 @@ const DECISIONS = {
   OD_APPROVE: OUTDOOR_DUTY, OD_REJECT: OUTDOOR_DUTY, OD_READ: OUTDOOR_DUTY_READ_VIEW,
   TB_APPROVE: TICKET, TB_REJECT: TICKET,
   CB_APPROVE: CONFERENCE, CB_REJECT: CONFERENCE,
+  BK_APPROVE: BANK, BK_REJECT: BANK,
+  FM_APPROVE: FAMILY, FM_REJECT: FAMILY,
   BW_LIKE: BIRTHDAY_LIKE_VIEW, BW_THANKS: BIRTHDAY_THANKS_VIEW,
 };
 
