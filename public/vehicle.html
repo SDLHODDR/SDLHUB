@@ -158,6 +158,7 @@
             var reading = input.value;
             if (button.disabled) return false;
             if (!reading) { say("Please enter the current reading.", true); return false; }
+            // Before and after every trip: the same reading as the last one is fine, lower is not.
             if (parseInt(reading, 10) < parseInt(car.LAST_READING, 10)) {
               say("Reading cannot be less than the last reading (" + car.LAST_READING + ").", true);
               return false;
