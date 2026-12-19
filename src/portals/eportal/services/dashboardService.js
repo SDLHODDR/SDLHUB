@@ -168,3 +168,11 @@ export const markWishesRead = () =>
     method: "POST",
     data: {},
   });
+
+/* The birthday person likes / unlikes a wish, or says thanks (one reply per wish). */
+export const reactToBirthdayWish = (id, action, message = "") =>
+  eportalRequest({
+    url: EPORTAL_API.DASHBOARD.BIRTHDAY_WISH_REACT,
+    method: "POST",
+    data: { id, action, message },
+  });

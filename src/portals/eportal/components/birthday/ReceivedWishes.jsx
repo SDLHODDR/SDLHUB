@@ -1,8 +1,120 @@
 import { useEffect, useState } from "react";
-import { getBirthdayWishes, markWishesRead } from "../../services/dashboardService";
+import { getBirthdayWishes, markWishesRead, reactToBirthdayWish } from "../../services/dashboardService";
 import { STOREIMAGES } from "../../../../shared/assets/assets";
+import { handleError } from "../../../../shared/services/errorHandler";
 
 const DEFAULT_AVATAR = STOREIMAGES.PROFILE.AVATAR_1;
+
+// REPLY_MSG is NVARCHAR2(500): 500 characters (birthdayWishReact.php)
+const REPLY_MAX = 500;
+const QUICK_REPLIES = ["Thank you! 😊", "Thank you so much for the wishes!", "Thanks a lot! 🙏"];
+
+/*
+ * Like and "Say thanks" under one wish. The colleague who sent it is notified of the
+ * first like and of the reply (bell icon). One reply per wish; a like can be taken back.
+ */
+const WishActions = ({ wish, onChange }) => {
+  const [writing, setWriting] = useState(false);
+  const [text, setText] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState("");
+
+  const send = async (action, message = "") => {
+    if (action === "thank" && !message.trim()) {
+      setError("Please write your reply.");
+      return;
+    }
+    setBusy(action);
+    setError("");
+    try {
+      const res = await reactToBirthdayWish(wish.id, action, message.trim());
+      if (!res?.status) {
+        setError(res?.message || "Unable to save. Please try again.");
+        return;
+      }
+      onChange({ liked: res.data?.liked ?? wish.liked, reply: res.data?.reply ?? wish.reply });
+      if (action === "thank") setWriting(false);
+    } catch (err) {
+      handleError(err, {
+        context: "Birthday wish reaction",
+        fallback: "Unable to save. Please try again.",
+        notify: false,
+        onError: setError,
+      });
+    } finally {
+      setBusy("");
+    }
+  };
+
+  return (
+    <div className="bw-actions">
+      <div className="bw-actions-row">
+        <button
+          type="button"
+          className={`bw-action ${wish.liked ? "is-liked" : ""}`}
+          aria-pressed={wish.liked}
+          title={wish.liked ? "Unlike" : `Like ${wish.from_name}'s wish`}
+          disabled={Boolean(busy)}
+          onClick={() => send(wish.liked ? "unlike" : "like")}
+        >
+          <i className={`ti ${wish.liked ? "ti-heart-filled" : "ti-heart"}`} aria-hidden="true" />
+          {wish.liked ? "Liked" : "Like"}
+        </button>
+        {!wish.reply && !writing && (
+          <button type="button" className="bw-action" disabled={Boolean(busy)} onClick={() => setWriting(true)}>
+            <i className="ti ti-message-reply" aria-hidden="true" />
+            Say thanks
+          </button>
+        )}
+      </div>
+
+      {wish.reply && (
+        <div className="bw-reply">
+          <span className="bw-reply-label">
+            <i className="ti ti-arrow-back-up me-1" aria-hidden="true" />
+            You replied{wish.reply_on ? ` · ${wish.reply_on}` : ""}
+          </span>
+          <p className="mb-0">{wish.reply}</p>
+        </div>
+      )}
+
+      {writing && !wish.reply && (
+        <div className="bw-compose">
+          <div className="bw-quick">
+            {QUICK_REPLIES.map((q) => (
+              <button key={q} type="button" className="bw-chip" onClick={() => { setText(q); setError(""); }}>
+                {q}
+              </button>
+            ))}
+          </div>
+          <textarea
+            className={`form-control form-control-sm ${error ? "is-invalid" : ""}`}
+            rows={2}
+            maxLength={REPLY_MAX}
+            placeholder={`Write a thank-you note to ${wish.from_name}`}
+            value={text}
+            onChange={(e) => { setText(e.target.value); if (e.target.value.trim()) setError(""); }}
+            autoFocus
+          />
+          {error && <div className="invalid-feedback d-block">{error}</div>}
+          <div className="bw-compose-foot">
+            <small className="text-muted">{text.length} / {REPLY_MAX}</small>
+            <div className="d-flex gap-2">
+              <button type="button" className="btn btn-sm btn-light" disabled={busy === "thank"} onClick={() => { setWriting(false); setError(""); }}>
+                Cancel
+              </button>
+              <button type="button" className="btn btn-sm btn-primary" disabled={busy === "thank"} onClick={() => send("thank", text)}>
+                <i className="ti ti-send me-1" aria-hidden="true" />
+                {busy === "thank" ? "Sending..." : "Send"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {error && !writing && <div className="text-danger small mt-1">{error}</div>}
+    </div>
+  );
+};
 
 /**
  * Header cake icon + "You have received birthday wishes" popup
@@ -10,17 +122,21 @@ const DEFAULT_AVATAR = STOREIMAGES.PROFILE.AVATAR_1;
  * The icon shows for 30 days from the birthday (while wishes exist). The red badge is
  * the number of UNREAD wishes (EPT_USER_MESSAGES.READ_ON is null). Opening the popup
  * marks them read in the database, so the badge is 0 on every browser; a new wish
- * brings it back.
+ * brings it back. Each wish can be liked and answered with a thank-you note.
  */
 const ReceivedWishes = () => {
   const [wishes, setWishes] = useState([]);
+  const [reactions, setReactions] = useState(false);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
     let alive = true;
     getBirthdayWishes()
       .then((res) => {
-        if (alive && res?.status) setWishes(res.data?.wishes || []);
+        if (alive && res?.status) {
+          setWishes(res.data?.wishes || []);
+          setReactions(res.data?.reactions === true);
+        }
       })
       .catch(() => {});
     return () => {
@@ -129,6 +245,14 @@ const ReceivedWishes = () => {
                         <p className="mb-0 mt-1" style={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
                           {w.message}
                         </p>
+                        {reactions && (
+                          <WishActions
+                            wish={w}
+                            onChange={(patch) =>
+                              setWishes((list) => list.map((x) => (x.id === w.id ? { ...x, ...patch } : x)))
+                            }
+                          />
+                        )}
                       </div>
                     </div>
                   ))}
