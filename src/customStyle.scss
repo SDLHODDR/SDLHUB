@@ -2155,6 +2155,19 @@ div.p-datepicker table td.p-datepicker-today > span.p-highlight {
   border-top: 0;
 }
 
+/* Top-menu drop-downs: a clear bottom edge, and always above the page content
+   (a report's table could cover the last few pixels, hiding the bottom line).
+   Still below the header (999) and pop-ups (1050+). */
+.sidebar-horizontal.sidebar {
+  z-index: 998;
+}
+
+.sidebar-horizontal.sidebar .sidebar-menu .nav-menu > li.submenu > ul {
+  border-bottom: 1px solid #d5cdcd !important;
+  border-radius: 0 0 6px 6px;
+  box-shadow: 0 6px 14px rgba(13, 43, 77, 0.1);
+}
+
 /* Global application font */
 html,
 body,
