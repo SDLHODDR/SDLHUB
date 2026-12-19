@@ -71,6 +71,27 @@ const parseOutdoorDutyRead = (text) => {
 };
 
 /*
+ * Birthday wish liked / thanked (ATTN_TYPE BW_LIKE / BW_THANKS): the birthday person
+ * reacted to the wish. Text built in birthdayWishReact.php: keep the wording the same.
+ */
+const BIRTHDAY_LIKE = /^Birthday wish liked: (.+?) liked your birthday wish\.(?: Your wish: ([\s\S]*))?$/;
+const BIRTHDAY_THANKS = /^Birthday thanks: (.+?) replied to your birthday wish: ([\s\S]*?)(?: \| Your wish: ([\s\S]*))?$/;
+
+const parseBirthdayLike = (text) => {
+  const match = String(text || "").trim().match(BIRTHDAY_LIKE);
+  if (!match) return null;
+  const [, person, wish = ""] = match;
+  return { approved: true, decidedBy: person, wish, remarks: "" };
+};
+
+const parseBirthdayThanks = (text) => {
+  const match = String(text || "").trim().match(BIRTHDAY_THANKS);
+  if (!match) return null;
+  const [, person, reply, wish = ""] = match;
+  return { approved: true, decidedBy: person, wish, remarks: reply };
+};
+
+/*
  * Parts of a "Ticket Booking approved / rejected" notification (ATTN_TYPE TB_APPROVE /
  * TB_REJECT), whose text is built in tb_auth_common.php (tbNotifyDecision).
  */
@@ -122,6 +143,23 @@ const OUTDOOR_DUTY_READ_VIEW = {
   note: () => "Next step: close the Post Meeting Remarks task from the Outdoor Duty page.",
   byLabel: "Read By",
 };
+const BIRTHDAY_LIKE_VIEW = {
+  parse: parseBirthdayLike,
+  title: (d) => `${d.decidedBy} liked your birthday wish`,
+  facts: (d) => [["Your Wish", d.wish]],
+  note: () => "",
+  byLabel: "Liked By",
+  icon: "ti-heart-filled",
+};
+const BIRTHDAY_THANKS_VIEW = {
+  parse: parseBirthdayThanks,
+  title: (d) => `${d.decidedBy} thanked you for your wish`,
+  facts: (d) => [["Your Wish", d.wish]],
+  note: () => "",
+  byLabel: "From",
+  icon: "ti-message-heart",
+  remarksLabel: "Their Reply",
+};
 const TICKET = {
   parse: parseTicketDecision,
   title: (d) => `Ticket Booking ${d.approved ? "Approved" : "Rejected"}`,
@@ -139,6 +177,7 @@ const DECISIONS = {
   OD_APPROVE: OUTDOOR_DUTY, OD_REJECT: OUTDOOR_DUTY, OD_READ: OUTDOOR_DUTY_READ_VIEW,
   TB_APPROVE: TICKET, TB_REJECT: TICKET,
   CB_APPROVE: CONFERENCE, CB_REJECT: CONFERENCE,
+  BW_LIKE: BIRTHDAY_LIKE_VIEW, BW_THANKS: BIRTHDAY_THANKS_VIEW,
 };
 
 /* A decision on the employee's own request: it needs no action, so opening it is reading it. */
@@ -147,7 +186,7 @@ export const isRequestDecision = (type) => Object.hasOwn(DECISIONS, type ?? "");
 /* { approved, title, facts, remarks, note } for the popup; null when it is not a decision or not in the known wording. */
 export const describeRequestDecision = (type, text) => {
   if (!isRequestDecision(type)) return null;
-  const { parse, title, facts, note, byLabel } = DECISIONS[type];
+  const { parse, title, facts, note, byLabel, icon, remarksLabel } = DECISIONS[type];
   const decision = parse(text);
   if (!decision) return null;
   return {
@@ -159,5 +198,7 @@ export const describeRequestDecision = (type, text) => {
     ].filter(([, value]) => value),
     remarks: decision.remarks,
     note: note(decision),
+    icon,           // optional: tabler icon of the title (default calendar check / cross)
+    remarksLabel,   // optional: label of the remarks box (default Remarks / Reason for Rejection)
   };
 };
