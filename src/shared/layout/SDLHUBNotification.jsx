@@ -45,7 +45,7 @@ const renderDescription = (description) => {
 const DecisionMessage = ({ decision }) => (
   <div className="sdlhub-notification__od">
     <div className={`sdlhub-notification__od-title ${decision.approved ? "is-approved" : ""}`}>
-      <i className={`ti ${decision.approved ? "ti-calendar-check" : "ti-calendar-x"}`} aria-hidden="true" />
+      <i className={`ti ${decision.icon || (decision.approved ? "ti-calendar-check" : "ti-calendar-x")}`} aria-hidden="true" />
       {decision.title}
     </div>
     <dl className="sdlhub-notification__od-facts">
@@ -58,7 +58,7 @@ const DecisionMessage = ({ decision }) => (
     </dl>
     {decision.remarks && (
       <div className={`sdlhub-notification__od-remarks ${decision.approved ? "" : "is-cancel"}`}>
-        <span>{decision.approved ? "Remarks" : "Reason for Rejection"}</span>
+        <span>{decision.remarksLabel || (decision.approved ? "Remarks" : "Reason for Rejection")}</span>
         <p>{decision.remarks}</p>
       </div>
     )}

@@ -76,6 +76,7 @@ export const EPORTAL_API = {
     SEND_BIRTHDAY_WISH: "/dashboard/sendBirthdayWish.php",
     BIRTHDAY_WISHES: "/dashboard/birthdayWishes.php",
     MARK_WISHES_READ: "/dashboard/markWishesRead.php",
+    BIRTHDAY_WISH_REACT: "/dashboard/birthdayWishReact.php", // like / unlike / thank a wish received
     ALERTS: "/dashboard/dashboardAlerts.php",
     IT_REMARKS: "/dashboard/itRemarks.php",
     ACCESS_DATA: "/dashboard/getDashboardAccessData.php",
