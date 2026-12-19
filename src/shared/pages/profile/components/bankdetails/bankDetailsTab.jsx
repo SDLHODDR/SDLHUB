@@ -8,6 +8,41 @@ import {
   notifyWarning,
 } from "../../../../services/alertService";
 import ModalPortal from "../../../../components/ModalPortal";
+import { focusFirstInvalid } from "../../../../utils/focusFirstInvalid";
+
+/*
+ * Supporting documents (saveBankDetails.php):
+ *  - cancelled cheque: required when the bank name, branch, IFSC or account number changes
+ *  - nominee's Aadhaar card: required when a new nominee is given
+ */
+const BANK_DOCS = {
+  cheque_doc: {
+    label: "Cancelled Cheque",
+    hint: "Required as the bank account details are changed.",
+    missing: "Please upload the cancelled cheque.",
+  },
+  nominee_doc: {
+    label: "Nominee's Aadhaar Card",
+    hint: "Required as the nominee is changed.",
+    missing: "Please upload the nominee's Aadhaar card.",
+  },
+};
+const DOC_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/jpg"];
+const DOC_MAX_BYTES = 1024 * 1024;
+// HR_EMP_BANK_DET.BANK_NOMINEE is VARCHAR2(20)
+const NOMINEE_MAX = 20;
+const NO_DOCS = { cheque_doc: null, nominee_doc: null };
+
+// Inline error under a field (ePortal form standard)
+const FieldError = ({ message }) => {
+  if (!message) return null;
+  return (
+    <div className="text-danger mt-1" style={{ fontSize: "12px" }}>
+      <i className="ti ti-alert-circle me-1"></i>
+      {message}
+    </div>
+  );
+};
 
 /* =========================================================
    RENDER PENDING BANK DETAILS IN POPUP (Clean Card Format)
@@ -57,7 +92,7 @@ const renderPendingBankDetailsHtml = (message, pendingData) => {
   `;
 };
 
-const bankDetailsTab = ({ profile, onRequireReveal }) => {
+const BankDetailsTab = ({ profile, onRequireReveal }) => {
   /* =========================================================
      PROFILE / EMPLOYEE
   ========================================================= */
@@ -68,10 +103,10 @@ const bankDetailsTab = ({ profile, onRequireReveal }) => {
      STATE & REFS
   ========================================================= */
 
-  const fileInputRef = useRef(null);
+  const fileInputRefs = { cheque_doc: useRef(null), nominee_doc: useRef(null) };
   const [showBankForm, setShowBankForm] = useState(false);
   const [bankSaving, setBankSaving] = useState(false);
-  const [documentFile, setDocumentFile] = useState(null);
+  const [docs, setDocs] = useState(NO_DOCS);
 
   const [bankForm, setBankForm] = useState({
     bank_name: "",
@@ -96,7 +131,8 @@ const bankDetailsTab = ({ profile, onRequireReveal }) => {
     bank_ifsc: "",
     bank_acno: "",
     bank_nominee: "",
-    document: "",
+    cheque_doc: "",
+    nominee_doc: "",
   });
 
   const [bankValidated, setBankValidated] = useState({
@@ -105,7 +141,6 @@ const bankDetailsTab = ({ profile, onRequireReveal }) => {
     bank_ifsc: false,
     bank_acno: false,
     bank_nominee: false,
-    document: false,
   });
 
   /* =========================================================
@@ -144,46 +179,37 @@ const bankDetailsTab = ({ profile, onRequireReveal }) => {
   };
 
   /* =========================================================
+     WHICH DOCUMENTS ARE NEEDED
+  ========================================================= */
+
+  // Which supporting documents the current changes need (same rule as the server).
+  const requiredDocs = (formValues = bankForm) => {
+    const accountChanged =
+      normalizeBankName(formValues.bank_name) !== normalizeBankName(originalBankForm.bank_name) ||
+      normalizeBankBranch(formValues.bank_branch) !== normalizeBankBranch(originalBankForm.bank_branch) ||
+      normalizeBankIfsc(formValues.bank_ifsc) !== normalizeBankIfsc(originalBankForm.bank_ifsc) ||
+      normalizeBankAccount(formValues.bank_acno) !== normalizeBankAccount(originalBankForm.bank_acno);
+    const nominee = normalizeBankNominee(formValues.bank_nominee);
+    const nomineeChanged = nominee !== normalizeBankNominee(originalBankForm.bank_nominee);
+    return { cheque_doc: accountChanged, nominee_doc: nomineeChanged && nominee !== "" };
+  };
+
+  /* =========================================================
      DOCUMENT FILE CHANGE HANDLER
   ========================================================= */
 
-  const handleDocumentChange = (e) => {
+  const handleDocumentChange = (field) => (e) => {
     const file = e.target.files?.[0];
-    if (!file) {
-      setDocumentFile(null);
-      setBankValidated((prev) => ({ ...prev, document: false }));
-      return;
+    let error = "";
+    if (file && !DOC_TYPES.includes(file.type)) {
+      error = "Only PDF, JPG or PNG files are allowed.";
+    } else if (file && file.size > DOC_MAX_BYTES) {
+      error = "The document cannot exceed 1MB.";
     }
+    if (error) e.target.value = "";
 
-    // Allowed extensions: pdf, jpg, jpeg, png
-    const allowedTypes = ["application/pdf", "image/jpeg", "image/png", "image/jpg"];
-    if (!allowedTypes.includes(file.type)) {
-      setBankErrors((prev) => ({
-        ...prev,
-        document: "Only PDF, JPG, or PNG files are permitted.",
-      }));
-      setBankValidated((prev) => ({ ...prev, document: true }));
-      setDocumentFile(null);
-      e.target.value = "";
-      return;
-    }
-
-    // Size limit: 1MB (1,048,576 bytes)
-    const maxSize = 1 * 1024 * 1024;
-    if (file.size > maxSize) {
-      setBankErrors((prev) => ({
-        ...prev,
-        document: "Document file size must be less than 1MB.",
-      }));
-      setBankValidated((prev) => ({ ...prev, document: true }));
-      setDocumentFile(null);
-      e.target.value = "";
-      return;
-    }
-
-    setBankErrors((prev) => ({ ...prev, document: "" }));
-    setBankValidated((prev) => ({ ...prev, document: true }));
-    setDocumentFile(file);
+    setDocs((prev) => ({ ...prev, [field]: error ? null : file || null }));
+    setBankErrors((prev) => ({ ...prev, [field]: error }));
   };
 
   /* =========================================================
@@ -217,6 +243,12 @@ const bankDetailsTab = ({ profile, onRequireReveal }) => {
         }
         break;
 
+      case "bank_nominee":
+        if (val.length > NOMINEE_MAX) {
+          error = `Bank Nominee can be at most ${NOMINEE_MAX} characters.`;
+        }
+        break;
+
       case "bank_acno":
         if (!val) {
           error = "Please enter Account Number.";
@@ -240,9 +272,17 @@ const bankDetailsTab = ({ profile, onRequireReveal }) => {
       bank_branch: validateBankField("bank_branch", formValues.bank_branch),
       bank_ifsc: validateBankField("bank_ifsc", formValues.bank_ifsc),
       bank_acno: validateBankField("bank_acno", formValues.bank_acno),
-      bank_nominee: "",
-      document: bankErrors.document,
+      bank_nominee: validateBankField("bank_nominee", formValues.bank_nominee),
+      cheque_doc: "",
+      nominee_doc: "",
     };
+
+    const needed = requiredDocs(formValues);
+    Object.keys(BANK_DOCS).forEach((field) => {
+      if (needed[field] && !docs[field]) errors[field] = BANK_DOCS[field].missing;
+      // a wrong file type / size picked earlier stays shown until another file is picked
+      else if (needed[field] && bankErrors[field]) errors[field] = bankErrors[field];
+    });
 
     setBankValidated((prev) => ({
       ...prev,
@@ -250,19 +290,20 @@ const bankDetailsTab = ({ profile, onRequireReveal }) => {
       bank_branch: true,
       bank_ifsc: true,
       bank_acno: true,
-      bank_nominee: false,
+      bank_nominee: Boolean(errors.bank_nominee),
     }));
 
     setBankErrors(errors);
 
-    return !Object.values(errors).some(Boolean);
+    const valid = !Object.values(errors).some(Boolean);
+    if (!valid) focusFirstInvalid();
+    return valid;
   };
 
   /* =========================================================
      EDIT BANK
   ========================================================= */
 
-  // eslint-disable-next-line no-unused-vars -- its button is temporarily hidden (see the JSX below)
   const handleEditBank = () => {
     // masked account number: verify the email OTP first (profile.jsx)
     if (onRequireReveal && !onRequireReveal()) return;
@@ -277,8 +318,7 @@ const bankDetailsTab = ({ profile, onRequireReveal }) => {
 
     setBankForm(currentBank);
     setOriginalBankForm(currentBank);
-    setDocumentFile(null);
-    if (fileInputRef.current) fileInputRef.current.value = "";
+    setDocs(NO_DOCS);
 
     setBankErrors({
       bank_name: "",
@@ -286,7 +326,8 @@ const bankDetailsTab = ({ profile, onRequireReveal }) => {
       bank_ifsc: "",
       bank_acno: "",
       bank_nominee: "",
-      document: "",
+      cheque_doc: "",
+      nominee_doc: "",
     });
 
     setBankValidated({
@@ -295,7 +336,6 @@ const bankDetailsTab = ({ profile, onRequireReveal }) => {
       bank_ifsc: false,
       bank_acno: false,
       bank_nominee: false,
-      document: false,
     });
 
     setShowBankForm(true);
@@ -345,6 +385,15 @@ const bankDetailsTab = ({ profile, onRequireReveal }) => {
        INLINE FORM VALIDATION
     ======================================================= */
 
+    // "No changes" first: with nothing changed no document is needed either.
+    const needed = requiredDocs();
+    const nomineeChanged =
+      normalizeBankNominee(bankForm.bank_nominee) !== normalizeBankNominee(originalBankForm.bank_nominee);
+    if (!needed.cheque_doc && !nomineeChanged) {
+      notifyWarning("No changes found in bank details.");
+      return;
+    }
+
     const isValid = validateBankForm();
     if (!isValid) return;
 
@@ -361,31 +410,6 @@ const bankDetailsTab = ({ profile, onRequireReveal }) => {
     };
 
     /* =======================================================
-       CHECK CHANGES
-    ======================================================= */
-
-    const originalBank = {
-      bank_name: normalizeBankName(originalBankForm.bank_name),
-      bank_branch: normalizeBankBranch(originalBankForm.bank_branch),
-      bank_ifsc: normalizeBankIfsc(originalBankForm.bank_ifsc),
-      bank_acno: normalizeBankAccount(originalBankForm.bank_acno),
-      bank_nominee: normalizeBankNominee(originalBankForm.bank_nominee),
-    };
-
-    const hasChanges =
-      currentBank.bank_name !== originalBank.bank_name ||
-      currentBank.bank_branch !== originalBank.bank_branch ||
-      currentBank.bank_ifsc !== originalBank.bank_ifsc ||
-      currentBank.bank_acno !== originalBank.bank_acno ||
-      currentBank.bank_nominee !== originalBank.bank_nominee ||
-      Boolean(documentFile);
-
-    if (!hasChanges) {
-      notifyWarning("No changes found in bank details.");
-      return;
-    }
-
-    /* =======================================================
        START SUBMIT
     ======================================================= */
 
@@ -399,16 +423,16 @@ const bankDetailsTab = ({ profile, onRequireReveal }) => {
       formData.append("bank_acno", currentBank.bank_acno);
       formData.append("bank_nominee", currentBank.bank_nominee);
 
-      if (documentFile) {
-        formData.append("document", documentFile);
-      }
+      // only the documents these changes need are sent
+      Object.keys(BANK_DOCS).forEach((field) => {
+        if (needed[field] && docs[field]) formData.append(field, docs[field]);
+      });
 
       const res = await saveBankDetails(formData);
 
       if (res?.status) {
         setShowBankForm(false);
-        setDocumentFile(null);
-        if (fileInputRef.current) fileInputRef.current.value = "";
+        setDocs(NO_DOCS);
         notifySuccess(
           res?.message ||
             "Bank details update request submitted successfully for authorization."
@@ -428,7 +452,15 @@ const bankDetailsTab = ({ profile, onRequireReveal }) => {
         error?.message ||
         "Unable to submit bank details update request.";
 
-      if (error?.response?.status === 409 || error?.status === 409) {
+      // A field the server refused (422): shown under that field.
+      const field = responseData?.data?.field;
+      if (field && Object.hasOwn(bankErrors, field)) {
+        setBankErrors((prev) => ({ ...prev, [field]: apiMessage }));
+        if (!Object.hasOwn(BANK_DOCS, field)) {
+          setBankValidated((prev) => ({ ...prev, [field]: true }));
+        }
+        focusFirstInvalid();
+      } else if (error?.response?.status === 409 || error?.status === 409) {
         const pendingDetails = responseData?.data?.pending_data;
         notifyWarning(
           renderPendingBankDetailsHtml(apiMessage, pendingDetails)
@@ -451,27 +483,13 @@ const bankDetailsTab = ({ profile, onRequireReveal }) => {
     return "form-control is-valid";
   };
 
-  const FieldError = ({ message }) => {
-    if (!message) return null;
-    return (
-      <div className="text-danger mt-1" style={{ fontSize: "12px" }}>
-        <i className="ti ti-alert-circle me-1"></i>
-        {message}
-      </div>
-    );
-  };
-
-  const ValidTick = ({ field }) => {
-    if (!bankValidated[field] || bankErrors[field]) return null;
-    return (
-      <span
-        className="text-success ms-2"
-        style={{ fontSize: "18px", fontWeight: "bold" }}
-      >
+  // ✓ after a field that passed validation
+  const validTick = (field) =>
+    bankValidated[field] && !bankErrors[field] ? (
+      <span className="text-success ms-2" style={{ fontSize: "18px", fontWeight: "bold" }}>
         ✓
       </span>
-    );
-  };
+    ) : null;
 
   /* =========================================================
      RENDER
@@ -491,7 +509,6 @@ const bankDetailsTab = ({ profile, onRequireReveal }) => {
           </small>
         </div>
 
-        {/* TEMPORARILY HIDDEN: the authorization flow for this change is being redesigned. Uncomment to show the button again.
         <button
           type="button"
           className="btn btn-primary d-inline-flex align-items-center"
@@ -500,7 +517,6 @@ const bankDetailsTab = ({ profile, onRequireReveal }) => {
           <i className="ti ti-building-bank me-2" aria-hidden="true" />
           Update
         </button>
-        */}
       </div>
 
       {/* =====================================================
@@ -662,7 +678,7 @@ const bankDetailsTab = ({ profile, onRequireReveal }) => {
                           autoComplete="off"
                           disabled={bankSaving}
                         />
-                        <ValidTick field="bank_name" />
+                        {validTick("bank_name")}
                       </div>
                       <FieldError message={bankErrors.bank_name} />
                     </div>
@@ -687,7 +703,7 @@ const bankDetailsTab = ({ profile, onRequireReveal }) => {
                           autoComplete="off"
                           disabled={bankSaving}
                         />
-                        <ValidTick field="bank_branch" />
+                        {validTick("bank_branch")}
                       </div>
                       <FieldError message={bankErrors.bank_branch} />
                     </div>
@@ -712,7 +728,7 @@ const bankDetailsTab = ({ profile, onRequireReveal }) => {
                           autoComplete="off"
                           disabled={bankSaving}
                         />
-                        <ValidTick field="bank_ifsc" />
+                        {validTick("bank_ifsc")}
                       </div>
                       <FieldError message={bankErrors.bank_ifsc} />
                     </div>
@@ -738,7 +754,7 @@ const bankDetailsTab = ({ profile, onRequireReveal }) => {
                           autoComplete="off"
                           disabled={bankSaving}
                         />
-                        <ValidTick field="bank_acno" />
+                        {validTick("bank_acno")}
                       </div>
                       <FieldError message={bankErrors.bank_acno} />
                     </div>
@@ -749,50 +765,74 @@ const bankDetailsTab = ({ profile, onRequireReveal }) => {
                       <div className="d-flex align-items-center">
                         <input
                           type="text"
-                          className="form-control"
+                          className={bankErrors.bank_nominee ? "form-control is-invalid" : "form-control"}
                           name="bank_nominee"
                           value={bankForm.bank_nominee}
                           onChange={(e) =>
                             handleBankInputChange("bank_nominee", e.target.value)
                           }
+                          onBlur={() => handleBankBlur("bank_nominee")}
                           placeholder="Enter Bank Nominee (Optional)"
-                          maxLength={100}
+                          maxLength={NOMINEE_MAX}
                           autoComplete="off"
                           disabled={bankSaving}
                         />
                       </div>
+                      <FieldError message={bankErrors.bank_nominee} />
                     </div>
 
-                    {/* SUPPORTING DOCUMENT (CANCELLED CHEQUE / PASSBOOK) */}
-                    <div className="col-md-12">
-                      <div className="d-flex justify-content-between align-items-center mb-1">
-                        <label className="form-label mb-0 fw-semibold">
-                          Supporting Document
-                          <span className="text-muted fw-normal ms-1" style={{ fontSize: "12px" }}>
-                            (e.g., Cancelled Cheque, Passbook copy)
-                          </span>
-                        </label>
-                        <small className="text-muted">Max 1MB (PDF, JPG, PNG)</small>
-                      </div>
-                      <input
-                        ref={fileInputRef}
-                        type="file"
-                        name="document"
-                        accept=".pdf,.jpg,.jpeg,.png"
-                        onChange={handleDocumentChange}
-                        className={`form-control ${
-                          bankErrors.document ? "is-invalid" : ""
-                        }`}
-                        disabled={bankSaving}
-                      />
-                      <FieldError message={bankErrors.document} />
-                      {documentFile && (
-                        <div className="small text-success mt-1 d-flex align-items-center gap-1">
-                          <i className="ti ti-check"></i>
-                          <span>Selected file: {documentFile.name} ({(documentFile.size / 1024).toFixed(1)} KB)</span>
-                        </div>
-                      )}
-                    </div>
+                    {/* SUPPORTING DOCUMENTS: only those the changes need */}
+                    {(() => {
+                      const needed = requiredDocs();
+                      const fields = Object.keys(BANK_DOCS).filter((field) => needed[field]);
+                      if (fields.length === 0) {
+                        return (
+                          <div className="col-md-12">
+                            <div className="small text-muted d-flex gap-2">
+                              <i className="ti ti-paperclip mt-1" aria-hidden="true"></i>
+                              <span>
+                                Changing the bank name, branch, IFSC or account number needs a{" "}
+                                <strong>cancelled cheque</strong>; a new nominee needs the{" "}
+                                <strong>nominee&apos;s Aadhaar card</strong>.
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      }
+                      return fields.map((field) => {
+                        const doc = BANK_DOCS[field];
+                        const file = docs[field];
+                        return (
+                          <div className="col-md-6" key={field}>
+                            <label className="form-label mb-1" htmlFor={`bank_${field}`}>
+                              {doc.label} <span className="text-danger">*</span>
+                            </label>
+                            <input
+                              id={`bank_${field}`}
+                              ref={fileInputRefs[field]}
+                              type="file"
+                              name={field}
+                              accept=".pdf,.jpg,.jpeg,.png"
+                              onChange={handleDocumentChange(field)}
+                              className={`form-control ${bankErrors[field] ? "is-invalid" : ""}`}
+                              disabled={bankSaving}
+                            />
+                            <small className="text-muted d-block mt-1">
+                              {doc.hint} PDF, JPG or PNG, max 1MB.
+                            </small>
+                            <FieldError message={bankErrors[field]} />
+                            {file && !bankErrors[field] && (
+                              <div className="small text-success mt-1 d-flex align-items-center gap-1">
+                                <i className="ti ti-check"></i>
+                                <span className="text-truncate">
+                                  {file.name} ({(file.size / 1024).toFixed(1)} KB)
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      });
+                    })()}
                   </div>
                 </div>
 
@@ -839,4 +879,4 @@ const bankDetailsTab = ({ profile, onRequireReveal }) => {
   );
 };
 
-export default bankDetailsTab;
+export default BankDetailsTab;
