@@ -366,6 +366,7 @@ const EppItMaster = ({ entry, task, onTaskChange }) => {
             <EppRecordsTable
               rows={lastChangedFirst(list)}
               columns={COLUMNS}
+              changedWidth="190px"
               openCode={null}
               onOpen={openFromTable}
               disabled={Boolean(busy)}

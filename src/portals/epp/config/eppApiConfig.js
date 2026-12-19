@@ -492,6 +492,45 @@ export const EPP_API = {
     GET: "/production/getWoReceipt.php",
     SAVE: "/production/saveWoReceipt.php",
   },
+  QC_SPEC_ITEM: {
+    GET: "/qa/getQcSpecItem.php",
+    SAVE: "/qa/saveQcSpecItem.php",
+  },
+  S4_DATA: {
+    GET: "/sales/getS4Data.php",
+    SAVE: "/sales/saveS4Data.php",
+  },
+  SCHEME: {
+    GET: "/sales/getScheme.php",
+    SAVE: "/sales/saveScheme.php",
+  },
+  INSTRUMENT: {
+    GET: "/qa/getInstrument.php",
+    SAVE: "/qa/saveInstrument.php",
+  },
+  INSTRUMENT_TEST: {
+    GET: "/qa/getInstrumentTest.php",
+    SAVE: "/qa/saveInstrumentTest.php",
+  },
+  QC_ORDER: {
+    GET: "/qa/getQcOrder.php",
+    SAVE: "/qa/saveQcOrder.php",
+    UPLOAD_DOC: "/qa/saveQcOrderDoc.php",
+    DOCUMENT: "/qa/viewQcOrderDoc.php",
+    PRINT: "/qa/printQcCoa.php",
+  },
+  ITEM_SPEC: {
+    GET: "/qa/getItemSpec.php",
+    SAVE: "/qa/saveItemSpec.php",
+  },
+  QC_TABLE: {
+    GET: "/qa/getQcTable.php",
+    SAVE: "/qa/saveQcTable.php",
+  },
+  QUALITY_SPEC: {
+    GET: "/qa/getQualitySpec.php",
+    SAVE: "/qa/saveQualitySpec.php",
+  },
   INTRM_TEST_MST: {
     GET: "/production/getItMaster.php",
     SAVE: "/production/saveItMaster.php",

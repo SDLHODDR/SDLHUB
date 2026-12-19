@@ -171,6 +171,25 @@ export const EPP_SCREENS = {
   subcontrct_wo: lazy(() => import("./production/woContract/EppWoContract")),
   intrm_test: lazy(() => import("./production/interimTest/EppInterimTest")),
   edit_intrm_test_mst: lazy(() => import("./production/itMaster/EppItMaster")),
+  // QA > Masters
+  quality_specs: lazy(() => import("./qa/qualitySpec/EppQualitySpec")),
+  edit_quality_specs: lazy(() => import("./qa/qualitySpec/EppQualitySpec")),
+  qc_table: lazy(() => import("./qa/qcTable/EppQcTable")),
+  edit_qc_table: lazy(() => import("./qa/qcTable/EppQcTable")),
+  qc_specification: lazy(() => import("./qa/itemSpec/EppItemSpec")),
+  qc_spec_item: lazy(() => import("./qa/qcSpecItem/EppQcSpecItem")),
+  // QA > Transaction > QC Order; its tasks "qc_order" (QC's results) and "qc_conf" (authorize) open it too.
+  qc_order: lazy(() => import("./qa/qcOrder/EppQcOrder")),
+  // Sales > Masters > S4 Data (menu edit_s4_data.php; old s4_data.php)
+  edit_s4_data: lazy(() => import("./sales/s4Data/EppS4Data")),
+  // Sales > Masters > Scheme; its task "scheme" (PROG_URL scheme_master.php) opens it too.
+  scheme_master: lazy(() => import("./sales/scheme/EppScheme")),
+  // QA > Maintenance > Instrument (no old page)
+  instrument: lazy(() => import("./qa/instrument/EppInstrument")),
+  // QA > Maintenance > Calibration Test; its task "qc_instr_cal_test" (PROG_URL instrument_cal_test.php) opens it too.
+  instrument_cal_test: lazy(() => import("./qa/instrumentTest/EppCalibrationTest")),
+  // QA > Maintenance > Maintenance Test; its task "qc_instr_maint_test" (PROG_URL instrument_maint_test.php) opens it too.
+  instrument_maint_test: lazy(() => import("./qa/instrumentTest/EppMaintenanceTest")),
   adhoc_issue_req: lazy(() => import("./production/adhocReq/EppAdhocReq")),
   work_order_receipt: lazy(() => import("./production/woReceipt/EppWoReceipt")),
   mrp_calc: lazy(() => import("./production/mrpCalc/EppMrpCalc")),

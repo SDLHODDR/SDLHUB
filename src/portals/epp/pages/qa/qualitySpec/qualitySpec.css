@@ -1,0 +1,7 @@
+/* Expected Result wraps within its width (a global ".p-datatable td:nth-child(4)" rule from the View Log page's
+   CSS would keep it on one line, up to 450px, and push the table into a horizontal scroll). */
+.p-datatable td.epp-qsp-wrap {
+  max-width: none !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+}
