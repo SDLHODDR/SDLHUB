@@ -821,7 +821,6 @@ const FamilyDetailsTab = ({ profile, setProfile, onRequireReveal }) => {
             placeholder="Search..."
           />
 
-          {/* TEMPORARILY HIDDEN: the authorization flow for this change is being redesigned. Uncomment to show the button again.
           {canManageFamily && (
             <button
               type="button"
@@ -833,7 +832,6 @@ const FamilyDetailsTab = ({ profile, setProfile, onRequireReveal }) => {
               <span>Add Family Member</span>
             </button>
           )}
-          */}
         </div>
 
         {/* FAMILY TABLE */}

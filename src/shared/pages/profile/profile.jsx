@@ -130,9 +130,11 @@ const Profile = () => {
     return false;
   };
 
+  // The OTP popup stays open ("Loading your details...") until the unmasked
+  // profile is on screen, so there is no gap in which the user clicks again.
   const handleRevealVerified = async () => {
-    setShowReveal(false);
     await loadProfile();
+    setShowReveal(false);
   };
 
   const handleHideDetails = async () => {

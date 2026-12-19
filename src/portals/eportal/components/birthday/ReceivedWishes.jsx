@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { getBirthdayWishes, markWishesRead, reactToBirthdayWish } from "../../services/dashboardService";
 import { STOREIMAGES } from "../../../../shared/assets/assets";
 import { handleError } from "../../../../shared/services/errorHandler";
+import CancelButton from "../../../../shared/components/buttons/CancelButton";
 
 const DEFAULT_AVATAR = STOREIMAGES.PROFILE.AVATAR_1;
 
@@ -100,9 +101,7 @@ const WishActions = ({ wish, onChange }) => {
           <div className="bw-compose-foot">
             <small className="text-muted">{text.length} / {REPLY_MAX}</small>
             <div className="d-flex gap-2">
-              <button type="button" className="btn btn-sm btn-light" disabled={busy === "thank"} onClick={() => { setWriting(false); setError(""); }}>
-                Cancel
-              </button>
+              <CancelButton className="btn-sm" disabled={busy === "thank"} onClick={() => { setWriting(false); setError(""); }} />
               <button type="button" className="btn btn-sm btn-primary" disabled={busy === "thank"} onClick={() => send("thank", text)}>
                 <i className="ti ti-send me-1" aria-hidden="true" />
                 {busy === "thank" ? "Sending..." : "Send"}
