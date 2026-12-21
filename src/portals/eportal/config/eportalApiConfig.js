@@ -182,5 +182,10 @@ export const EPORTAL_API = {
     OPTIONS: "/common/getMasterOptions.php", // active rows of one category, for a form dropdown
     DESCRIPTION_MASTERS: "/masters/descriptionMasters.php", // Maintenance > Masters (EPT_MASTER_DATA, by category)
     PENDING_AUTHORIZATIONS: "/authorization/pendingAuthorizations.php", // admin: every open authorization task
+    BROADCAST_MESSAGES: "/masters/broadcastMessages.php", // Maintenance > Broadcast Messages (admin)
+  },
+  // Broadcast popup for the logged-in employee: GET unread, POST { id } = read
+  BROADCAST: {
+    MY_MESSAGES: "/broadcast/myBroadcasts.php",
   },
 }

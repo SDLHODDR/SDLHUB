@@ -8,6 +8,7 @@ import ErrorBoundary from "../components/ErrorBoundary";
 
 import EportalMenu from "../../portals/eportal/components/horizontal-menu/HorizontalMenu";
 import EportalTableTooltip from "../../portals/eportal/components/TableTooltip";
+import BroadcastPopup from "../../portals/eportal/components/broadcast/BroadcastPopup";
 import HrmsMenu from "../../portals/hrms/components/horizontal-menu/HorizontalMenu";
 import EppMenu from "../../portals/epp/menu/EppMenu";
 import EppSidebar from "../../portals/epp/menu/EppSidebar";
@@ -170,6 +171,8 @@ const MainLayout = () => {
         <>
           <EportalMenu />
           <EportalTableTooltip />
+          {/* Admin broadcast messages, once per login / reload (not on the policy page) */}
+          {!isPolicyPage && <BroadcastPopup />}
         </>
       )}
 

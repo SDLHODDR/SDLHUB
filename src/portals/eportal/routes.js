@@ -35,6 +35,7 @@ import ThumbMachineMaster from "./components/maintenance/masters/ThumbMachineMas
 import VisitorMaster from "./components/maintenance/masters/VisitorMaster";
 import StandeeImageMaster from "./components/maintenance/masters/StandeeImageMaster";
 import DescriptionMasters from "./components/maintenance/masters/DescriptionMasters";
+import BroadcastMessageMaster from "./components/maintenance/masters/BroadcastMessageMaster";
 import PendingAuthorizations from "./components/maintenance/PendingAuthorizations";
 
 import MyProfile from "../../shared/pages/profile/profile"; 
@@ -65,6 +66,7 @@ export const eportalRoutes = [
 	{ path: "eportal/visitor-master", element: VisitorMaster, },
 	{ path: "eportal/standee-image-master", element: StandeeImageMaster, },
 	{ path: "eportal/masters", element: DescriptionMasters, },
+	{ path: "eportal/broadcast-messages", element: BroadcastMessageMaster, },
 	{ path: "eportal/pending-authorizations", element: PendingAuthorizations, },
 
 	// Reports

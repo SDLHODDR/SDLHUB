@@ -335,6 +335,7 @@ const PendingAuthorizations = () => {
       return [
         t.taskName,
         t.details,
+        t.purpose,
         t.raisedBy,
         t.raisedByName,
         t.assignedTo,
@@ -624,7 +625,7 @@ const PendingAuthorizations = () => {
     {
       header: "Details",
       field: "details",
-      style: { width: "25%" },
+      style: { width: "19%" },
       body: (t) => (
         <div>
           <div>{t.details || "-"}</div>
@@ -633,10 +634,24 @@ const PendingAuthorizations = () => {
       ),
     },
     {
+      // Typed on the request: purpose of visit (outdoor duty), reason (leave, conference), remarks (ticket).
+      header: "Purpose of Visit",
+      field: "purpose",
+      style: { width: "18%" },
+      body: (t) =>
+        t.purpose ? (
+          <div className="pa-purpose" title={t.purpose}>
+            {t.purpose}
+          </div>
+        ) : (
+          <span className="text-muted">-</span>
+        ),
+    },
+    {
       header: "Raised By",
       field: "raisedByName",
       sortable: true,
-      style: { width: "15%" },
+      style: { width: "13%" },
       body: (t) => (
         <div className="pa-owner">
           <div className="pa-owner-name">{t.raisedByName || "-"}</div>
@@ -648,7 +663,7 @@ const PendingAuthorizations = () => {
       header: "Pending With",
       field: "assignedName",
       sortable: true,
-      style: { width: "22%" },
+      style: { width: "16%" },
       body: (t) => (
         <OwnerCell
           isGroup={!t.assignedTo}
@@ -1032,6 +1047,7 @@ const PendingAuthorizations = () => {
 
         .pa-owner-name { font-weight: 600; color: #1f2937; }
         .pa-owner-sub { font-size: 12px; color: #6b7280; }
+        .pa-purpose { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
         .pa-group-tag { display: inline-flex; align-items: center; font-size: 11px; font-weight: 700; color: #7c3aed; text-transform: uppercase; letter-spacing: .03em; }
         .pa-count {
           display: inline-block; min-width: 28px; padding: 2px 8px; border-radius: 999px; text-align: center;
