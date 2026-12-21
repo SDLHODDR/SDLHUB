@@ -58,13 +58,15 @@ const attachmentsColumn = {
 /* taskId: the page's task (349 requests, 21 post remarks reviews, 22 the employee's own). */
 export const getOutdoorDutyAuthorizationColumns = (openModal, formatDashDate, taskId) => [
   ...(taskId === "22" ? [taskColumn] : []),
+  // Task 22 (the employee's own post remarks) is opened by the manager when approving the
+  // request: its CREATED_BY / CREATED_ON are the approver and the approval date.
   {
-    header: "Created On",
+    header: taskId === "22" ? "Approved On" : "Created On",
     style: { width: "11%" },
     body: (rowData) => formatDashDate(rowData.CREATED_ON),
   },
   {
-    header: "Created By",
+    header: taskId === "22" ? "Approved By" : "Created By",
     style: { width: "15%" },
     body: (rowData) => rowData?.CREATED_BY || "-",
   },
