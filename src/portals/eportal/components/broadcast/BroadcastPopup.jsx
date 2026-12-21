@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getMyBroadcasts, markBroadcastRead } from "../../services/broadcastService";
 import { notifyError } from "../../../../shared/services/alertService";
 import { broadcastHtml } from "./broadcastHtml";
@@ -6,33 +6,76 @@ import "./broadcast.css";
 
 /*
  * Broadcast messages for the logged-in employee (written in Maintenance > Broadcast Messages).
- * Loaded once when ePortal opens (MainLayout); the unread ones are shown one after another,
- * urgent first. "OK, got it" records the read, so it is not shown again; the close button
+ * Loaded when ePortal opens (MainLayout) and checked every few seconds (see CHECK_MS); the unread ones
+ * are shown one after another, the first broadcast first. "OK, got it" records the read, so it is not shown again; the close button
  * only hides it until the next login / page reload.
  */
 
 const ICON = { I: "ti-info-circle", A: "ti-alert-triangle", U: "ti-alert-octagon" };
 
+// New messages for someone already logged in, without a refresh:
+//  - every CHECK_MS "anything new since <stamp>?" (answered from a small file on the server,
+//    no database query) and, when something changed, the messages themselves;
+//  - every FULL_MS a full load anyway (a message whose From date has just started);
+//  - at once when they come back to the tab.
+// Only while the tab is visible. Requests do not count as activity: an idle session still ends.
+const CHECK_MS = 15 * 1000;
+const FULL_MS = 5 * 60 * 1000;
+
 const BroadcastPopup = () => {
   const [messages, setMessages] = useState([]);
   const [saving, setSaving] = useState(false);
+  // Closed with X or acknowledged in this page: not added back by the next check
+  const doneIds = useRef(new Set());
 
   useEffect(() => {
     let alive = true;
-    getMyBroadcasts()
-      .then((res) => {
-        if (alive && res?.status && Array.isArray(res.data)) setMessages(res.data);
-      })
-      .catch(() => {}); // a popup that cannot load must not disturb the page
+    let stamp = "";
+    let lastFull = 0;
+    let busy = false;
+
+    const load = async (full) => {
+      if (busy) return;
+      busy = true;
+      try {
+        const res = await getMyBroadcasts(full ? undefined : stamp);
+        const d = res?.status ? res.data : null;
+        if (!alive || !d) return;
+        // Older backend: a plain list
+        const list = Array.isArray(d) ? d : d.unchanged ? null : d.messages;
+        if (!Array.isArray(d) && d.stamp) stamp = String(d.stamp);
+        if (!list) return;
+        if (full) lastFull = Date.now();
+        // The server's list as it is (one the admin closed goes too), minus the ones done here
+        setMessages(list.filter((m) => !doneIds.current.has(String(m.id))));
+      } catch {
+        // a popup that cannot load must not disturb the page
+      } finally {
+        busy = false;
+      }
+    };
+
+    load(true);
+    const tick = () => {
+      if (document.visibilityState !== "visible") return;
+      load(Date.now() - lastFull >= FULL_MS);
+    };
+    const timer = setInterval(tick, CHECK_MS);
+    document.addEventListener("visibilitychange", tick);
     return () => {
       alive = false;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", tick);
     };
   }, []);
 
   if (!messages.length) return null;
   const msg = messages[0];
   const type = ICON[msg.msgType] ? msg.msgType : "I";
-  const next = () => setMessages((list) => list.slice(1));
+  const next = () => {
+    doneIds.current.add(String(msg.id));
+    setMessages((list) => list.slice(1));
+  };
 
   const acknowledge = async () => {
     setSaving(true);
@@ -106,7 +149,7 @@ const BroadcastPopup = () => {
               </span>
               <span>
                 <span className="bc-sender-name">{sender}</span>
-                {msg.showFrom && <span className="bc-sender-date">{msg.showFrom}</span>}
+                {msg.sentAt && <span className="bc-sender-date">{msg.sentAt}</span>}
               </span>
             </div>
             <div className="d-flex align-items-center gap-3">

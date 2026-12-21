@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getBirthdayWishes, markWishesRead, reactToBirthdayWish } from "../../services/dashboardService";
 import { STOREIMAGES } from "../../../../shared/assets/assets";
 import { handleError } from "../../../../shared/services/errorHandler";
@@ -123,7 +123,11 @@ const WishActions = ({ wish, onChange }) => {
  * marks them read in the database, so the badge is 0 on every browser; a new wish
  * brings it back. Each wish can be liked and answered with a thank-you note.
  */
+/* Other components (the birthday greeting popup) open the wishes with this event. */
+export const OPEN_BIRTHDAY_WISHES_EVENT = "eportal:open-birthday-wishes";
+
 const ReceivedWishes = () => {
+  const iconRef = useRef(null);
   const [wishes, setWishes] = useState([]);
   const [reactions, setReactions] = useState(false);
   const [open, setOpen] = useState(false);
@@ -150,8 +154,6 @@ const ReceivedWishes = () => {
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
-  if (wishes.length === 0) return null;
-
   const unread = wishes.filter((w) => !w.read).length;
 
   const openWishes = () => {
@@ -164,9 +166,23 @@ const ReceivedWishes = () => {
       .catch(() => {}); // badge just stays until the next try
   };
 
+  // The header has this icon twice (desktop and mobile bar): only the visible one opens.
+  const openRef = useRef(openWishes);
+  useEffect(() => {
+    openRef.current = openWishes;
+  });
+  useEffect(() => {
+    const onOpen = () => iconRef.current?.offsetParent && openRef.current();
+    window.addEventListener(OPEN_BIRTHDAY_WISHES_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_BIRTHDAY_WISHES_EVENT, onOpen);
+  }, []);
+
+  if (wishes.length === 0) return null;
+
   return (
     <>
       <a
+        ref={iconRef}
         href="#"
         role="button"
         className="nav-link btn btn-link p-0 position-relative me-3"
