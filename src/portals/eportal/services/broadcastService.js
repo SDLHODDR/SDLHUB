@@ -15,9 +15,18 @@ export const getBroadcastReaders = (id) =>
 export const saveBroadcastMessage = (payload) =>
   eportalRequest({ url: EPORTAL_API.MASTERS.BROADCAST_MESSAGES, method: "POST", data: payload });
 
-/* Unread messages for me, shown today */
-export const getMyBroadcasts = () =>
-  eportalRequest({ url: EPORTAL_API.BROADCAST.MY_MESSAGES, method: "GET" });
+/* Unread messages for me, shown today: { stamp, messages }.
+   since = the last stamp: { stamp, unchanged: true } when nothing changed (no DB query). */
+export const getMyBroadcasts = (since) =>
+  eportalRequest({
+    url: EPORTAL_API.BROADCAST.MY_MESSAGES,
+    method: "GET",
+    params: since ? { since } : undefined,
+  });
 
 export const markBroadcastRead = (id) =>
   eportalRequest({ url: EPORTAL_API.BROADCAST.MY_MESSAGES, method: "POST", data: { id } });
+
+/* Delete a message nobody has read yet (409 otherwise: close it instead) */
+export const deleteBroadcastMessage = (id) =>
+  eportalRequest({ url: EPORTAL_API.MASTERS.BROADCAST_MESSAGES, method: "POST", data: { action: "delete", id } });
