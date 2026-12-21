@@ -189,3 +189,13 @@
 .approvals-inbox.is-collapsed .card-header {
   border-bottom: 0;
 }
+
+/* The list could not be loaded */
+.approvals-inbox .ai-error-pill {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #fde8e8;
+  color: #b91c1c;
+  font-size: 12px;
+  font-weight: 500;
+}

@@ -114,8 +114,16 @@ const ApprovalsInbox = () => {
         <h6 className="fw-semibold mb-0 me-auto">
           <i className="ti ti-inbox me-1 text-primary" aria-hidden="true" />
           Waiting for your approval
-          <span className="ai-total">{tasks.length}</span>
-          {overdue > 0 && (
+          {error ? (
+            // Not "0": the list could not be loaded (shown even when the card is collapsed).
+            <span className="ai-error-pill" title={error}>
+              <i className="ti ti-alert-triangle me-1" aria-hidden="true" />
+              Could not load
+            </span>
+          ) : (
+            <span className="ai-total">{tasks.length}</span>
+          )}
+          {!error && overdue > 0 && (
             <span className="ai-overdue-pill" title="Past the due date">
               {overdue} overdue
             </span>
