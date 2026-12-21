@@ -1,0 +1,63 @@
+/* Sales Order (EppSalesOrder and its popups). */
+
+.epp-so-addr-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--bs-border-color, #e9ecef);
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.35rem;
+}
+
+.epp-so-addr-head h6 {
+  margin: 0;
+  font-weight: 600;
+}
+
+.epp-so-check {
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: 0.5rem;
+}
+
+.epp-so-total {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+.epp-so-total b {
+  margin-left: 0.35rem;
+}
+
+.epp-so-grid-wrap {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.epp-so-grid {
+  table-layout: fixed;
+  width: 100%;
+  margin-bottom: 0;
+}
+
+.epp-so-grid td {
+  vertical-align: middle;
+  word-break: break-word;
+}
+
+.epp-so-addr {
+  display: block;
+  height: 100%;
+  border: 1px solid var(--bs-border-color, #dee2e6);
+  border-radius: 6px;
+  padding: 0.75rem;
+  cursor: pointer;
+}
+
+.epp-so-addr.is-picked {
+  border-color: var(--bs-primary, #fe9f43);
+  background: rgba(254, 159, 67, 0.06);
+}

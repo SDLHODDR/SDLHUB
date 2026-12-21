@@ -184,6 +184,16 @@ export const EPP_SCREENS = {
   edit_s4_data: lazy(() => import("./sales/s4Data/EppS4Data")),
   // Sales > Masters > Scheme; its task "scheme" (PROG_URL scheme_master.php) opens it too.
   scheme_master: lazy(() => import("./sales/scheme/EppScheme")),
+  // Sales > Transaction > Sales Order; its task "soposo" (PROG_URL sales_order_po.php) opens it too.
+  sales_order_po: lazy(() => import("./sales/salesOrder/EppSalesOrder")),
+  // Sales > Transaction > Sales Forecast; its task "sf" (PROG_URL salesforecast.php) opens it too.
+  salesforecast: lazy(() => import("./sales/forecast/EppSalesForecast")),
+  // Sales > Transaction > SO Despatch; its task "sales_despatch" (PROG_URL so_despatch.php) opens it too.
+  so_despatch: lazy(() => import("./sales/soDespatch/EppSoDespatch")),
+  // Sales > Transaction > Retail Sales (no task: it posts straight away)
+  sales_order_retail: lazy(() => import("./sales/retail/EppRetailSales")),
+  // Sales > Transaction > Retail Sales Order (bulk entry of web orders; no task)
+  retail_order: lazy(() => import("./sales/retail/EppRetailOrder")),
   // QA > Maintenance > Instrument (no old page)
   instrument: lazy(() => import("./qa/instrument/EppInstrument")),
   // QA > Maintenance > Calibration Test; its task "qc_instr_cal_test" (PROG_URL instrument_cal_test.php) opens it too.

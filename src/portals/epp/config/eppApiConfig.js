@@ -504,6 +504,38 @@ export const EPP_API = {
     GET: "/sales/getScheme.php",
     SAVE: "/sales/saveScheme.php",
   },
+  // Sales > Transaction > Sales Order (menu sales_order_po.php; task "soposo").
+  SALES_ORDER: {
+    GET: "/sales/getSalesOrder.php",
+    OPTIONS: "/sales/getSoOptions.php",
+    SAVE: "/sales/saveSalesOrder.php",
+    SAVE_LINES: "/sales/saveSoLines.php",
+    ACTION: "/sales/soAction.php",
+    PRINT: "/sales/printSalesOrder.php",
+  },
+  // Sales > Transaction > Sales Forecast (menu salesforecast.php; task "sf").
+  SALES_FORECAST: {
+    GET: "/sales/getForecast.php",
+    SAVE: "/sales/saveForecast.php",
+    SEND: "/sales/sendForecast.php",
+  },
+  // Sales > Transaction > SO Despatch (menu so_despatch.php; task "sales_despatch").
+  SO_DESPATCH: {
+    GET: "/sales/getDespatch.php",
+    OPTIONS: "/sales/getDespOptions.php",
+    SAVE: "/sales/saveDespatch.php",
+    SAVE_DETAILS: "/sales/saveDespDetails.php",
+    ACTION: "/sales/despAction.php",
+  },
+  RETAIL_SALES: {
+    GET: "/sales/getRetail.php",
+    LOTS: "/sales/getRetailLots.php",
+    ACTION: "/sales/retailAction.php",
+  },
+  RETAIL_ORDER: {
+    GET: "/sales/getRetailOrder.php",
+    ACTION: "/sales/retailOrderAction.php",
+  },
   INSTRUMENT: {
     GET: "/qa/getInstrument.php",
     SAVE: "/qa/saveInstrument.php",
