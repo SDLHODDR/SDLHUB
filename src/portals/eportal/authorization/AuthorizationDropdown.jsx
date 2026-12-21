@@ -7,21 +7,12 @@ import {
   subscribeMenuTrail,
 } from "../../../shared/components/breadcrumbMenuStore";
 import "./authorizationMenu.css";
+import { taskPagePath, taskStyle } from "./taskStyles";
 
 // Admin page with every open authorization task. The link is shown only to users
 // who have it in their menu (Maintenance > Pending Authorizations).
 const ALL_TASKS_PATH = "/eportal/pending-authorizations";
 
-// Icon and colour of each task type.
-const TASK_STYLES = {
-  109: { icon: "ti-calendar-off", tone: "violet" }, // leave
-  346: { icon: "ti-ticket", tone: "blue" }, // ticket booking
-  349: { icon: "ti-map-pin", tone: "green" }, // outdoor duty
-  22: { icon: "ti-message-2", tone: "amber" }, // outdoor duty post remarks
-  21: { icon: "ti-message-check", tone: "teal" }, // review of the post remarks
-  357: { icon: "ti-door", tone: "pink" }, // conference room
-};
-const DEFAULT_TASK_STYLE = { icon: "ti-clipboard-check", tone: "slate" };
 
 /*
  * Header authorization icon: same icon and badge as EPP's tasks icon. Opens the list of task
@@ -92,10 +83,10 @@ const AuthorizationDropdown = () => {
           ) : (
             <ul className="auth-menu__list">
               {tasks.map((task) => {
-                const { icon, tone } = TASK_STYLES[task.TASK_ID] || DEFAULT_TASK_STYLE;
+                const { icon, tone } = taskStyle(task.TASK_ID);
                 return (
                   <li key={task.TASK_ID}>
-                    <Link to={`/eportal/taskauthorization/${task.TASK_ID}`} className="auth-menu__item" onClick={close}>
+                    <Link to={taskPagePath(task.TASK_ID)} className="auth-menu__item" onClick={close}>
                       <span className={`auth-menu__icon tone-${tone}`}>
                         <i className={`ti ${icon}`} aria-hidden="true" />
                       </span>

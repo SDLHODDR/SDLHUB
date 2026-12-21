@@ -163,9 +163,15 @@ export const EPORTAL_API = {
   AUTHORIZATION: {
     TASKDATA: "/getAuthorization.php",
     TASKTABLEDATA: "/getTable.php",
+    MY_APPROVALS: "/authorization/myApprovals.php", // dashboard inbox: every open task waiting for me
+  },
+  DIRECTORY: {
+    SEARCH: "/directory/searchEmployees.php", // header quick search: a colleague's extension
   },
   LOGS: {
     GET_ERROR_LOGS: "/reports/getErrorLogs.php",
+    VEHICLE_LOG_SUMMARY: "/reports/vehicleLogSummary.php", // km run per car, with checks on the readings
+    LOGIN_REPORT: "/reports/loginReport.php", // logins, failed attempts, logouts, password resets
   },
   // Maintenance masters
   MASTERS: {

@@ -1,0 +1,228 @@
+/* Header quick search (QuickEmployeeSearch.jsx) */
+
+.qes {
+  position: relative;
+  width: min(360px, 34vw);
+}
+
+.qes-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #f8fafc;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+.qes-box:focus-within {
+  border-color: #f0a04b;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(232, 120, 15, 0.12);
+}
+
+.qes-icon {
+  color: #94a3b8;
+  font-size: 16px;
+}
+
+.qes-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 13.5px;
+  color: #0f172a;
+}
+
+.qes-input::placeholder {
+  color: #94a3b8;
+}
+
+.qes-input::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+
+.qes-kbd {
+  padding: 0 6px;
+  border: 1px solid #dbe2ea;
+  border-radius: 4px;
+  background: #fff;
+  color: #64748b;
+  font-size: 11px;
+  line-height: 18px;
+  box-shadow: none;
+}
+
+.qes-spin {
+  width: 14px;
+  height: 14px;
+  color: #e8780f;
+}
+
+/* Results */
+.qes-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 1060;
+  width: max(100%, 440px);
+  max-width: calc(100vw - 24px);
+  max-height: min(70vh, 520px);
+  overflow-y: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+}
+
+.qes-msg,
+.qes-foot {
+  padding: 12px 14px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.qes-foot {
+  border-top: 1px solid #f1f4f8;
+  background: #fafbfd;
+  font-size: 12px;
+}
+
+.qes-list {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+}
+
+.qes-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 14px;
+}
+
+.qes-item + .qes-item {
+  border-top: 1px solid #f4f6f9;
+}
+
+.qes-item.active {
+  background: #fff7ef;
+}
+
+.qes-avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #fde7cf;
+  color: #b45309;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.qes-who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.qes-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.qes-code {
+  margin-left: 2px;
+  font-size: 11.5px;
+  font-weight: 400;
+  color: #94a3b8;
+}
+
+.qes-meta {
+  overflow: hidden;
+  font-size: 12px;
+  color: #475569;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.qes-meta--soft {
+  color: #94a3b8;
+}
+
+/* The extension: large, the thing the user came for; click copies it */
+.qes-ext {
+  display: grid;
+  flex: none;
+  grid-template-columns: auto auto;
+  align-items: center;
+  column-gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid #fbd5ad;
+  border-radius: 8px;
+  background: #fff7ef;
+  color: #b45309;
+  cursor: pointer;
+}
+
+.qes-ext:hover {
+  border-color: #f0a04b;
+}
+
+.qes-ext .ti-phone {
+  grid-row: span 2;
+  font-size: 16px;
+}
+
+.qes-ext-no {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.qes-ext-hint {
+  font-size: 10.5px;
+  line-height: 1.1;
+  color: #c2773a;
+  text-align: left;
+}
+
+.qes-ext.copied {
+  border-color: #86efac;
+  background: #ecfdf3;
+  color: #15803d;
+}
+
+.qes-ext.copied .qes-ext-hint {
+  color: #15803d;
+}
+
+.qes-noext {
+  flex: none;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+/* Small screens: the header has no room for a wide box */
+@media (max-width: 991.98px) {
+  .qes {
+    width: 220px;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .qes {
+    display: none;
+  }
+}

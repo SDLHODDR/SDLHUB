@@ -14,10 +14,12 @@ import { getPortalFromPath } from "../config/portalConfig";
 import PortalSwitcher from "./PortalSwitcher";
 import SDLHUBNotification from "./SDLHUBNotification";
 import ReceivedWishes from "../../portals/eportal/components/birthday/ReceivedWishes";
+import QuickEmployeeSearch from "../../portals/eportal/components/directory/QuickEmployeeSearch";
 import { TELEGRAM_ENABLED } from "../config/featureFlags";
 import TelegramHeaderMenu from "../../portals/telegram/new/TelegramHeaderMenu";
 import { fetchTelegramCounts } from "../../portals/telegram/store/telegramCountSlice";
 import "../assets/css/headerBar.css";
+import usePortalVisit from "./usePortalVisit";
 
 // A saved photo path whose file is missing falls back to the default picture (once, so it can't loop).
 const showDefaultAvatar = (event) => {
@@ -32,6 +34,8 @@ const HeaderTop = () => {
   const location = useLocation();
 
   const activePortal = getPortalFromPath(location.pathname);
+  // Login log: which portal the user is in (time per portal in the User Login Report).
+  usePortalVisit(location.pathname === "/policy-acceptance" ? "" : activePortal.key);
 
   const isPolicyPage = location.pathname === "/policy-acceptance";
 
@@ -162,8 +166,15 @@ const HeaderTop = () => {
         )}
 
         <ul className="nav user-menu">
-          {/* Spacer: .nav-searchinputs has margin-right:auto, which keeps the items below right-aligned */}
-          <li className="nav-item nav-searchinputs" aria-hidden="true"></li>
+          {/* Spacer: .nav-searchinputs has margin-right:auto, which keeps the items below right-aligned.
+              ePortal: the quick search for a colleague's extension sits in it. */}
+          {activePortal.key === "eportal" && !isPolicyPage ? (
+            <li className="nav-item nav-searchinputs">
+              <QuickEmployeeSearch />
+            </li>
+          ) : (
+            <li className="nav-item nav-searchinputs" aria-hidden="true"></li>
+          )}
 
           {/* 1. Portals: a segmented switch */}
           <li className="nav-item hdr-portals">

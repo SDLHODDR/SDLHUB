@@ -102,6 +102,14 @@ export const getTeamAttendance = (month) =>
     dedupe: true,
   });
 
+// Approvals inbox: every open request waiting for me, oldest first.
+export const getMyApprovals = () =>
+  eportalRequest({
+    url: EPORTAL_API.AUTHORIZATION.MY_APPROVALS,
+    method: "GET",
+    dedupe: true,
+  });
+
 /* ---------------------------
    DASHBOARD AGGREGATOR
 ---------------------------- */

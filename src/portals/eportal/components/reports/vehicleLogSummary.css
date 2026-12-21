@@ -1,0 +1,106 @@
+/* Reports > Vehicle Log Summary (VehicleLogSummary.jsx) */
+
+/* Buttons level with the inputs (the labels are above the inputs) */
+.vehicle-log-summary .vls-actions {
+  padding-top: 28px;
+}
+
+@media (max-width: 991.98px) {
+  .vehicle-log-summary .vls-actions {
+    padding-top: 0;
+  }
+}
+
+/* Totals */
+.vehicle-log-summary .vls-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.vehicle-log-summary .vls-kpi {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 14px;
+  border: 1px solid #e5eaf0;
+  border-radius: 8px;
+  background: #fafbfd;
+}
+
+.vehicle-log-summary .vls-kpi-label {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.vehicle-log-summary .vls-kpi-value {
+  font-size: 22px;
+  font-weight: 600;
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+}
+
+.vehicle-log-summary .vls-kpi-value small {
+  font-size: 13px;
+  font-weight: 400;
+  color: #64748b;
+}
+
+.vehicle-log-summary .vls-kpi--warn {
+  border-color: #f5c27a;
+  background: #fff8eb;
+}
+
+.vehicle-log-summary .vls-kpi--warn .vls-kpi-value {
+  color: #b45309;
+}
+
+/* Summary table */
+.vehicle-log-summary .vls-car {
+  display: flex;
+  flex-direction: column;
+}
+
+.vehicle-log-summary .vls-car-no {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.vehicle-log-summary .vls-car-meta {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.vehicle-log-summary .vls-ok {
+  color: #15803d;
+  white-space: nowrap;
+}
+
+.vehicle-log-summary .text-end {
+  font-variant-numeric: tabular-nums;
+}
+
+.vehicle-log-summary .p-datatable .p-datatable-tbody > tr.vls-row-selected > td {
+  background: #e8f0fe !important;
+}
+
+.vehicle-log-summary .vls-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* Readings of one car */
+.vehicle-log-summary .vls-detail {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #e5eaf0;
+}
+
+.vehicle-log-summary .p-datatable .p-datatable-tbody > tr.vls-row-lower > td {
+  background: #fdecec !important;
+}
+
+.vehicle-log-summary .p-datatable .p-datatable-tbody > tr.vls-row-jump > td {
+  background: #fff6e0 !important;
+}

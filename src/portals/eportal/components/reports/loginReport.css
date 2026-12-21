@@ -1,0 +1,439 @@
+/* Reports > User Login Report (LoginReport.jsx) */
+
+.login-report .lr-actions {
+  padding-top: 28px;
+}
+
+@media (max-width: 991.98px) {
+  .login-report .lr-actions {
+    padding-top: 0;
+  }
+}
+
+.login-report .lr-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.login-report .lr-kpi {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 12px;
+  border: 1px solid #e5eaf0;
+  border-radius: 6px;
+  background: #fafbfd;
+}
+
+.login-report .lr-kpi-label {
+  font-size: 11.5px;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.login-report .lr-kpi-value {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #0f172a;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.login-report .lr-kpi-value small {
+  font-size: 11.5px;
+  font-weight: 400;
+  color: #64748b;
+}
+
+.login-report .lr-kpi--warn {
+  border-color: #f5b5b5;
+  background: #fff5f5;
+}
+
+.login-report .lr-kpi--warn .lr-kpi-value {
+  color: #b91c1c;
+}
+
+.login-report .lr-search {
+  width: min(320px, 100%);
+}
+
+.login-report .lr-who {
+  display: flex;
+  flex-direction: column;
+}
+
+.login-report .lr-name {
+  font-weight: 600;
+}
+
+.login-report .lr-code {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.login-report .lr-left {
+  color: #b45309;
+}
+
+.login-report .lr-failed {
+  font-weight: 600;
+  color: #b91c1c;
+}
+
+.login-report .text-end {
+  font-variant-numeric: tabular-nums;
+}
+
+.login-report .lr-note {
+  margin-bottom: 10px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #f8fafc;
+  font-size: 12.5px;
+  color: #475569;
+}
+
+/* Sessions */
+.login-report .lr-end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.login-report .lr-end-at {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.login-report .p-datatable .p-datatable-tbody > tr.lr-row-selected > td {
+  background: #e8f0fe !important;
+}
+
+.login-report .lr-foot {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* Portal colours: ePortal orange, EPP blue, SFM green, HRMS violet, not recorded grey */
+.login-report .lr-p-eportal { background: #e8780f; }
+.login-report .lr-p-epp { background: #2563eb; }
+.login-report .lr-p-sfm { background: #15803d; }
+.login-report .lr-p-hrms { background: #7c3aed; }
+.login-report .lr-p-none { background: #cbd5e1; }
+
+.login-report .lr-bar {
+  display: flex;
+  overflow: hidden;
+  width: 100%;
+  min-width: 90px;
+  height: 8px;
+  border-radius: 4px;
+  background: #eef2f6;
+}
+
+.login-report .lr-bar-seg {
+  height: 100%;
+}
+
+.login-report .lr-dot {
+  display: inline-block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.login-report .lr-portals {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border: 1px solid #e5eaf0;
+  border-radius: 8px;
+  background: #fafbfd;
+}
+
+.login-report .lr-portals-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 2px 0 6px;
+}
+
+.login-report .lr-portal {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.login-report .lr-portal-time {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Timeline of one session */
+.login-report .lr-timeline {
+  /* Stays in view when the table is scrolled sideways */
+  position: sticky;
+  left: 0;
+  max-width: 760px;
+  margin: 4px 0 4px 28px;
+  padding: 12px 16px;
+  border: 1px solid #c7d7f5;
+  border-left: 3px solid var(--bs-primary, #0d6efd);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.login-report .p-datatable .p-datatable-tbody > tr.p-datatable-row-expansion > td {
+  background: #f4f8ff !important;
+  padding: 6px 8px;
+}
+
+.login-report .lr-expand-icon {
+  color: #64748b;
+  font-size: 16px;
+}
+
+.login-report tr.lr-row-selected .lr-expand-icon {
+  color: var(--bs-primary, #0d6efd);
+}
+
+.login-report .lr-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.login-report .lr-steps li {
+  display: flex;
+  gap: 14px;
+  padding: 6px 0;
+  border-left: 2px solid #e5eaf0;
+  margin-left: 70px;
+  padding-left: 14px;
+  position: relative;
+}
+
+.login-report .lr-step-at {
+  position: absolute;
+  left: -84px;
+  width: 70px;
+  font-size: 12px;
+  color: #64748b;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.login-report .lr-step-what {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+/* How to read this report */
+.login-report .lr-help {
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: #475569;
+}
+
+.login-report .lr-help summary {
+  display: inline-block;
+  color: #1d4ed8;
+  cursor: pointer;
+}
+
+.login-report .lr-help ul {
+  margin: 6px 0 0;
+  padding: 10px 14px 10px 28px;
+  border-radius: 6px;
+  background: #f8fafc;
+}
+
+.login-report .lr-help li + li {
+  margin-top: 4px;
+}
+
+/* Device and browser */
+.login-report .lr-device {
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
+}
+
+.login-report .lr-device-type {
+  font-weight: 500;
+}
+
+.login-report .lr-device-type .ti {
+  color: #64748b;
+}
+
+.login-report .lr-device-meta {
+  font-size: 12px;
+  color: #64748b;
+}
+
+/* Online now */
+.login-report .lr-online {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-bottom: 16px;
+  background: #f8fafc;
+}
+
+.login-report .lr-online-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.login-report .lr-online-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+}
+
+.login-report .lr-online-count {
+  display: flex;
+  flex-direction: column;
+  font-size: 15px;
+  line-height: 1.25;
+}
+
+.login-report .lr-online-sub {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.login-report .lr-online-portals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.login-report .lr-online-chip {
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  border-radius: 999px;
+  padding: 1px 10px;
+  font-size: 12px;
+  color: #334155;
+}
+
+.login-report .lr-online-chip.active {
+  border-color: var(--bs-primary, #0d6efd);
+  background: var(--bs-primary, #0d6efd);
+  color: #fff;
+}
+
+.login-report .lr-online-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.login-report .lr-online-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #fff;
+  color: #1e293b;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.login-report .lr-online-btn:hover:not(:disabled) {
+  border-color: #94a3b8;
+  background: #f1f5f9;
+}
+
+.login-report .lr-online-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.login-report .lr-online-btn .ti {
+  font-size: 16px;
+}
+
+.login-report .lr-online-btn-icon {
+  width: 32px;
+  padding: 0;
+  justify-content: center;
+}
+
+.login-report .lr-online-btn-main {
+  border-color: #16a34a;
+  background: #16a34a;
+  color: #fff;
+}
+
+.login-report .lr-online-btn-main:hover:not(:disabled),
+.login-report .lr-online-btn-main.open {
+  border-color: #15803d;
+  background: #15803d;
+  color: #fff;
+}
+
+/* Time Used: narrow, label and value aligned the same way */
+.login-report th.lr-col-time,
+.login-report td.lr-col-time {
+  width: 90px;
+  max-width: 90px;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.login-report .lr-online-list {
+  margin-top: 10px;
+}
+
+.login-report .lr-spin {
+  display: inline-block;
+  animation: lr-spin 0.8s linear infinite;
+}
+
+@keyframes lr-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Timeline close: the same red round button as the popups (.modal .btn-close in _popup.scss) */
+.login-report .lr-timeline .btn-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50px;
+  opacity: 1;
+  color: #fff;
+  font-weight: 700;
+  background-color: #ff0000;
+}
+
+.login-report .lr-timeline .btn-close:hover {
+  background-color: #f00000;
+  color: #fff;
+}

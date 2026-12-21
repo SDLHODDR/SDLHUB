@@ -22,7 +22,7 @@ const MeetingsWidget = ({ data = [] }) => {
               {meeting.start_time} - {meeting.end_time}
             </span>
 
-            <span className="fw-medium">
+            <span className={meeting.confirmed === false ? "text-muted fst-italic" : "fw-medium"}>
               {meeting.room_label}
             </span>
           </div>

@@ -9,6 +9,7 @@ import DashboardAlerts from "./widgets/DashboardAlerts";
 import WorkLeaveTabs from "./widgets/WorkLeaveTabs";
 import MeetingsWidget from "./widgets/MeetingsWidget";
 import TeamAttendance from "./widgets/TeamAttendance";
+import ApprovalsInbox from "./widgets/ApprovalsInbox";
 import "../../assets/css/wideContentPages.css";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader"
 import { handleError } from "../../../../shared/services/errorHandler";
@@ -75,19 +76,22 @@ const Dashboard = () => {
 
   return (
     <>
-      {/* IT Remarks */}
-      {dashAccess.includes("itremarks") && (
-        <ITRemarksAlert data={data.itRemarks} />
-      )}
+      {/* IT declaration remark from Accounts (popup; every employee, only when there is one) */}
+      <ITRemarksAlert data={data.itRemarks} />
 
       <div className="eportal-wide-page dashboard-page">
-        {/* Alerts */}
-         <DashboardAlerts alerts={data.alerts} />
-        {dashAccess.includes("alerts") && (
-          <DashboardAlerts alerts={data.alerts} />
-        )}
+        {/* Alerts for every employee: danger = IT declaration, info = meeting within the hour,
+            warning = month end leave / outdoor duty reminder (dashboardAlerts.php) */}
+        <DashboardAlerts alerts={data.alerts} />
 
         <div className="row g-3 align-items-stretch">
+          {/* Requests waiting for my approval (hidden when there are none; loads on its own) */}
+          {dashAccess.includes("approvals") && (
+            <div className="col-lg-12 approvals-inbox-col">
+              <ApprovalsInbox />
+            </div>
+          )}
+
           {/* Attendance */}
           {dashAccess.includes("tdyinout") && (
             <div className="col-lg-4 dashboard-top-col">

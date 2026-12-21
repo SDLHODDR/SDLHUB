@@ -1,4 +1,13 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
+
+/*
+ * Alert strips at the top of the dashboard (dashboardAlerts.php):
+ *   danger  - accounts: IT declaration not done for the current year
+ *   info    - a confirmed conference meeting starting within the hour
+ *   warning - month end: check that leave / outdoor duty requests are approved
+ * The close button hides a strip until the page is opened again.
+ */
 
 const DashboardAlerts = ({ alerts = [] }) => {
   const [hidden, setHidden] = useState([]);
@@ -15,7 +24,7 @@ const DashboardAlerts = ({ alerts = [] }) => {
         if (hidden.includes(i)) return null;
 
         return (
-          <div key={i} className={`alert-box ${a.type}`}>
+          <div key={i} className={`alert-box ${a.type}`} role={a.type === "danger" ? "alert" : "status"}>
 
             {/* Left Indicator */}
             <div className="alert-indicator" />
@@ -30,15 +39,17 @@ const DashboardAlerts = ({ alerts = [] }) => {
             {/* Action */}
             <div className="d-flex align-items-center gap-2">
               {a.actionUrl && (
-                <a href={a.actionUrl} className="alert-action">
+                <Link to={a.actionUrl} className="alert-action">
                   {a.actionText} →
-                </a>
+                </Link>
               )}
 
               {/* Close Button */}
               <button
+                type="button"
                 className="alert-close"
                 onClick={() => handleClose(i)}
+                aria-label="Close alert"
               >
                 ✕
               </button>
@@ -124,6 +135,19 @@ const DashboardAlerts = ({ alerts = [] }) => {
 
         .alert-box.danger .alert-action {
           color: #d9363e;
+        }
+
+        /* Info */
+        .alert-box.info {
+          background: #eef5ff;
+        }
+
+        .alert-box.info .alert-indicator {
+          background: #1677ff;
+        }
+
+        .alert-box.info .alert-action {
+          color: #0958d9;
         }
 
         /* Warning */
