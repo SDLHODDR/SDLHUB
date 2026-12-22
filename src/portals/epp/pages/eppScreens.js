@@ -51,6 +51,18 @@ export const EPP_SCREENS = {
   pay_calendar: lazy(() => import("./accounts/setup/EppPayCalendar")),
   exp_setup: lazy(() => import("./accounts/setup/EppExpSetup")),
   pdc: lazy(() => import("./accounts/setup/EppPdc")),
+  pdcmail: lazy(() => import("./accounts/setup/EppPdcMail")),
+  sundrymail: lazy(() => import("./accounts/setup/EppBalConfMail")),
+  // Accounts > Op. Balance
+  gl_balances: lazy(() => import("./accounts/opbal/EppGlBalance")),
+  sundry_opening_bal: lazy(() => import("./accounts/opbal/EppSundryBalance")),
+  receivables: lazy(() => import("./accounts/opbal/EppReceivables")),
+  paybles: lazy(() => import("./accounts/opbal/EppPayables")),
+  // Accounts > Voucher (authorizing / posting stays in the old EPP). Also opens the "journal_voucher" task, read-only.
+  journal: lazy(() => import("./accounts/voucher/EppJournalVoucher")),
+  // Also open the "misc_voucher_det" / "misc_voucher_adv" tasks, read-only.
+  misc_voucher: lazy(() => import("./accounts/voucher/EppMiscVoucher")),
+  misc_voucher_adv: lazy(() => import("./accounts/voucher/EppMiscVoucher").then((m) => ({ default: m.EppAdvanceVoucher }))),
   // Inventory masters. Site Items also opens the "site_items" task (site_item.php).
   item_type: lazy(() => import("./item/EppItemType")),
   item_series: lazy(() => import("./item/EppItemSeries")),

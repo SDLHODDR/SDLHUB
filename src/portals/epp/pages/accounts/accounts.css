@@ -109,3 +109,238 @@
     width: 100%;
   }
 }
+
+/* PDC Mail: red = no e-mail address (as the old page); mailed-on days under the name. */
+.epp-pdcm-dt tr.epp-pdcm-noemail > td {
+  background-color: #fde2e2 !important;
+}
+.epp-pdcm-swatch-noemail {
+  background: #fde2e2;
+}
+.epp-pdcm-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  margin: 4px 0 10px;
+  font-size: 13px;
+  color: #555;
+}
+.epp-pdcm-legend .swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 6px;
+  vertical-align: -2px;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+}
+.epp-pdcm-search {
+  width: 280px;
+  max-width: 100%;
+}
+.epp-pdcm-mailed {
+  font-size: 11px;
+  color: #198754;
+}
+.epp-pdcm-cheque {
+  font-size: 12px;
+}
+.epp-pdcm-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+  margin-top: 16px;
+}
+.epp-pdcm-template {
+  width: 280px;
+  max-width: 100%;
+}
+.epp-pdcm-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 1 1 auto;
+  justify-content: center;
+}
+.epp-pdcm-mailhead {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+.epp-pdcm-mailhead dt {
+  color: #6c757d;
+  font-weight: 500;
+}
+.epp-pdcm-mailhead dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.epp-pdcm-mailbody {
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  max-height: 55vh;
+  overflow-y: auto;
+}
+.epp-pdcm-mailbody p {
+  white-space: pre-line;
+  margin-bottom: 0.75rem;
+}
+@media (max-width: 575.98px) {
+  .epp-pdcm-search,
+  .epp-pdcm-template {
+    width: 100%;
+  }
+  .epp-pdcm-legend .ms-auto {
+    margin-left: 0 !important;
+  }
+}
+.epp-pdcm-th small {
+  display: block;
+  font-weight: 400;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.epp-pdcm-dt .p-datatable-tbody > tr > td,
+.epp-pdcm-dt .p-datatable-thead > tr > th {
+  padding: 0.55rem 0.5rem;
+}
+
+/* Balance Confirmation Mail: filters, the typed mail details, green = mailed for the date. */
+.epp-bcm-filters,
+.epp-bcm-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px 16px;
+  align-items: start;
+  margin-bottom: 14px;
+}
+.epp-bcm-filters .epp-bcm-get {
+  align-self: end;
+}
+.epp-bcm-details {
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 12px 14px;
+}
+.epp-bcm-details h6 {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.epp-bcm-details .epp-bcm-wide {
+  grid-column: 1 / -1;
+}
+.epp-pdcm-dt tr.epp-bcm-mailed > td {
+  background-color: #e3f4e8 !important;
+}
+.epp-bcm-swatch-mailed {
+  background: #e3f4e8;
+}
+/* Balance Confirmation: a party's ageing and ledger as closable tabs. */
+.epp-bcm-doctab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+.epp-bcm-doctab small {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0.75;
+}
+.epp-bcm-doctab-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  font-size: 12px;
+  color: #dc3545;
+}
+.epp-bcm-doctab-x:hover,
+.epp-bcm-doctab-x:focus-visible {
+  background: #fde2e2;
+}
+.epp-bcm-docpane {
+  padding-top: 10px;
+}
+.epp-bcm-docs-dialog.modal-dialog {
+  max-width: none;
+  width: calc(100vw - 32px);
+  margin: 16px auto;
+}
+.epp-bcm-docs-dialog .modal-body {
+  padding: 12px 16px;
+}
+.epp-bcm-docframe {
+  display: block;
+  width: 100%;
+  height: calc(100vh - 225px);
+  min-height: 320px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  margin-bottom: 6px;
+}
+
+/* Op. Balance: totals line over a list. */
+.epp-ob-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 4px 0 10px;
+  font-size: 13px;
+  color: #555;
+}
+.epp-ob-totals b {
+  color: #212529;
+}
+
+/* Voucher > Journal Voucher */
+.epp-jv-pick {
+  width: min(100%, 520px);
+}
+.epp-jv-totals {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px 28px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #e9ecef;
+  font-size: 14px;
+}
+.epp-jv-totals > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.epp-jv-totals span {
+  font-size: 12px;
+}
+
+/* Misc. / Advance Voucher: due date, party's payments, MSME no and the voucher's totals under the header */
+.epp-mv-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  padding: 10px 12px;
+  background: #f8f9fa;
+  border-radius: 6px;
+  font-size: 14px;
+}
+.epp-mv-facts > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.epp-mv-facts span {
+  font-size: 12px;
+}

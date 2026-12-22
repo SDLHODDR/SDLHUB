@@ -62,6 +62,7 @@ const VendorField = ({
           isDisabled={disabled}
           isLoading={isLoading}
           hasError={Boolean(error)}
+          maxShown={100}
         />
         {feedback}
       </>

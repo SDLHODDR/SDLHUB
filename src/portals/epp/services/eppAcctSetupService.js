@@ -1,6 +1,6 @@
 import { eppRequest } from "../../../shared/services/request";
 import { EPP_API } from "../config/eppApiConfig";
-import { openEppFile, toFormData } from "./eppFileOpen";
+import { fetchEppFile, openEppFile, toFormData } from "./eppFileOpen";
 
 /* Accounts > Transaction Setup. Field errors come back in error.data.errors. */
 
@@ -52,3 +52,26 @@ export const getPdcTask = (taskId) => get(S.PDC_GET, { task: taskId });
 export const savePdc = (id, values) => post(S.PDC_SAVE, { id, values });
 export const pdcAction = (id, action) => post(S.PDC_SAVE, { id, action });
 export const sendPdcAuth = (cust) => post(S.PDC_SEND, { cust });
+
+// PDC Mail: { site, company, period, types, templates, mailOn, rows? }
+export const getPdcMail = (type = "") => get(S.PDCM_GET, type ? { type } : {});
+// The mail the customer would get: { subject, paras, to, cc }
+export const getPdcMailPreview = (type, cust, template) => get(S.PDCM_GET, { type, preview: cust, template });
+// PDFs: the customer's receivable ageing (the mail's attachment) / the Collection Report
+export const openPdcAgeing = (type, cust) => openEppFile(S.PDCM_PRINT, { type, ageing: cust });
+export const openPdcCollection = (type) => openEppFile(S.PDCM_PRINT, { type, report: 1 });
+// Returns { queued, noEmail, rows }
+export const sendPdcMail = (type, template, custs) => post(S.PDCM_SEND, { type, template, custs });
+
+// Balance Confirmation Mail. Returns { site, fin, types, date, mailOn }
+export const getBalConf = () => get(S.BCM_GET, {});
+// Returns { subs } for a sundry type
+export const getBalConfSubTypes = (type) => get(S.BCM_GET, { subs: type });
+// filter = { type, sub, date }. Returns { filter, rows }
+export const getBalConfRows = (filter) => get(S.BCM_GET, filter);
+// The mail the party would get: { subject, paras, to, cc }
+export const getBalConfPreview = (filter, code, details) => get(S.BCM_GET, { ...filter, ...details, preview: code });
+// PDFs the mail encloses (doc = "ageing" | "ledger"): an object URL to show, revoked by the caller
+export const fetchBalConfDoc = (filter, code, doc) => fetchEppFile(S.BCM_PRINT, { ...filter, code, doc });
+// Returns { queued, noEmail, rows }
+export const sendBalConf = (filter, details, codes) => post(S.BCM_SEND, { ...filter, details, codes });

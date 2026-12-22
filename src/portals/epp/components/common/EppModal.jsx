@@ -5,12 +5,14 @@ import { createPortal } from "react-dom";
  * Popup for EPP screens (theme modal markup): title, body and footer.
  * Esc and a click outside close it unless `busy`.
  *   size   "sm" | "lg" | "xl" | undefined (default width)
+ *   dialogClassName  extra class on .modal-dialog (e.g. a custom width)
  *   onSubmit  when given, the body + footer are a <form> (Enter submits)
  */
 const EppModal = ({
   title,
   subtitle,
   size,
+  dialogClassName,
   busy = false,
   onClose,
   onSubmit,
@@ -39,7 +41,7 @@ const EppModal = ({
       style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
       onMouseDown={(event) => event.target === event.currentTarget && !busy && onClose()}
     >
-      <div className={`modal-dialog modal-dialog-centered${size ? ` modal-${size}` : ""}`}>
+      <div className={`modal-dialog modal-dialog-centered${size ? ` modal-${size}` : ""}${dialogClassName ? ` ${dialogClassName}` : ""}`}>
         <div className="modal-content">
           <div className="modal-header">
             <div className="d-flex align-items-center gap-2">

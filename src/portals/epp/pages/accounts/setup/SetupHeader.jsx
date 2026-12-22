@@ -1,8 +1,8 @@
 import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
 import { EPP_HOME } from "../../../menu/eppMenuData";
 
-/** Title and breadcrumb of a Transaction Setup screen. */
-const SetupHeader = ({ entry, title }) => {
+/** Title and breadcrumb of an Accounts screen (Transaction Setup unless `menu` says otherwise). */
+const SetupHeader = ({ entry, title, menu = "Transaction Setup" }) => {
   const pageTitle = entry?.screen.name || title;
   return (
     <div className="page-header">
@@ -13,7 +13,7 @@ const SetupHeader = ({ entry, title }) => {
         items={[
           { text: "Home", link: EPP_HOME },
           { text: entry?.module.name || "Accounts" },
-          { text: entry?.menu.name || "Transaction Setup" },
+          { text: entry?.menu.name || menu },
           { text: pageTitle },
         ]}
       />
