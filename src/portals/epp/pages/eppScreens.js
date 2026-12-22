@@ -36,6 +36,12 @@ export const EPP_SCREENS = {
   // tax_environments task opens edit_tax_environments.php).
   tax_environments: lazy(() => import("./tax/EppTaxSetup")),
   edit_tax_environments: lazy(() => import("./tax/EppTaxSetup")),
+  // Accounts > Masters
+  accounts: lazy(() => import("./accounts/chart/EppChartOfAccounts")),
+  price_list: lazy(() => import("./accounts/priceList/EppPriceList")),
+  price_list_special: lazy(() => import("./accounts/priceList/EppSpecialPriceList")),
+  derived_price_list: lazy(() => import("./accounts/priceList/EppDerivedPriceList")),
+  budgeted_price_list: lazy(() => import("./accounts/priceList/EppBudgetedPriceList")),
   // Inventory masters. Site Items also opens the "site_items" task (site_item.php).
   item_type: lazy(() => import("./item/EppItemType")),
   item_series: lazy(() => import("./item/EppItemSeries")),

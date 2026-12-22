@@ -92,6 +92,21 @@ export const EPP_API = {
     DELETE: "/tax/deleteTaxRow.php",
     SEND: "/tax/sendTaxEnvAuth.php",
   },
+  // Accounts > Masters: Chart of Account and the price lists (Price List, Special, Derived, Budgeted)
+  ACCOUNTS: {
+    CHART: "/accounts/getChart.php",
+    GROUP_SAVE: "/accounts/saveAcctGroup.php",
+    SUB_GROUP_SAVE: "/accounts/saveAcctSubGroup.php",
+    ACCOUNT_SAVE: "/accounts/saveAccount.php",
+    UDF_SAVE: "/accounts/saveAccountUdf.php",
+    PL_GET: "/accounts/getPriceList.php",
+    PL_HEADER_SAVE: "/accounts/savePriceListHeader.php",
+    PL_SLABS_SAVE: "/accounts/savePriceListSlabs.php",
+    PL_UPLOAD: "/accounts/uploadPriceList.php",
+    PL_CONFIRM: "/accounts/confirmPriceList.php",
+    PL_RECALC: "/accounts/recalcDerivedPriceList.php",
+    PL_BUDGET_SAVE: "/accounts/saveBudgetedPriceList.php",
+  },
   // Item Type, Item Series, Items, Site Items
   ITEM: {
     TYPES: "/item/getItemTypes.php",
