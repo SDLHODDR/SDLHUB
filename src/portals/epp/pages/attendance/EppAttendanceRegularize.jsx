@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
 import { handleError } from "../../../../shared/services/errorHandler";
 import { confirmAction, notifySuccess } from "../../../../shared/services/alertService";
 import { focusFirstInvalid } from "../../../../shared/utils/focusFirstInvalid";
 import { getAttendanceRegularize, processAttendanceRegularize } from "../../services/eppAttendanceService";
-import { EPP_HOME } from "../../menu/eppMenuData";
 import { DateField, FieldError, SelectField } from "./AttendanceFields";
 import { fieldErrors, showDate } from "./attendanceUtils";
+import EppPageHeader from "../../components/common/EppPageHeader";
 import "./eppAttendance.css";
+import "../../components/common/eppGetData.css";
 
 const ok = (res, fallback) => {
   if (!res?.status) throw Object.assign(new Error(res?.message || fallback), { data: res });
@@ -150,19 +150,7 @@ const EppAttendanceRegularize = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
-        </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "Admin" },
-            { text: entry?.menu.name || "Attendance" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      <EppPageHeader title={pageTitle} />
 
       <div className="card">
         <div className="card-body">
@@ -213,7 +201,7 @@ const EppAttendanceRegularize = ({ entry }) => {
             <div className="col-lg-2 col-md-12">
               <label className="form-label d-none d-lg-block">&nbsp;</label>
               <div className="epp-att-btns">
-                <button type="submit" className="btn btn-primary" disabled={loading || setup.failed}>
+                <button type="submit" className="btn btn-primary epp-get-btn" disabled={loading || setup.failed}>
                   {loading ? "Loading..." : "Get Data"}
                 </button>
                 <button

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import CancelButton from "../../../../../shared/components/buttons/CancelButton";
@@ -14,8 +13,8 @@ import {
   getMrpMaterials,
   printMrpCalc,
 } from "../../../services/eppMrpCalcService";
-import { EPP_HOME } from "../../../menu/eppMenuData";
 import EppTabs from "../../../components/common/EppTabs";
+import EppPageHeader from "../../../components/common/EppPageHeader";
 import { ok } from "../../outward/outwardUtils";
 import MrpPlanTable from "./MrpPlanTable";
 import MrpLevelTable from "./MrpLevelTable";
@@ -26,6 +25,7 @@ import "../../system/codeTable/eppCodeTable.css";
 import "../../vendor/common/vendorMaster.css";
 import "../../purchase/eppPurchase.css";
 import "./mrpCalc.css";
+import "../../../components/common/eppGetData.css";
 
 const TITLE = "MRP Calculation";
 const POLL_MS = 3000;
@@ -340,8 +340,12 @@ const EppMrpCalc = ({ entry }) => {
           {monthError && <div className="text-danger small mt-1">{monthError}</div>}
         </div>
         <div className="col-auto d-flex gap-2">
-          <button type="button" className="btn btn-primary" onClick={getData} disabled={lock || data.failed}>
-            <i className="ti ti-list-search me-1" />
+          <button
+            type="button"
+            className="btn btn-primary epp-get-btn"
+            onClick={getData}
+            disabled={lock || data.failed}
+          >
             Get Data
           </button>
           <CancelButton onClick={startNew} disabled={busy === "plan"} />
@@ -428,38 +432,23 @@ const EppMrpCalc = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{screenName}</h4>
+      <EppPageHeader title={screenName}>
+        <div className="epp-mst-actions epp-vnd-actions">
+          <div className="epp-enq-picker">
+            <SDLReactSelect
+              value={calc?.id || ""}
+              options={data.calcs || []}
+              onChange={(next) => next && next !== calc?.id && load({ id: next })}
+              placeholder={`Calculations (${(data.calcs || []).length})`}
+              isClearable={false}
+              isDisabled={data.failed || lock}
+            />
+          </div>
         </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "Production" },
-            { text: entry?.menu.name || "Transaction" },
-            { text: screenName },
-          ]}
-        />
-      </div>
+      </EppPageHeader>
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">Material Requirement Planning</h5>
-            <div className="epp-mst-actions epp-vnd-actions">
-              <div className="epp-enq-picker">
-                <SDLReactSelect
-                  value={calc?.id || ""}
-                  options={data.calcs || []}
-                  onChange={(next) => next && next !== calc?.id && load({ id: next })}
-                  placeholder={`Calculations (${(data.calcs || []).length})`}
-                  isClearable={false}
-                  isDisabled={data.failed || lock}
-                />
-              </div>
-            </div>
-          </div>
-
           {loading && <SDLPageLoader />}
           {busy && busy !== "print" && <SDLPageLoader />}
           {status}

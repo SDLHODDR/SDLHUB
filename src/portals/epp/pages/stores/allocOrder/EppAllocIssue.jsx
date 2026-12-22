@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import SDLDataTable from "../../../../../shared/components/datatable/SDLDataTable";
@@ -8,8 +7,8 @@ import Badge from "../../../../../shared/components/Badge";
 import { handleError } from "../../../../../shared/services/errorHandler";
 import { formatDashDate } from "../../../../../shared/utils/formatUtils";
 import { getAllocIssue, getAllocIssueMonth, printAllocIssue } from "../../../services/eppAllocOrderService";
-import { EPP_HOME } from "../../../menu/eppMenuData";
 import { EppViewToggle } from "../../../components/common/EppRecordsTable";
+import EppPageHeader from "../../../components/common/EppPageHeader";
 import { ok } from "../../outward/outwardUtils";
 import { amt2 } from "../adjIssue/adjIssueUtils";
 import PurchaseMonthList from "../../purchase/PurchaseMonthList";
@@ -123,43 +122,28 @@ const EppAllocIssue = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
+      <EppPageHeader title={pageTitle}>
+        <div className="epp-mst-actions epp-vnd-actions">
+          <div className="epp-enq-picker">
+            <SDLReactSelect
+              value={issue?.id || ""}
+              options={data.issues || []}
+              onChange={(next) => next && next !== issue?.id && load(next)}
+              placeholder={`Issues (${(data.issues || []).length})`}
+              isClearable={false}
+              isDisabled={data.failed || loading}
+            />
+          </div>
+          <EppViewToggle
+            view={view === "list" ? "table" : "form"}
+            onToggle={() => setView((v) => (v === "list" ? "form" : "list"))}
+            disabled={data.failed || loading}
+          />
         </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "Stores" },
-            { text: entry?.menu.name || "Transaction" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      </EppPageHeader>
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">{TITLE}</h5>
-            <div className="epp-mst-actions epp-vnd-actions">
-              <div className="epp-enq-picker">
-                <SDLReactSelect
-                  value={issue?.id || ""}
-                  options={data.issues || []}
-                  onChange={(next) => next && next !== issue?.id && load(next)}
-                  placeholder={`Issues (${(data.issues || []).length})`}
-                  isClearable={false}
-                  isDisabled={data.failed || loading}
-                />
-              </div>
-              <EppViewToggle
-                view={view === "list" ? "table" : "form"}
-                onToggle={() => setView((v) => (v === "list" ? "form" : "list"))}
-                disabled={data.failed || loading}
-              />
-            </div>
-          </div>
-
           {loading ? (
             <SDLPageLoader />
           ) : view === "list" ? (

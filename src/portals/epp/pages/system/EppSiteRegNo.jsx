@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
 import SDLDataTable from "../../../../shared/components/datatable/SDLDataTable";
 import SDLSearch from "../../../../shared/components/datatable/SDLSearch";
@@ -9,9 +8,9 @@ import Badge from "../../../../shared/components/Badge";
 import { handleError } from "../../../../shared/services/errorHandler";
 import { isoToDate } from "../../../../shared/utils/formatUtils";
 import { getSiteRegNos } from "../../services/eppSiteRegNoService";
-import { EPP_HOME } from "../../menu/eppMenuData";
 import EppAddButton from "../../components/common/EppAddButton";
 import EppChangeLogButton from "../../components/common/EppChangeLogButton";
+import EppPageHeader from "../../components/common/EppPageHeader";
 import SiteRegNoModal from "./siteRegNo/SiteRegNoModal";
 import "../../components/common/eppPickerLayout.css";
 import "./codeTable/eppCodeTable.css";
@@ -204,65 +203,47 @@ const EppSiteRegNo = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
+      <EppPageHeader title={pageTitle}>
+        <div className="epp-mst-actions epp-srn-actions">
+          <EppChangeLogButton screen="edit_site_regno" disabled={page.failed} />
+          <div className="epp-srn-filter">
+            <SDLReactSelect
+              value={company}
+              options={companyOptions}
+              onChange={(next) => {
+                setCompany(next || "");
+                if (next && site && !page.sites.some((s) => s.value === site && s.finEntity === next)) setSite("");
+                firstPage();
+              }}
+              placeholder="All companies"
+            />
+          </div>
+          <div className="epp-srn-filter">
+            <SDLReactSelect
+              value={site}
+              options={siteOptions}
+              onChange={(next) => {
+                setSite(next || "");
+                firstPage();
+              }}
+              placeholder="All sites"
+            />
+          </div>
+          <SDLSearch
+            value={search}
+            onChange={(value) => {
+              setSearch(value);
+              firstPage();
+            }}
+            placeholder="Search registration..."
+            className="mb-0"
+          />
+          <EppAddButton onClick={() => setModal({ row: null })} disabled={page.failed} />
         </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "System" },
-            { text: entry?.menu.name || "FinEnt Master" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      </EppPageHeader>
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">
-              Site Registrations
-              <span className="epp-mst-count">{visibleRows.length}</span>
-            </h5>
-            <div className="epp-mst-actions epp-srn-actions">
-              <EppChangeLogButton screen="edit_site_regno" disabled={page.failed} />
-              <div className="epp-srn-filter">
-                <SDLReactSelect
-                  value={company}
-                  options={companyOptions}
-                  onChange={(next) => {
-                    setCompany(next || "");
-                    if (next && site && !page.sites.some((s) => s.value === site && s.finEntity === next)) setSite("");
-                    firstPage();
-                  }}
-                  placeholder="All companies"
-                />
-              </div>
-              <div className="epp-srn-filter">
-                <SDLReactSelect
-                  value={site}
-                  options={siteOptions}
-                  onChange={(next) => {
-                    setSite(next || "");
-                    firstPage();
-                  }}
-                  placeholder="All sites"
-                />
-              </div>
-              <SDLSearch
-                value={search}
-                onChange={(value) => {
-                  setSearch(value);
-                  firstPage();
-                }}
-                placeholder="Search registration..."
-                className="mb-0"
-              />
-              <EppAddButton onClick={() => setModal({ row: null })} disabled={page.failed} />
-            </div>
-          </div>
-
           <SDLDataTable
             data={visibleRows}
             columns={columns}

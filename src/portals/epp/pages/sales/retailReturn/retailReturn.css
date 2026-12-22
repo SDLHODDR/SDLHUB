@@ -1,0 +1,77 @@
+/* Sale Return (Retail Sales). */
+
+.epp-rr-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.epp-rr-parties {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 2rem;
+  margin-bottom: 1rem;
+}
+
+.epp-rr-parties h6 {
+  margin: 0.75rem 0 0.35rem;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.epp-rr-parties .epp-rr-kv {
+  margin-bottom: 0.25rem;
+}
+
+.epp-rr-parties .epp-rr-kv span {
+  color: var(--bs-secondary-color, #6c757d);
+  margin-right: 0.35rem;
+}
+
+.epp-rr-addr {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.epp-rr-prod small {
+  display: block;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.epp-rr-summ {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.75rem;
+}
+
+.epp-rr-summ table {
+  width: auto;
+  min-width: 340px;
+  max-width: 100%;
+}
+
+.epp-rr-summ td {
+  padding: 0.25rem 0.75rem;
+  white-space: normal;
+}
+
+.epp-rr-words {
+  text-align: right;
+  font-weight: 600;
+  margin-top: 0.35rem;
+  overflow-wrap: anywhere;
+}
+
+.epp-rr-empty {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+@media (max-width: 767.98px) {
+  .epp-rr-parties {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

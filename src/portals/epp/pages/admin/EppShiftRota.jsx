@@ -1,19 +1,19 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
-import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
 import SaveButton from "../../../../shared/components/buttons/SaveButton";
 import CancelButton from "../../../../shared/components/buttons/CancelButton";
 import { handleError } from "../../../../shared/services/errorHandler";
 import { notifySuccess } from "../../../../shared/services/alertService";
 import { getShiftRota, getShiftRotaSetup, saveShiftRota } from "../../services/eppShiftRotaService";
-import { EPP_HOME } from "../../menu/eppMenuData";
 import EppChangeLogButton from "../../components/common/EppChangeLogButton";
+import EppPageHeader from "../../components/common/EppPageHeader";
 import VendorField from "../vendor/common/VendorField";
 import { showIso } from "./holiday/holidayDates";
 import "../../components/common/eppPickerLayout.css";
 import "../system/codeTable/eppCodeTable.css";
 import "../vendor/common/vendorMaster.css";
 import "./shiftRota/eppShiftRota.css";
+import "../../components/common/eppGetData.css";
 
 const EMPTY = { from: "", to: "", groups: [] };
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -165,32 +165,14 @@ const EppShiftRota = ({ entry }) => {
   let serial = 0;
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
+      <EppPageHeader title={pageTitle}>
+        <div className="epp-mst-actions">
+          <EppChangeLogButton screen="emp_shift_rota" />
         </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "Admin" },
-            { text: entry?.menu.name || "Masters" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      </EppPageHeader>
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">
-              Employee Shift ROTA
-              {rota && <span className="epp-mst-count">{rota.employees.length}</span>}
-            </h5>
-            <div className="epp-mst-actions">
-              <EppChangeLogButton screen="emp_shift_rota" />
-            </div>
-          </div>
-
           <form
             noValidate
             className="epp-vnd-inline-form"
@@ -241,7 +223,13 @@ const EppShiftRota = ({ entry }) => {
                 />
               </div>
               <div className="col-xl-3 col-md-12 epp-rota-get">
-                <SaveButton type="submit" onClick={undefined} isSubmitting={loading} disabled={setup.failed}>
+                <SaveButton
+                  className="epp-get-btn"
+                  type="submit"
+                  onClick={undefined}
+                  isSubmitting={loading}
+                  disabled={setup.failed}
+                >
                   Get Data
                 </SaveButton>
                 <CancelButton onClick={clearAll} disabled={loading || saving} />

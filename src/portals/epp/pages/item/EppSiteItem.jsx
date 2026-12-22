@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
 import Badge from "../../../../shared/components/Badge";
 import SaveButton from "../../../../shared/components/buttons/SaveButton";
@@ -7,8 +6,8 @@ import CancelButton from "../../../../shared/components/buttons/CancelButton";
 import { handleError } from "../../../../shared/services/errorHandler";
 import { notifySuccess } from "../../../../shared/services/alertService";
 import { focusFirstInvalid } from "../../../../shared/utils/focusFirstInvalid";
-import { EPP_HOME } from "../../menu/eppMenuData";
 import EppChangeLogButton from "../../components/common/EppChangeLogButton";
+import EppPageHeader from "../../components/common/EppPageHeader";
 import EppTaskApproval from "../tasks/EppTaskApproval";
 import EppSearchSelect from "./EppSearchSelect";
 import ItemField from "./ItemField";
@@ -327,23 +326,23 @@ const EppSiteItem = ({ entry, task, onTaskChange }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{taskMode ? `Authorize ${pageTitle}` : pageTitle}</h4>
-        </div>
-        <BreadcrumbNav
-          items={
-            taskMode
-              ? [{ text: "Home", link: EPP_HOME }, { text: "Tasks" }, { text: task.name || "Site Items" }]
-              : [
-                  { text: "Home", link: EPP_HOME },
-                  { text: entry?.module.name || "Inventory" },
-                  { text: entry?.menu.name || "Masters" },
-                  { text: pageTitle },
-                ]
-          }
-        />
-      </div>
+      <EppPageHeader title={taskMode ? `Authorize ${pageTitle}` : pageTitle} meta={setup.site && ( <span className="text-muted fw-normal ms-2" style={{ fontSize: 14 }}> Site <b>{setup.site}</b> </span> )}>
+        {!taskMode && (
+          <div className="epp-mst-actions epp-vnd-actions">
+            <EppChangeLogButton screen="site_item" code={selected?.value} title={selected?.label} disabled={setup.failed} />
+            <div className="epp-vnd-picker">
+              <EppSearchSelect
+                value={selected?.value || ""}
+                current={selected}
+                search={searchSiteItems}
+                onChange={(value, option) => value && value !== selected?.value && setSelected(option)}
+                placeholder={`Search item code or description (${setup.count || 0})`}
+                isDisabled={setup.failed}
+              />
+            </div>
+          </div>
+        )}
+      </EppPageHeader>
 
       {taskMode && (
         <EppTaskApproval
@@ -357,32 +356,6 @@ const EppSiteItem = ({ entry, task, onTaskChange }) => {
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">
-              {item ? "Site Item Details" : "Site Items"}
-              {setup.site && (
-                <span className="text-muted fw-normal ms-2" style={{ fontSize: 14 }}>
-                  Site <b>{setup.site}</b>
-                </span>
-              )}
-            </h5>
-            {!taskMode && (
-              <div className="epp-mst-actions epp-vnd-actions">
-                <EppChangeLogButton screen="site_item" code={selected?.value} title={selected?.label} disabled={setup.failed} />
-                <div className="epp-vnd-picker">
-                  <EppSearchSelect
-                    value={selected?.value || ""}
-                    current={selected}
-                    search={searchSiteItems}
-                    onChange={(value, option) => value && value !== selected?.value && setSelected(option)}
-                    placeholder={`Search item code or description (${setup.count || 0})`}
-                    isDisabled={setup.failed}
-                  />
-                </div>
-              </div>
-            )}
-          </div>
-
           {loading && <SDLPageLoader />}
 
           {!selected && !setup.failed && (

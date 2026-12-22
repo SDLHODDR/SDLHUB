@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
 import CancelButton from "../../../../shared/components/buttons/CancelButton";
 import DeleteButton from "../../../../shared/components/buttons/DeleteButton";
@@ -15,8 +14,8 @@ import {
 import { handleError } from "../../../../shared/services/errorHandler";
 import { focusFirstInvalid } from "../../../../shared/utils/focusFirstInvalid";
 import EppFilePicker from "../../components/common/EppFilePicker";
+import EppPageHeader from "../../components/common/EppPageHeader";
 import SDLTabsComponent from "../../../hrms/components/tabs/SDLTabsComponent";
-import { EPP_HOME } from "../../menu/eppMenuData";
 import {
   deleteInward,
   deleteInwardDoc,
@@ -431,19 +430,7 @@ const EppInward = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
-        </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "Admin" },
-            { text: entry?.menu.name || "Transaction" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      <EppPageHeader title={pageTitle} />
 
       <div className="card">
         <div className="card-body">

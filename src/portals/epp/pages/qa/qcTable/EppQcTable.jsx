@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import SDLDataTable from "../../../../../shared/components/datatable/SDLDataTable";
@@ -16,11 +15,11 @@ import {
   saveQcTable,
   sendQcTable,
 } from "../../../services/eppQcTableService";
-import { EPP_HOME } from "../../../menu/eppMenuData";
 import EppTaskApproval from "../../tasks/EppTaskApproval";
 import EppRecordsTable, { EppRecordsTitle, EppViewToggle } from "../../../components/common/EppRecordsTable";
 import { lastChangedFirst } from "../../../components/common/eppRecordsUtils";
 import EppChangeLogButton from "../../../components/common/EppChangeLogButton";
+import EppPageHeader from "../../../components/common/EppPageHeader";
 import VendorGrid from "../../vendor/common/VendorGrid";
 import { fieldErrors } from "../../attendance/attendanceUtils";
 import { ok } from "../../outward/outwardUtils";
@@ -287,23 +286,39 @@ const EppQcTable = ({ entry, task, onTaskChange }) => {
   return (
     <>
       {busy && busy !== "save" && <SDLPageLoader />}
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
-        </div>
-        <BreadcrumbNav
-          items={
-            taskMode
-              ? [{ text: "Home", link: EPP_HOME }, { text: "Tasks" }, { text: task.name || TITLE }]
-              : [
-                  { text: "Home", link: EPP_HOME },
-                  { text: entry?.module.name || "QA" },
-                  { text: entry?.menu.name || "Masters" },
-                  { text: screenName },
-                ]
-          }
-        />
-      </div>
+      <EppPageHeader
+        title={pageTitle}
+        meta={
+          <>
+            {view === "form" && record && (
+              <Badge text={record.statusText} className={`ms-2 ${STATUS_BADGE[record.status] || "bg-secondary"}`} />
+            )}
+            {view === "form" && record?.expired && <Badge text="Expired" className="ms-2 bg-danger" />}
+          </>
+        }
+      >
+        {!taskMode && (
+          <div className="epp-mst-actions epp-ct-actions">
+            <EppChangeLogButton
+              screen="qc_table"
+              code={selected}
+              title={record ? `${record.code} - ${record.descr}` : ""}
+              disabled={data.failed}
+            />
+            <div className="epp-ct-picker">
+              <SDLReactSelect
+                value={selected}
+                options={list.map((r) => ({ value: r.code, label: `${r.code} - ${r.descr}` }))}
+                onChange={(next) => next && (next !== selected || view === "table") && openFromTable(next)}
+                placeholder={`QC Tables (${list.length})`}
+                isClearable={false}
+                isDisabled={Boolean(busy) || data.failed}
+              />
+            </div>
+            <EppViewToggle view={view} onToggle={toggleView} disabled={Boolean(busy) || data.failed} />
+          </div>
+        )}
+      </EppPageHeader>
 
       {taskMode && (
         <EppTaskApproval
@@ -317,41 +332,6 @@ const EppQcTable = ({ entry, task, onTaskChange }) => {
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">
-              {view === "table"
-                ? `All QC Tables (${list.length})`
-                : record
-                  ? `${record.code} - ${record.descr}`
-                  : "New QC Table"}
-              {view === "form" && record && (
-                <Badge text={record.statusText} className={`ms-2 ${STATUS_BADGE[record.status] || "bg-secondary"}`} />
-              )}
-              {view === "form" && record?.expired && <Badge text="Expired" className="ms-2 bg-danger" />}
-            </h5>
-            {!taskMode && (
-              <div className="epp-mst-actions epp-ct-actions">
-                <EppChangeLogButton
-                  screen="qc_table"
-                  code={selected}
-                  title={record ? `${record.code} - ${record.descr}` : ""}
-                  disabled={data.failed}
-                />
-                <div className="epp-ct-picker">
-                  <SDLReactSelect
-                    value={selected}
-                    options={list.map((r) => ({ value: r.code, label: `${r.code} - ${r.descr}` }))}
-                    onChange={(next) => next && (next !== selected || view === "table") && openFromTable(next)}
-                    placeholder={`QC Tables (${list.length})`}
-                    isClearable={false}
-                    isDisabled={Boolean(busy) || data.failed}
-                  />
-                </div>
-                <EppViewToggle view={view} onToggle={toggleView} disabled={Boolean(busy) || data.failed} />
-              </div>
-            )}
-          </div>
-
           {view === "table" && !data.failed && (
             <EppRecordsTable
               rows={lastChangedFirst(list)}

@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
-import BreadcrumbNav from "../../../shared/components/BreadcrumbNav";
 import { EPP_HOME } from "../menu/eppMenuData";
+import EppPageHeader from "../components/common/EppPageHeader";
 import "../menu/eppMenu.css";
 
 /*
@@ -11,23 +11,7 @@ import "../menu/eppMenu.css";
 const EppScreenPlaceholder = ({ entry = null }) => {
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{entry?.screen.name || "EPP"}</h4>
-        </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            ...(entry
-              ? [
-                  { text: entry.module.name },
-                  { text: entry.menu.name },
-                  { text: entry.screen.name },
-                ]
-              : []),
-          ]}
-        />
-      </div>
+      <EppPageHeader title={entry?.screen.name || "EPP"} />
 
       <div className="card">
         <div className="epp-soon">

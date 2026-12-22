@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../shared/components/form/SDLReactSelect";
 import SaveButton from "../../../../shared/components/buttons/SaveButton";
@@ -7,9 +6,9 @@ import CancelButton from "../../../../shared/components/buttons/CancelButton";
 import { handleError } from "../../../../shared/services/errorHandler";
 import { formatDashDate } from "../../../../shared/utils/formatUtils";
 import { deleteCadreAd, getCadreAds, getCadreAdSetup, saveCadreAd } from "../../services/eppCadreAdService";
-import { EPP_HOME } from "../../menu/eppMenuData";
 import EppTabs from "../../components/common/EppTabs";
 import EppChangeLogButton from "../../components/common/EppChangeLogButton";
+import EppPageHeader from "../../components/common/EppPageHeader";
 import VendorGrid from "../vendor/common/VendorGrid";
 import VendorRowsTab from "../vendor/common/VendorRowsTab";
 import CadreCopyTab from "./cadreAd/CadreCopyTab";
@@ -17,6 +16,7 @@ import { cadreAdColumns } from "./cadreAd/cadreAdColumns";
 import "../../components/common/eppPickerLayout.css";
 import "../system/codeTable/eppCodeTable.css";
 import "../vendor/common/vendorMaster.css";
+import "../../components/common/eppGetData.css";
 
 const EMPTY = { AD_CODE: "", EFF_DATE: "", EXP_DATE: "", AMOUNT: "" };
 const COLUMNS = cadreAdColumns(true);
@@ -133,52 +133,39 @@ const EppCadreAdCode = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
+      <EppPageHeader title={pageTitle}>
+        <div className="epp-mst-actions epp-vnd-actions">
+          <EppChangeLogButton screen="cadre_allw_dedn" disabled={setup.failed} />
+          {[
+            ["payTable", "Pay Table", setup.payTables],
+            ["cadre", "Cadre", setup.cadres],
+          ].map(([name, text, options]) => (
+            <div className="epp-vnd-picker" key={name}>
+              <SDLReactSelect
+                value={pick[name]}
+                options={options}
+                onChange={(next) => setPicked(name, next)}
+                placeholder={`Select ${text.toLowerCase()} (${options.length})`}
+                isClearable={false}
+                isDisabled={setup.failed}
+                hasError={Boolean(pickErrors[name])}
+              />
+              {pickErrors[name] && <div className="invalid-feedback d-block">{pickErrors[name]}</div>}
+            </div>
+          ))}
+          <SaveButton
+            className="epp-vnd-btn epp-get-btn"
+            onClick={getData}
+            isSubmitting={loading}
+            disabled={setup.failed}
+          >
+            Get Data
+          </SaveButton>
         </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "Admin" },
-            { text: entry?.menu.name || "Masters" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      </EppPageHeader>
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">
-              Cadre Wise Allowance and Deduction
-              {loaded && <span className="epp-mst-count">{loaded.rows.length}</span>}
-            </h5>
-            <div className="epp-mst-actions epp-vnd-actions">
-              <EppChangeLogButton screen="cadre_allw_dedn" disabled={setup.failed} />
-              {[
-                ["payTable", "Pay Table", setup.payTables],
-                ["cadre", "Cadre", setup.cadres],
-              ].map(([name, text, options]) => (
-                <div className="epp-vnd-picker" key={name}>
-                  <SDLReactSelect
-                    value={pick[name]}
-                    options={options}
-                    onChange={(next) => setPicked(name, next)}
-                    placeholder={`Select ${text.toLowerCase()} (${options.length})`}
-                    isClearable={false}
-                    isDisabled={setup.failed}
-                    hasError={Boolean(pickErrors[name])}
-                  />
-                  {pickErrors[name] && <div className="invalid-feedback d-block">{pickErrors[name]}</div>}
-                </div>
-              ))}
-              <SaveButton className="epp-vnd-btn" onClick={getData} isSubmitting={loading} disabled={setup.failed}>
-                Get Data
-              </SaveButton>
-            </div>
-          </div>
-
           <EppTabs
             tabs={[
               { key: "ad", label: "Allowance and Deduction", count: loaded?.rows.length },

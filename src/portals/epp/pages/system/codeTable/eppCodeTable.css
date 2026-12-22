@@ -1,6 +1,6 @@
 /* EPP > System: code tables kept one record at a time (State, Station, Companies, Sites ...) */
 .epp-ct-picker {
-  width: 340px;
+  width: 360px;
 }
 
 /* Saved in capitals (as the old EPP): show it while typing. */
@@ -83,6 +83,11 @@
 
 .epp-ct-view-btn i {
   font-size: 18px;
+}
+
+/* The HRMS table / form icons (FontAwesome) draw larger than the Tabler ones: smaller, as in HRMS. */
+.epp-ct-view-btn i.fas {
+  font-size: 14px;
 }
 
 /* The records table below the form: heading, and the record open in the form highlighted. */

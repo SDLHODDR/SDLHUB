@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../shared/components/form/SDLReactSelect";
 import SaveButton from "../../../../shared/components/buttons/SaveButton";
@@ -16,10 +15,10 @@ import {
   saveLoan,
   sendLoan,
 } from "../../services/eppLoanService";
-import { EPP_HOME } from "../../menu/eppMenuData";
 import EppTaskApproval from "../tasks/EppTaskApproval";
 import VendorGrid from "../vendor/common/VendorGrid";
 import EppRecordsTable, { EppRecordsTitle, EppViewToggle } from "../../components/common/EppRecordsTable";
+import EppPageHeader from "../../components/common/EppPageHeader";
 import "../../components/common/eppPickerLayout.css";
 import "../system/codeTable/eppCodeTable.css";
 import "../vendor/common/vendorMaster.css";
@@ -358,23 +357,23 @@ const EppLoans = ({ entry, task, onTaskChange }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{taskMode ? `Authorize ${pageTitle}` : pageTitle}</h4>
-        </div>
-        <BreadcrumbNav
-          items={
-            taskMode
-              ? [{ text: "Home", link: EPP_HOME }, { text: "Tasks" }, { text: task.name || pageTitle }]
-              : [
-                  { text: "Home", link: EPP_HOME },
-                  { text: entry?.module.name || "Admin" },
-                  { text: entry?.menu.name || "Payroll" },
-                  { text: pageTitle },
-                ]
-          }
-        />
-      </div>
+      <EppPageHeader title={taskMode ? `Authorize ${pageTitle}` : pageTitle}>
+        {!taskMode && (
+          <div className="epp-mst-actions epp-vnd-actions">
+            <div className="epp-vnd-picker">
+              <SDLReactSelect
+                value={isNew ? "" : selected}
+                options={loanOptions}
+                onChange={(next) => next && (next !== selected || view === "table") && openFromTable(next)}
+                placeholder={`Select loan (${loanOptions.length})`}
+                isClearable={false}
+                isDisabled={setup.failed}
+              />
+            </div>
+            <EppViewToggle view={view} onToggle={toggleView} disabled={setup.failed || saving || sending} />
+          </div>
+        )}
+      </EppPageHeader>
 
       {taskMode && (
         <EppTaskApproval
@@ -388,34 +387,6 @@ const EppLoans = ({ entry, task, onTaskChange }) => {
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">
-              {view === "table" ? (
-                `All Loans (${loans.length})`
-              ) : (
-                <>
-                  {isNew ? "New Loan" : record || taskMode ? "Loan Details" : "Loans"}
-                  {!isNew && !record && !taskMode && <span className="epp-mst-count">{loanOptions.length}</span>}
-                </>
-              )}
-            </h5>
-            {!taskMode && (
-              <div className="epp-mst-actions epp-vnd-actions">
-                <div className="epp-vnd-picker">
-                  <SDLReactSelect
-                    value={isNew ? "" : selected}
-                    options={loanOptions}
-                    onChange={(next) => next && (next !== selected || view === "table") && openFromTable(next)}
-                    placeholder={`Select loan (${loanOptions.length})`}
-                    isClearable={false}
-                    isDisabled={setup.failed}
-                  />
-                </div>
-                <EppViewToggle view={view} onToggle={toggleView} disabled={setup.failed || saving || sending} />
-              </div>
-            )}
-          </div>
-
           {view === "table" && !taskMode && !setup.failed && loansTable}
 
           {view === "form" && loading && <SDLPageLoader />}

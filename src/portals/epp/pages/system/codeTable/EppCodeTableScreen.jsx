@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
 import SDLInput from "../../../../../shared/components/form/SDLInput";
 import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
@@ -15,10 +14,10 @@ import {
   getCodeTableRows,
   saveCodeTableRow,
 } from "../../../services/eppCodeTableService";
-import { EPP_HOME } from "../../../menu/eppMenuData";
 import EppTabs from "../../../components/common/EppTabs";
 import EppChangeLogButton from "../../../components/common/EppChangeLogButton";
 import { lastChangedFirst } from "../../../components/common/eppRecordsUtils";
+import EppPageHeader from "../../../components/common/EppPageHeader";
 import "../../../components/common/eppPickerLayout.css";
 import "./eppCodeTable.css";
 
@@ -483,61 +482,40 @@ const EppCodeTableScreen = ({ kind, entry, defaultTitle, extra, fieldCols = null
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
+      <EppPageHeader title={pageTitle}>
+        <div className="epp-mst-actions epp-ct-actions">
+          <EppChangeLogButton
+            screen={LOG_SCREEN[kind]}
+            code={selected ?? ""}
+            title={listOptions.find((o) => o.value === selected)?.label}
+            disabled={setup.failed}
+          />
+          <div className="epp-ct-picker">
+            <SDLReactSelect
+              value={selected ?? ""}
+              options={listOptions}
+              onChange={(next) => next != null && next !== "" && next !== selected && open(next)}
+              placeholder={`${config?.title || defaultTitle} (${listOptions.length})`}
+              isClearable={false}
+              isDisabled={saving || setup.failed}
+            />
+          </div>
+          {/* Table / form toggle: filled navy (btn-secondary, as the Cancel button). */}
+          <button
+            type="button"
+            className="btn btn-secondary epp-ct-view-btn"
+            onClick={toggleView}
+            disabled={saving || setup.failed}
+            title={view === "table" ? "Switch to form view" : "Switch to table view"}
+            aria-label={view === "table" ? "Switch to form view" : "Switch to table view"}
+          >
+            <i className={`fas ${view === "table" ? "fa-edit" : "fa-table"}`} />
+          </button>
         </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "System" },
-            { text: entry?.menu.name || "Masters" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      </EppPageHeader>
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">
-              {view === "table"
-                ? `All ${config?.title || defaultTitle} (${rows.loaded ? rows.data.length : listOptions.length})`
-                : selected === NEW
-                  ? `New ${config?.title || defaultTitle}`
-                  : listOptions.find((o) => o.value === selected)?.label || selected}
-            </h5>
-            <div className="epp-mst-actions epp-ct-actions">
-              <EppChangeLogButton
-                screen={LOG_SCREEN[kind]}
-                code={selected ?? ""}
-                title={listOptions.find((o) => o.value === selected)?.label}
-                disabled={setup.failed}
-              />
-              <div className="epp-ct-picker">
-                <SDLReactSelect
-                  value={selected ?? ""}
-                  options={listOptions}
-                  onChange={(next) => next != null && next !== "" && next !== selected && open(next)}
-                  placeholder={`${config?.title || defaultTitle} (${listOptions.length})`}
-                  isClearable={false}
-                  isDisabled={saving || setup.failed}
-                />
-              </div>
-              {/* Table / form toggle: filled navy (btn-secondary, as the Cancel button). */}
-              <button
-                type="button"
-                className="btn btn-secondary epp-ct-view-btn"
-                onClick={toggleView}
-                disabled={saving || setup.failed}
-                title={view === "table" ? "Switch to form view" : "Switch to table view"}
-                aria-label={view === "table" ? "Switch to form view" : "Switch to table view"}
-              >
-                <i className={`ti ${view === "table" ? "ti-forms" : "ti-table"}`} />
-              </button>
-            </div>
-          </div>
-
           {view === "table" ? (
             recordsTable
           ) : (

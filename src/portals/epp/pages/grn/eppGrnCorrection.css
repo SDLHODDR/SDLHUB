@@ -7,7 +7,7 @@
 }
 
 .epp-grn-picker {
-  min-width: 380px;
+  width: 360px; /* the same width as every EPP record picker */
 }
 
 /* ---------- nothing selected ---------- */
@@ -403,6 +403,7 @@
 @media (max-width: 767.98px) {
   .epp-grn-picker {
     min-width: 0;
+    width: auto;
   }
 
   .epp-grn-hero-no {

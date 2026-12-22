@@ -1,0 +1,12 @@
+/* Get Data buttons: the height of the inputs beside them (36px, eppCompact.css), no icon. */
+
+.btn.epp-get-btn {
+  height: 36px;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 0;
+  padding-bottom: 0;
+  white-space: nowrap;
+}

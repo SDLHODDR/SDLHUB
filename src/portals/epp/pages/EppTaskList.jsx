@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import BreadcrumbNav from "../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../shared/components/SDLPageLoader";
 import { notifyError } from "../../../shared/services/alertService";
 import { getEppTaskList } from "../services/eppTaskService";
@@ -8,6 +7,7 @@ import { EPP_CONTEXT_CHANGED } from "../services/eppContextService";
 import { EPP_TASK_TABS } from "../header/eppTaskTabs";
 import { EPP_HOME } from "../menu/eppMenuData";
 import { eppScreenPage } from "./eppScreens";
+import EppPageHeader from "../components/common/EppPageHeader";
 import "../header/eppHeader.css";
 
 // Column set per kind (the old task_list.php).
@@ -70,22 +70,10 @@ const EppTaskList = () => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>
-            {tab?.label || "Tasks"} - {data?.task?.name || "Task"}{" "}
-            <span className={`epp-task-total tone-${tab?.tone || "auth"}`}>{rows.length}</span>
-          </h4>
-        </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            ...(data?.task?.module ? [{ text: data.task.module }] : []),
-            { text: tab?.label || "Tasks" },
-            { text: data?.task?.name || "Task" },
-          ]}
-        />
-      </div>
+      <EppPageHeader
+        title={`${tab?.label || "Tasks"} - ${data?.task?.name || "Task"}`}
+        meta={<span className={`epp-task-total tone-${tab?.tone || "auth"}`}>{rows.length}</span>}
+      />
 
       <div className="card">
         <div className="card-body">

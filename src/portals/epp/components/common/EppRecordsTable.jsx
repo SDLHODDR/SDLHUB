@@ -20,7 +20,7 @@ export const EppViewToggle = ({ view, onToggle, disabled }) => {
       title={label}
       aria-label={label}
     >
-      <i className={`ti ${view === "table" ? "ti-forms" : "ti-table"}`} />
+      <i className={`fas ${view === "table" ? "fa-edit" : "fa-table"}`} />
     </button>
   );
 };

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
 import CancelButton from "../../../../shared/components/buttons/CancelButton";
 import EditButton from "../../../../shared/components/buttons/EditButton";
@@ -14,7 +13,7 @@ import { handleError } from "../../../../shared/services/errorHandler";
 import { focusFirstInvalid } from "../../../../shared/utils/focusFirstInvalid";
 import EppFilePicker from "../../components/common/EppFilePicker";
 import EppRecordBar from "../../components/common/EppRecordBar";
-import { EPP_HOME } from "../../menu/eppMenuData";
+import EppPageHeader from "../../components/common/EppPageHeader";
 import {
   deleteOutwardRefDoc,
   getOutwardRefEmps,
@@ -472,23 +471,30 @@ const EppOutwardRef = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
-        </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "Admin" },
-            { text: entry?.menu.name || "Transaction" },
-            { text: pageTitle },
-          ]}
+      <EppPageHeader title={pageTitle}>
+        <EppRecordBar
+          part="right"
+          showList={showList}
+          onToggle={() => setShowList((v) => !v)}
+          options={pickOptions}
+          value={form?.id || ""}
+          onPick={(id) => {
+            const r = allRows.find((x) => x.id === id);
+            if (r) editRecord(r);
+            else resetForm();
+          }}
+          placeholder="Select reference to edit"
+          search={search}
+          onSearch={setSearch}
+          searchPlaceholder="Search references..."
+          disabled={options.failed}
         />
-      </div>
+      </EppPageHeader>
 
       <div className="card">
         <div className="card-body" ref={barRef}>
           <EppRecordBar
+            part="left"
             showList={showList}
             onToggle={() => setShowList((v) => !v)}
             options={pickOptions}

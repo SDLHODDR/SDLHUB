@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import SaveButton from "../../../../../shared/components/buttons/SaveButton";
@@ -9,11 +8,11 @@ import { handleError } from "../../../../../shared/services/errorHandler";
 import { confirmAction, notifySuccess } from "../../../../../shared/services/alertService";
 import { focusFirstInvalid } from "../../../../../shared/utils/focusFirstInvalid";
 import { getNpd, getNpdSetup, npdAction, saveNpd } from "../../../services/eppNpdService";
-import { EPP_HOME } from "../../../menu/eppMenuData";
 import EppRecordsTable, { EppViewToggle } from "../../../components/common/EppRecordsTable";
 import { lastChangedFirst } from "../../../components/common/eppRecordsUtils";
 import EppChangeLogButton from "../../../components/common/EppChangeLogButton";
 import EppTabs from "../../../components/common/EppTabs";
+import EppPageHeader from "../../../components/common/EppPageHeader";
 import { fieldErrors, showDate } from "../../attendance/attendanceUtils";
 import { ok, withValue } from "../../outward/outwardUtils";
 import NpdFields from "./NpdFields";
@@ -272,62 +271,47 @@ const EppNpd = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
+      <EppPageHeader
+        title={pageTitle}
+        meta={
+          view === "form" &&
+          record && (
+            <span className="ms-2 fs-13">
+              {" "}
+              <Badge {...npdStatus(record.status)} />{" "}
+            </span>
+          )
+        }
+      >
+        <div className="epp-mst-actions epp-ct-actions">
+          {view === "form" && record?.canPublish && (
+            <button type="button" className="btn btn-primary" onClick={publish} disabled={Boolean(busy)}>
+              {busy === "publish" ? "Processing..." : "Publish"}
+            </button>
+          )}
+          <EppChangeLogButton
+            screen="npd"
+            code={view === "form" ? record?.id || "" : ""}
+            title={view === "form" ? record?.label || "" : ""}
+            disabled={data.failed}
+          />
+          <div className="epp-ct-picker">
+            <SDLReactSelect
+              value={view === "form" ? record?.id || "" : ""}
+              options={data.list.map((r) => ({ value: r.id, label: `${r.id} - ${r.label} (${showRange(r)})` }))}
+              onChange={(next) => next && (next !== record?.id || view === "table") && open(next)}
+              placeholder={`NPDs (${data.list.length})`}
+              isClearable={false}
+              isDisabled={Boolean(busy) || data.failed}
+              isLoading={busy === "load"}
+            />
+          </div>
+          <EppViewToggle view={view} onToggle={toggleView} disabled={Boolean(busy) || data.failed} />
         </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "Production" },
-            { text: entry?.menu.name || "Masters" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      </EppPageHeader>
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">
-              {view === "table"
-                ? `All NPDs (${data.list.length})`
-                : record
-                  ? `${record.id} - ${record.label}`
-                  : "New NPD"}
-              {view === "form" && record && (
-                <span className="ms-2 fs-13">
-                  <Badge {...npdStatus(record.status)} />
-                </span>
-              )}
-            </h5>
-            <div className="epp-mst-actions epp-ct-actions">
-              {view === "form" && record?.canPublish && (
-                <button type="button" className="btn btn-primary" onClick={publish} disabled={Boolean(busy)}>
-                  {busy === "publish" ? "Processing..." : "Publish"}
-                </button>
-              )}
-              <EppChangeLogButton
-                screen="npd"
-                code={view === "form" ? record?.id || "" : ""}
-                title={view === "form" ? record?.label || "" : ""}
-                disabled={data.failed}
-              />
-              <div className="epp-ct-picker">
-                <SDLReactSelect
-                  value={view === "form" ? record?.id || "" : ""}
-                  options={data.list.map((r) => ({ value: r.id, label: `${r.id} - ${r.label} (${showRange(r)})` }))}
-                  onChange={(next) => next && (next !== record?.id || view === "table") && open(next)}
-                  placeholder={`NPDs (${data.list.length})`}
-                  isClearable={false}
-                  isDisabled={Boolean(busy) || data.failed}
-                  isLoading={busy === "load"}
-                />
-              </div>
-              <EppViewToggle view={view} onToggle={toggleView} disabled={Boolean(busy) || data.failed} />
-            </div>
-          </div>
-
           {(busy === "load" || busy === "publish") && (
             <SDLPageLoader label={busy === "load" ? "Loading NPD" : "Publishing NPD"} />
           )}

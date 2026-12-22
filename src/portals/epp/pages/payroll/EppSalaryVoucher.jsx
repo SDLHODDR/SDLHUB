@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
 import SDLDataTable from "../../../../shared/components/datatable/SDLDataTable";
 import SaveButton from "../../../../shared/components/buttons/SaveButton";
@@ -8,8 +7,8 @@ import { handleError } from "../../../../shared/services/errorHandler";
 import { confirmAction, notifySuccess } from "../../../../shared/services/alertService";
 import { formatDashDate } from "../../../../shared/utils/formatUtils";
 import { getSalVouchOptions, getSalVouchSetup, processSalVouch } from "../../services/eppSalVouchService";
-import { EPP_HOME } from "../../menu/eppMenuData";
 import VendorGrid from "../vendor/common/VendorGrid";
+import EppPageHeader from "../../components/common/EppPageHeader";
 import "../../components/common/eppPickerLayout.css";
 import "../system/codeTable/eppCodeTable.css";
 import "../vendor/common/vendorMaster.css";
@@ -196,26 +195,10 @@ const EppSalaryVoucher = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
-        </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "Admin" },
-            { text: entry?.menu.name || "Payroll Process" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      <EppPageHeader title={pageTitle} />
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">Salary Voucher</h5>
-          </div>
-
           <VendorGrid
             fields={fields}
             values={form}

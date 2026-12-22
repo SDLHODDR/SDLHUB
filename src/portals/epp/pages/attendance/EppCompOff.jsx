@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../shared/components/form/SDLReactSelect";
 import SaveButton from "../../../../shared/components/buttons/SaveButton";
@@ -17,9 +16,9 @@ import {
   getCompOff,
   saveCompOff,
 } from "../../services/eppAttendanceService";
-import { EPP_HOME } from "../../menu/eppMenuData";
 import { DateField, FieldError, FieldLabel, SelectField } from "./AttendanceFields";
 import { fieldErrors, showDate } from "./attendanceUtils";
+import EppPageHeader from "../../components/common/EppPageHeader";
 import "./eppAttendance.css";
 
 const EMPTY_FORM = { id: "", date: "", days: "", remarks: "" };
@@ -200,35 +199,20 @@ const EppCompOff = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
+      <EppPageHeader title={pageTitle}>
+        <div className="epp-page-picker">
+          <SDLReactSelect
+            value={emp?.employee.code || ""}
+            options={page.employees}
+            onChange={(code) => openEmployee(code || "")}
+            placeholder="Find employee with comp off..."
+            isDisabled={page.failed}
+          />
         </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "Admin" },
-            { text: entry?.menu.name || "Attendance" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      </EppPageHeader>
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-att-head">
-            <h5>Comp Off Credit</h5>
-            <div className="epp-att-find">
-              <SDLReactSelect
-                value={emp?.employee.code || ""}
-                options={page.employees}
-                onChange={(code) => openEmployee(code || "")}
-                placeholder="Find employee with comp off..."
-                isDisabled={page.failed}
-              />
-            </div>
-          </div>
-
           <div className="row g-3 mb-3">
             <div className="col-md-3 col-sm-6">
               <SelectField label="Site Code" required value={site} options={page.sites} onChange={changeSite} />

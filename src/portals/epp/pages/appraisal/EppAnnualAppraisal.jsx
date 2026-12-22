@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
 import { handleError } from "../../../../shared/services/errorHandler";
-import { EPP_HOME } from "../../menu/eppMenuData";
 import { getAnnualAppraisal } from "../../services/eppAppraisalService";
 import { showDate } from "../attendance/attendanceUtils";
 import { ok } from "../outward/outwardUtils";
+import EppPageHeader from "../../components/common/EppPageHeader";
 import "../adminTran/eppAdminTran.css";
 
 const money = (v) => (v === null || v === undefined || v === "" ? "" : Number(v).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
@@ -215,28 +214,18 @@ const EppAnnualAppraisal = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
-        </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "Admin" },
-            { text: entry?.menu.name || "Transaction" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      <EppPageHeader
+        title={pageTitle}
+        meta={
+          <>
+            {setup.year && <span className="text-muted">FY {setup.year}</span>}
+            <span className="epp-atr-count">{setup.reports.length}</span>
+          </>
+        }
+      />
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-atr-toolbar mb-3">
-            <h5 className="epp-atr-title">
-              Annual Appraisal Form FY :- {setup.year || ""}
-              <span className="epp-atr-count">{setup.reports.length}</span>
-            </h5>
-          </div>
 
           {setup.reports.map((r) => (
             <div key={r.emp} className={`epp-atr-acc${open === r.emp ? " open" : ""}`}>

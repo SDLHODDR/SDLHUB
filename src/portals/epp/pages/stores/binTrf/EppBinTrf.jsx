@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import SDLDataTable from "../../../../../shared/components/datatable/SDLDataTable";
@@ -9,10 +8,10 @@ import CancelButton from "../../../../../shared/components/buttons/CancelButton"
 import { handleError } from "../../../../../shared/services/errorHandler";
 import { confirmAction, notifySuccess } from "../../../../../shared/services/alertService";
 import { confirmBinTrf, getBinTrf, saveBinTrf } from "../../../services/eppBinTrfService";
-import { EPP_HOME } from "../../../menu/eppMenuData";
 import { fieldErrors } from "../../attendance/attendanceUtils";
 import { ok } from "../../outward/outwardUtils";
 import { qty3 } from "../adjIssue/adjIssueUtils";
+import EppPageHeader from "../../../components/common/EppPageHeader";
 import "../../../components/common/eppPickerLayout.css";
 import "../../system/codeTable/eppCodeTable.css";
 import "../../vendor/common/vendorMaster.css";
@@ -228,38 +227,23 @@ const EppBinTrf = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
+      <EppPageHeader title={pageTitle}>
+        <div className="epp-mst-actions epp-vnd-actions">
+          <div className="epp-enq-picker">
+            <SDLReactSelect
+              value={letter}
+              options={data.letters || []}
+              onChange={pick}
+              placeholder={`Items starting with (${(data.letters || []).length})`}
+              isClearable={false}
+              isDisabled={data.failed || loading || saving}
+            />
+          </div>
         </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "Stores" },
-            { text: entry?.menu.name || "Transaction" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      </EppPageHeader>
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">{TITLE}</h5>
-            <div className="epp-mst-actions epp-vnd-actions">
-              <div className="epp-enq-picker">
-                <SDLReactSelect
-                  value={letter}
-                  options={data.letters || []}
-                  onChange={pick}
-                  placeholder={`Items starting with (${(data.letters || []).length})`}
-                  isClearable={false}
-                  isDisabled={data.failed || loading || saving}
-                />
-              </div>
-            </div>
-          </div>
-
           {data.pending > 0 && (
             <div className="alert alert-info py-2 small d-flex align-items-center justify-content-between gap-2">
               <span>

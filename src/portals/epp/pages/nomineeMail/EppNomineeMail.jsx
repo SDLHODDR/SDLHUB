@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
 import SDLDataTable from "../../../../shared/components/datatable/SDLDataTable";
 import SDLSearch from "../../../../shared/components/datatable/SDLSearch";
@@ -8,11 +7,11 @@ import CancelButton from "../../../../shared/components/buttons/CancelButton";
 import { confirmAction, notifySuccess } from "../../../../shared/services/alertService";
 import { handleError } from "../../../../shared/services/errorHandler";
 import { focusFirstInvalid } from "../../../../shared/utils/focusFirstInvalid";
-import { EPP_HOME } from "../../menu/eppMenuData";
 import { getNomineeMail, sendNomineeMail } from "../../services/eppNomineeMailService";
 import { SelectField } from "../attendance/AttendanceFields";
 import { fieldErrors, showDate } from "../attendance/attendanceUtils";
 import { ok } from "../outward/outwardUtils";
+import EppPageHeader from "../../components/common/EppPageHeader";
 import "./eppNomineeMail.css";
 
 /*
@@ -190,19 +189,7 @@ const EppNomineeMail = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
-        </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "Admin" },
-            { text: entry?.menu.name || "Transaction" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      <EppPageHeader title={pageTitle} />
 
       <div className="card">
         <div className="card-body" ref={boxRef}>

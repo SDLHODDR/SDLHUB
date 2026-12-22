@@ -1,0 +1,39 @@
+/* SO Close. */
+
+.epp-cso-filter {
+  margin-bottom: 1rem;
+}
+
+.epp-cso-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.epp-cso-filter-row input {
+  flex: 0 1 240px;
+  min-width: 160px;
+}
+
+.epp-cso-docs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.5rem;
+}
+
+.epp-cso-table td,
+.epp-cso-table th {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+}
+
+.epp-cso-count {
+  margin-bottom: 0.5rem;
+}
+
+.epp-cso-empty {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--bs-secondary-color, #6c757d);
+}

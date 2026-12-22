@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import SDLDataTable from "../../../../../shared/components/datatable/SDLDataTable";
@@ -8,10 +7,10 @@ import CancelButton from "../../../../../shared/components/buttons/CancelButton"
 import Badge from "../../../../../shared/components/Badge";
 import { handleError } from "../../../../../shared/services/errorHandler";
 import { confirmAction, notifySuccess } from "../../../../../shared/services/alertService";
-import { EPP_HOME } from "../../../menu/eppMenuData";
 import EppTaskApproval from "../../tasks/EppTaskApproval";
 import EppRecordsTable, { EppRecordsTitle, EppViewToggle } from "../../../components/common/EppRecordsTable";
 import { lastChangedFirst } from "../../../components/common/eppRecordsUtils";
+import EppPageHeader from "../../../components/common/EppPageHeader";
 import VendorGrid from "../../vendor/common/VendorGrid";
 import { fieldErrors } from "../../attendance/attendanceUtils";
 import { ok } from "../../outward/outwardUtils";
@@ -127,8 +126,16 @@ const EppSalesForecast = ({ entry, task, onTaskChange }) => {
   const filled = items.filter((i) => Number(qty[i.itemCode]) > 0).length;
   const shown = useMemo(() => {
     const q = search.trim().toUpperCase();
-    return q ? items.filter((i) => `${i.itemCode} ${i.descr}`.toUpperCase().includes(q)) : items;
-  }, [items, search]);
+    const list = q ? items.filter((i) => `${i.itemCode} ${i.descr}`.toUpperCase().includes(q)) : items;
+    // PrimeReact redraws a cell only when its row's data changes: the typed quantity, its error and the state go in.
+    return list.map((i) => ({
+      ...i,
+      qtyIn: qty[i.itemCode],
+      qtyErr: qtyErrors[i.itemCode] || "",
+      busyNow: Boolean(busy),
+      editNow: editable,
+    }));
+  }, [items, search, qty, qtyErrors, busy, editable]);
 
   const reset = () => {
     setForm(EMPTY);
@@ -268,15 +275,15 @@ const EppSalesForecast = ({ entry, task, onTaskChange }) => {
       alignHeader: "right",
       style: { width: "170px" },
       body: (r) =>
-        editable && r.canEdit ? (
+        r.editNow && r.canEdit ? (
           <>
             <input
               type="text"
               inputMode="numeric"
-              className={`form-control form-control-sm text-end${qtyErrors[r.itemCode] ? " is-invalid" : ""}`}
-              value={qty[r.itemCode] || ""}
+              className={`form-control form-control-sm text-end${r.qtyErr ? " is-invalid" : ""}`}
+              value={r.qtyIn || ""}
               maxLength={11}
-              disabled={Boolean(busy)}
+              disabled={r.busyNow}
               aria-label={`Quantity of ${r.itemCode}`}
               onChange={(e) => {
                 const v = e.target.value.replace(/\D/g, "");
@@ -285,10 +292,10 @@ const EppSalesForecast = ({ entry, task, onTaskChange }) => {
                 setErrors((p) => ({ ...p, send: "" }));
               }}
             />
-            {qtyErrors[r.itemCode] && <div className="text-danger small">{qtyErrors[r.itemCode]}</div>}
+            {r.qtyErr && <div className="text-danger small">{r.qtyErr}</div>}
           </>
         ) : (
-          qtyText(qty[r.itemCode] ?? r.quantity) || "-"
+          qtyText(r.qtyIn ?? r.quantity) || "-"
         ),
     },
   ];
@@ -296,23 +303,31 @@ const EppSalesForecast = ({ entry, task, onTaskChange }) => {
   return (
     <>
       {busy && busy !== "save" && <SDLPageLoader />}
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
-        </div>
-        <BreadcrumbNav
-          items={
-            taskMode
-              ? [{ text: "Home", link: EPP_HOME }, { text: "Tasks" }, { text: task.name || TITLE }]
-              : [
-                  { text: "Home", link: EPP_HOME },
-                  { text: entry?.module.name || "Sales" },
-                  { text: entry?.menu.name || "Transaction" },
-                  { text: screenName },
-                ]
-          }
-        />
-      </div>
+      <EppPageHeader
+        title={pageTitle}
+        meta={
+          view === "form" &&
+          record && (
+            <Badge text={record.statusText} className={`ms-2 ${STATUS_BADGE[record.status] || "bg-secondary"}`} />
+          )
+        }
+      >
+        {!taskMode && (
+          <div className="epp-mst-actions epp-ct-actions">
+            <div className="epp-ct-picker">
+              <SDLReactSelect
+                value={record?.tranId || ""}
+                options={options}
+                onChange={(next) => next && (next !== record?.tranId || view === "table") && openFromTable(next)}
+                placeholder={`Sales forecasts (${list.length})`}
+                isClearable={false}
+                isDisabled={Boolean(busy) || data.failed}
+              />
+            </div>
+            <EppViewToggle view={view} onToggle={toggleView} disabled={Boolean(busy) || data.failed} />
+          </div>
+        )}
+      </EppPageHeader>
 
       {taskMode && (
         <EppTaskApproval
@@ -326,34 +341,6 @@ const EppSalesForecast = ({ entry, task, onTaskChange }) => {
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">
-              {view === "table"
-                ? `All Sales Forecasts (${list.length})`
-                : record
-                  ? `${record.tranId} - ${record.series} for ${record.period}`
-                  : "New Sales Forecast"}
-              {view === "form" && record && (
-                <Badge text={record.statusText} className={`ms-2 ${STATUS_BADGE[record.status] || "bg-secondary"}`} />
-              )}
-            </h5>
-            {!taskMode && (
-              <div className="epp-mst-actions epp-ct-actions">
-                <div className="epp-ct-picker">
-                  <SDLReactSelect
-                    value={record?.tranId || ""}
-                    options={options}
-                    onChange={(next) => next && (next !== record?.tranId || view === "table") && openFromTable(next)}
-                    placeholder={`Sales forecasts (${list.length})`}
-                    isClearable={false}
-                    isDisabled={Boolean(busy) || data.failed}
-                  />
-                </div>
-                <EppViewToggle view={view} onToggle={toggleView} disabled={Boolean(busy) || data.failed} />
-              </div>
-            )}
-          </div>
-
           {view === "table" && !data.failed && (
             <EppRecordsTable
               rows={sorted}

@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../shared/components/form/SDLReactSelect";
 import SaveButton from "../../../../shared/components/buttons/SaveButton";
 import { confirmAction, notifySuccess } from "../../../../shared/services/alertService";
 import { handleError } from "../../../../shared/services/errorHandler";
-import { EPP_HOME } from "../../menu/eppMenuData";
 import { getPayrollRev, sendPayrollRev } from "../../services/eppPayrollRevService";
 import EppTaskApproval from "../tasks/EppTaskApproval";
 import { ok } from "../outward/outwardUtils";
+import EppPageHeader from "../../components/common/EppPageHeader";
 import "../vendor/common/vendorMaster.css";
 import "../adminTran/eppAdminTran.css";
 
@@ -81,23 +80,20 @@ const EppPayrollVoucherRev = ({ entry, task, onTaskChange }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{taskMode ? `Authorize ${pageTitle}` : pageTitle}</h4>
-        </div>
-        <BreadcrumbNav
-          items={
-            taskMode
-              ? [{ text: "Home", link: EPP_HOME }, { text: "Tasks" }, { text: task.name || pageTitle }]
-              : [
-                  { text: "Home", link: EPP_HOME },
-                  { text: entry?.module.name || "Admin" },
-                  { text: entry?.menu.name || "Transaction" },
-                  { text: pageTitle },
-                ]
-          }
-        />
-      </div>
+      <EppPageHeader title={taskMode ? `Authorize ${pageTitle}` : pageTitle} meta={!taskMode && <span className="epp-atr-count">{vouchers.length} in the last two months</span>}>
+        {!taskMode && (
+          <div className="epp-atr-picker">
+            <SDLReactSelect
+              value={record?.tranId || ""}
+              options={vouchers}
+              onChange={(v) => (v ? load(v) : (seq.current++, setRecord(null)))}
+              placeholder="Select a confirmed payroll voucher"
+              isClearable
+              isDisabled={loading || sending || setup.failed}
+            />
+          </div>
+        )}
+      </EppPageHeader>
 
       {taskMode && (
         <EppTaskApproval
@@ -111,25 +107,6 @@ const EppPayrollVoucherRev = ({ entry, task, onTaskChange }) => {
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-atr-toolbar">
-            <h5 className="epp-atr-title">
-              {record ? `Payroll Voucher ${record.tranId}` : "Payroll Voucher"}
-              {!taskMode && <span className="epp-atr-count">{vouchers.length} in the last two months</span>}
-            </h5>
-            {!taskMode && (
-              <div className="epp-atr-picker">
-                <SDLReactSelect
-                  value={record?.tranId || ""}
-                  options={vouchers}
-                  onChange={(v) => (v ? load(v) : (seq.current++, setRecord(null)))}
-                  placeholder="Select a confirmed payroll voucher"
-                  isClearable
-                  isDisabled={loading || sending || setup.failed}
-                />
-              </div>
-            )}
-          </div>
-
           {loading && !record && <div className="text-center text-muted py-4">Loading...</div>}
           {!loading && !record && !taskMode && (
             <div className="text-center text-muted py-4">Select a payroll voucher to see its accounting entries.</div>
