@@ -8,6 +8,8 @@ import { notifySuccess, notifyError } from "../../../services/alertService";
 
 import SDLImageViewer from "../../../components/SDLImageViewer";
 
+import SDLPhotoCropper from "../../../components/SDLPhotoCropper";
+
 const ProfileHeader = ({ profile = {}, onProfileImageUpdated }) => {
   /* =========================================================
      EMPLOYEE DATA
@@ -31,6 +33,10 @@ const ProfileHeader = ({ profile = {}, onProfileImageUpdated }) => {
 
   // Large photo view (click on the picture)
   const [viewerOpen, setViewerOpen] = useState(false);
+
+  // The photo picked, being cropped before upload; and whether the upload is running.
+  const [cropFile, setCropFile] = useState(null);
+  const [uploading, setUploading] = useState(false);
   const hasPhoto = !!imgSrc && imgSrc !== DEFAULT_PROFILE_IMAGE;
 
   /* =========================================================
@@ -151,35 +157,36 @@ const ProfileHeader = ({ profile = {}, onProfileImageUpdated }) => {
      IMAGE UPLOAD
   ========================================================= */
 
-  const handleImageUpload = async (e) => {
+  // A photo picked: checked, then cropped (SDLPhotoCropper) before it is uploaded.
+  const handleImageUpload = (e) => {
     const file = e?.target?.files?.[0];
+    if (e?.target) e.target.value = ""; // the same photo can be picked again
 
     if (!file) {
       return;
     }
 
-    /* ================= VALIDATION ================= */
-
     if (!file.type.startsWith("image/")) {
       notifyError("Please select a valid image file.");
-
-      e.target.value = "";
-
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      notifyError("Profile image cannot exceed 5 MB.");
-
-      e.target.value = "";
-
+    // Only the cropped photo (a small JPEG) is uploaded, so large camera photos are fine here.
+    if (file.size > 25 * 1024 * 1024) {
+      notifyError("Please choose a photo smaller than 25 MB.");
       return;
     }
+
+    setCropFile(file);
+  };
+
+  const uploadCropped = async (blob) => {
+    setUploading(true);
 
     try {
       const formData = new FormData();
 
-      formData.append("profile_image", file);
+      formData.append("profile_image", new File([blob], "profile.jpg", { type: "image/jpeg" }));
 
       const res = await uploadProfileImage(formData);
 
@@ -199,11 +206,10 @@ const ProfileHeader = ({ profile = {}, onProfileImageUpdated }) => {
         if (typeof onProfileImageUpdated === "function") {
           onProfileImageUpdated(updatedImage);
         }
-
-        notifySuccess(res?.message || "Profile image updated successfully.");
-      } else {
-        notifySuccess("Profile image updated successfully.");
       }
+
+      setCropFile(null);
+      notifySuccess(res?.message || "Profile image updated successfully.");
     } catch (error) {
       console.error("PROFILE IMAGE UPLOAD ERROR:", error);
 
@@ -213,11 +219,7 @@ const ProfileHeader = ({ profile = {}, onProfileImageUpdated }) => {
           "Unable to update profile image.",
       );
     } finally {
-      /*
-       * Allows selecting the same image again.
-       */
-
-      e.target.value = "";
+      setUploading(false);
     }
   };
 
@@ -351,6 +353,16 @@ const ProfileHeader = ({ profile = {}, onProfileImageUpdated }) => {
           </span>
         </div>
       </div>
+
+      {cropFile && (
+        <SDLPhotoCropper
+          file={cropFile}
+          title="Adjust profile photo"
+          busy={uploading}
+          onCancel={() => setCropFile(null)}
+          onDone={uploadCropped}
+        />
+      )}
 
       {viewerOpen && (
         <SDLImageViewer

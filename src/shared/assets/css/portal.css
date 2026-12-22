@@ -408,3 +408,59 @@ a.portal-item:focus {
 }
 .prv-loading-title { font-size: 17px; font-weight: 600; color: #1f2937; margin-bottom: 6px; }
 .prv-loading-text { font-size: 14px; color: #6b7280; display: inline-flex; align-items: center; }
+
+/* ===== SDLPhotoCropper: square crop with a round preview (profile picture) ===== */
+.sdl-cropper-dialog {
+  max-width: 420px;
+}
+.sdl-cropper-box {
+  position: relative;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #1f2329;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.sdl-cropper-box:active {
+  cursor: grabbing;
+}
+.sdl-cropper-box:focus-visible {
+  outline: 3px solid #ff9800;
+  outline-offset: 2px;
+}
+.sdl-cropper-img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  max-width: none;
+  transform-origin: center;
+  pointer-events: none;
+}
+/* Darkens what is outside the round avatar. */
+.sdl-cropper-mask {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  pointer-events: none;
+}
+.sdl-cropper-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+.sdl-cropper-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+.sdl-cropper-tools .form-range {
+  flex: 1;
+}
