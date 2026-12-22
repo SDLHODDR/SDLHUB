@@ -48,3 +48,45 @@ export const saveMiscAdj = (tranId, rows) => post(V.MV_ADJ_SAVE, { kind: "MV", t
 export const sendMisc = (kind, tranId) => post(V.MV_SEND, { kind, tranId });
 export const openMiscDoc = (kind, id) => openEppFile(V.MV_DOC, { kind, id });
 export const openMiscPrint = (kind, id) => openEppFile(V.MV_PRINT, { kind, id });
+
+/* ---- Fund Transfer ---- */
+
+// { context, access, transfers, modes, banksFrom, banksTo, bcAccounts, analyses[, transfer, names, bcCctrs] }
+export const getFund = (id = "") => get(V.FT_GET, id ? { id } : undefined);
+// { bank: { sites, acct, acctName, cctr, cctrName, acctBc, cctrBc } }
+export const getFundBank = (bank) => get(V.FT_GET, { bank });
+// { cctrs } of the bank charges account
+export const getFundAcct = (acct) => get(V.FT_GET, { acct });
+// values = { id ("" = new), date, mode, bankFrom, siteFrom, bankTo, siteTo, refNo, refDate, amount, acctBc, cctrBc, bankCharges, anal, remarks }
+export const saveFund = (values) => post(V.FT_SAVE, values);
+export const sendFund = (tranId) => post(V.FT_SEND, { tranId });
+export const openFundPrint = (id) => openEppFile(V.FT_PRINT, { id });
+
+/* ---- Expense Voucher ---- */
+
+// { context, access, vouchers, setups, sundryTypes, creditTerms[, voucher { ..., lines, columns, rows, docs }, accounts, parties, lineAccounts] }
+export const getExpense = (id = "") => get(V.EX_GET, id ? { id } : undefined);
+// { parties } of a sundry type
+export const getExpenseParties = (type) => get(V.EX_GET, { type });
+// { info: { acct, cctr, crTerm }, accounts } of a party
+export const getExpenseParty = (type, code) => get(V.EX_GET, { type, code });
+// { cctrs } of the header account
+export const getExpenseAcct = (acct) => get(V.EX_GET, { acct });
+// { cctrs, analyses, taxEnvs } of a line account for the expense description
+export const getExpenseLineAcct = (setup, lineAcct) => get(V.EX_GET, { setup, lineAcct });
+// { tax } of a line's amount and tax environment (nothing is kept)
+export const getExpenseTax = (tranId, env, amount) => get(V.EX_GET, { taxOf: tranId, env, amount });
+// values = { id ("" = new), date, setup, type, code, billNo, billDate, acct, cctr, crTerm, remarks }
+export const saveExpense = (values) => post(V.EX_SAVE, values);
+// values = { tranId, id ("" = new), acct, cctr, anal, hsn, env, amount, remarks }
+export const saveExpenseLine = (values) => post(V.EX_LINE_SAVE, values);
+export const deleteExpenseLine = (tranId, id) => post(V.EX_LINE_DELETE, { tranId, id });
+// values = { <column id>: text }
+export const saveExpenseRow = (tranId, line, values) => post(V.EX_ROW_SAVE, { tranId, line, values });
+export const deleteExpenseRow = (tranId, line) => post(V.EX_ROW_DELETE, { tranId, line });
+export const saveExpenseDocs = (tranId, files) =>
+  eppRequest({ url: V.EX_DOCS_SAVE, method: "POST", data: toFormData({ tranId }, { documents: files }), headers: multipart });
+export const deleteExpenseDoc = (tranId, id) => post(V.EX_DOC_DELETE, { tranId, id });
+export const openExpenseDoc = (tranId, id) => openEppFile(V.EX_DOC, { tranId, id });
+// action = "create" (makes the misc. voucher and sends it) | "confirm" (E-PAY)
+export const createExpenseVoucher = (tranId, action) => post(V.EX_CREATE, { tranId, action });

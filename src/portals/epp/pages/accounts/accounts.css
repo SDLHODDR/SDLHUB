@@ -344,3 +344,15 @@
 .epp-mv-facts span {
   font-size: 12px;
 }
+
+/* Fund Transfer: the From / To / Amount group titles */
+.epp-ft-side {
+  margin: 18px 0 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #e9ecef;
+  font-size: 13px;
+  font-weight: 600;
+  color: #6c757d;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}

@@ -30,6 +30,7 @@ import { requireFields, useCoaForm } from "../chart/coaUtils";
 import SetupHeader from "../setup/SetupHeader";
 import { codeText, isoText, pickable, useEppContextVersion } from "../setup/setupUtils";
 import { amountErrors, amountInput, money } from "../opbal/opBalUtils";
+import { addDays, useRemote, withKept } from "./voucherUtils";
 import "../../vendor/common/vendorMaster.css";
 import "../accounts.css";
 
@@ -40,40 +41,6 @@ const KINDS = {
 const DOC_ACCEPT = ".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png";
 const STATUS_BADGE = { N: "bg-secondary", T: "bg-warning", Y: "bg-success" };
 const num = (v) => Number(String(v ?? "").replace(/,/g, "")) || 0;
-
-/** Options from the server for a key (parties of a type, a party's defaults, an account's cost centres...). */
-const useRemote = (key, load, pick, context, title) => {
-  const [state, setState] = useState({ key: "", data: null });
-  useEffect(() => {
-    if (!key) return undefined;
-    let active = true;
-    load(key)
-      .then((res) => active && setState({ key, data: pick(ok(res, `Unable to load the ${context}.`)) }))
-      .catch((error) => {
-        if (!active || error?.cancelled) return;
-        handleError(error, { context: title, fallback: `Unable to load the ${context}.` });
-        setState({ key, data: pick({}) });
-      });
-    return () => {
-      active = false;
-    };
-  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps -- load / pick are fixed per use
-  if (!key) return { data: pick({}), loading: false, ready: false };
-  return { data: state.key === key ? state.data : pick({}), loading: state.key !== key, ready: state.key === key };
-};
-
-/** Options with the row's own value added when it isn't listed (e.g. no longer active). */
-const withKept = (options, value, label) =>
-  value && !options.some((o) => o.value === value) ? [...options, { value, label: label || value }] : options;
-
-/** "2026-12-04" + 45 days -> "2027-01-18" ("" when either is missing). */
-const addDays = (iso, days) => {
-  if (!iso) return "";
-  const d = new Date(`${iso}T00:00:00Z`);
-  if (Number.isNaN(d.getTime())) return "";
-  d.setUTCDate(d.getUTCDate() + (Number(days) || 0));
-  return d.toISOString().slice(0, 10);
-};
 
 /** Adds or changes a line: `row` null = new. The tax is worked out by the server as the amount / environment change. */
 const LineModal = ({ kind, voucher, page, row, onSaved, onClose }) => {
@@ -188,7 +155,7 @@ const LineModal = ({ kind, voucher, page, row, onSaved, onClose }) => {
 };
 
 /** The voucher's header: party, bill, account, credit term, documents. `voucher` null = a new voucher. */
-const HeaderForm = ({ kind, page, voucher, readOnly, onSaved, onNew }) => {
+const HeaderForm = ({ kind, page, voucher, readOnly, onSaved, onNew, onPrint }) => {
   const k = KINDS[kind];
   const ctx = page.context;
   const isMv = kind === "MV";
@@ -386,10 +353,17 @@ const HeaderForm = ({ kind, page, voucher, readOnly, onSaved, onNew }) => {
           {readOnly && !voucher?.docSaved && <div className="form-text">No document.</div>}
         </div>
       </div>
-      {!readOnly && (
-        <div className="d-flex gap-2 justify-content-center mt-3">
-          <SaveButton type="submit" onClick={undefined} isSubmitting={f.saving} isEditing={Boolean(voucher)} />
-          {voucher && <CancelButton onClick={onNew} disabled={f.saving} />}
+      {/* As the old page: Save, Print (authorized) and Cancel (back to a new voucher) in one row. */}
+      {(!readOnly || onPrint || (voucher && onNew)) && (
+        <div className="d-flex flex-wrap gap-2 justify-content-center mt-3">
+          {!readOnly && <SaveButton type="submit" onClick={undefined} isSubmitting={f.saving} isEditing={Boolean(voucher)} />}
+          {onPrint && (
+            <button type="button" className="btn btn-outline-primary" onClick={onPrint} disabled={f.saving}>
+              <i className="ti ti-printer me-1" />
+              Print
+            </button>
+          )}
+          {voucher && onNew && <CancelButton onClick={onNew} disabled={f.saving} />}
         </div>
       )}
     </form>
@@ -683,12 +657,6 @@ const MiscBody = ({ kind, entry, task }) => {
                     disabled={busy}
                   />
                 </div>
-                {voucher && page.access === "edit" && (
-                  <button type="button" className="btn btn-outline-primary" onClick={() => load("")} disabled={busy || Boolean(loadingId)}>
-                    <i className="ti ti-plus me-1" />
-                    New Voucher
-                  </button>
-                )}
               </div>
             )}
           </div>
@@ -713,16 +681,9 @@ const MiscBody = ({ kind, entry, task }) => {
               voucher={voucher}
               readOnly={readOnly}
               onSaved={onSaved}
-              onNew={() => load("")}
+              onNew={task ? null : () => load("")}
+              onPrint={voucher?.confirmed ? print : null}
             />
-          )}
-          {voucher?.confirmed && (
-            <div className="d-flex justify-content-center mt-3">
-              <button type="button" className="btn btn-outline-primary" onClick={print}>
-                <i className="ti ti-printer me-1" />
-                Print
-              </button>
-            </div>
           )}
         </div>
       </div>

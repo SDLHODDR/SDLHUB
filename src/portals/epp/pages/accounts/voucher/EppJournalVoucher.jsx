@@ -149,7 +149,7 @@ const LineModal = ({ voucher, page, row, onSaved, onClose }) => {
 };
 
 /** The voucher's header: date, reversal, remarks and document. `voucher` null = a new voucher. */
-const HeaderForm = ({ page, voucher, readOnly, onSaved, onNew }) => {
+const HeaderForm = ({ page, voucher, readOnly, onSaved, onNew, onPrint }) => {
   const ctx = page.context;
   const [file, setFile] = useState(null);
   const fileRef = useRef(null);
@@ -241,10 +241,17 @@ const HeaderForm = ({ page, voucher, readOnly, onSaved, onNew }) => {
           {readOnly && !voucher?.docSaved && <div className="form-text">No document.</div>}
         </div>
       </div>
-      {!readOnly && (
-        <div className="d-flex gap-2 justify-content-center mt-3">
-          <SaveButton type="submit" onClick={undefined} isSubmitting={f.saving} isEditing={Boolean(voucher)} />
-          {voucher && <CancelButton onClick={onNew} disabled={f.saving} />}
+      {/* As the old page: Save, Print (authorized) and Cancel (back to a new voucher) in one row. */}
+      {(!readOnly || onPrint || (voucher && onNew)) && (
+        <div className="d-flex flex-wrap gap-2 justify-content-center mt-3">
+          {!readOnly && <SaveButton type="submit" onClick={undefined} isSubmitting={f.saving} isEditing={Boolean(voucher)} />}
+          {onPrint && (
+            <button type="button" className="btn btn-outline-primary" onClick={onPrint} disabled={f.saving}>
+              <i className="ti ti-printer me-1" />
+              Print
+            </button>
+          )}
+          {voucher && onNew && <CancelButton onClick={onNew} disabled={f.saving} />}
         </div>
       )}
     </form>
@@ -417,12 +424,6 @@ const JournalBody = ({ entry, task }) => {
                     disabled={busy}
                   />
                 </div>
-                {voucher && page.access === "edit" && (
-                  <button type="button" className="btn btn-outline-primary" onClick={() => load("")} disabled={busy || Boolean(loadingId)}>
-                    <i className="ti ti-plus me-1" />
-                    New Voucher
-                  </button>
-                )}
               </div>
             )}
           </div>
@@ -437,15 +438,15 @@ const JournalBody = ({ entry, task }) => {
           {!voucher && page.access !== "edit" ? (
             <p className="text-muted mb-0">Pick a voucher to see it.</p>
           ) : (
-            <HeaderForm key={`${voucher?.id || "new"}/${formKey}`} page={page} voucher={voucher} readOnly={readOnly} onSaved={onSaved} onNew={() => load("")} />
-          )}
-          {voucher?.confirmed && (
-            <div className="d-flex justify-content-center mt-3">
-              <button type="button" className="btn btn-outline-primary" onClick={print}>
-                <i className="ti ti-printer me-1" />
-                Print
-              </button>
-            </div>
+            <HeaderForm
+              key={`${voucher?.id || "new"}/${formKey}`}
+              page={page}
+              voucher={voucher}
+              readOnly={readOnly}
+              onSaved={onSaved}
+              onNew={task ? null : () => load("")}
+              onPrint={voucher?.confirmed ? print : null}
+            />
           )}
         </div>
       </div>

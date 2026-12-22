@@ -63,6 +63,9 @@ export const EPP_SCREENS = {
   // Also open the "misc_voucher_det" / "misc_voucher_adv" tasks, read-only.
   misc_voucher: lazy(() => import("./accounts/voucher/EppMiscVoucher")),
   misc_voucher_adv: lazy(() => import("./accounts/voucher/EppMiscVoucher").then((m) => ({ default: m.EppAdvanceVoucher }))),
+  // Also opens the "fund_tran" task, read-only.
+  fund_transfer: lazy(() => import("./accounts/voucher/EppFundTransfer")),
+  exp_voucher: lazy(() => import("./accounts/voucher/EppExpenseVoucher")),
   // Inventory masters. Site Items also opens the "site_items" task (site_item.php).
   item_type: lazy(() => import("./item/EppItemType")),
   item_series: lazy(() => import("./item/EppItemSeries")),
