@@ -42,6 +42,15 @@ export const EPP_SCREENS = {
   price_list_special: lazy(() => import("./accounts/priceList/EppSpecialPriceList")),
   derived_price_list: lazy(() => import("./accounts/priceList/EppDerivedPriceList")),
   budgeted_price_list: lazy(() => import("./accounts/priceList/EppBudgetedPriceList")),
+  // Accounts > Transaction Setup. Statutory Calendar also opens its "pay_cal" and
+  // "pay_cal_payment" tasks; PDC its "pdc" task (Authorize / Reject).
+  acct_inst: lazy(() => import("./accounts/setup/EppAcctInst")),
+  ibca_pay_ctrl: lazy(() => import("./accounts/setup/EppIbcaPayCtrl")),
+  ibca_rcp_ctrl: lazy(() => import("./accounts/setup/EppIbcaRcpCtrl")),
+  fund_transfer_ctrl: lazy(() => import("./accounts/setup/EppFundTransferCtrl")),
+  pay_calendar: lazy(() => import("./accounts/setup/EppPayCalendar")),
+  exp_setup: lazy(() => import("./accounts/setup/EppExpSetup")),
+  pdc: lazy(() => import("./accounts/setup/EppPdc")),
   // Inventory masters. Site Items also opens the "site_items" task (site_item.php).
   item_type: lazy(() => import("./item/EppItemType")),
   item_series: lazy(() => import("./item/EppItemSeries")),

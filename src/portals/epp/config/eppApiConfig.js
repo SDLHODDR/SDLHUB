@@ -107,6 +107,24 @@ export const EPP_API = {
     PL_RECALC: "/accounts/recalcDerivedPriceList.php",
     PL_BUDGET_SAVE: "/accounts/saveBudgetedPriceList.php",
   },
+  // Accounts > Transaction Setup
+  ACCT_SETUP: {
+    CTRL_GET: "/accounts/getAcctCtrl.php",
+    CTRL_SAVE: "/accounts/saveAcctCtrl.php",
+    INST_GET: "/accounts/getAcctInst.php",
+    INST_SAVE: "/accounts/saveAcctInst.php",
+    EXP_GET: "/accounts/getExpSetup.php",
+    EXP_SAVE: "/accounts/saveExpSetup.php",
+    EXP_ACCT_SAVE: "/accounts/saveExpSetupAcct.php",
+    EXP_COL_SAVE: "/accounts/saveExpSetupCol.php",
+    CAL_GET: "/accounts/getPayCal.php",
+    CAL_SAVE: "/accounts/savePayCal.php",
+    CAL_TASK_CLOSE: "/accounts/closePayCalTask.php",
+    CAL_DOC: "/accounts/viewPayCalDoc.php",
+    PDC_GET: "/accounts/getPdc.php",
+    PDC_SAVE: "/accounts/savePdc.php",
+    PDC_SEND: "/accounts/sendPdcAuth.php",
+  },
   // Item Type, Item Series, Items, Site Items
   ITEM: {
     TYPES: "/item/getItemTypes.php",

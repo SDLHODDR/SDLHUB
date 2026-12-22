@@ -75,3 +75,37 @@
   margin-left: auto;
   text-align: right;
 }
+
+/* Transaction Setup: card toolbar (title left; search / picker / buttons right, wrapping on phones) */
+.epp-ts-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.epp-ts-toolbar h5 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.epp-ts-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.epp-ts-picker {
+  width: 340px;
+  max-width: 100%;
+}
+.epp-ts-row-open > td {
+  background: var(--bs-primary-bg-subtle, #e7f1ff) !important;
+}
+@media (max-width: 575.98px) {
+  .epp-ts-toolbar-actions,
+  .epp-ts-picker {
+    width: 100%;
+  }
+}
