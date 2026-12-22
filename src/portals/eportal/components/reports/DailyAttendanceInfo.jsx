@@ -280,6 +280,9 @@ const DailyAttendanceInfo = () => {
                             className="adaily-attendance-grid eportal-fit-table"
                             tableStyle={{ width: "100%", minWidth: "100%", tableLayout: "fixed" }}
                             scrollable={false}
+                            // 13 columns, a row per day: easier to scan as a grid scrolled sideways
+                            // than as 31 cards on a phone.
+                            stackOnPhone={false}
                             // The whole month on one page (up to 31 days), no paging.
                             rows={31}
                             paginator={false}

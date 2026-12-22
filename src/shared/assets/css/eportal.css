@@ -292,6 +292,102 @@ body textarea.form-control {
   }
 }
 
+/* ===== Responsive: data tables on phones (SDLDataTable stackOnPhone) =====
+   Each row is a card and each cell a "Column: value" line, so nothing is hidden off to
+   the right. The column titles come from the table itself (PrimeReact "stack" layout). */
+@media (max-width: 575.98px) {
+  .eportal-layout .p-datatable.sdl-stack .p-datatable-table,
+  .eportal-layout .p-datatable.sdl-stack.company-policies-grid .p-datatable-table {
+    min-width: 0 !important;
+    width: 100% !important;
+    /* Fixed: no cell content can make the table wider than the screen. */
+    table-layout: fixed !important;
+  }
+  .eportal-layout .p-datatable.sdl-stack .p-datatable-wrapper,
+  .eportal-layout .p-datatable.sdl-stack .p-datatable-table-container {
+    overflow-x: visible !important;
+  }
+  .eportal-layout .p-datatable.sdl-stack .p-datatable-thead {
+    display: none;
+  }
+  .eportal-layout .p-datatable.sdl-stack .p-datatable-tbody > tr {
+    display: block;
+    margin: 0 0 10px;
+    padding: 6px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #fff !important;
+  }
+  .eportal-layout .p-datatable.sdl-stack .p-datatable-tbody > tr:last-child {
+    margin-bottom: 0;
+  }
+  .eportal-layout .p-datatable.sdl-stack .p-datatable-tbody > tr > td {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    padding: 6px 0 !important;
+    border: 0 !important;
+    border-bottom: 1px dashed #eef0f3 !important;
+    text-align: left !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+  .eportal-layout .p-datatable.sdl-stack .p-datatable-tbody > tr > td:last-child {
+    border-bottom: 0 !important;
+  }
+  .eportal-layout .p-datatable.sdl-stack .p-datatable-tbody > tr > td > .p-column-title {
+    display: block;
+    flex: 0 0 36%;
+    max-width: 36%;
+    font-size: 12px;
+    font-weight: 600;
+    color: #6b7280;
+    line-height: 1.5;
+  }
+  /* Values keep their own size (badges, counts, buttons), from the left like the labels. */
+  .eportal-layout .p-datatable.sdl-stack .p-datatable-tbody > tr > td {
+    justify-content: flex-start !important;
+  }
+  .eportal-layout .p-datatable.sdl-stack .p-datatable-tbody > tr > td > :not(.p-column-title) {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .eportal-layout .p-datatable.sdl-stack .p-datatable-tbody > tr > td .justify-content-center {
+    justify-content: flex-start !important;
+  }
+  /* Columns with no title (row tick box, icons): no empty label, value from the left. */
+  .eportal-layout .p-datatable.sdl-stack .p-datatable-tbody > tr > td > .p-column-title:empty,
+  .eportal-layout .p-datatable.sdl-stack .p-datatable-tbody > tr > td > .p-column-title:has(input, button) {
+    display: none;
+  }
+  /* Text that is kept on one line on wide screens wraps on a phone. */
+  .eportal-layout .p-datatable.sdl-stack .p-datatable-tbody > tr > td *:not(.p-column-title) {
+    white-space: normal !important;
+    max-width: 100%;
+  }
+  /* Row groups (e.g. one trip of tickets): the group heading spans the card, no empty footer. */
+  .eportal-layout .p-datatable.sdl-stack .p-datatable-tbody > tr.p-rowgroup-header > td > * {
+    flex: 1 1 auto;
+  }
+  .eportal-layout .p-datatable.sdl-stack .p-datatable-tbody > tr.p-rowgroup-footer:empty {
+    display: none;
+  }
+  /* "No records" row: one plain line, not a card. */
+  .eportal-layout .p-datatable.sdl-stack .p-datatable-tbody > tr.p-datatable-emptymessage {
+    border: 0;
+    padding: 0;
+    background: transparent !important;
+  }
+  .eportal-layout .p-datatable.sdl-stack .p-datatable-tbody > tr.p-datatable-emptymessage > td {
+    display: block;
+    border: 0 !important;
+    text-align: center !important;
+  }
+}
+
 /* ===== Responsive: popups ===== */
 @media (max-width: 575.98px) {
   /* Footer buttons keep their label on one line and wrap as whole buttons. */
