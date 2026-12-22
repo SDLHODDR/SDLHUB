@@ -194,6 +194,18 @@ export const EPP_SCREENS = {
   sales_order_retail: lazy(() => import("./sales/retail/EppRetailSales")),
   // Sales > Transaction > Retail Sales Order (bulk entry of web orders; no task)
   retail_order: lazy(() => import("./sales/retail/EppRetailOrder")),
+  // Sales > Transaction > Sale Return; its task "sale_return" (PROG_URL so_return.php) opens it too.
+  so_return: lazy(() => import("./sales/saleReturn/EppSaleReturn")),
+  // Sales > Transaction > Sale Return (Retail Sales); no task.
+  so_return_retail: lazy(() => import("./sales/retailReturn/EppRetailReturn")),
+  // Sales > Transaction > Bluedart Remittance (CSV upload); no task.
+  remmitance_bluedart_upld: lazy(() => import("./sales/remittance/EppBluedartRemit")),
+  // Sales > Transaction > CCAvenue Remittance (CSV upload); no task.
+  remmitance_ccavenue_upld: lazy(() => import("./sales/remittance/EppCcavenueRemit")),
+  // Sales > Transaction > Shiprocket Remittance (CSV upload by admins + report); no task.
+  remmitance_shiprocket_upld: lazy(() => import("./sales/remittance/EppShiprocketRemit")),
+  // Sales > Transaction > SO Close; no task.
+  close_sales_order: lazy(() => import("./sales/closeSo/EppCloseSo")),
   // QA > Maintenance > Instrument (no old page)
   instrument: lazy(() => import("./qa/instrument/EppInstrument")),
   // QA > Maintenance > Calibration Test; its task "qc_instr_cal_test" (PROG_URL instrument_cal_test.php) opens it too.

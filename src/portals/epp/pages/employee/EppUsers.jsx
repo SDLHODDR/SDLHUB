@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../shared/components/form/SDLReactSelect";
 import Badge from "../../../../shared/components/Badge";
 import { handleError } from "../../../../shared/services/errorHandler";
-import { EPP_HOME } from "../../menu/eppMenuData";
+import EppPageHeader from "../../components/common/EppPageHeader";
 import EppChangeLogButton from "../../components/common/EppChangeLogButton";
 import { getUser, getUserSetup } from "../../services/eppUserService";
 import UserForm from "./UserForm";
@@ -87,42 +86,31 @@ const EppUsers = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
+      <EppPageHeader
+        title={pageTitle}
+        note={
+          record?.isNew
+            ? "This employee has no EPP login yet. Save to create it; the first password is the employee code."
+            : null
+        }
+      >
+        <div className="epp-mst-actions epp-vnd-actions">
+          <EppChangeLogButton screen="users" code={selected} disabled={setup.failed} />
+          <div className="epp-vnd-picker">
+            <SDLReactSelect
+              value={selected}
+              options={pickerOptions}
+              onChange={(next) => next && next !== selected && setSelected(next)}
+              placeholder={`Select employee (${pickerOptions.length})`}
+              isClearable={false}
+              isDisabled={setup.failed}
+            />
+          </div>
         </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "System" },
-            { text: entry?.menu.name || "Employee Master" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      </EppPageHeader>
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">
-              {record ? "User Details" : "Users"}
-              {!record && <span className="epp-mst-count">{pickerOptions.length}</span>}
-            </h5>
-            <div className="epp-mst-actions epp-vnd-actions">
-              <EppChangeLogButton screen="users" code={selected} disabled={setup.failed} />
-              <div className="epp-vnd-picker">
-                <SDLReactSelect
-                  value={selected}
-                  options={pickerOptions}
-                  onChange={(next) => next && next !== selected && setSelected(next)}
-                  placeholder={`Select employee (${pickerOptions.length})`}
-                  isClearable={false}
-                  isDisabled={setup.failed}
-                />
-              </div>
-            </div>
-          </div>
-
           {loading && <SDLPageLoader />}
 
           {selected && !loading && !record && (
@@ -147,15 +135,6 @@ const EppUsers = ({ entry }) => {
                   )}
                 </span>
               )}
-            </div>
-          )}
-
-          {record?.isNew && (
-            <div className="epp-vnd-note">
-              <i className="ti ti-info-circle" />
-              <span>
-                This employee has no EPP login yet. Save to create it; the first password is the employee code.
-              </span>
             </div>
           )}
 

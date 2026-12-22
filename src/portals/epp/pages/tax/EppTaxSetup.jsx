@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../shared/components/form/SDLReactSelect";
 import Badge from "../../../../shared/components/Badge";
 import { handleError } from "../../../../shared/services/errorHandler";
 import { confirmAction, notifySuccess } from "../../../../shared/services/alertService";
-import { EPP_HOME } from "../../menu/eppMenuData";
 import EppAddButton from "../../components/common/EppAddButton";
 import EppChangeLogButton from "../../components/common/EppChangeLogButton";
+import EppPageHeader from "../../components/common/EppPageHeader";
 import SDLTabsComponent from "../../../hrms/components/tabs/SDLTabsComponent";
 import EppTaskApproval from "../tasks/EppTaskApproval";
 import { getTaxCode, getTaxEnv, getTaxSetup, sendTaxEnvAuth } from "../../services/eppTaxSetupService";
@@ -432,23 +431,24 @@ const EppTaxSetup = ({ entry, task, onTaskChange }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{taskMode ? `Authorize ${task.name || "Tax Environment"}` : pageTitle}</h4>
-        </div>
-        <BreadcrumbNav
-          items={
-            taskMode
-              ? [{ text: "Home", link: EPP_HOME }, { text: "Tasks" }, { text: task.name || "Tax Environments" }]
-              : [
-                  { text: "Home", link: EPP_HOME },
-                  { text: entry?.module.name || "System" },
-                  { text: entry?.menu.name || "Tax Master" },
-                  { text: pageTitle },
-                ]
-          }
-        />
-      </div>
+      <EppPageHeader title={taskMode ? `Authorize ${task.name || "Tax Environment"}` : pageTitle}>
+        {!taskMode && (
+          <div className="epp-mst-actions epp-vnd-actions">
+            <EppChangeLogButton screen="tax_environments" code={envIsNew ? "" : envSel} disabled={setup.failed} />
+            <div className="epp-vnd-picker">
+              <SDLReactSelect
+                value={envIsNew ? "" : envSel}
+                options={envOptions}
+                onChange={(next) => next && next !== envSel && setEnvSel(next)}
+                placeholder={`Select tax environment (${envOptions.length})`}
+                isClearable={false}
+                isDisabled={setup.failed}
+              />
+            </div>
+            {!readOnly && <EppAddButton onClick={() => setEnvSel(NEW)} disabled={setup.failed || envIsNew} />}
+          </div>
+        )}
+      </EppPageHeader>
 
       {taskMode && (
         <EppTaskApproval
@@ -464,26 +464,6 @@ const EppTaxSetup = ({ entry, task, onTaskChange }) => {
       <div className="card">
         <div className="card-body">
           {/* Environment: picker, header form, request status */}
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">{envIsNew ? "New Tax Environment" : "Tax Environment"}</h5>
-            {!taskMode && (
-              <div className="epp-mst-actions epp-vnd-actions">
-                <EppChangeLogButton screen="tax_environments" code={envIsNew ? "" : envSel} disabled={setup.failed} />
-                <div className="epp-vnd-picker">
-                  <SDLReactSelect
-                    value={envIsNew ? "" : envSel}
-                    options={envOptions}
-                    onChange={(next) => next && next !== envSel && setEnvSel(next)}
-                    placeholder={`Select tax environment (${envOptions.length})`}
-                    isClearable={false}
-                    isDisabled={setup.failed}
-                  />
-                </div>
-                {!readOnly && <EppAddButton onClick={() => setEnvSel(NEW)} disabled={setup.failed || envIsNew} />}
-              </div>
-            )}
-          </div>
-
           {envRec.loading && <SDLPageLoader />}
 
           {(envIsNew || env) && !setup.failed && (

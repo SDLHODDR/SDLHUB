@@ -10,6 +10,8 @@ import "./eppRecordBar.css";
  *   showList, onToggle            table view on / switch
  *   options, value, onPick(value, option), placeholder   the record dropdown
  *   search, onSearch, searchPlaceholder                   the table search
+ *   part   "right": only the toggle + dropdown (for the page header); "left": only the list filters + search
+ *          (nothing in the form view); not given: the whole bar
  */
 const EppRecordBar = ({
   showList,
@@ -23,24 +25,23 @@ const EppRecordBar = ({
   searchPlaceholder = "Search...",
   disabled = false,
   children,
-}) => (
-  <div className="epp-rbar">
-    <div className="epp-rbar-left">
-      {showList && (
-        <>
-          {children}
-          <div className="epp-rbar-search">
-            <SDLSearch
-              value={search}
-              onChange={onSearch}
-              placeholder={searchPlaceholder}
-              className="mb-0"
-            />
-          </div>
-        </>
-      )}
-    </div>
-    <div className="epp-rbar-right">
+  part,
+}) => {
+  const left = showList && (
+    <>
+      {children}
+      <div className="epp-rbar-search">
+        <SDLSearch
+          value={search}
+          onChange={onSearch}
+          placeholder={searchPlaceholder}
+          className="mb-0"
+        />
+      </div>
+    </>
+  );
+  const right = (
+    <>
       <ViewToggleButton
         showAll={showList}
         onClick={onToggle}
@@ -52,10 +53,24 @@ const EppRecordBar = ({
         onChange={(v, opt) => onPick?.(v, opt)}
         placeholder={placeholder}
         isDisabled={disabled}
-        width="330px"
+        width="360px"
       />
+    </>
+  );
+  if (part === "right") return <div className="epp-rbar-right">{right}</div>;
+  if (part === "left") {
+    return left ? (
+      <div className="epp-rbar">
+        <div className="epp-rbar-left">{left}</div>
+      </div>
+    ) : null;
+  }
+  return (
+    <div className="epp-rbar">
+      <div className="epp-rbar-left">{left}</div>
+      <div className="epp-rbar-right">{right}</div>
     </div>
-  </div>
-);
+  );
+};
 
 export default EppRecordBar;

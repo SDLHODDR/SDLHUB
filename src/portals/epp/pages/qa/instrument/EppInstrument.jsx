@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import SaveButton from "../../../../../shared/components/buttons/SaveButton";
@@ -13,10 +12,10 @@ import {
   getInstruments,
   saveInstrument,
 } from "../../../services/eppInstrumentService";
-import { EPP_HOME } from "../../../menu/eppMenuData";
 import EppRecordsTable, { EppViewToggle } from "../../../components/common/EppRecordsTable";
 import { lastChangedFirst } from "../../../components/common/eppRecordsUtils";
 import EppChangeLogButton from "../../../components/common/EppChangeLogButton";
+import EppPageHeader from "../../../components/common/EppPageHeader";
 import VendorGrid from "../../vendor/common/VendorGrid";
 import { fieldErrors } from "../../attendance/attendanceUtils";
 import { ok } from "../../outward/outwardUtils";
@@ -230,52 +229,33 @@ const EppInstrument = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
+      <EppPageHeader
+        title={pageTitle}
+        meta={data.site && <span className="text-muted fw-normal ms-2 small">Company {data.site}</span>}
+      >
+        <div className="epp-mst-actions epp-ct-actions">
+          <EppChangeLogButton
+            screen="instrument"
+            code={loaded?.id || ""}
+            title={loaded ? `${loaded.code} - ${loaded.descr}` : ""}
+            disabled={data.failed}
+          />
+          <div className="epp-ct-picker">
+            <SDLReactSelect
+              value={loaded?.id || ""}
+              options={options}
+              onChange={(next) => next && (next !== loaded?.id || view === "table") && openFromTable(next)}
+              placeholder={`Instruments (${list.length})`}
+              isClearable={false}
+              isDisabled={Boolean(busy) || data.failed}
+            />
+          </div>
+          <EppViewToggle view={view} onToggle={toggleView} disabled={Boolean(busy) || data.failed} />
         </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "QA" },
-            { text: entry?.menu.name || "Maintenance" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      </EppPageHeader>
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">
-              {view === "table"
-                ? `All Instruments (${list.length})`
-                : loaded
-                  ? `${loaded.code} - ${loaded.descr}`
-                  : "New Instrument"}
-              {data.site && <span className="text-muted fw-normal ms-2 small">Company {data.site}</span>}
-            </h5>
-            <div className="epp-mst-actions epp-ct-actions">
-              <EppChangeLogButton
-                screen="instrument"
-                code={loaded?.id || ""}
-                title={loaded ? `${loaded.code} - ${loaded.descr}` : ""}
-                disabled={data.failed}
-              />
-              <div className="epp-ct-picker">
-                <SDLReactSelect
-                  value={loaded?.id || ""}
-                  options={options}
-                  onChange={(next) => next && (next !== loaded?.id || view === "table") && openFromTable(next)}
-                  placeholder={`Instruments (${list.length})`}
-                  isClearable={false}
-                  isDisabled={Boolean(busy) || data.failed}
-                />
-              </div>
-              <EppViewToggle view={view} onToggle={toggleView} disabled={Boolean(busy) || data.failed} />
-            </div>
-          </div>
-
           {view === "table" && !data.failed && (
             <EppRecordsTable
               rows={rows}

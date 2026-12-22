@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../shared/components/form/SDLReactSelect";
 import Badge from "../../../../shared/components/Badge";
@@ -8,9 +7,9 @@ import CancelButton from "../../../../shared/components/buttons/CancelButton";
 import { handleError } from "../../../../shared/services/errorHandler";
 import { notifySuccess } from "../../../../shared/services/alertService";
 import { focusFirstInvalid } from "../../../../shared/utils/focusFirstInvalid";
-import { EPP_HOME } from "../../menu/eppMenuData";
 import EppAddButton from "../../components/common/EppAddButton";
 import EppChangeLogButton from "../../components/common/EppChangeLogButton";
+import EppPageHeader from "../../components/common/EppPageHeader";
 import ItemField from "./ItemField";
 import { ITEM_STATUS_BADGE, maxLengthOf, requiredMessage, withGroups } from "./itemConfig";
 import { getItemCctrs, getItemSeries, getItemSeriesSetup, saveItemSeries } from "../../services/eppItemService";
@@ -355,40 +354,25 @@ const EppItemSeries = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
+      <EppPageHeader title={pageTitle}>
+        <div className="epp-mst-actions epp-vnd-actions">
+          <EppChangeLogButton screen="item_series" code={isNew ? "" : selected} disabled={setup.failed} />
+          <div className="epp-vnd-picker">
+            <SDLReactSelect
+              value={isNew ? "" : selected}
+              options={options}
+              onChange={(next) => next && next !== selected && setSelected(next)}
+              placeholder={`Select item series (${options.length})`}
+              isClearable={false}
+              isDisabled={setup.failed}
+            />
+          </div>
+          <EppAddButton onClick={() => setSelected(NEW)} disabled={setup.failed || isNew} />
         </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "Inventory" },
-            { text: entry?.menu.name || "Masters" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      </EppPageHeader>
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">{isNew ? "New Item Series" : "Item Series Details"}</h5>
-            <div className="epp-mst-actions epp-vnd-actions">
-              <EppChangeLogButton screen="item_series" code={isNew ? "" : selected} disabled={setup.failed} />
-              <div className="epp-vnd-picker">
-                <SDLReactSelect
-                  value={isNew ? "" : selected}
-                  options={options}
-                  onChange={(next) => next && next !== selected && setSelected(next)}
-                  placeholder={`Select item series (${options.length})`}
-                  isClearable={false}
-                  isDisabled={setup.failed}
-                />
-              </div>
-              <EppAddButton onClick={() => setSelected(NEW)} disabled={setup.failed || isNew} />
-            </div>
-          </div>
-
           {loading && <SDLPageLoader />}
 
           {!isNew && !loading && !series && (

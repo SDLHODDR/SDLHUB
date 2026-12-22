@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import SDLDataTable from "../../../../../shared/components/datatable/SDLDataTable";
@@ -9,7 +8,6 @@ import Badge from "../../../../../shared/components/Badge";
 import { handleError } from "../../../../../shared/services/errorHandler";
 import { confirmAction, notifySuccess } from "../../../../../shared/services/alertService";
 import { formatDashDate } from "../../../../../shared/utils/formatUtils";
-import { EPP_HOME } from "../../../menu/eppMenuData";
 import EppTabs from "../../../components/common/EppTabs";
 import EppModal from "../../../components/common/EppModal";
 import EppTaskApproval from "../../tasks/EppTaskApproval";
@@ -20,6 +18,7 @@ import { fieldErrors } from "../../attendance/attendanceUtils";
 import { ok } from "../../outward/outwardUtils";
 import { money } from "../../purchase/po/poUtils";
 import { EppViewToggle } from "../../../components/common/EppRecordsTable";
+import EppPageHeader from "../../../components/common/EppPageHeader";
 import {
   getSalesOrder,
   getSoOptions,
@@ -461,23 +460,37 @@ const EppSalesOrder = ({ entry, task, onTaskChange }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
-        </div>
-        <BreadcrumbNav
-          items={
-            taskMode
-              ? [{ text: "Home", link: EPP_HOME }, { text: "Tasks" }, { text: task.name || "Sales Order" }]
-              : [
-                  { text: "Home", link: EPP_HOME },
-                  { text: entry?.module.name || "Sales" },
-                  { text: entry?.menu.name || "Transaction" },
-                  { text: pageTitle },
-                ]
-          }
-        />
-      </div>
+      <EppPageHeader title={pageTitle}>
+        {!taskMode && (
+          <div className="epp-mst-actions epp-vnd-actions">
+            <button
+              type="button"
+              className={`btn ${view === "month" ? "btn-secondary" : "btn-primary"} epp-ct-view-btn`}
+              onClick={() => setView((v) => (v === "month" ? "form" : "month"))}
+              disabled={data.failed || loading}
+              title={view === "month" ? "Back to the form" : "Sale orders by month"}
+              aria-label={view === "month" ? "Back to the form" : "Sale orders by month"}
+            >
+              <i className={view === "month" ? "fas fa-edit" : "ti ti-list"} />
+            </button>
+            <div className="epp-enq-picker">
+              <SDLReactSelect
+                value={so?.soNo || ""}
+                options={data.orders || []}
+                onChange={(next) => next && next !== so?.soNo && load(next)}
+                placeholder={`Sale orders (${(data.orders || []).length})`}
+                isClearable={false}
+                isDisabled={data.failed || loading || saving}
+              />
+            </div>
+            <EppViewToggle
+              view={view === "list" ? "table" : "form"}
+              onToggle={() => setView((v) => (v === "list" ? "form" : "list"))}
+              disabled={data.failed || loading}
+            />
+          </div>
+        )}
+      </EppPageHeader>
 
       {taskMode && so?.pdc?.blocked && so.status === "T" && (
         <div className="alert alert-danger py-2">
@@ -496,47 +509,6 @@ const EppSalesOrder = ({ entry, task, onTaskChange }) => {
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">
-              {taskMode
-                ? "Sales Order Details"
-                : view === "list"
-                  ? `All Sale Orders (${(data.orders || []).length})`
-                  : view === "month"
-                    ? "Sale Orders by Month"
-                    : "Sales Order"}
-            </h5>
-            {!taskMode && (
-              <div className="epp-mst-actions epp-vnd-actions">
-                <button
-                  type="button"
-                  className={`btn ${view === "month" ? "btn-secondary" : "btn-primary"} epp-ct-view-btn`}
-                  onClick={() => setView((v) => (v === "month" ? "form" : "month"))}
-                  disabled={data.failed || loading}
-                  title={view === "month" ? "Back to the form" : "Sale orders by month"}
-                  aria-label={view === "month" ? "Back to the form" : "Sale orders by month"}
-                >
-                  <i className={`ti ${view === "month" ? "ti-forms" : "ti-list"}`} />
-                </button>
-                <div className="epp-enq-picker">
-                  <SDLReactSelect
-                    value={so?.soNo || ""}
-                    options={data.orders || []}
-                    onChange={(next) => next && next !== so?.soNo && load(next)}
-                    placeholder={`Sale orders (${(data.orders || []).length})`}
-                    isClearable={false}
-                    isDisabled={data.failed || loading || saving}
-                  />
-                </div>
-                <EppViewToggle
-                  view={view === "list" ? "table" : "form"}
-                  onToggle={() => setView((v) => (v === "list" ? "form" : "list"))}
-                  disabled={data.failed || loading}
-                />
-              </div>
-            )}
-          </div>
-
           {loading ? (
             <SDLPageLoader />
           ) : view === "list" && !taskMode ? (

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import SDLDataTable from "../../../../../shared/components/datatable/SDLDataTable";
@@ -11,9 +10,9 @@ import { handleError } from "../../../../../shared/services/errorHandler";
 import { confirmAction, notifySuccess } from "../../../../../shared/services/alertService";
 import { formatDashDate } from "../../../../../shared/utils/formatUtils";
 import { getMatGpass, getMatGpassLots, printMatGpass, saveMatGpass } from "../../../services/eppMatGpassService";
-import { EPP_HOME } from "../../../menu/eppMenuData";
 import EppTaskApproval from "../../tasks/EppTaskApproval";
 import { EppViewToggle } from "../../../components/common/EppRecordsTable";
+import EppPageHeader from "../../../components/common/EppPageHeader";
 import VendorGrid from "../../vendor/common/VendorGrid";
 import { fieldErrors } from "../../attendance/attendanceUtils";
 import { ok } from "../../outward/outwardUtils";
@@ -390,23 +389,27 @@ const EppMatGpass = ({ entry, task, onTaskChange }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
-        </div>
-        <BreadcrumbNav
-          items={
-            taskMode
-              ? [{ text: "Home", link: EPP_HOME }, { text: "Tasks" }, { text: task.name || TITLE }]
-              : [
-                  { text: "Home", link: EPP_HOME },
-                  { text: entry?.module.name || "Stores" },
-                  { text: entry?.menu.name || "Transaction" },
-                  { text: pageTitle },
-                ]
-          }
-        />
-      </div>
+      <EppPageHeader title={pageTitle}>
+        {!taskMode && (
+          <div className="epp-mst-actions epp-vnd-actions">
+            <div className="epp-enq-picker">
+              <SDLReactSelect
+                value={pass?.mpassNo || ""}
+                options={data.passes || []}
+                onChange={(next) => next && next !== pass?.mpassNo && load(next)}
+                placeholder={`Gatepasses (${(data.passes || []).length})`}
+                isClearable={false}
+                isDisabled={data.failed || loading || busy}
+              />
+            </div>
+            <EppViewToggle
+              view={view === "list" ? "table" : "form"}
+              onToggle={() => setView((v) => (v === "list" ? "form" : "list"))}
+              disabled={data.failed || loading || busy}
+            />
+          </div>
+        )}
+      </EppPageHeader>
 
       {taskMode && (
         <EppTaskApproval
@@ -420,29 +423,6 @@ const EppMatGpass = ({ entry, task, onTaskChange }) => {
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">{taskMode ? "Gatepass Details" : TITLE}</h5>
-            {!taskMode && (
-              <div className="epp-mst-actions epp-vnd-actions">
-                <div className="epp-enq-picker">
-                  <SDLReactSelect
-                    value={pass?.mpassNo || ""}
-                    options={data.passes || []}
-                    onChange={(next) => next && next !== pass?.mpassNo && load(next)}
-                    placeholder={`Gatepasses (${(data.passes || []).length})`}
-                    isClearable={false}
-                    isDisabled={data.failed || loading || busy}
-                  />
-                </div>
-                <EppViewToggle
-                  view={view === "list" ? "table" : "form"}
-                  onToggle={() => setView((v) => (v === "list" ? "form" : "list"))}
-                  disabled={data.failed || loading || busy}
-                />
-              </div>
-            )}
-          </div>
-
           {loading ? (
             <SDLPageLoader />
           ) : view === "list" && !taskMode ? (

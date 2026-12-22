@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
 import SaveButton from "../../../../shared/components/buttons/SaveButton";
 import { confirmAction, notifySuccess } from "../../../../shared/services/alertService";
@@ -7,10 +6,10 @@ import { handleError } from "../../../../shared/services/errorHandler";
 import { focusFirstInvalid } from "../../../../shared/utils/focusFirstInvalid";
 import { isoToDate, toISODate } from "../../../../shared/utils/formatUtils";
 import SDLCalendar from "../../../../shared/components/calendar/SDLCalendar";
-import { EPP_HOME } from "../../menu/eppMenuData";
 import { getIncrementProjection, saveIncrementProjection } from "../../services/eppAppraisalService";
 import { fieldErrors, showDate } from "../attendance/attendanceUtils";
 import { ok } from "../outward/outwardUtils";
+import EppPageHeader from "../../components/common/EppPageHeader";
 import "../adminTran/eppAdminTran.css";
 
 const keyOf = (g) => `${g.site}_${g.group}`;
@@ -278,19 +277,7 @@ const EppIncrementProjection = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
-        </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "Admin" },
-            { text: entry?.menu.name || "Transaction" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      <EppPageHeader title={pageTitle} />
 
       <div className="card">
         <div className="card-body">

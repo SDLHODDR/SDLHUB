@@ -1,0 +1,68 @@
+/* Bluedart Remittance. */
+
+.epp-bdr-upload {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.epp-bdr-upload input[type="file"] {
+  flex: 0 1 360px;
+  min-width: 220px;
+}
+
+.epp-bdr-upload .form-text {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+.epp-bdr-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.epp-bdr-table td,
+.epp-bdr-table th {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+}
+
+.epp-bdr-bad .p-datatable-tbody > tr,
+.epp-bdr-bad .p-datatable-tbody > tr > td {
+  background-color: #ffcccc !important;
+}
+
+.epp-bdr-attn {
+  display: inline-block;
+  margin: 1.25rem 0 0.75rem;
+}
+
+.epp-bdr-result {
+  margin-bottom: 1rem;
+}
+
+/* Shiprocket Remittance. */
+
+.epp-spr-filters {
+  margin-bottom: 0.5rem;
+}
+
+.epp-spr-table .p-datatable-tbody > tr.epp-spr-differs > td {
+  background-color: #fff3cd !important;
+}
+
+.epp-spr-table .p-datatable-tbody > tr.epp-spr-total > td {
+  background-color: #eef2f7 !important;
+}
+
+.epp-spr-mark-key {
+  background-color: #fff3cd;
+  padding: 0 0.35rem;
+  border-radius: 3px;
+}

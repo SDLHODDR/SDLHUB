@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import SDLDataTable from "../../../../../shared/components/datatable/SDLDataTable";
@@ -17,11 +16,11 @@ import {
   getAdjBulkSetup,
   saveAdjBulk,
 } from "../../../services/eppAdjIssueService";
-import { EPP_HOME } from "../../../menu/eppMenuData";
 import VendorGrid from "../../vendor/common/VendorGrid";
 import { fieldErrors } from "../../attendance/attendanceUtils";
 import { ok } from "../../outward/outwardUtils";
 import { ADI_STATUS_BADGE, amt2, qty3 } from "./adjIssueUtils";
+import EppPageHeader from "../../../components/common/EppPageHeader";
 import "../../../components/common/eppPickerLayout.css";
 import "../../system/codeTable/eppCodeTable.css";
 import "../../vendor/common/vendorMaster.css";
@@ -321,38 +320,23 @@ const EppAdjBulk = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
+      <EppPageHeader title={pageTitle}>
+        <div className="epp-mst-actions epp-vnd-actions">
+          <div className="epp-enq-picker">
+            <SDLReactSelect
+              value={picked}
+              options={setup.adjs || []}
+              onChange={(next) => next && next !== picked && openRecord(next)}
+              placeholder={`Adjustments (${(setup.adjs || []).length})`}
+              isClearable={false}
+              isDisabled={setup.failed || loading || saving}
+            />
+          </div>
         </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "Stores" },
-            { text: entry?.menu.name || "Transaction" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      </EppPageHeader>
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">{CONTEXT}</h5>
-            <div className="epp-mst-actions epp-vnd-actions">
-              <div className="epp-enq-picker">
-                <SDLReactSelect
-                  value={picked}
-                  options={setup.adjs || []}
-                  onChange={(next) => next && next !== picked && openRecord(next)}
-                  placeholder={`Adjustments (${(setup.adjs || []).length})`}
-                  isClearable={false}
-                  isDisabled={setup.failed || loading || saving}
-                />
-              </div>
-            </div>
-          </div>
-
           {record ? (
             <>
               <div className="epp-enq-info">

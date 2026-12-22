@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
 import SaveButton from "../../../../../shared/components/buttons/SaveButton";
 import CancelButton from "../../../../../shared/components/buttons/CancelButton";
@@ -7,10 +6,10 @@ import SDLDataTable from "../../../../../shared/components/datatable/SDLDataTabl
 import { handleError } from "../../../../../shared/services/errorHandler";
 import { confirmAction, notifySuccess } from "../../../../../shared/services/alertService";
 import { getBmrProcMap, saveBmrProcMap } from "../../../services/eppBmrProcMapService";
-import { EPP_HOME } from "../../../menu/eppMenuData";
 import EppRecordsTable, { EppRecordsTitle, EppViewToggle } from "../../../components/common/EppRecordsTable";
 import { lastChangedFirst } from "../../../components/common/eppRecordsUtils";
 import EppChangeLogButton from "../../../components/common/EppChangeLogButton";
+import EppPageHeader from "../../../components/common/EppPageHeader";
 import VendorGrid from "../../vendor/common/VendorGrid";
 import { fieldErrors } from "../../attendance/attendanceUtils";
 import { ok } from "../../outward/outwardUtils";
@@ -132,33 +131,16 @@ const EppBmrProcMap = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
+      <EppPageHeader title={pageTitle}>
+        <div className="epp-mst-actions epp-ct-actions">
+          {/* All changes: the rows are logged by their own ID, not by process. */}
+          <EppChangeLogButton screen="bmr_proc_map" code="" disabled={data.failed} />
+          <EppViewToggle view={view} onToggle={toggleView} disabled={saving || data.failed} />
         </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "Production" },
-            { text: entry?.menu.name || "Masters" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      </EppPageHeader>
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">
-              {view === "table" ? `All Processes (${list.length})` : process?.label || "Process - Machine Mapping"}
-            </h5>
-            <div className="epp-mst-actions epp-ct-actions">
-              {/* All changes: the rows are logged by their own ID, not by process. */}
-              <EppChangeLogButton screen="bmr_proc_map" code="" disabled={data.failed} />
-              <EppViewToggle view={view} onToggle={toggleView} disabled={saving || data.failed} />
-            </div>
-          </div>
-
           {view === "table" && !data.failed && (
             <EppRecordsTable
               rows={lastChangedFirst(list).map((p) => ({ ...p, typeNames: namesOf(p) }))}

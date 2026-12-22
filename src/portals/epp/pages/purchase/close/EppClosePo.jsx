@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
 import SDLCalendar from "../../../../../shared/components/calendar/SDLCalendar";
 import SDLDataTable from "../../../../../shared/components/datatable/SDLDataTable";
@@ -8,11 +7,11 @@ import EditButton from "../../../../../shared/components/buttons/EditButton";
 import { handleError } from "../../../../../shared/services/errorHandler";
 import { confirmAction, notifySuccess } from "../../../../../shared/services/alertService";
 import { formatDashDate, isoToDate, toISODate } from "../../../../../shared/utils/formatUtils";
-import { EPP_HOME } from "../../../menu/eppMenuData";
 import { closePurchaseOrders, getPoCloseList } from "../../../services/eppPoCloseService";
 import { ok } from "../../outward/outwardUtils";
 import { money } from "../po/poUtils";
 import PoCloseLinesModal from "./PoCloseLinesModal";
+import EppPageHeader from "../../../components/common/EppPageHeader";
 import "../../../components/common/eppPickerLayout.css";
 import "../../system/codeTable/eppCodeTable.css";
 import "../../vendor/common/vendorMaster.css";
@@ -157,41 +156,26 @@ const EppClosePo = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
+      <EppPageHeader title={pageTitle}>
+        <div className="epp-mst-actions epp-vnd-actions">
+          <div className="epp-pcl-date" title="Orders dated on or before">
+            <SDLCalendar
+              value={isoToDate(date)}
+              onChange={(d) => {
+                const next = d ? toISODate(d) : todayIso();
+                setDate(next);
+                fetchList(next);
+              }}
+              allowAllDates
+              showHolidays={false}
+              disabled={busy}
+            />
+          </div>
         </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "Purchase" },
-            { text: entry?.menu.name || "Transaction" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      </EppPageHeader>
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">Close Purchase Order</h5>
-            <div className="epp-mst-actions epp-vnd-actions">
-              <div className="epp-pcl-date" title="Orders dated on or before">
-                <SDLCalendar
-                  value={isoToDate(date)}
-                  onChange={(d) => {
-                    const next = d ? toISODate(d) : todayIso();
-                    setDate(next);
-                    fetchList(next);
-                  }}
-                  allowAllDates
-                  showHolidays={false}
-                  disabled={busy}
-                />
-              </div>
-            </div>
-          </div>
-
           <div className="text-muted small mb-2">
             Your authorized, open orders dated on or before <b>{formatDashDate(date)}</b>
             {pickedNos.length > 0 && (

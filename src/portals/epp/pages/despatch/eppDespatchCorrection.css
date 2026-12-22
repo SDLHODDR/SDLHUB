@@ -1,7 +1,7 @@
 /* EPP > System > Data Process > Despatch (builds on the GRN screen's styles) */
 
 .epp-dsp-picker {
-  min-width: 420px;
+  width: 360px; /* the same width as every EPP record picker */
 }
 
 .epp-dsp-was {
@@ -78,5 +78,6 @@
 @media (max-width: 767.98px) {
   .epp-dsp-picker {
     min-width: 0;
+    width: auto;
   }
 }

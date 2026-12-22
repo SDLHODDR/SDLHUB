@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../shared/components/form/SDLReactSelect";
 import SDLDataTable from "../../../../shared/components/datatable/SDLDataTable";
@@ -17,9 +16,9 @@ import {
   saveFileLabel,
   saveFileLabelDet,
 } from "../../services/eppFileLabelService";
-import { EPP_HOME } from "../../menu/eppMenuData";
 import EppTabs from "../../components/common/EppTabs";
 import EppModal from "../../components/common/EppModal";
+import EppPageHeader from "../../components/common/EppPageHeader";
 import EppTaskApproval from "../tasks/EppTaskApproval";
 import VendorGrid from "../vendor/common/VendorGrid";
 import "../../components/common/eppPickerLayout.css";
@@ -430,23 +429,27 @@ const EppFileLabel = ({ entry, task, onTaskChange }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
-        </div>
-        <BreadcrumbNav
-          items={
-            taskMode
-              ? [{ text: "Home", link: EPP_HOME }, { text: "Tasks" }, { text: task.name || "File Label" }]
-              : [
-                  { text: "Home", link: EPP_HOME },
-                  { text: entry?.module.name || "Admin" },
-                  { text: entry?.menu.name || "Transaction" },
-                  { text: pageTitle },
-                ]
-          }
-        />
-      </div>
+      <EppPageHeader title={pageTitle}>
+        {!taskMode && (
+          <div className="epp-mst-actions epp-vnd-actions">
+            {[
+              ["site", "site", data.sites],
+              ["dept", "department", data.depts],
+            ].map(([name, text, options]) => (
+              <div className="epp-vnd-picker" key={name}>
+                <SDLReactSelect
+                  value={pick[name]}
+                  options={options}
+                  onChange={(next) => choose(name, next)}
+                  placeholder={`Select ${text} (${options.length})`}
+                  isClearable={false}
+                  isDisabled={data.failed || loading}
+                />
+              </div>
+            ))}
+          </div>
+        )}
+      </EppPageHeader>
 
       {taskMode && (
         <EppTaskApproval
@@ -460,32 +463,6 @@ const EppFileLabel = ({ entry, task, onTaskChange }) => {
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">
-              {taskMode ? "File Details" : "File Label"}
-              {!taskMode && ready && <span className="epp-mst-count">{files.length}</span>}
-            </h5>
-            {!taskMode && (
-              <div className="epp-mst-actions epp-vnd-actions">
-                {[
-                  ["site", "site", data.sites],
-                  ["dept", "department", data.depts],
-                ].map(([name, text, options]) => (
-                  <div className="epp-vnd-picker" key={name}>
-                    <SDLReactSelect
-                      value={pick[name]}
-                      options={options}
-                      onChange={(next) => choose(name, next)}
-                      placeholder={`Select ${text} (${options.length})`}
-                      isClearable={false}
-                      isDisabled={data.failed || loading}
-                    />
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
           {/* Add a file (empty form) or rename the one being edited. */}
           {!readOnly && (
             <form

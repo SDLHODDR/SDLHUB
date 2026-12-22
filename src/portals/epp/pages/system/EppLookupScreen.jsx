@@ -1,15 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
 import SDLDataTable from "../../../../shared/components/datatable/SDLDataTable";
 import EditButton from "../../../../shared/components/buttons/EditButton";
 import { handleError } from "../../../../shared/services/errorHandler";
 import { notifySuccess } from "../../../../shared/services/alertService";
 import { getEppMasterRows, getEppMasterTables, saveEppMasterRow } from "../../services/eppMasterService";
-import { EPP_HOME } from "../../menu/eppMenuData";
 import EppChangeLogButton from "../../components/common/EppChangeLogButton";
 import EppPickerLayout from "../../components/common/EppPickerLayout";
+import EppPageHeader from "../../components/common/EppPageHeader";
 
 const NEW_ID = "__new"; // the inline "add" row
 const PAGE_SIZES = [10, 25, 50, 100];
@@ -291,23 +290,12 @@ const EppLookupScreen = ({ kind, entry, defaultTitle }) => {
   ].filter(Boolean);
 
   const pageTitle = entry?.screen.name || defaultTitle;
-  const crumbs = [
-    { text: "Home", link: EPP_HOME },
-    { text: entry?.module.name || "System" },
-    { text: entry?.menu.name || "Masters" },
-    { text: pageTitle },
-  ];
 
   if (tables === null) return <SDLPageLoader />;
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
-        </div>
-        <BreadcrumbNav items={crumbs} />
-      </div>
+      <EppPageHeader title={pageTitle} />
 
       {!tables.length ? (
         <div className="card">

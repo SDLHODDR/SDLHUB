@@ -1,0 +1,39 @@
+/*
+ * EPP field height: text inputs, dates and select lists 36px tall in place of the theme's 40px, on every EPP page
+ * (inside .epp-shell; loaded by EppMenu). Multi-select lists keep growing with their values; the record picker's
+ * change-log / view toggle buttons follow the same height (Get Data: eppGetData.css).
+ */
+.epp-shell .form-control:not(textarea),
+.epp-shell .p-inputtext {
+  height: 36px !important;
+  min-height: 36px !important;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.epp-shell .sdl-rs__control {
+  min-height: 36px !important;
+}
+
+.epp-shell .sdl-rs__control:not(:has(.sdl-rs__value-container--is-multi)) {
+  height: 36px !important;
+}
+
+.epp-shell .sdl-rs__control:has(.sdl-rs__value-container--is-multi) {
+  height: auto !important;
+}
+
+.epp-shell .sdl-rs__value-container {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.epp-shell .sdl-rs__indicator {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.epp-shell .epp-ct-view-btn {
+  width: 36px;
+  height: 36px;
+}

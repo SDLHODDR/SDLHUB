@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import SaveButton from "../../../../../shared/components/buttons/SaveButton";
@@ -7,9 +6,9 @@ import CancelButton from "../../../../../shared/components/buttons/CancelButton"
 import { handleError } from "../../../../../shared/services/errorHandler";
 import { notifySuccess } from "../../../../../shared/services/alertService";
 import { getStockTrfCtrl, saveStockTrfCtrl } from "../../../services/eppStockTrfCtrlService";
-import { EPP_HOME } from "../../../menu/eppMenuData";
 import EppRecordsTable, { EppRecordsTitle, EppViewToggle } from "../../../components/common/EppRecordsTable";
 import EppChangeLogButton from "../../../components/common/EppChangeLogButton";
+import EppPageHeader from "../../../components/common/EppPageHeader";
 import VendorGrid from "../../vendor/common/VendorGrid";
 import { fieldErrors } from "../../attendance/attendanceUtils";
 import { ok } from "../../outward/outwardUtils";
@@ -139,54 +138,35 @@ const EppStockTrfCtrl = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
+      <EppPageHeader
+        title={pageTitle}
+        meta={
+          data.finEntity && <span className="text-muted fw-normal ms-2 small">Finance Entity {data.finEntity}</span>
+        }
+      >
+        <div className="epp-mst-actions epp-ct-actions">
+          <EppChangeLogButton
+            screen="stock_transfer_ctrl"
+            code={selected}
+            title={record ? `${record.siteFrom} → ${record.siteTo}` : ""}
+            disabled={data.failed}
+          />
+          <div className="epp-ct-picker">
+            <SDLReactSelect
+              value={selected}
+              options={list.map((r) => ({ value: r.id, label: r.label }))}
+              onChange={(next) => next && (next !== selected || view === "table") && openFromTable(next)}
+              placeholder={`Site Pairs (${list.length})`}
+              isClearable={false}
+              isDisabled={saving || data.failed}
+            />
+          </div>
+          <EppViewToggle view={view} onToggle={toggleView} disabled={saving || data.failed} />
         </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "Stores" },
-            { text: entry?.menu.name || "Masters" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      </EppPageHeader>
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">
-              {view === "table"
-                ? `All Site Pairs (${list.length})`
-                : record
-                  ? `${record.siteFrom} → ${record.siteTo}`
-                  : "New Site Pair"}
-              {data.finEntity && (
-                <span className="text-muted fw-normal ms-2 small">Finance Entity {data.finEntity}</span>
-              )}
-            </h5>
-            <div className="epp-mst-actions epp-ct-actions">
-              <EppChangeLogButton
-                screen="stock_transfer_ctrl"
-                code={selected}
-                title={record ? `${record.siteFrom} → ${record.siteTo}` : ""}
-                disabled={data.failed}
-              />
-              <div className="epp-ct-picker">
-                <SDLReactSelect
-                  value={selected}
-                  options={list.map((r) => ({ value: r.id, label: r.label }))}
-                  onChange={(next) => next && (next !== selected || view === "table") && openFromTable(next)}
-                  placeholder={`Site Pairs (${list.length})`}
-                  isClearable={false}
-                  isDisabled={saving || data.failed}
-                />
-              </div>
-              <EppViewToggle view={view} onToggle={toggleView} disabled={saving || data.failed} />
-            </div>
-          </div>
-
           {view === "table" && !data.failed && recordsTable}
 
           {view === "form" && (

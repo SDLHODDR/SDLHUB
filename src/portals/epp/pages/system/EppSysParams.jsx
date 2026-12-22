@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
 import SDLDataTable from "../../../../shared/components/datatable/SDLDataTable";
 import SDLSearch from "../../../../shared/components/datatable/SDLSearch";
@@ -8,9 +7,9 @@ import EditButton from "../../../../shared/components/buttons/EditButton";
 import Badge from "../../../../shared/components/Badge";
 import { handleError } from "../../../../shared/services/errorHandler";
 import { getSysParams } from "../../services/eppSysParamService";
-import { EPP_HOME } from "../../menu/eppMenuData";
 import EppAddButton from "../../components/common/EppAddButton";
 import EppChangeLogButton from "../../components/common/EppChangeLogButton";
+import EppPageHeader from "../../components/common/EppPageHeader";
 import SysParamModal from "./sysParams/SysParamModal";
 import "../../components/common/eppPickerLayout.css";
 import "./sysParams/eppSysParams.css";
@@ -158,64 +157,46 @@ const EppSysParams = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
+      <EppPageHeader title={pageTitle}>
+        <div className="epp-mst-actions epp-sysp-actions">
+          <EppChangeLogButton screen="edit_sys_params" />
+          <div className="epp-sysp-filter">
+            <SDLReactSelect
+              value={site}
+              options={siteFilterOptions}
+              onChange={(next) => {
+                setSite(next || "");
+                firstPage();
+              }}
+              placeholder="Site"
+            />
+          </div>
+          <div className="epp-sysp-filter epp-sysp-filter-sm">
+            <SDLReactSelect
+              value={status}
+              options={page.statuses}
+              onChange={(next) => {
+                setStatus(next || "");
+                firstPage();
+              }}
+              placeholder="Status"
+            />
+          </div>
+          <SDLSearch
+            value={search}
+            onChange={(value) => {
+              setSearch(value);
+              firstPage();
+            }}
+            placeholder="Search key, description, value..."
+            className="mb-0"
+          />
+          <EppAddButton onClick={() => setModal({ param: null })} />
         </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "System" },
-            { text: entry?.menu.name || "Masters" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      </EppPageHeader>
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">
-              Parameters
-              <span className="epp-mst-count">{visibleRows.length}</span>
-            </h5>
-            <div className="epp-mst-actions epp-sysp-actions">
-              <EppChangeLogButton screen="edit_sys_params" />
-              <div className="epp-sysp-filter">
-                <SDLReactSelect
-                  value={site}
-                  options={siteFilterOptions}
-                  onChange={(next) => {
-                    setSite(next || "");
-                    firstPage();
-                  }}
-                  placeholder="Site"
-                />
-              </div>
-              <div className="epp-sysp-filter epp-sysp-filter-sm">
-                <SDLReactSelect
-                  value={status}
-                  options={page.statuses}
-                  onChange={(next) => {
-                    setStatus(next || "");
-                    firstPage();
-                  }}
-                  placeholder="Status"
-                />
-              </div>
-              <SDLSearch
-                value={search}
-                onChange={(value) => {
-                  setSearch(value);
-                  firstPage();
-                }}
-                placeholder="Search key, description, value..."
-                className="mb-0"
-              />
-              <EppAddButton onClick={() => setModal({ param: null })} />
-            </div>
-          </div>
-
           <SDLDataTable
             data={visibleRows}
             columns={columns}

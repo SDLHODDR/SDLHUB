@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import SDLDataTable from "../../../../../shared/components/datatable/SDLDataTable";
@@ -14,8 +13,8 @@ import {
   getProdPlanBatches,
   getProdPlanMaterials,
 } from "../../../services/eppProdPlanService";
-import { EPP_HOME } from "../../../menu/eppMenuData";
 import EppTabs from "../../../components/common/EppTabs";
+import EppPageHeader from "../../../components/common/EppPageHeader";
 import { ok } from "../../outward/outwardUtils";
 import { showDate } from "../../attendance/attendanceUtils";
 import PpPlanTable from "./PpPlanTable";
@@ -362,38 +361,23 @@ const EppProdPlan = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{screenName}</h4>
+      <EppPageHeader title={screenName}>
+        <div className="epp-mst-actions epp-vnd-actions">
+          <div className="epp-enq-picker">
+            <SDLReactSelect
+              value={plan?.tranId || ""}
+              options={data.plans || []}
+              onChange={(next) => next && next !== plan?.tranId && load({ id: next })}
+              placeholder={`Production Plans (${(data.plans || []).length})`}
+              isClearable={false}
+              isDisabled={data.failed || lock}
+            />
+          </div>
         </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "Production" },
-            { text: entry?.menu.name || "Transaction" },
-            { text: screenName },
-          ]}
-        />
-      </div>
+      </EppPageHeader>
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">{screenName}</h5>
-            <div className="epp-mst-actions epp-vnd-actions">
-              <div className="epp-enq-picker">
-                <SDLReactSelect
-                  value={plan?.tranId || ""}
-                  options={data.plans || []}
-                  onChange={(next) => next && next !== plan?.tranId && load({ id: next })}
-                  placeholder={`Production Plans (${(data.plans || []).length})`}
-                  isClearable={false}
-                  isDisabled={data.failed || lock}
-                />
-              </div>
-            </div>
-          </div>
-
           {(loading || busy) && <SDLPageLoader />}
           <EppTabs tabs={tabs} active={tab} onChange={(k) => k !== tab && !lock && openTab(k)}>
             {body}

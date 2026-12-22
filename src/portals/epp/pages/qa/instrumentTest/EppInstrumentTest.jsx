@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Badge from "../../../../../shared/components/Badge";
-import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import SDLDataTable from "../../../../../shared/components/datatable/SDLDataTable";
@@ -16,9 +15,9 @@ import {
   saveInstrumentTest,
   sendInstrumentTest,
 } from "../../../services/eppInstrumentTestService";
-import { EPP_HOME } from "../../../menu/eppMenuData";
 import EppRecordsTable, { EppViewToggle } from "../../../components/common/EppRecordsTable";
 import { lastChangedFirst } from "../../../components/common/eppRecordsUtils";
+import EppPageHeader from "../../../components/common/EppPageHeader";
 import EppTaskApproval from "../../tasks/EppTaskApproval";
 import VendorGrid from "../../vendor/common/VendorGrid";
 import { fieldErrors } from "../../attendance/attendanceUtils";
@@ -291,23 +290,33 @@ const EppInstrumentTest = ({ entry, task, onTaskChange, type = "C" }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
-        </div>
-        <BreadcrumbNav
-          items={
-            taskMode
-              ? [{ text: "Home", link: EPP_HOME }, { text: "Tasks" }, { text: pageTitle }]
-              : [
-                  { text: "Home", link: EPP_HOME },
-                  { text: entry?.module.name || "QA" },
-                  { text: entry?.menu.name || "Maintenance" },
-                  { text: pageTitle },
-                ]
-          }
-        />
-      </div>
+      <EppPageHeader
+        title={pageTitle}
+        meta={
+          <>
+            {view === "form" && test && (
+              <Badge text={test.statusText} className={`ms-2 ${STATUS_BADGE[test.status] || "bg-secondary"}`} />
+            )}
+            {data.site && <span className="text-muted fw-normal ms-2 small">Company {data.site}</span>}
+          </>
+        }
+      >
+        {!taskMode && (
+          <div className="epp-mst-actions epp-ct-actions">
+            <div className="epp-ct-picker">
+              <SDLReactSelect
+                value={test?.id || ""}
+                options={options}
+                onChange={(next) => next && (next !== test?.id || view === "table") && openFromTable(next)}
+                placeholder={`Tests (${list.length})`}
+                isClearable={false}
+                isDisabled={Boolean(busy) || data.failed}
+              />
+            </div>
+            <EppViewToggle view={view} onToggle={toggleView} disabled={Boolean(busy) || data.failed} />
+          </div>
+        )}
+      </EppPageHeader>
 
       {taskMode && (
         <EppTaskApproval
@@ -321,35 +330,6 @@ const EppInstrumentTest = ({ entry, task, onTaskChange, type = "C" }) => {
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">
-              {view === "table"
-                ? `All ${kind.title}s (${list.length})`
-                : test
-                  ? `${test.instrument.code} - ${test.instrument.descr}`
-                  : `New ${kind.title}`}
-              {view === "form" && test && (
-                <Badge text={test.statusText} className={`ms-2 ${STATUS_BADGE[test.status] || "bg-secondary"}`} />
-              )}
-              {data.site && <span className="text-muted fw-normal ms-2 small">Company {data.site}</span>}
-            </h5>
-            {!taskMode && (
-              <div className="epp-mst-actions epp-ct-actions">
-                <div className="epp-ct-picker">
-                  <SDLReactSelect
-                    value={test?.id || ""}
-                    options={options}
-                    onChange={(next) => next && (next !== test?.id || view === "table") && openFromTable(next)}
-                    placeholder={`Tests (${list.length})`}
-                    isClearable={false}
-                    isDisabled={Boolean(busy) || data.failed}
-                  />
-                </div>
-                <EppViewToggle view={view} onToggle={toggleView} disabled={Boolean(busy) || data.failed} />
-              </div>
-            )}
-          </div>
-
           {view === "table" && !data.failed && (
             <EppRecordsTable
               rows={sorted}

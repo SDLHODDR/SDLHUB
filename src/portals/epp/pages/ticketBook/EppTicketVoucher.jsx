@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../shared/components/form/SDLReactSelect";
 import SaveButton from "../../../../shared/components/buttons/SaveButton";
@@ -8,7 +7,6 @@ import ModalPortal from "../../../../shared/components/ModalPortal";
 import { confirmAction, notifySuccess } from "../../../../shared/services/alertService";
 import { handleError } from "../../../../shared/services/errorHandler";
 import { focusFirstInvalid } from "../../../../shared/utils/focusFirstInvalid";
-import { EPP_HOME } from "../../menu/eppMenuData";
 import {
   deleteTicketDoc,
   getVoucherBill,
@@ -24,6 +22,7 @@ import { DateField, FieldError, SelectField } from "../attendance/AttendanceFiel
 import { fieldErrors } from "../attendance/attendanceUtils";
 import { ok } from "../outward/outwardUtils";
 import { TextField } from "./ticketBookFields";
+import EppPageHeader from "../../components/common/EppPageHeader";
 import "../system/codeTable/eppCodeTable.css";
 import "../vendor/common/vendorMaster.css";
 import "./eppTicketBook.css";
@@ -313,38 +312,20 @@ const EppTicketVoucher = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
+      <EppPageHeader title={pageTitle} meta={<span className="epp-tkv-count">{(setup.bills || []).length} bills this year</span>}>
+        <div className="epp-tkv-picker">
+          <SDLReactSelect
+            value={bill?.code || ""}
+            options={setup.bills || []}
+            onChange={(v) => openBill(v)}
+            placeholder={`Open a bill of this EPP year (${(setup.bills || []).length})`}
+            isDisabled={working}
+          />
         </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "Admin" },
-            { text: entry?.menu.name || "Transaction" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      </EppPageHeader>
 
       <div className="card">
         <div className="card-body" ref={headRef}>
-          <div className="epp-tkv-toolbar">
-            <h5 className="epp-tkv-title">
-              {bill ? "Bill Details" : "New Bill"}
-              <span className="epp-tkv-count">{(setup.bills || []).length} bills this year</span>
-            </h5>
-            <div className="epp-tkv-picker">
-              <SDLReactSelect
-                value={bill?.code || ""}
-                options={setup.bills || []}
-                onChange={(v) => openBill(v)}
-                placeholder={`Open a bill of this EPP year (${(setup.bills || []).length})`}
-                isDisabled={working}
-              />
-            </div>
-          </div>
-
           {busy === "open" && <SDLPageLoader />}
 
           {bill?.posted && !bill.persBook && (

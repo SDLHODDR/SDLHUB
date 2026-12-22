@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
 import SDLDataTable from "../../../../shared/components/datatable/SDLDataTable";
 import SDLInput from "../../../../shared/components/form/SDLInput";
@@ -11,8 +10,8 @@ import Badge from "../../../../shared/components/Badge";
 import { handleError } from "../../../../shared/services/errorHandler";
 import { getRefIdAcctInst, getRefIdOptions } from "../../services/eppRefIdService";
 import { EPP_CONTEXT_CHANGED } from "../../services/eppContextService";
-import { EPP_HOME } from "../../menu/eppMenuData";
 import { formatMoney } from "../../utils/eppFormat";
+import EppPageHeader from "../../components/common/EppPageHeader";
 import "./eppRefId.css";
 
 const STATUS_BADGE = { O: "bg-warning", C: "bg-success", X: "bg-danger" };
@@ -176,19 +175,7 @@ const EppRefIdAcctInst = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
-        </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "System" },
-            { text: entry?.menu.name || "Masters" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      <EppPageHeader title={pageTitle} />
 
       <div className="card">
         <div className="card-body">

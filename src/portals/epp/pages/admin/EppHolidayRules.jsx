@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
-import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
 import { handleError } from "../../../../shared/services/errorHandler";
 import { deleteHolidayRule, getHolidayRuleSetup, saveHolidayRule } from "../../services/eppHolidayRuleService";
-import { EPP_HOME } from "../../menu/eppMenuData";
 import EppChangeLogButton from "../../components/common/EppChangeLogButton";
+import EppPageHeader from "../../components/common/EppPageHeader";
 import VendorField from "../vendor/common/VendorField";
 import VendorRowsTab from "../vendor/common/VendorRowsTab";
 import HolidayRuleEditor from "./holiday/HolidayRuleEditor";
@@ -150,32 +149,14 @@ const EppHolidayRules = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
+      <EppPageHeader title={pageTitle}>
+        <div className="epp-mst-actions">
+          <EppChangeLogButton screen="holiday" />
         </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "Admin" },
-            { text: entry?.menu.name || "Masters" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      </EppPageHeader>
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">
-              Holiday Maintenance
-              <span className="epp-mst-count">{page.rules.length}</span>
-            </h5>
-            <div className="epp-mst-actions">
-              <EppChangeLogButton screen="holiday" />
-            </div>
-          </div>
-
           <VendorRowsTab
             inline
             rows={rows}

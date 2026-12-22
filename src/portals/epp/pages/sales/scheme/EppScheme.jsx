@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import SDLDataTable from "../../../../../shared/components/datatable/SDLDataTable";
@@ -18,11 +17,11 @@ import {
   saveSchemeItem,
   sendScheme,
 } from "../../../services/eppSchemeService";
-import { EPP_HOME } from "../../../menu/eppMenuData";
 import EppTaskApproval from "../../tasks/EppTaskApproval";
 import EppRecordsTable, { EppRecordsTitle, EppViewToggle } from "../../../components/common/EppRecordsTable";
 import { lastChangedFirst } from "../../../components/common/eppRecordsUtils";
 import EppChangeLogButton from "../../../components/common/EppChangeLogButton";
+import EppPageHeader from "../../../components/common/EppPageHeader";
 import VendorGrid from "../../vendor/common/VendorGrid";
 import { fieldErrors } from "../../attendance/attendanceUtils";
 import { ok } from "../../outward/outwardUtils";
@@ -350,23 +349,39 @@ const EppScheme = ({ entry, task, onTaskChange }) => {
   return (
     <>
       {busy && busy !== "save" && busy !== "series" && <SDLPageLoader />}
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
-        </div>
-        <BreadcrumbNav
-          items={
-            taskMode
-              ? [{ text: "Home", link: EPP_HOME }, { text: "Tasks" }, { text: task.name || TITLE }]
-              : [
-                  { text: "Home", link: EPP_HOME },
-                  { text: entry?.module.name || "Sales" },
-                  { text: entry?.menu.name || "Masters" },
-                  { text: screenName },
-                ]
-          }
-        />
-      </div>
+      <EppPageHeader
+        title={pageTitle}
+        meta={
+          <>
+            {view === "form" && record && (
+              <Badge text={record.statusText} className={`ms-2 ${STATUS_BADGE[record.status] || "bg-secondary"}`} />
+            )}
+            {view === "form" && record?.ended && <Badge text="Ended" className="ms-2 bg-danger" />}
+          </>
+        }
+      >
+        {!taskMode && (
+          <div className="epp-mst-actions epp-ct-actions">
+            <EppChangeLogButton
+              screen="scheme_master"
+              code={selected}
+              title={record ? `${record.code} - ${record.descr}` : ""}
+              disabled={data.failed}
+            />
+            <div className="epp-ct-picker">
+              <SDLReactSelect
+                value={selected}
+                options={options}
+                onChange={(next) => next && (next !== selected || view === "table") && openFromTable(next)}
+                placeholder={`Schemes (${list.length})`}
+                isClearable={false}
+                isDisabled={Boolean(busy) || data.failed}
+              />
+            </div>
+            <EppViewToggle view={view} onToggle={toggleView} disabled={Boolean(busy) || data.failed} />
+          </div>
+        )}
+      </EppPageHeader>
 
       {taskMode && (
         <EppTaskApproval
@@ -380,41 +395,6 @@ const EppScheme = ({ entry, task, onTaskChange }) => {
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">
-              {view === "table"
-                ? `All Schemes (${list.length})`
-                : record
-                  ? `${record.code} - ${record.descr}`
-                  : "New Scheme"}
-              {view === "form" && record && (
-                <Badge text={record.statusText} className={`ms-2 ${STATUS_BADGE[record.status] || "bg-secondary"}`} />
-              )}
-              {view === "form" && record?.ended && <Badge text="Ended" className="ms-2 bg-danger" />}
-            </h5>
-            {!taskMode && (
-              <div className="epp-mst-actions epp-ct-actions">
-                <EppChangeLogButton
-                  screen="scheme_master"
-                  code={selected}
-                  title={record ? `${record.code} - ${record.descr}` : ""}
-                  disabled={data.failed}
-                />
-                <div className="epp-ct-picker">
-                  <SDLReactSelect
-                    value={selected}
-                    options={options}
-                    onChange={(next) => next && (next !== selected || view === "table") && openFromTable(next)}
-                    placeholder={`Schemes (${list.length})`}
-                    isClearable={false}
-                    isDisabled={Boolean(busy) || data.failed}
-                  />
-                </div>
-                <EppViewToggle view={view} onToggle={toggleView} disabled={Boolean(busy) || data.failed} />
-              </div>
-            )}
-          </div>
-
           {view === "table" && !data.failed && (
             <EppRecordsTable
               rows={sorted}

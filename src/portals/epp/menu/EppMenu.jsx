@@ -11,6 +11,7 @@ import {
 import EppMenuTree from "./EppMenuTree";
 import { setPortalMenuTrail } from "../../../shared/components/breadcrumbMenuStore";
 import "./eppMenu.css";
+import "../components/common/eppCompact.css";
 
 const closeMobileDrawer = () => {
   document.querySelector(".main-wrapper")?.classList.remove("slide-nav");
