@@ -192,3 +192,15 @@
 .epp-inline-input.epp-upper {
   text-transform: uppercase;
 }
+
+/* The record picker at the top right (Purchase / Sales transactions): one width on every page, also where
+   eppPurchase.css isn't loaded. Other pickers (.epp-vnd-picker, .epp-ct-picker, ...) use the same 360px. */
+.epp-enq-picker {
+  width: 360px;
+}
+
+@media (max-width: 767px) {
+  .epp-enq-picker {
+    width: 100%;
+  }
+}

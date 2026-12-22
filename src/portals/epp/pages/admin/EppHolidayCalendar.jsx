@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
 import SDLSearch from "../../../../shared/components/datatable/SDLSearch";
 import SaveButton from "../../../../shared/components/buttons/SaveButton";
@@ -7,8 +6,8 @@ import CancelButton from "../../../../shared/components/buttons/CancelButton";
 import { handleError } from "../../../../shared/services/errorHandler";
 import { notifySuccess } from "../../../../shared/services/alertService";
 import { getHolidaySetup, saveHolidays } from "../../services/eppHolidayService";
-import { EPP_HOME } from "../../menu/eppMenuData";
 import EppChangeLogButton from "../../components/common/EppChangeLogButton";
+import EppPageHeader from "../../components/common/EppPageHeader";
 import VendorField from "../vendor/common/VendorField";
 import HolidayMonth from "./holiday/HolidayMonth";
 import HolidayYearModal from "./holiday/HolidayYearModal";
@@ -141,29 +140,14 @@ const EppHolidayCalendar = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
+      <EppPageHeader title={pageTitle}>
+        <div className="epp-mst-actions">
+          <EppChangeLogButton screen="holiday_cal" />
         </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "Admin" },
-            { text: entry?.menu.name || "Masters" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      </EppPageHeader>
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">Holiday Calendar</h5>
-            <div className="epp-mst-actions">
-              <EppChangeLogButton screen="holiday_cal" />
-            </div>
-          </div>
-
           {/* ---------- mark holidays: the days, type and description | the groups ---------- */}
           <form
             noValidate

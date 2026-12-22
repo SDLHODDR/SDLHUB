@@ -1,15 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
-import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../shared/components/form/SDLReactSelect";
 import { handleError } from "../../../../shared/services/errorHandler";
 import { confirmAction, notifySuccess } from "../../../../shared/services/alertService";
-import { EPP_HOME } from "../../menu/eppMenuData";
 import {
   getTaskTransferSetup,
   getTaskTransferTasks,
   saveTaskTransfer,
 } from "../../services/eppTaskTransferService";
+import EppPageHeader from "../../components/common/EppPageHeader";
 import "../../components/common/eppPickerLayout.css";
 import "./codeTable/eppCodeTable.css";
 import "./taskTransfer/eppTaskTransfer.css";
@@ -166,19 +165,7 @@ const EppTaskTransfer = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
-        </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "System" },
-            { text: entry?.menu.name || "Data Process" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      <EppPageHeader title={pageTitle} />
 
       <div className="card">
         <div className="card-body">

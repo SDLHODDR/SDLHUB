@@ -1,19 +1,19 @@
 import { useEffect, useRef, useState } from "react";
-import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
 import SDLDataTable from "../../../../../shared/components/datatable/SDLDataTable";
 import CancelButton from "../../../../../shared/components/buttons/CancelButton";
 import { handleError } from "../../../../../shared/services/errorHandler";
 import { confirmAction, notifyError, notifySuccess } from "../../../../../shared/services/alertService";
 import { closeWorkOrders, getCloseWo } from "../../../services/eppCloseWoService";
-import { EPP_HOME } from "../../../menu/eppMenuData";
 import VendorGrid from "../../vendor/common/VendorGrid";
 import { fieldErrors, showDate } from "../../attendance/attendanceUtils";
 import { ok } from "../../outward/outwardUtils";
+import EppPageHeader from "../../../components/common/EppPageHeader";
 import "../../../components/common/eppPickerLayout.css";
 import "../../system/codeTable/eppCodeTable.css";
 import "../../vendor/common/vendorMaster.css";
 import "../../purchase/eppPurchase.css";
+import "../../../components/common/eppGetData.css";
 
 const TITLE = "Close Work Order";
 
@@ -140,25 +140,10 @@ const EppCloseWo = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{screenName}</h4>
-        </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "Production" },
-            { text: entry?.menu.name || "Transaction" },
-            { text: screenName },
-          ]}
-        />
-      </div>
+      <EppPageHeader title={screenName} />
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">{screenName}</h5>
-          </div>
           {busy && <SDLPageLoader />}
           <form className="row g-3 align-items-end mb-3" noValidate onSubmit={getData}>
             <div className="col-lg-3 col-md-5">
@@ -175,8 +160,7 @@ const EppCloseWo = ({ entry }) => {
               />
             </div>
             <div className="col-auto d-flex gap-2">
-              <button type="submit" className="btn btn-primary" disabled={Boolean(busy) || data.failed}>
-                <i className="ti ti-list-search me-1" />
+              <button type="submit" className="btn btn-primary epp-get-btn" disabled={Boolean(busy) || data.failed}>
                 Get Data
               </button>
               <CancelButton onClick={startNew} disabled={busy === "close"} />

@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
 import SDLInput from "../../../../shared/components/form/SDLInput";
 import SDLReactSelect from "../../../../shared/components/form/SDLReactSelect";
@@ -12,9 +11,9 @@ import { handleError } from "../../../../shared/services/errorHandler";
 import { notifySuccess } from "../../../../shared/services/alertService";
 import { isoToDate, toISODate } from "../../../../shared/utils/formatUtils";
 import { getAcctPeriod, getAcctPeriods, saveAcctPeriod } from "../../services/eppAcctPeriodService";
-import { EPP_HOME } from "../../menu/eppMenuData";
 import EppRecordsTable, { EppRecordsTitle, EppViewToggle } from "../../components/common/EppRecordsTable";
 import EppChangeLogButton from "../../components/common/EppChangeLogButton";
+import EppPageHeader from "../../components/common/EppPageHeader";
 import "../../components/common/eppPickerLayout.css";
 import "./codeTable/eppCodeTable.css";
 
@@ -213,56 +212,36 @@ const EppAcctPeriod = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
+      <EppPageHeader
+        title={pageTitle}
+        meta={
+          view === "form" &&
+          record && (
+            <Badge
+              text={statusLabel(record.status)}
+              className={`${record.status === "A" ? "bg-success" : "bg-secondary"} ms-2`}
+            />
+          )
+        }
+      >
+        <div className="epp-mst-actions epp-ct-actions">
+          <EppChangeLogButton screen="acct_period" code={selected === NEW ? "" : selected} disabled={setup.failed} />
+          <div className="epp-ct-picker">
+            <SDLReactSelect
+              value={selected ?? ""}
+              options={listOptions}
+              onChange={(next) => next && (next !== selected || view === "table") && openFromTable(next)}
+              placeholder={`Account Period (${listOptions.length})`}
+              isClearable={false}
+              isDisabled={saving || setup.failed}
+            />
+          </div>
+          <EppViewToggle view={view} onToggle={toggleView} disabled={saving || setup.failed} />
         </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "System" },
-            { text: entry?.menu.name || "FinEnt Master" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      </EppPageHeader>
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">
-              {view === "table"
-                ? `All Account Periods (${periods.length})`
-                : selected === NEW
-                  ? "New Account Period"
-                  : `Period ${selected}`}
-              {view === "form" && record && (
-                <Badge
-                  text={statusLabel(record.status)}
-                  className={`${record.status === "A" ? "bg-success" : "bg-secondary"} ms-2`}
-                />
-              )}
-            </h5>
-            <div className="epp-mst-actions epp-ct-actions">
-              <EppChangeLogButton
-                screen="acct_period"
-                code={selected === NEW ? "" : selected}
-                disabled={setup.failed}
-              />
-              <div className="epp-ct-picker">
-                <SDLReactSelect
-                  value={selected ?? ""}
-                  options={listOptions}
-                  onChange={(next) => next && (next !== selected || view === "table") && openFromTable(next)}
-                  placeholder={`Account Period (${listOptions.length})`}
-                  isClearable={false}
-                  isDisabled={saving || setup.failed}
-                />
-              </div>
-              <EppViewToggle view={view} onToggle={toggleView} disabled={saving || setup.failed} />
-            </div>
-          </div>
-
           {view === "table" && !setup.failed && recordsTable}
 
           {view === "form" && record?.changedOn && (

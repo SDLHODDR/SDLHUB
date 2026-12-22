@@ -10,6 +10,7 @@ import { handleError } from "../../../../../shared/services/errorHandler";
 import { toISODate } from "../../../../../shared/utils/formatUtils";
 import { getDevPortalList, openDevPortalReport } from "../../../services/eppDevPortalService";
 import { DEV_STATUS_BADGE } from "./devPortalConstants";
+import "../../../components/common/eppGetData.css";
 
 const monthStart = () => {
   const d = new Date();
@@ -205,7 +206,7 @@ const DevList = ({ options, onOpen }) => {
             />
           </div>
           <div className="col-xl-2 col-md-4 col-sm-6 epp-dev-get">
-            <SaveButton type="submit" onClick={undefined} isSubmitting={loading}>
+            <SaveButton className="epp-get-btn" type="submit" onClick={undefined} isSubmitting={loading}>
               Get Data
             </SaveButton>
             <button

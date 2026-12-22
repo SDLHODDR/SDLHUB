@@ -1,0 +1,99 @@
+/* EPP page header (EppPageHeader): title left, the page's picker / search right, one row. */
+.page-header.epp-page-header {
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+/* The EPP layout fixes the header at 49px, level with the sidebar head, and the card starts level with the sidebar's
+   first menu (eppMenu.css). The title and the 38px picker sit at the top of those 49px, leaving 11px above the card. */
+@media (min-width: 992px) {
+  .epp-shell > .content > .page-header.epp-page-header {
+    box-sizing: border-box;
+    padding-bottom: 11px;
+  }
+}
+
+.epp-page-header .page-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.epp-page-header .page-title h4 {
+  flex: none;
+}
+
+/* Small items after the title (status badge, company, total). */
+.epp-page-meta {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.epp-page-meta .ms-2 {
+  margin-left: 0 !important;
+}
+
+/* A notice beside the title (the card's note row, moved up): one line, cut with "..." when short of room. */
+.epp-page-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 4px 12px;
+  border-radius: 6px;
+  background: #fff7e6;
+  color: #8a5300;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.epp-page-note > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.epp-page-header-actions {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.epp-page-header-actions .epp-mst-actions {
+  margin: 0;
+}
+
+@media (max-width: 767.98px) {
+  .page-header.epp-page-header {
+    flex-wrap: wrap;
+  }
+
+  .epp-page-header-actions {
+    flex: 1 1 100%;
+  }
+
+  .epp-page-header-actions .epp-vnd-picker {
+    flex: 1 1 auto;
+  }
+}
+
+/* A record picker / finder moved into the header: the EPP top-right width. */
+.epp-page-picker {
+  flex: 0 1 360px;
+  width: 360px;
+  min-width: 200px;
+}
+
+@media (max-width: 767.98px) {
+  .epp-page-picker {
+    flex: 1 1 auto;
+    width: auto;
+  }
+}

@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
-import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import { handleError } from "../../../../../shared/services/errorHandler";
-import { EPP_HOME } from "../../../menu/eppMenuData";
 import { getNpd, getNpdViewer } from "../../../services/eppNpdService";
 import { ok } from "../../outward/outwardUtils";
 import NpdSummary from "./NpdSummary";
 import { namesOf, showRange } from "./npdUtils";
+import EppPageHeader from "../../../components/common/EppPageHeader";
 import "../../../components/common/eppPickerLayout.css";
 import "../../system/codeTable/eppCodeTable.css";
 import "../../adminTran/eppAdminTran.css";
@@ -53,38 +52,23 @@ const EppNpdViewer = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
+      <EppPageHeader title={pageTitle}>
+        <div className="epp-mst-actions epp-ct-actions">
+          <div className="epp-ct-picker">
+            <SDLReactSelect
+              value={record?.id || ""}
+              options={data.list.map((r) => ({ value: r.id, label: `${r.id} - ${r.label} (${showRange(r)})` }))}
+              onChange={(next) => next && next !== record?.id && open(next)}
+              placeholder={`NPDs (${data.list.length})`}
+              isClearable={false}
+              isDisabled={loading || data.failed}
+            />
+          </div>
         </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "Production" },
-            { text: entry?.menu.name || "Masters" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      </EppPageHeader>
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">{record ? `${record.id} - ${record.label}` : "NPDs in Progress"}</h5>
-            <div className="epp-mst-actions epp-ct-actions">
-              <div className="epp-ct-picker">
-                <SDLReactSelect
-                  value={record?.id || ""}
-                  options={data.list.map((r) => ({ value: r.id, label: `${r.id} - ${r.label} (${showRange(r)})` }))}
-                  onChange={(next) => next && next !== record?.id && open(next)}
-                  placeholder={`NPDs (${data.list.length})`}
-                  isClearable={false}
-                  isDisabled={loading || data.failed}
-                />
-              </div>
-            </div>
-          </div>
-
           {loading && <SDLPageLoader label="Loading NPD" />}
           {!record && !data.failed && (
             <div className="text-center text-muted py-5">

@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../shared/components/form/SDLReactSelect";
 import SDLDataTable from "../../../../shared/components/datatable/SDLDataTable";
@@ -10,7 +9,7 @@ import Badge from "../../../../shared/components/Badge";
 import { handleError } from "../../../../shared/services/errorHandler";
 import { confirmAction, notifySuccess } from "../../../../shared/services/alertService";
 import { deleteAttdDel, getAttdDel, getAttdDelSetup } from "../../services/eppAttdDelService";
-import { EPP_HOME } from "../../menu/eppMenuData";
+import EppPageHeader from "../../components/common/EppPageHeader";
 import "../../components/common/eppPickerLayout.css";
 import "../system/codeTable/eppCodeTable.css";
 import "../vendor/common/vendorMaster.css";
@@ -184,51 +183,33 @@ const EppAttdPayrollDelete = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
+      <EppPageHeader title={pageTitle}>
+        <div className="epp-mst-actions epp-vnd-actions">
+          <div className="epp-vnd-picker">
+            <SDLReactSelect
+              value={period}
+              options={setup.periods}
+              onChange={(next) => {
+                setPeriod(next || "");
+                setPeriodError("");
+                setLoaded(null); // the list shown is of the period as it was
+              }}
+              placeholder={`Select period code (${setup.periods.length})`}
+              isClearable={false}
+              isDisabled={setup.failed || deleting}
+              hasError={Boolean(periodError)}
+            />
+            {periodError && <div className="invalid-feedback d-block">{periodError}</div>}
+          </div>
+          <SaveButton className="epp-vnd-btn" onClick={getData} isSubmitting={loading} disabled={setup.failed}>
+            Get Data
+          </SaveButton>
+          <CancelButton className="epp-vnd-btn" onClick={cancel} disabled={loading || deleting} />
         </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "Admin" },
-            { text: entry?.menu.name || "Payroll" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      </EppPageHeader>
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">
-              Delete Attendance - Payroll
-              {loaded && <span className="epp-mst-count">{loaded.rows.length}</span>}
-            </h5>
-            <div className="epp-mst-actions epp-vnd-actions">
-              <div className="epp-vnd-picker">
-                <SDLReactSelect
-                  value={period}
-                  options={setup.periods}
-                  onChange={(next) => {
-                    setPeriod(next || "");
-                    setPeriodError("");
-                    setLoaded(null); // the list shown is of the period as it was
-                  }}
-                  placeholder={`Select period code (${setup.periods.length})`}
-                  isClearable={false}
-                  isDisabled={setup.failed || deleting}
-                  hasError={Boolean(periodError)}
-                />
-                {periodError && <div className="invalid-feedback d-block">{periodError}</div>}
-              </div>
-              <SaveButton className="epp-vnd-btn" onClick={getData} isSubmitting={loading} disabled={setup.failed}>
-                Get Data
-              </SaveButton>
-              <CancelButton className="epp-vnd-btn" onClick={cancel} disabled={loading || deleting} />
-            </div>
-          </div>
-
           {loading && <SDLPageLoader />}
 
           {!loading && !loaded && (

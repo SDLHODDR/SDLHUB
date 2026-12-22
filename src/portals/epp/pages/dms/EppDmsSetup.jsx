@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../shared/components/form/SDLReactSelect";
 import SaveButton from "../../../../shared/components/buttons/SaveButton";
@@ -7,12 +6,12 @@ import CancelButton from "../../../../shared/components/buttons/CancelButton";
 import { notifySuccess } from "../../../../shared/services/alertService";
 import { handleError } from "../../../../shared/services/errorHandler";
 import { focusFirstInvalid } from "../../../../shared/utils/focusFirstInvalid";
-import { EPP_HOME } from "../../menu/eppMenuData";
 import { getDmsOwners, getDmsSetup, saveDmsSetup, saveDmsStage } from "../../services/eppDmsService";
 import { DateField, SelectField } from "../attendance/AttendanceFields";
 import { fieldErrors } from "../attendance/attendanceUtils";
 import { TextField } from "../ticketBook/ticketBookFields";
 import { ok } from "../outward/outwardUtils";
+import EppPageHeader from "../../components/common/EppPageHeader";
 import "../adminTran/eppAdminTran.css";
 
 const EMPTY = { label: "", descr: "", site: "", freqDays: "", nextExec: "", execDays: "", notcDays: "", profile: "", owner: "" };
@@ -171,39 +170,21 @@ const EppDmsSetup = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
+      <EppPageHeader title={pageTitle} meta={<span className="epp-atr-count">{setup.list.length} DMS</span>}>
+        <div className="epp-atr-picker">
+          <SDLReactSelect
+            value={record?.id || ""}
+            options={setup.list}
+            onChange={(v) => load(v || "")}
+            placeholder="Open a DMS"
+            isClearable
+            isDisabled={busy}
+          />
         </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "Admin" },
-            { text: entry?.menu.name || "Transaction" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      </EppPageHeader>
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-atr-toolbar">
-            <h5 className="epp-atr-title">
-              {record ? "DMS Details" : "New DMS"}
-              <span className="epp-atr-count">{setup.list.length} DMS</span>
-            </h5>
-            <div className="epp-atr-picker">
-              <SDLReactSelect
-                value={record?.id || ""}
-                options={setup.list}
-                onChange={(v) => load(v || "")}
-                placeholder="Open a DMS"
-                isClearable
-                isDisabled={busy}
-              />
-            </div>
-          </div>
-
           <div ref={formRef}>
             <div className="row g-3">
               <div className="col-xl-3 col-md-4">

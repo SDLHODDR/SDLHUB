@@ -604,6 +604,32 @@ export const EPP_API = {
     GET: "/sales/getRetailOrder.php",
     ACTION: "/sales/retailOrderAction.php",
   },
+  RETAIL_RETURN: {
+    GET: "/sales/getRetailReturn.php",
+    ACTION: "/sales/retailReturnAction.php",
+  },
+  BLUEDART_REMIT: {
+    GET: "/sales/getBluedartRemit.php",
+    ACTION: "/sales/bluedartRemitAction.php",
+  },
+  CCAVENUE_REMIT: {
+    GET: "/sales/getCcavenueRemit.php",
+    ACTION: "/sales/ccavenueRemitAction.php",
+  },
+  SHIPROCKET_REMIT: {
+    GET: "/sales/getShiprocketRemit.php",
+    ACTION: "/sales/shiprocketRemitAction.php",
+  },
+  CLOSE_SO: {
+    GET: "/sales/getCloseSo.php",
+    ACTION: "/sales/closeSoAction.php",
+  },
+  SALE_RETURN: {
+    GET: "/sales/getSaleReturn.php",
+    OPTIONS: "/sales/getSretOptions.php",
+    SAVE: "/sales/saveSaleReturn.php",
+    ACTION: "/sales/sretAction.php",
+  },
   INSTRUMENT: {
     GET: "/qa/getInstrument.php",
     SAVE: "/qa/saveInstrument.php",

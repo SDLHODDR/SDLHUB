@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
 import SDLDataTable from "../../../../shared/components/datatable/SDLDataTable";
 import SDLInput from "../../../../shared/components/form/SDLInput";
@@ -11,8 +10,8 @@ import Badge from "../../../../shared/components/Badge";
 import { handleError } from "../../../../shared/services/errorHandler";
 import { confirmAction, notifySuccess } from "../../../../shared/services/alertService";
 import { deleteAuditColumn, getAuditTable, getAuditTables, saveAuditColumn } from "../../services/eppAuditLogService";
-import { EPP_HOME } from "../../menu/eppMenuData";
 import SDLSearch from "../../../../shared/components/datatable/SDLSearch";
+import EppPageHeader from "../../components/common/EppPageHeader";
 import "../../components/common/eppPickerLayout.css";
 import "./eppAuditLog.css";
 
@@ -27,6 +26,9 @@ const formFrom = (table, data) => ({
   columnDesc: "",
   keys: data?.keyColumns || [],
 });
+
+/** A description filled from the picked name: kept when typed by the user, else (empty or the last name) the new name. */
+const autoText = (current, lastName, nextName) => (!current.trim() || current === lastName ? nextName : current);
 
 const triggerBadge = (data) => {
   const trigger = data?.trigger;
@@ -258,43 +260,24 @@ const EppAuditLog = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
+      <EppPageHeader title={pageTitle} meta={badge && <Badge text={badge.text} className={`${badge.className} ms-2`} />}>
+        <div className="epp-mst-actions epp-audit-actions">
+          <div className="epp-audit-picker">
+            <SDLReactSelect
+              value={tables.audited.some((t) => t.table === table) ? table : ""}
+              options={listItems}
+              onChange={(next) => next && next !== table && openTable(next)}
+              placeholder={`Audited tables (${listItems.length})`}
+              isClearable={false}
+              isDisabled={busy}
+            />
+          </div>
         </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "System" },
-            { text: entry?.menu.name || "Masters" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      </EppPageHeader>
 
       <div className="card">
         <div className="card-body">
           {/* Title on the left; the audited tables list on the right (no Add New: Cancel gives an empty form). */}
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">
-              {table ? data?.description || table : "New Audit Setup"}
-              {data?.configured && <span className="epp-mst-count">{audited.length}</span>}
-              {badge && <Badge text={badge.text} className={`${badge.className} ms-2`} />}
-            </h5>
-            <div className="epp-mst-actions epp-audit-actions">
-              <div className="epp-audit-picker">
-                <SDLReactSelect
-                  value={tables.audited.some((t) => t.table === table) ? table : ""}
-                  options={listItems}
-                  onChange={(next) => next && next !== table && openTable(next)}
-                  placeholder={`Audited tables (${listItems.length})`}
-                  isClearable={false}
-                  isDisabled={busy}
-                />
-              </div>
-            </div>
-          </div>
-
         <form
           noValidate
           className="epp-audit-form"
@@ -322,7 +305,11 @@ const EppAuditLog = ({ entry }) => {
               <SDLReactSelect
                 value={table}
                 options={tableOptions}
-                onChange={(next) => next && next !== table && openTable(next, { group: values.group, description: values.description })}
+                onChange={(next) =>
+                  next &&
+                  next !== table &&
+                  openTable(next, { group: values.group, description: autoText(values.description, table, next) })
+                }
                 placeholder="Please Select"
                 isClearable={false}
                 isDisabled={busy}
@@ -348,7 +335,10 @@ const EppAuditLog = ({ entry }) => {
               <SDLReactSelect
                 value={values.column}
                 options={columnOptions}
-                onChange={(next) => setField("column", next || "")}
+                onChange={(next) => {
+                  setForm({ ...values, column: next || "", columnDesc: autoText(values.columnDesc, values.column, next || "") });
+                  setErrors((prev) => ({ ...prev, column: "", columnDesc: "" }));
+                }}
                 placeholder={table ? (columnOptions.length ? "Please Select" : "No more columns") : "Select the table first"}
                 isDisabled={!data || busy}
                 hasError={Boolean(errors.column)}

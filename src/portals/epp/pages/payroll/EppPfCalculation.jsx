@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 import { ColumnGroup } from "primereact/columngroup";
 import { Row } from "primereact/row";
 import { Column } from "primereact/column";
-import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../shared/components/form/SDLReactSelect";
 import SDLDataTable from "../../../../shared/components/datatable/SDLDataTable";
@@ -12,8 +11,8 @@ import { handleError } from "../../../../shared/services/errorHandler";
 import { confirmAction, notifySuccess } from "../../../../shared/services/alertService";
 import { formatDashDate } from "../../../../shared/utils/formatUtils";
 import { calculatePf, getPf, getPfEmployees, getPfSetup } from "../../services/eppPfService";
-import { EPP_HOME } from "../../menu/eppMenuData";
 import PfEntryModal from "./pf/PfEntryModal";
+import EppPageHeader from "../../components/common/EppPageHeader";
 import "../../components/common/eppPickerLayout.css";
 import "../system/codeTable/eppCodeTable.css";
 import "../vendor/common/vendorMaster.css";
@@ -194,49 +193,34 @@ const EppPfCalculation = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
+      <EppPageHeader title={pageTitle}>
+        <div className="epp-mst-actions epp-vnd-actions">
+          <div className="epp-vnd-picker">
+            <SDLReactSelect
+              value={site}
+              options={setup.sites}
+              onChange={pickSite}
+              placeholder={`Select site (${setup.sites.length})`}
+              isClearable={false}
+              isDisabled={setup.failed}
+            />
+          </div>
+          <div className="epp-vnd-picker">
+            <SDLReactSelect
+              value={emp}
+              options={employees.list}
+              onChange={pickEmployee}
+              placeholder={site ? `Select employee (${employees.list.length})` : "Select employee"}
+              isClearable={false}
+              isLoading={employees.loading}
+              isDisabled={setup.failed || !site || employees.loading}
+            />
+          </div>
         </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "Admin" },
-            { text: entry?.menu.name || "Payroll" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      </EppPageHeader>
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">PF Organisation</h5>
-            <div className="epp-mst-actions epp-vnd-actions">
-              <div className="epp-vnd-picker">
-                <SDLReactSelect
-                  value={site}
-                  options={setup.sites}
-                  onChange={pickSite}
-                  placeholder={`Select site (${setup.sites.length})`}
-                  isClearable={false}
-                  isDisabled={setup.failed}
-                />
-              </div>
-              <div className="epp-vnd-picker">
-                <SDLReactSelect
-                  value={emp}
-                  options={employees.list}
-                  onChange={pickEmployee}
-                  placeholder={site ? `Select employee (${employees.list.length})` : "Select employee"}
-                  isClearable={false}
-                  isLoading={employees.loading}
-                  isDisabled={setup.failed || !site || employees.loading}
-                />
-              </div>
-            </div>
-          </div>
-
           {loading && <SDLPageLoader />}
 
           {!loading && !ledger && (

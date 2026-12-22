@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
 import { handleError } from "../../../../shared/services/errorHandler";
 import { confirmAction, notifySuccess } from "../../../../shared/services/alertService";
@@ -9,12 +8,13 @@ import {
   getEmployeeAttendance,
   getEmployeeAttendanceSetup,
 } from "../../services/eppAttendanceService";
-import { EPP_HOME } from "../../menu/eppMenuData";
 import { SelectField } from "./AttendanceFields";
 import AttendancePopup from "./AttendancePopup";
 import { ApplyActions, AttendanceLegend, DayCells } from "./attendanceGrid";
 import { DAY_HEADS, fieldErrors, rowStripe, showDate, showDay } from "./attendanceUtils";
+import EppPageHeader from "../../components/common/EppPageHeader";
 import "./eppAttendance.css";
+import "../../components/common/eppGetData.css";
 
 const ok = (res, fallback) => {
   if (!res?.status) throw Object.assign(new Error(res?.message || fallback), { data: res });
@@ -170,36 +170,22 @@ const EppEmployeeAttendance = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
-        </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "Admin" },
-            { text: entry?.menu.name || "Attendance" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      <EppPageHeader title={pageTitle}>
+        {setup.find?.length > 0 && (
+          <div className="epp-page-picker">
+            <SelectField
+              value=""
+              options={setup.find}
+              onChange={handleFind}
+              placeholder="Find employee by code / name"
+              disabled={loading}
+            />
+          </div>
+        )}
+      </EppPageHeader>
 
       <div className="card">
         <div className="card-body">
-          {setup.find?.length > 0 && (
-            <div className="row mb-3">
-              <div className="col-lg-4 col-md-6 ms-auto">
-                <SelectField
-                  value=""
-                  options={setup.find}
-                  onChange={handleFind}
-                  placeholder="Find employee by code / name"
-                  disabled={loading}
-                />
-              </div>
-            </div>
-          )}
-
           <form
             ref={formRef}
             className="row g-3 mb-2"
@@ -256,7 +242,7 @@ const EppEmployeeAttendance = ({ entry }) => {
             <div className="col-lg-2 col-md-6">
               <label className="form-label d-none d-lg-block">&nbsp;</label>
               <div className="epp-att-btns">
-                <button type="submit" className="btn btn-primary" disabled={loading || setup.failed}>
+                <button type="submit" className="btn btn-primary epp-get-btn" disabled={loading || setup.failed}>
                   {loading ? "Loading..." : "Get Data"}
                 </button>
                 <button

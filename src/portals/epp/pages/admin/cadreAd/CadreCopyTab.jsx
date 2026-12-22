@@ -7,6 +7,7 @@ import { confirmAction, notifySuccess } from "../../../../../shared/services/ale
 import { copyCadreAd, getCadreAdCopy } from "../../../services/eppCadreAdService";
 import VendorGrid from "../../vendor/common/VendorGrid";
 import { cadreAdColumns } from "./cadreAdColumns";
+import "../../../components/common/eppGetData.css";
 
 const EMPTY = { fromPayTable: "", fromCadre: "", toPayTable: "", toCadre: "" };
 const COLUMNS = cadreAdColumns(false);
@@ -118,7 +119,7 @@ const CadreCopyTab = ({ setup, readOnly, onCopied }) => {
           idPrefix="epp-cad-copy"
         />
         <div className="epp-vnd-form-actions">
-          <SaveButton type="submit" onClick={undefined} isSubmitting={busy === "get"}>
+          <SaveButton className="epp-get-btn" type="submit" onClick={undefined} isSubmitting={busy === "get"}>
             Get Data
           </SaveButton>
           <CancelButton

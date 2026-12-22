@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
 import SDLDataTable from "../../../../../shared/components/datatable/SDLDataTable";
 import SaveButton from "../../../../../shared/components/buttons/SaveButton";
@@ -7,12 +6,12 @@ import CancelButton from "../../../../../shared/components/buttons/CancelButton"
 import { handleError } from "../../../../../shared/services/errorHandler";
 import { confirmAction, notifySuccess } from "../../../../../shared/services/alertService";
 import { formatDashDate } from "../../../../../shared/utils/formatUtils";
-import { EPP_HOME } from "../../../menu/eppMenuData";
 import VendorGrid from "../../vendor/common/VendorGrid";
 import { fieldErrors } from "../../attendance/attendanceUtils";
 import { ok } from "../../outward/outwardUtils";
 import { money } from "../../purchase/po/poUtils";
 import { getRetailOrder, getRetailOrderLots, retailOrderAction } from "../../../services/eppRetailService";
+import EppPageHeader from "../../../components/common/EppPageHeader";
 import "../../system/codeTable/eppCodeTable.css";
 import "../../vendor/common/vendorMaster.css";
 import "./retail.css";
@@ -177,26 +176,10 @@ const EppRetailOrder = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
-        </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "Sales" },
-            { text: entry?.menu.name || "Transaction" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      <EppPageHeader title={pageTitle} />
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">Bulk Retail Sales Order</h5>
-          </div>
-
           <form
             className="epp-vnd-inline-form"
             onSubmit={(event) => {

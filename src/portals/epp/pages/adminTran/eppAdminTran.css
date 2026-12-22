@@ -28,8 +28,8 @@
   font-weight: 500;
 }
 .epp-atr-picker {
-  flex: 0 1 560px;
-  min-width: 280px;
+  flex: 0 1 360px; /* the same width as every EPP record picker */
+  min-width: 200px;
 }
 .epp-atr-section {
   display: flex;

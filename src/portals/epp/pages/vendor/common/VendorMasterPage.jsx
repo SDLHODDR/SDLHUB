@@ -1,16 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
-import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import Badge from "../../../../../shared/components/Badge";
 import SaveButton from "../../../../../shared/components/buttons/SaveButton";
 import { handleError } from "../../../../../shared/services/errorHandler";
 import { confirmAction, notifySuccess } from "../../../../../shared/services/alertService";
-import { EPP_HOME } from "../../../menu/eppMenuData";
 import EppAddButton from "../../../components/common/EppAddButton";
 import EppTabs from "../../../components/common/EppTabs";
 import EppChangeLogButton from "../../../components/common/EppChangeLogButton";
 import EppRecordsTable, { EppRecordsTitle, EppViewToggle } from "../../../components/common/EppRecordsTable";
+import EppPageHeader from "../../../components/common/EppPageHeader";
 import EppTaskApproval from "../../tasks/EppTaskApproval";
 import { sendVendorAuth } from "../../../services/eppVendorAuthService";
 import "../../../components/common/eppPickerLayout.css";
@@ -274,58 +273,61 @@ const VendorMasterPage = ({
         </div>
       )}
 
-      {record && !taskMode && awaiting && (
-        <div className="epp-vnd-note">
-          <i className="ti ti-clock" />
-          <span>
-            This {lower} is awaiting authorization. You can still change it;{" "}
-            {authKind
-              ? "saving a change takes the request back, so send it again afterwards."
-              : "further changes go into the same request."}
-          </span>
-        </div>
-      )}
-      {record && !taskMode && (toSend || (!awaiting && record.status === "T")) && (
-        <div className="epp-vnd-note">
-          <i className="ti ti-alert-triangle" />
-          <span>
-            {authKind
-              ? `This ${lower} has changes that aren't authorized. Complete and save its details, then send the whole ${lower} for authorization.`
-              : `This ${lower} isn't authorized (the last change was rejected). Correct it and save to send it again.`}
-          </span>
-        </div>
-      )}
-      {isNew && newNote && (
-        <div className="epp-vnd-note">
-          <i className="ti ti-info-circle" />
-          <span>{newNote}</span>
-        </div>
-      )}
-
       {(isNew || record) &&
         renderTab({ tab, record, isNew, setup, readOnly, onChanged: handleChanged, onCancel: handleCancel })}
     </>
   );
 
+  // The record's notice, beside the page title.
+  const pageNote =
+    record && !taskMode && awaiting
+      ? {
+          icon: "ti-clock",
+          text: `This ${lower} is awaiting authorization. You can still change it; ${
+            authKind
+              ? "saving a change takes the request back, so send it again afterwards."
+              : "further changes go into the same request."
+          }`,
+        }
+      : record && !taskMode && (toSend || (!awaiting && record.status === "T"))
+        ? {
+            icon: "ti-alert-triangle",
+            text: authKind
+              ? `This ${lower} has changes that aren't authorized. Complete and save its details, then send the whole ${lower} for authorization.`
+              : `This ${lower} isn't authorized (the last change was rejected). Correct it and save to send it again.`,
+          }
+        : isNew && newNote
+          ? { icon: "ti-info-circle", text: newNote }
+          : null;
+
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{taskMode ? `Authorize ${pageTitle}` : pageTitle}</h4>
-        </div>
-        <BreadcrumbNav
-          items={
-            taskMode
-              ? [{ text: "Home", link: EPP_HOME }, { text: "Tasks" }, { text: task.name || noun }]
-              : [
-                  { text: "Home", link: EPP_HOME },
-                  { text: entry?.module.name || "System" },
-                  { text: entry?.menu.name || "Vendor Master" },
-                  { text: pageTitle },
-                ]
-          }
-        />
-      </div>
+      <EppPageHeader
+        title={taskMode ? `Authorize ${pageTitle}` : pageTitle}
+        note={pageNote?.text}
+        noteIcon={pageNote?.icon}
+      >
+        {taskMode && <div className="epp-mst-actions">{changeLog}</div>}
+        {!taskMode && (
+          <div className="epp-mst-actions epp-vnd-actions">
+            {changeLog}
+            <div className="epp-vnd-picker">
+              <SDLReactSelect
+                value={isNew ? "" : selected}
+                options={pickerOptions}
+                onChange={(next) => next && (next !== selected || showTable) && open(next)}
+                placeholder={`Select ${lower} (${pickerOptions.length})`}
+                isClearable={false}
+                isDisabled={setup.failed}
+              />
+            </div>
+            {tableOn && <EppViewToggle view={view} onToggle={toggleView} disabled={setup.failed} />}
+            {setup.canEdit && !hideAdd && !tableOn && (
+              <EppAddButton onClick={() => open(VENDOR_NEW)} disabled={setup.failed || isNew} />
+            )}
+          </div>
+        )}
+      </EppPageHeader>
 
       {taskMode && (
         <EppTaskApproval
@@ -339,39 +341,6 @@ const VendorMasterPage = ({
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">
-              {showTable ? (
-                `All ${records.title} (${rows.loaded ? rows.data.length : pickerOptions.length})`
-              ) : (
-                <>
-                  {isNew ? `New ${noun}` : record || taskMode ? `${noun} Details` : `${noun}s`}
-                  {!isNew && !record && !taskMode && <span className="epp-mst-count">{pickerOptions.length}</span>}
-                </>
-              )}
-            </h5>
-            {taskMode && <div className="epp-mst-actions">{changeLog}</div>}
-            {!taskMode && (
-              <div className="epp-mst-actions epp-vnd-actions">
-                {changeLog}
-                <div className="epp-vnd-picker">
-                  <SDLReactSelect
-                    value={isNew ? "" : selected}
-                    options={pickerOptions}
-                    onChange={(next) => next && (next !== selected || showTable) && open(next)}
-                    placeholder={`Select ${lower} (${pickerOptions.length})`}
-                    isClearable={false}
-                    isDisabled={setup.failed}
-                  />
-                </div>
-                {tableOn && <EppViewToggle view={view} onToggle={toggleView} disabled={setup.failed} />}
-                {setup.canEdit && !hideAdd && !tableOn && (
-                  <EppAddButton onClick={() => open(VENDOR_NEW)} disabled={setup.failed || isNew} />
-                )}
-              </div>
-            )}
-          </div>
-
           {showTable && !setup.failed && recordsTable}
 
           {!showTable &&

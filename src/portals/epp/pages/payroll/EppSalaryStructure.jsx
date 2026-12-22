@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../shared/components/form/SDLReactSelect";
 import SaveButton from "../../../../shared/components/buttons/SaveButton";
@@ -16,10 +15,10 @@ import {
   saveSalary,
   sendSalary,
 } from "../../services/eppSalaryService";
-import { EPP_HOME } from "../../menu/eppMenuData";
 import EppTaskApproval from "../tasks/EppTaskApproval";
 import VendorGrid from "../vendor/common/VendorGrid";
 import VendorRowsTab from "../vendor/common/VendorRowsTab";
+import EppPageHeader from "../../components/common/EppPageHeader";
 import "../../components/common/eppPickerLayout.css";
 import "../system/codeTable/eppCodeTable.css";
 import "../vendor/common/vendorMaster.css";
@@ -232,23 +231,33 @@ const EppSalaryStructure = ({ entry, task, onTaskChange }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{taskMode ? `Authorize ${pageTitle}` : pageTitle}</h4>
-        </div>
-        <BreadcrumbNav
-          items={
-            taskMode
-              ? [{ text: "Home", link: EPP_HOME }, { text: "Tasks" }, { text: task.name || pageTitle }]
-              : [
-                  { text: "Home", link: EPP_HOME },
-                  { text: entry?.module.name || "Admin" },
-                  { text: entry?.menu.name || "Payroll" },
-                  { text: pageTitle },
-                ]
-          }
-        />
-      </div>
+      <EppPageHeader title={taskMode ? `Authorize ${pageTitle}` : pageTitle}>
+        {!taskMode && (
+          <div className="epp-mst-actions epp-vnd-actions">
+            <div className="epp-vnd-picker">
+              <SDLReactSelect
+                value={site}
+                options={setup.sites}
+                onChange={pickSite}
+                placeholder={`Select site (${setup.sites.length})`}
+                isClearable={false}
+                isDisabled={setup.failed}
+              />
+            </div>
+            <div className="epp-vnd-picker">
+              <SDLReactSelect
+                value={emp}
+                options={employees.list}
+                onChange={pickEmployee}
+                placeholder={site ? `Select employee (${employees.list.length})` : "Select employee"}
+                isClearable={false}
+                isLoading={employees.loading}
+                isDisabled={setup.failed || !site || employees.loading}
+              />
+            </div>
+          </div>
+        )}
+      </EppPageHeader>
 
       {taskMode && (
         <EppTaskApproval
@@ -262,38 +271,6 @@ const EppSalaryStructure = ({ entry, task, onTaskChange }) => {
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">
-              Employee Salary Structure
-              {loaded && <span className="epp-mst-count">{shownRows.length}</span>}
-            </h5>
-            {!taskMode && (
-              <div className="epp-mst-actions epp-vnd-actions">
-                <div className="epp-vnd-picker">
-                  <SDLReactSelect
-                    value={site}
-                    options={setup.sites}
-                    onChange={pickSite}
-                    placeholder={`Select site (${setup.sites.length})`}
-                    isClearable={false}
-                    isDisabled={setup.failed}
-                  />
-                </div>
-                <div className="epp-vnd-picker">
-                  <SDLReactSelect
-                    value={emp}
-                    options={employees.list}
-                    onChange={pickEmployee}
-                    placeholder={site ? `Select employee (${employees.list.length})` : "Select employee"}
-                    isClearable={false}
-                    isLoading={employees.loading}
-                    isDisabled={setup.failed || !site || employees.loading}
-                  />
-                </div>
-              </div>
-            )}
-          </div>
-
           {loading && <SDLPageLoader />}
 
           {/* No employee yet: the empty form (Save comes with an employee). */}

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import SaveButton from "../../../../../shared/components/buttons/SaveButton";
@@ -14,9 +13,9 @@ import {
   getWoIssueTask,
   saveWoIssue,
 } from "../../../services/eppWoIssueService";
-import { EPP_HOME } from "../../../menu/eppMenuData";
 import EppTaskApproval from "../../tasks/EppTaskApproval";
 import { EppViewToggle } from "../../../components/common/EppRecordsTable";
+import EppPageHeader from "../../../components/common/EppPageHeader";
 import VendorGrid from "../../vendor/common/VendorGrid";
 import { fieldErrors, showDate } from "../../attendance/attendanceUtils";
 import { ok } from "../../outward/outwardUtils";
@@ -229,23 +228,27 @@ const EppWoIssue = ({ entry, task, onTaskChange }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
-        </div>
-        <BreadcrumbNav
-          items={
-            taskMode
-              ? [{ text: "Home", link: EPP_HOME }, { text: "Tasks" }, { text: task.name || TITLE }]
-              : [
-                  { text: "Home", link: EPP_HOME },
-                  { text: entry?.module.name || "Production" },
-                  { text: entry?.menu.name || "Transaction" },
-                  { text: pageTitle },
-                ]
-          }
-        />
-      </div>
+      <EppPageHeader title={pageTitle}>
+        {!taskMode && (
+          <div className="epp-mst-actions epp-vnd-actions">
+            <div className="epp-enq-picker">
+              <SDLReactSelect
+                value={issue?.issueNo || ""}
+                options={setup.issues || []}
+                onChange={(next) => next && next !== issue?.issueNo && open(() => getWoIssue(next))}
+                placeholder={`Issues (${(setup.issues || []).length})`}
+                isClearable={false}
+                isDisabled={setup.failed || loading || locked}
+              />
+            </div>
+            <EppViewToggle
+              view={view === "list" ? "table" : "form"}
+              onToggle={() => (view === "list" ? startNew() : setView("list"))}
+              disabled={setup.failed || loading || locked}
+            />
+          </div>
+        )}
+      </EppPageHeader>
 
       {deciding && (
         <EppTaskApproval
@@ -260,29 +263,6 @@ const EppWoIssue = ({ entry, task, onTaskChange }) => {
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">{deciding ? "Issue Details" : screenName}</h5>
-            {!taskMode && (
-              <div className="epp-mst-actions epp-vnd-actions">
-                <div className="epp-enq-picker">
-                  <SDLReactSelect
-                    value={issue?.issueNo || ""}
-                    options={setup.issues || []}
-                    onChange={(next) => next && next !== issue?.issueNo && open(() => getWoIssue(next))}
-                    placeholder={`Issues (${(setup.issues || []).length})`}
-                    isClearable={false}
-                    isDisabled={setup.failed || loading || locked}
-                  />
-                </div>
-                <EppViewToggle
-                  view={view === "list" ? "table" : "form"}
-                  onToggle={() => (view === "list" ? startNew() : setView("list"))}
-                  disabled={setup.failed || loading || locked}
-                />
-              </div>
-            )}
-          </div>
-
           {loading ? (
             <SDLPageLoader />
           ) : view === "list" && !taskMode ? (

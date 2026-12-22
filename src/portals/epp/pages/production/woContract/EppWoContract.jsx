@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import SDLDataTable from "../../../../../shared/components/datatable/SDLDataTable";
@@ -17,10 +16,10 @@ import {
   saveWoContract,
   sendWoContract,
 } from "../../../services/eppWoContractService";
-import { EPP_HOME } from "../../../menu/eppMenuData";
 import EppTabs from "../../../components/common/EppTabs";
 import EppTaskApproval from "../../tasks/EppTaskApproval";
 import { EppViewToggle } from "../../../components/common/EppRecordsTable";
+import EppPageHeader from "../../../components/common/EppPageHeader";
 import VendorGrid from "../../vendor/common/VendorGrid";
 import { fieldErrors, showDate } from "../../attendance/attendanceUtils";
 import { ok } from "../../outward/outwardUtils";
@@ -531,23 +530,27 @@ const EppWoContract = ({ entry, task, onTaskChange }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
-        </div>
-        <BreadcrumbNav
-          items={
-            taskMode
-              ? [{ text: "Home", link: EPP_HOME }, { text: "Tasks" }, { text: task.name || "Work Order (Contract)" }]
-              : [
-                  { text: "Home", link: EPP_HOME },
-                  { text: entry?.module.name || "Production" },
-                  { text: entry?.menu.name || "Transaction" },
-                  { text: pageTitle },
-                ]
-          }
-        />
-      </div>
+      <EppPageHeader title={pageTitle}>
+        {!taskMode && (
+          <div className="epp-mst-actions epp-vnd-actions">
+            <div className="epp-enq-picker">
+              <SDLReactSelect
+                value={contract?.id || ""}
+                options={data.contracts || []}
+                onChange={(next) => next && next !== contract?.id && load(next)}
+                placeholder={`Work Orders (${(data.contracts || []).length})`}
+                isClearable={false}
+                isDisabled={data.failed || loading || Boolean(busy)}
+              />
+            </div>
+            <EppViewToggle
+              view={view === "list" ? "table" : "form"}
+              onToggle={() => (view === "list" ? startNew() : setView("list"))}
+              disabled={data.failed || loading || Boolean(busy)}
+            />
+          </div>
+        )}
+      </EppPageHeader>
 
       {taskMode && (
         <EppTaskApproval
@@ -562,29 +565,6 @@ const EppWoContract = ({ entry, task, onTaskChange }) => {
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">{taskMode ? "Work Order (Contract) Details" : screenName}</h5>
-            {!taskMode && (
-              <div className="epp-mst-actions epp-vnd-actions">
-                <div className="epp-enq-picker">
-                  <SDLReactSelect
-                    value={contract?.id || ""}
-                    options={data.contracts || []}
-                    onChange={(next) => next && next !== contract?.id && load(next)}
-                    placeholder={`Work Orders (${(data.contracts || []).length})`}
-                    isClearable={false}
-                    isDisabled={data.failed || loading || Boolean(busy)}
-                  />
-                </div>
-                <EppViewToggle
-                  view={view === "list" ? "table" : "form"}
-                  onToggle={() => (view === "list" ? startNew() : setView("list"))}
-                  disabled={data.failed || loading || Boolean(busy)}
-                />
-              </div>
-            )}
-          </div>
-
           {loading ? (
             <SDLPageLoader />
           ) : view === "list" && !taskMode ? (

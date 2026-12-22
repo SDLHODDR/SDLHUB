@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
-import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
 import { handleError } from "../../../../../shared/services/errorHandler";
-import { EPP_HOME } from "../../../menu/eppMenuData";
 import { getNpd } from "../../../services/eppNpdService";
 import { ok } from "../../outward/outwardUtils";
 import NpdSummary from "./NpdSummary";
 import { namesOf, npdStatus, showRange } from "./npdUtils";
+import EppPageHeader from "../../../components/common/EppPageHeader";
 import "../../adminTran/eppAdminTran.css";
 
 /*
@@ -37,12 +36,7 @@ const EppNpdTask = ({ task }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
-        </div>
-        <BreadcrumbNav items={[{ text: "Home", link: EPP_HOME }, { text: "Tasks" }, { text: pageTitle }]} />
-      </div>
+      <EppPageHeader title={pageTitle} />
       <div className="card">
         <div className="card-body">
           {record.failed ? (

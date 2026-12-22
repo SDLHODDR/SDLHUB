@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
 import SDLDataTable from "../../../../shared/components/datatable/SDLDataTable";
 import SDLSearch from "../../../../shared/components/datatable/SDLSearch";
@@ -11,7 +10,6 @@ import SDLTabsComponent from "../../../hrms/components/tabs/SDLTabsComponent";
 import { confirmAction, notifySuccess } from "../../../../shared/services/alertService";
 import { handleError } from "../../../../shared/services/errorHandler";
 import { focusFirstInvalid } from "../../../../shared/utils/focusFirstInvalid";
-import { EPP_HOME } from "../../menu/eppMenuData";
 import {
   deleteTicketDoc,
   getTicket,
@@ -25,9 +23,11 @@ import { DateField, FieldError, SelectField } from "../attendance/AttendanceFiel
 import { fieldErrors, showDate } from "../attendance/attendanceUtils";
 import { ok } from "../outward/outwardUtils";
 import { CreatableField, TextField, TimeField } from "./ticketBookFields";
+import EppPageHeader from "../../components/common/EppPageHeader";
 import "../system/codeTable/eppCodeTable.css";
 import "../vendor/common/vendorMaster.css";
 import "./eppTicketBook.css";
+import "../../components/common/eppGetData.css";
 
 const TABS = [
   { key: "form", label: "Book" },
@@ -385,19 +385,7 @@ const EppTicketBook = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
-        </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "Admin" },
-            { text: entry?.menu.name || "Transaction" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      <EppPageHeader title={pageTitle} />
 
       <div className="card">
         <div className="card-body">
@@ -585,7 +573,7 @@ const EppTicketBook = ({ entry }) => {
                     <SelectField label="Supplier" value={filters.supp} options={lo.suppliers || []} onChange={(v) => setFilters((p) => ({ ...p, supp: v }))} clearable placeholder="All" />
                   </div>
                   <div className="col-auto">
-                    <SaveButton onClick={getData} isSubmitting={listLoading} disabled={setup.failed}>
+                    <SaveButton className="epp-get-btn" onClick={getData} isSubmitting={listLoading} disabled={setup.failed}>
                       Get Data
                     </SaveButton>
                   </div>

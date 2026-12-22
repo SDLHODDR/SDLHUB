@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { OverlayTrigger, Tooltip } from "react-bootstrap";
-import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import EditButton from "../../../../shared/components/buttons/EditButton";
 import SDLDataTable from "../../../../shared/components/datatable/SDLDataTable";
 import SDLSearch from "../../../../shared/components/datatable/SDLSearch";
 import { handleError } from "../../../../shared/services/errorHandler";
-import { EPP_HOME } from "../../menu/eppMenuData";
 import { getDataEditableRows } from "../../services/eppDataEditableService";
 import DataEditableChangeLogModal from "./dataEditable/DataEditableChangeLogModal";
 import DataEditableLogModal from "./dataEditable/DataEditableLogModal";
 import DataEditableRowModal from "./dataEditable/DataEditableRowModal";
 import { typeLabel } from "./dataEditable/dataEditableUtils";
+import EppPageHeader from "../../components/common/EppPageHeader";
 import "../../components/common/eppPickerLayout.css";
 import "./codeTable/eppCodeTable.css";
 import "./dataEditable/eppDataEditable.css";
@@ -176,19 +175,7 @@ const EppDataEditable = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
-        </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "System" },
-            { text: entry?.menu.name || "Data Process" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      <EppPageHeader title={pageTitle} />
 
       <div className="card">
         <div className="card-body">

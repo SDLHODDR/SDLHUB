@@ -1,15 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
-import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../shared/components/form/SDLReactSelect";
 import SaveButton from "../../../../shared/components/buttons/SaveButton";
 import CancelButton from "../../../../shared/components/buttons/CancelButton";
 import { handleError } from "../../../../shared/services/errorHandler";
 import { notifySuccess } from "../../../../shared/services/alertService";
-import { EPP_HOME } from "../../menu/eppMenuData";
 import EppAddButton from "../../components/common/EppAddButton";
 import EppChangeLogButton from "../../components/common/EppChangeLogButton";
 import EppTabs from "../../components/common/EppTabs";
+import EppPageHeader from "../../components/common/EppPageHeader";
 import VendorField from "../vendor/common/VendorField";
 import { getProfile, getProfileSetup, saveProfile } from "../../services/eppProfileService";
 import { DashTab, MastersTab, MenuTab, TaskTab, UsersTab } from "./ProfileTabs";
@@ -184,40 +183,25 @@ const EppUserProfiles = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
+      <EppPageHeader title={pageTitle}>
+        <div className="epp-mst-actions epp-vnd-actions">
+          <EppChangeLogButton screen="user_rights" code={isNew ? "" : selected} disabled={setup.failed} />
+          <div className="epp-vnd-picker">
+            <SDLReactSelect
+              value={isNew ? "" : selected}
+              options={pickerOptions}
+              onChange={(next) => next && next !== selected && open(next)}
+              placeholder={`Select profile (${pickerOptions.length})`}
+              isClearable={false}
+              isDisabled={setup.failed}
+            />
+          </div>
+          <EppAddButton onClick={() => open(NEW)} disabled={setup.failed || isNew} />
         </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "System" },
-            { text: entry?.menu.name || "Employee Master" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      </EppPageHeader>
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">{isNew ? "New Profile" : "Profile Details"}</h5>
-            <div className="epp-mst-actions epp-vnd-actions">
-              <EppChangeLogButton screen="user_rights" code={isNew ? "" : selected} disabled={setup.failed} />
-              <div className="epp-vnd-picker">
-                <SDLReactSelect
-                  value={isNew ? "" : selected}
-                  options={pickerOptions}
-                  onChange={(next) => next && next !== selected && open(next)}
-                  placeholder={`Select profile (${pickerOptions.length})`}
-                  isClearable={false}
-                  isDisabled={setup.failed}
-                />
-              </div>
-              <EppAddButton onClick={() => open(NEW)} disabled={setup.failed || isNew} />
-            </div>
-          </div>
-
           {loading && <SDLPageLoader />}
           {!isNew && !loading && !profile && (
             <div className="text-center text-muted py-5">Unable to load this profile.</div>

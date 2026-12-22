@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import SDLDataTable from "../../../../../shared/components/datatable/SDLDataTable";
@@ -11,10 +10,10 @@ import DeleteButton from "../../../../../shared/components/buttons/DeleteButton"
 import { handleError } from "../../../../../shared/services/errorHandler";
 import { confirmAction, notifySuccess } from "../../../../../shared/services/alertService";
 import { formatDashDate } from "../../../../../shared/utils/formatUtils";
-import { EPP_HOME } from "../../../menu/eppMenuData";
 import EppChangeLogButton from "../../../components/common/EppChangeLogButton";
 import EppRecordsTable, { EppViewToggle } from "../../../components/common/EppRecordsTable";
 import EppTabs from "../../../components/common/EppTabs";
+import EppPageHeader from "../../../components/common/EppPageHeader";
 import EppSearchSelect from "../../item/EppSearchSelect";
 import VendorGrid from "../../vendor/common/VendorGrid";
 import { fieldErrors } from "../../attendance/attendanceUtils";
@@ -651,23 +650,31 @@ const BomPage = ({ entry, task, onTaskChange, title: TITLE, logScreen, api, main
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
+      <EppPageHeader title={pageTitle}>
+        <div className="epp-mst-actions epp-vnd-actions">
+          <EppChangeLogButton
+            screen={logScreen}
+            code={view === "form" ? bom?.bomCode || "" : ""}
+            title={view === "form" && bom ? `${bom.bomCode} - ${bom.descr}` : ""}
+            disabled={setup.failed}
+          />
+          {taskMode ? null : view === "table" ? (
+            <SDLSearch value={search} onChange={setSearch} placeholder="Search BOM, item..." className="mb-0" />
+          ) : (
+            <div className="epp-enq-picker">
+              <SDLReactSelect
+                value={bom?.bomCode || ""}
+                options={setup.boms}
+                onChange={(next) => next && next !== bom?.bomCode && open(next)}
+                placeholder={`BOMs (${setup.boms.length})`}
+                isClearable={false}
+                isDisabled={setup.failed || busy}
+              />
+            </div>
+          )}
+          {!taskMode && <EppViewToggle view={view} onToggle={toggleView} disabled={setup.failed || busy} />}
         </div>
-        <BreadcrumbNav
-          items={
-            taskMode
-              ? [{ text: "Home", link: EPP_HOME }, { text: "Tasks" }, { text: task.name || TITLE }]
-              : [
-                  { text: "Home", link: EPP_HOME },
-                  { text: entry?.module.name || "Production" },
-                  { text: entry?.menu.name || "Masters" },
-                  { text: pageTitle },
-                ]
-          }
-        />
-      </div>
+      </EppPageHeader>
 
       {taskMode && (
         <EppTaskApproval
@@ -681,33 +688,6 @@ const BomPage = ({ entry, task, onTaskChange, title: TITLE, logScreen, api, main
 
       <div className="card">
         <div className="card-body">
-          <div className="epp-mst-toolbar">
-            <h5 className="epp-mst-title">{taskMode ? "BOM Details" : TITLE}</h5>
-            <div className="epp-mst-actions epp-vnd-actions">
-              <EppChangeLogButton
-                screen={logScreen}
-                code={view === "form" ? bom?.bomCode || "" : ""}
-                title={view === "form" && bom ? `${bom.bomCode} - ${bom.descr}` : ""}
-                disabled={setup.failed}
-              />
-              {taskMode ? null : view === "table" ? (
-                <SDLSearch value={search} onChange={setSearch} placeholder="Search BOM, item..." className="mb-0" />
-              ) : (
-                <div className="epp-enq-picker">
-                  <SDLReactSelect
-                    value={bom?.bomCode || ""}
-                    options={setup.boms}
-                    onChange={(next) => next && next !== bom?.bomCode && open(next)}
-                    placeholder={`BOMs (${setup.boms.length})`}
-                    isClearable={false}
-                    isDisabled={setup.failed || busy}
-                  />
-                </div>
-              )}
-              {!taskMode && <EppViewToggle view={view} onToggle={toggleView} disabled={setup.failed || busy} />}
-            </div>
-          </div>
-
           {view === "table" ? (
             <EppRecordsTable
               rows={shownRows}
