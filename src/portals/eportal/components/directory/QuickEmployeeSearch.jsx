@@ -4,8 +4,9 @@ import { getErrorMessage, isCancelledError } from "../../../../shared/services/e
 import "./quickEmployeeSearch.css";
 
 /*
- * Header quick search (ePortal): type part of a colleague's name (or code, department,
- * extension) and see their extension at once, from any page. "/" jumps to the box,
+ * Header quick search (ePortal): type part of a colleague's name (or department, extension)
+ * and see their extension at once. The employee code (the login ID) is kept private: it is
+ * neither searched nor shown, from any page. "/" jumps to the box,
  * arrow keys move, Enter copies the extension, Esc closes.
  */
 
@@ -54,7 +55,7 @@ const QuickEmployeeSearch = () => {
   const [error, setError] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
-  const [copied, setCopied] = useState("");
+  const [copied, setCopied] = useState(null); // id of the row whose extension was copied
   const wrapperRef = useRef(null);
   const inputRef = useRef(null);
   const listId = useId();
@@ -128,8 +129,8 @@ const QuickEmployeeSearch = () => {
   const copyExtension = async (person) => {
     if (!person?.extension) return;
     if (await copyText(person.extension)) {
-      setCopied(person.empCode);
-      setTimeout(() => setCopied((c) => (c === person.empCode ? "" : c)), 1500);
+      setCopied(person.id);
+      setTimeout(() => setCopied((c) => (c === person.id ? "" : c)), 1500);
     }
   };
 
@@ -177,7 +178,7 @@ const QuickEmployeeSearch = () => {
           aria-expanded={showPanel}
           aria-controls={listId}
           aria-autocomplete="list"
-          aria-label="Search employees by name, code, department or extension"
+          aria-label="Search employees by name, department or extension"
           autoComplete="off"
           spellCheck={false}
         />
@@ -200,7 +201,7 @@ const QuickEmployeeSearch = () => {
             <ul className="qes-list" id={listId} role="listbox" aria-label="Employees">
               {shown.map((p, i) => (
                 <li
-                  key={p.empCode}
+                  key={p.id}
                   role="option"
                   aria-selected={i === active}
                   className={`qes-item${i === active ? " active" : ""}`}
@@ -209,7 +210,7 @@ const QuickEmployeeSearch = () => {
                   <span className="qes-avatar" aria-hidden="true">{initials(p.empName)}</span>
                   <span className="qes-who">
                     <span className="qes-name">
-                      {p.empName} <span className="qes-code">{p.empCode}</span>
+                      {p.empName}
                     </span>
                     <span className="qes-meta">
                       {[p.designation, p.department].filter(Boolean).join(" · ") || "-"}
@@ -225,13 +226,13 @@ const QuickEmployeeSearch = () => {
                   {p.extension ? (
                     <button
                       type="button"
-                      className={`qes-ext${copied === p.empCode ? " copied" : ""}`}
+                      className={`qes-ext${copied === p.id ? " copied" : ""}`}
                       onClick={() => copyExtension(p)}
                       title="Copy the extension"
                     >
                       <i className="ti ti-phone" aria-hidden="true" />
                       <span className="qes-ext-no">{p.extension}</span>
-                      <span className="qes-ext-hint">{copied === p.empCode ? "Copied" : "Copy"}</span>
+                      <span className="qes-ext-hint">{copied === p.id ? "Copied" : "Copy"}</span>
                     </button>
                   ) : (
                     <span className="qes-noext">No extension</span>
