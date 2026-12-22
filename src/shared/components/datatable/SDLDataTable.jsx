@@ -19,6 +19,10 @@ const SDLDataTable = ({
     tableStyle = { minWidth: "900px" },
     onRowClick,
     rowHover = !!onRowClick,
+    // Phones: each row becomes a card of "column: value" lines (eportal.css, .sdl-stack),
+    // instead of a wide table scrolled sideways. On by default on ePortal pages only;
+    // pass stackOnPhone={false} for a table that must stay a grid.
+    stackOnPhone = typeof window !== "undefined" && window.location.pathname.includes("/eportal/"),
     ...rest
 }) => {
      return (
@@ -35,14 +39,19 @@ const SDLDataTable = ({
             currentPageReportTemplate={currentPageReportTemplate}
             stripedRows
             showGridlines
-            responsiveLayout="scroll"
+            // "stack" only adds each column's title inside its cells (hidden unless .sdl-stack
+            // on a phone); the table itself still scrolls as before.
+            responsiveLayout={stackOnPhone ? "stack" : "scroll"}
+            // PrimeReact's own stacking (tables with scrollable={false}, below 960px) stays off:
+            // the phone cards come from eportal.css only.
+            breakpoint="0px"
             scrollable
             // On the page itself: inside the table, the card's edge cut the list off on short tables.
             paginatorDropdownAppendTo={document.body}
             pt={DATATABLE_PT}
             tableStyle={tableStyle}
             emptyMessage={loading ? " " : emptyMessage}
-            className={`p-datatable-sm ${onRowClick ? "sdl-clickable-rows" : ""} ${className}`}
+            className={`p-datatable-sm ${onRowClick ? "sdl-clickable-rows" : ""} ${stackOnPhone ? "sdl-stack" : ""} ${className}`}
             onRowClick={onRowClick}
             rowHover={rowHover}
             {...rest}

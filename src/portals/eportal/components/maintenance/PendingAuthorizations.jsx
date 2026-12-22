@@ -517,7 +517,8 @@ const PendingAuthorizations = () => {
       header: "Assigned To",
       field: "name",
       sortable: true,
-      style: { width: "20%" },
+      // A fixed width: as a % it got 0px below desktop width, next to the fixed count columns.
+      style: { width: "200px" },
       body: (p) => <OwnerCell {...p} />,
     },
     ...visibleTypes.map((tt) => ({

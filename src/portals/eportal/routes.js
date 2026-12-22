@@ -38,6 +38,7 @@ import DescriptionMasters from "./components/maintenance/masters/DescriptionMast
 import BroadcastMessageMaster from "./components/maintenance/masters/BroadcastMessageMaster";
 import BirthdayGreetingMaster from "./components/maintenance/masters/BirthdayGreetingMaster";
 import PendingAuthorizations from "./components/maintenance/PendingAuthorizations";
+import MyRequests from "./components/my-activities/MyRequests";
 
 import MyProfile from "../../shared/pages/profile/profile"; 
 
@@ -52,6 +53,7 @@ export const eportalRoutes = [
 	{ path: "eportal/it-return", element: ItReturn, },
 	{ path: "eportal/download-itr", element: DownloadITRDocs, },
 	{ path: "eportal/timesheet", element: Timesheet, },
+	{ path: "eportal/my-requests", element: MyRequests, },
 
 	// Policies & Documents
 	{ path: "eportal/my-documents", element: MyDocuments, },

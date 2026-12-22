@@ -193,4 +193,8 @@ export const EPORTAL_API = {
   BIRTHDAY: {
     MY_GREETING: "/birthday/myGreeting.php",
   },
+  // My Requests: the employee's own leave, OD, ticket and conference requests and where each stands
+  MY_REQUESTS: {
+    LIST: "/myrequests/myRequests.php",
+  },
 }
