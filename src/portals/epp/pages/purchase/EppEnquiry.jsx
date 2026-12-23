@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import SDLPageLoader from "../../../../shared/components/SDLPageLoader";
-import SDLReactSelect from "../../../../shared/components/form/SDLReactSelect";
 import SDLDataTable from "../../../../shared/components/datatable/SDLDataTable";
 import SDLCalendar from "../../../../shared/components/calendar/SDLCalendar";
 import SaveButton from "../../../../shared/components/buttons/SaveButton";
@@ -18,12 +17,15 @@ import {
 } from "../../services/eppEnquiryService";
 import EppModal from "../../components/common/EppModal";
 import EppTaskApproval from "../tasks/EppTaskApproval";
-import { EppRecordsTitle, EppViewToggle } from "../../components/common/EppRecordsTable";
+import { EppRecordsTitle } from "../../components/common/EppRecordsTable";
 import EppPageHeader from "../../components/common/EppPageHeader";
 import EnqListView from "./EnqListView";
 import VendorGrid from "../vendor/common/VendorGrid";
 import { fieldErrors } from "../attendance/attendanceUtils";
 import { ok } from "../outward/outwardUtils";
+import DeleteButton from "../../../../shared/components/buttons/DeleteButton";
+import { tickColumn } from "../../components/common/eppTickColumn";
+import EppHeaderControls from "../../components/common/EppHeaderControls";
 import "../../components/common/eppPickerLayout.css";
 import "../system/codeTable/eppCodeTable.css";
 import "../vendor/common/vendorMaster.css";
@@ -310,17 +312,13 @@ const EppEnquiry = ({ entry, task, onTaskChange }) => {
             style: { width: "90px" },
             className: "text-center",
             body: (i) => (
-              <button
-                type="button"
-                className="btn btn-sm btn-outline-danger"
+              <DeleteButton
                 disabled={busy}
-                title="Delete item"
+                ariaLabel="Delete item"
                 onClick={() =>
                   run("Delete item?", `${i.itemCode} - ${i.descr}`, "deleteItem", { itemCode: i.itemCode })
                 }
-              >
-                <i className="ti ti-trash" />
-              </button>
+              />
             ),
           },
         ]
@@ -343,15 +341,11 @@ const EppEnquiry = ({ entry, task, onTaskChange }) => {
             style: { width: "90px" },
             className: "text-center",
             body: (s) => (
-              <button
-                type="button"
-                className="btn btn-sm btn-outline-danger"
+              <DeleteButton
                 disabled={busy}
-                title="Remove supplier"
+                ariaLabel="Remove supplier"
                 onClick={() => run("Remove supplier?", s.name, "deleteSupp", { id: s.id })}
-              >
-                <i className="ti ti-trash" />
-              </button>
+              />
             ),
           },
         ]
@@ -362,23 +356,21 @@ const EppEnquiry = ({ entry, task, onTaskChange }) => {
     <>
       <EppPageHeader title={pageTitle}>
         {!taskMode && (
-          <div className="epp-mst-actions epp-vnd-actions">
-            <div className="epp-enq-picker">
-              <SDLReactSelect
-                value={enquiry?.enqNo || ""}
-                options={data.enquiries || []}
-                onChange={(next) => next && next !== enquiry?.enqNo && load(next)}
-                placeholder={`Enquiries (${(data.enquiries || []).length})`}
-                isClearable={false}
-                isDisabled={data.failed || loading || saving}
-              />
-            </div>
-            <EppViewToggle
-              view={view === "list" ? "table" : "form"}
-              onToggle={() => setView((v) => (v === "list" ? "form" : "list"))}
-              disabled={data.failed || loading}
-            />
-          </div>
+          <EppHeaderControls
+            picker={{
+              value: enquiry?.enqNo || "",
+              options: data.enquiries || [],
+              onChange: (next) => next && next !== enquiry?.enqNo && load(next),
+              placeholder: `Enquiries (${(data.enquiries || []).length})`,
+              isClearable: false,
+              isDisabled: data.failed || loading || saving,
+            }}
+            table={{
+              view: view === "list" ? "table" : "form",
+              onToggle: () => setView((v) => (v === "list" ? "form" : "list")),
+              disabled: data.failed || loading,
+            }}
+          />
         )}
       </EppPageHeader>
 
@@ -652,35 +644,17 @@ const IndentTable = ({ popup, busy, setPopup, setRow }) => {
   }));
 
   const columns = [
-    {
-      header: (
-        <input
-          type="checkbox"
-          className="form-check-input epp-enq-check"
-          checked={allPicked}
-          disabled={busy || !rows.length}
-          onChange={(e) =>
-            setPopup((p) => ({
-              ...p,
-              picked: Object.fromEntries(rows.map((r) => [r.itemCode, e.target.checked])),
-              errors: {},
-            }))
-          }
-          title="Tick all"
-        />
-      ),
-      body: (r) => (
-        <input
-          type="checkbox"
-          className="form-check-input epp-enq-check"
-          checked={r.on}
-          disabled={r.busy}
-          onChange={(e) => toggle(r.itemCode, e.target.checked)}
-        />
-      ),
-      style: { width: "50px" },
-      className: "text-center",
-    },
+    tickColumn({
+      all: allPicked,
+      onAll: (on) =>
+        setPopup((p) => ({ ...p, picked: Object.fromEntries(rows.map((r) => [r.itemCode, on])), errors: {} })),
+      allDisabled: busy || !rows.length,
+      on: (r) => r.on,
+      onToggle: (r, on) => toggle(r.itemCode, on),
+      rowDisabled: (r) => r.busy,
+      label: (r) => `Tick ${r.itemCode}`,
+      className: "epp-enq-check",
+    }),
     { field: "itemCode", header: "Item Code", style: { width: "120px" }, className: "fw-semibold" },
     {
       header: "Description",

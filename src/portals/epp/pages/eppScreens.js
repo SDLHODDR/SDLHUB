@@ -196,6 +196,8 @@ export const EPP_SCREENS = {
   retail_order: lazy(() => import("./sales/retail/EppRetailOrder")),
   // Sales > Transaction > Sale Return; its task "sale_return" (PROG_URL so_return.php) opens it too.
   so_return: lazy(() => import("./sales/saleReturn/EppSaleReturn")),
+  // Sales > Transaction > SO Amendment; its task "so_amd" (PROG_URL so_amd.php) opens it too.
+  so_amd: lazy(() => import("./sales/soAmd/EppSoAmendment")),
   // Sales > Transaction > Sale Return (Retail Sales); no task.
   so_return_retail: lazy(() => import("./sales/retailReturn/EppRetailReturn")),
   // Sales > Transaction > Bluedart Remittance (CSV upload); no task.
@@ -206,6 +208,8 @@ export const EPP_SCREENS = {
   remmitance_shiprocket_upld: lazy(() => import("./sales/remittance/EppShiprocketRemit")),
   // Sales > Transaction > SO Close; no task.
   close_sales_order: lazy(() => import("./sales/closeSo/EppCloseSo")),
+  // Sales > Transaction > Change Dispatch Date (no task)
+  so_change_disp_date: lazy(() => import("./sales/dispDate/EppChangeDispDate")),
   // QA > Maintenance > Instrument (no old page)
   instrument: lazy(() => import("./qa/instrument/EppInstrument")),
   // QA > Maintenance > Calibration Test; its task "qc_instr_cal_test" (PROG_URL instrument_cal_test.php) opens it too.

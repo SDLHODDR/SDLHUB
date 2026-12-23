@@ -12,6 +12,7 @@ import { ok } from "../../outward/outwardUtils";
 import { money } from "../../purchase/po/poUtils";
 import { getRetailOrder, getRetailOrderLots, retailOrderAction } from "../../../services/eppRetailService";
 import EppPageHeader from "../../../components/common/EppPageHeader";
+import DeleteButton from "../../../../../shared/components/buttons/DeleteButton";
 import "../../system/codeTable/eppCodeTable.css";
 import "../../vendor/common/vendorMaster.css";
 import "./retail.css";
@@ -158,17 +159,7 @@ const EppRetailOrder = ({ entry }) => {
             style: { width: "70px" },
             className: "text-center",
             alignHeader: "center",
-            body: (r) => (
-              <button
-                type="button"
-                className="btn btn-link text-danger p-0"
-                onClick={() => remove(r)}
-                title="Delete"
-                aria-label={`Delete ${r.tranNo} ${r.itemCode}`}
-              >
-                <i className="ti ti-trash" />
-              </button>
-            ),
+            body: (r) => <DeleteButton onClick={() => remove(r)} ariaLabel={`Delete ${r.tranNo} ${r.itemCode}`} />,
           },
         ]
       : []),

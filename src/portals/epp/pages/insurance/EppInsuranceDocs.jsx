@@ -13,6 +13,7 @@ import { FieldError, FieldLabel } from "../attendance/AttendanceFields";
 import { fieldErrors, showDate } from "../attendance/attendanceUtils";
 import { ok } from "../outward/outwardUtils";
 import EppPageHeader from "../../components/common/EppPageHeader";
+import TickBox from "../../components/common/EppTickBox";
 import "../adminTran/eppAdminTran.css";
 
 const TABS = [
@@ -150,12 +151,11 @@ const EppInsuranceDocs = ({ entry }) => {
                           <tr key={r.docId}>
                             <td>
                               <div className="form-check mb-0">
-                                <input
+                                <TickBox
                                   id={`insd-doc-${r.docId}`}
-                                  type="checkbox"
-                                  className={`form-check-input${errors.docs ? " is-invalid" : ""}`}
+                                  className={errors.docs ? "is-invalid" : ""}
                                   checked={r.checked || Boolean(p.on)}
-                                  onChange={(ev) => update(r.docId, { on: ev.target.checked })}
+                                  onChange={(on) => update(r.docId, { on })}
                                   disabled={locked}
                                 />
                                 <label className="form-check-label" htmlFor={`insd-doc-${r.docId}`}>

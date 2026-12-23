@@ -10,6 +10,7 @@ import { DateField, FieldError, FieldLabel } from "../attendance/AttendanceField
 import { fieldErrors, showDate } from "../attendance/attendanceUtils";
 import { ok } from "../outward/outwardUtils";
 import EppPageHeader from "../../components/common/EppPageHeader";
+import DeleteButton from "../../../../shared/components/buttons/DeleteButton";
 import "../adminTran/eppAdminTran.css";
 
 const DOC_ACCEPT = ".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png";
@@ -213,16 +214,11 @@ const EppDmsTask = ({ task }) => {
                               {d.name}
                             </button>
                             {l.canDelete && (
-                              <button
-                                type="button"
-                                className="btn btn-sm btn-link p-0 text-danger"
-                                title="Remove document"
-                                aria-label={`Remove ${d.name}`}
+                              <DeleteButton
+                                ariaLabel={`Remove ${d.name}`}
                                 onClick={() => removeDoc(d)}
                                 disabled={deleting === d.id}
-                              >
-                                <i className="ti ti-trash" />
-                              </button>
+                              />
                             )}
                           </div>
                         ))}

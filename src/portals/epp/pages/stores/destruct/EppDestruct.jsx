@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
-import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import SDLDataTable from "../../../../../shared/components/datatable/SDLDataTable";
 import SaveButton from "../../../../../shared/components/buttons/SaveButton";
 import CancelButton from "../../../../../shared/components/buttons/CancelButton";
@@ -13,7 +12,6 @@ import { formatDashDate } from "../../../../../shared/utils/formatUtils";
 import ExportExcelButton from "../../../../../shared/components/buttons/ExportExcelButton";
 import { destructAction, exportDestruct, getDestruct, saveDestruct } from "../../../services/eppDestructService";
 import EppTaskApproval from "../../tasks/EppTaskApproval";
-import { EppViewToggle } from "../../../components/common/EppRecordsTable";
 import EppPageHeader from "../../../components/common/EppPageHeader";
 import VendorGrid from "../../vendor/common/VendorGrid";
 import { fieldErrors } from "../../attendance/attendanceUtils";
@@ -21,6 +19,7 @@ import { ok } from "../../outward/outwardUtils";
 import DstListView from "./DstListView";
 import DstLotsModal from "./DstLotsModal";
 import { ADI_STATUS_BADGE, amt2, qty3 } from "../adjIssue/adjIssueUtils";
+import EppHeaderControls from "../../../components/common/EppHeaderControls";
 import "../../../components/common/eppPickerLayout.css";
 import "../../system/codeTable/eppCodeTable.css";
 import "../../vendor/common/vendorMaster.css";
@@ -252,23 +251,21 @@ const EppDestruct = ({ entry, task, onTaskChange }) => {
     <>
       <EppPageHeader title={pageTitle}>
         {!taskMode && (
-          <div className="epp-mst-actions epp-vnd-actions">
-            <div className="epp-enq-picker">
-              <SDLReactSelect
-                value={adj?.tranId || ""}
-                options={data.adjs || []}
-                onChange={(next) => next && next !== adj?.tranId && load(next)}
-                placeholder={`Destructions (${(data.adjs || []).length})`}
-                isClearable={false}
-                isDisabled={data.failed || loading || saving}
-              />
-            </div>
-            <EppViewToggle
-              view={view === "list" ? "table" : "form"}
-              onToggle={() => setView((v) => (v === "list" ? "form" : "list"))}
-              disabled={data.failed || loading}
-            />
-          </div>
+          <EppHeaderControls
+            picker={{
+              value: adj?.tranId || "",
+              options: data.adjs || [],
+              onChange: (next) => next && next !== adj?.tranId && load(next),
+              placeholder: `Destructions (${(data.adjs || []).length})`,
+              isClearable: false,
+              isDisabled: data.failed || loading || saving,
+            }}
+            table={{
+              view: view === "list" ? "table" : "form",
+              onToggle: () => setView((v) => (v === "list" ? "form" : "list")),
+              disabled: data.failed || loading,
+            }}
+          />
         )}
       </EppPageHeader>
 

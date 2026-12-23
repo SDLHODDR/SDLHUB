@@ -11,6 +11,7 @@ import { getPoOptions, previewPoTax, savePoLines } from "../../../services/eppPu
 import { fieldErrors } from "../../attendance/attendanceUtils";
 import { ok } from "../../outward/outwardUtils";
 import { money, qtyError, rateError } from "./poUtils";
+import DeleteButton from "../../../../../shared/components/buttons/DeleteButton";
 
 let rowKey = 0;
 const newRow = () => ({
@@ -266,15 +267,12 @@ const PoAddItemsModal = ({ po, sizesHint, onClose, onSaved }) => {
                 <td className="text-end">{money(r.tax)}</td>
                 <td className="text-end fw-semibold">{money(r.total)}</td>
                 <td className="text-center">
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-outline-danger"
-                    title="Remove row"
+                  <DeleteButton
+                    ariaLabel="Remove row"
+                    iconClassName="ti ti-x"
                     disabled={busy || rows.length === 1}
                     onClick={() => setRows((rs) => rs.filter((x) => x.key !== r.key))}
-                  >
-                    <i className="ti ti-x" />
-                  </button>
+                  />
                 </td>
               </tr>
             ))}

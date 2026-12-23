@@ -1,18 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
-import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import SDLDataTable from "../../../../../shared/components/datatable/SDLDataTable";
 import CancelButton from "../../../../../shared/components/buttons/CancelButton";
 import Badge from "../../../../../shared/components/Badge";
 import { handleError } from "../../../../../shared/services/errorHandler";
 import { formatDashDate } from "../../../../../shared/utils/formatUtils";
 import { getAllocIssue, getAllocIssueMonth, printAllocIssue } from "../../../services/eppAllocOrderService";
-import { EppViewToggle } from "../../../components/common/EppRecordsTable";
 import EppPageHeader from "../../../components/common/EppPageHeader";
 import { ok } from "../../outward/outwardUtils";
 import { amt2 } from "../adjIssue/adjIssueUtils";
 import PurchaseMonthList from "../../purchase/PurchaseMonthList";
 import { qty2 } from "./allocOrderUtils";
+import EppHeaderControls from "../../../components/common/EppHeaderControls";
 import "../../../components/common/eppPickerLayout.css";
 import "../../system/codeTable/eppCodeTable.css";
 import "../../vendor/common/vendorMaster.css";
@@ -123,23 +122,21 @@ const EppAllocIssue = ({ entry }) => {
   return (
     <>
       <EppPageHeader title={pageTitle}>
-        <div className="epp-mst-actions epp-vnd-actions">
-          <div className="epp-enq-picker">
-            <SDLReactSelect
-              value={issue?.id || ""}
-              options={data.issues || []}
-              onChange={(next) => next && next !== issue?.id && load(next)}
-              placeholder={`Issues (${(data.issues || []).length})`}
-              isClearable={false}
-              isDisabled={data.failed || loading}
-            />
-          </div>
-          <EppViewToggle
-            view={view === "list" ? "table" : "form"}
-            onToggle={() => setView((v) => (v === "list" ? "form" : "list"))}
-            disabled={data.failed || loading}
-          />
-        </div>
+        <EppHeaderControls
+          picker={{
+            value: issue?.id || "",
+            options: data.issues || [],
+            onChange: (next) => next && next !== issue?.id && load(next),
+            placeholder: `Issues (${(data.issues || []).length})`,
+            isClearable: false,
+            isDisabled: data.failed || loading,
+          }}
+          table={{
+            view: view === "list" ? "table" : "form",
+            onToggle: () => setView((v) => (v === "list" ? "form" : "list")),
+            disabled: data.failed || loading,
+          }}
+        />
       </EppPageHeader>
 
       <div className="card">

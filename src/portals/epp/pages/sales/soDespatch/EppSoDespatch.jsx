@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
-import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import SDLDataTable from "../../../../../shared/components/datatable/SDLDataTable";
 import SaveButton from "../../../../../shared/components/buttons/SaveButton";
 import CancelButton from "../../../../../shared/components/buttons/CancelButton";
@@ -14,7 +13,6 @@ import VendorGrid from "../../vendor/common/VendorGrid";
 import { fieldErrors } from "../../attendance/attendanceUtils";
 import { ok } from "../../outward/outwardUtils";
 import { money } from "../../purchase/po/poUtils";
-import { EppViewToggle } from "../../../components/common/EppRecordsTable";
 import EppPageHeader from "../../../components/common/EppPageHeader";
 import { despAction, getDespatch, getDespOptions, saveDespatch } from "../../../services/eppSoDespatchService";
 import SdDetailsTab from "./SdDetailsTab";
@@ -22,6 +20,8 @@ import SdListView from "./SdListView";
 import SdTableView from "./SdTableView";
 import SdPickListModal from "./SdPickListModal";
 import { INV_FLAGS, sdBadge } from "./sdUtils";
+import TickBox from "../../../components/common/EppTickBox";
+import EppHeaderControls from "../../../components/common/EppHeaderControls";
 import "../../../components/common/eppPickerLayout.css";
 import "../../system/codeTable/eppCodeTable.css";
 import "../../vendor/common/vendorMaster.css";
@@ -321,33 +321,27 @@ const EppSoDespatch = ({ entry, task, onTaskChange }) => {
     <>
       <EppPageHeader title={pageTitle}>
         {!taskMode && (
-          <div className="epp-mst-actions epp-vnd-actions">
-            <button
-              type="button"
-              className={`btn ${view === "month" ? "btn-secondary" : "btn-primary"} epp-ct-view-btn`}
-              onClick={() => setView((v) => (v === "month" ? "form" : "month"))}
-              disabled={data.failed || loading}
-              title={view === "month" ? "Back to the form" : "Despatches by month"}
-              aria-label={view === "month" ? "Back to the form" : "Despatches by month"}
-            >
-              <i className={view === "month" ? "fas fa-edit" : "ti ti-list"} />
-            </button>
-            <div className="epp-enq-picker">
-              <SDLReactSelect
-                value={desp?.despId || ""}
-                options={data.list || []}
-                onChange={(next) => next && next !== desp?.despId && load(next)}
-                placeholder={`Despatches (${(data.list || []).length})`}
-                isClearable={false}
-                isDisabled={data.failed || loading || saving}
-              />
-            </div>
-            <EppViewToggle
-              view={view === "list" ? "table" : "form"}
-              onToggle={() => setView((v) => (v === "list" ? "form" : "list"))}
-              disabled={data.failed || loading}
-            />
-          </div>
+          <EppHeaderControls
+            month={{
+              open: view === "month",
+              onToggle: () => setView((v) => (v === "month" ? "form" : "month")),
+              disabled: data.failed || loading,
+              label: "Despatches by month",
+            }}
+            picker={{
+              value: desp?.despId || "",
+              options: data.list || [],
+              onChange: (next) => next && next !== desp?.despId && load(next),
+              placeholder: `Despatches (${(data.list || []).length})`,
+              isClearable: false,
+              isDisabled: data.failed || loading || saving,
+            }}
+            table={{
+              view: view === "list" ? "table" : "form",
+              onToggle: () => setView((v) => (v === "list" ? "form" : "list")),
+              disabled: data.failed || loading,
+            }}
+          />
         )}
       </EppPageHeader>
 
@@ -537,9 +531,7 @@ const EppSoDespatch = ({ entry, task, onTaskChange }) => {
                       <div className="epp-sd-declr">
                         {declr.map((d, i) => (
                           <label key={d.id} className={`epp-sd-declr-row${d.checked ? " is-on" : ""}`}>
-                            <input
-                              type="checkbox"
-                              className="form-check-input"
+                            <TickBox
                               checked={d.checked}
                               disabled={!editable || busy}
                               onChange={() =>

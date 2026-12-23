@@ -9,7 +9,6 @@ import { handleError } from "../../../../../shared/services/errorHandler";
 import { confirmAction, notifySuccess } from "../../../../../shared/services/alertService";
 import { formatDashDate } from "../../../../../shared/utils/formatUtils";
 import EppTabs from "../../../components/common/EppTabs";
-import { EppViewToggle } from "../../../components/common/EppRecordsTable";
 import EppPageHeader from "../../../components/common/EppPageHeader";
 import EppTaskApproval from "../../tasks/EppTaskApproval";
 import VendorGrid from "../../vendor/common/VendorGrid";
@@ -20,6 +19,8 @@ import { getSaleReturn, getSretOptions, saveSaleReturn, sretAction } from "../..
 import SrItemModal from "./SrItemModal";
 import { SrListView, SrTableView } from "./SrViews";
 import { srBadge } from "./srUtils";
+import DeleteButton from "../../../../../shared/components/buttons/DeleteButton";
+import EppHeaderControls from "../../../components/common/EppHeaderControls";
 import "../../../components/common/eppPickerLayout.css";
 import "../../system/codeTable/eppCodeTable.css";
 import "../../vendor/common/vendorMaster.css";
@@ -298,18 +299,13 @@ const EppSaleReturn = ({ entry, task, onTaskChange }) => {
             style: { width: "45px" },
             className: "text-center",
             body: (l) => (
-              <button
-                type="button"
-                className="btn btn-link text-danger p-0"
-                title="Delete"
-                aria-label={`Delete ${l.itemCode} lot ${l.lotNo}`}
+              <DeleteButton
+                ariaLabel={`Delete ${l.itemCode} lot ${l.lotNo}`}
                 disabled={l.busy}
                 onClick={() =>
                   run("deleteLine", { line: l.id }, ["Delete this line?", `${l.itemCode} lot ${l.lotNo} is removed.`])
                 }
-              >
-                <i className="ti ti-trash" />
-              </button>
+              />
             ),
           },
         ]
@@ -326,33 +322,27 @@ const EppSaleReturn = ({ entry, task, onTaskChange }) => {
     <>
       <EppPageHeader title={pageTitle}>
         {!taskMode && (
-          <div className="epp-mst-actions epp-vnd-actions">
-            <button
-              type="button"
-              className={`btn ${view === "month" ? "btn-secondary" : "btn-primary"} epp-ct-view-btn`}
-              onClick={() => setView((v) => (v === "month" ? "form" : "month"))}
-              disabled={data.failed || loading}
-              title={view === "month" ? "Back to the form" : "Sale returns by month"}
-              aria-label={view === "month" ? "Back to the form" : "Sale returns by month"}
-            >
-              <i className={view === "month" ? "fas fa-edit" : "ti ti-list"} />
-            </button>
-            <div className="epp-enq-picker">
-              <SDLReactSelect
-                value={ret?.id || ""}
-                options={data.list || []}
-                onChange={(next) => next && next !== ret?.id && load(next)}
-                placeholder={`Sale Returns (${(data.list || []).length})`}
-                isClearable={false}
-                isDisabled={data.failed || loading || saving}
-              />
-            </div>
-            <EppViewToggle
-              view={view === "list" ? "table" : "form"}
-              onToggle={() => setView((v) => (v === "list" ? "form" : "list"))}
-              disabled={data.failed || loading}
-            />
-          </div>
+          <EppHeaderControls
+            month={{
+              open: view === "month",
+              onToggle: () => setView((v) => (v === "month" ? "form" : "month")),
+              disabled: data.failed || loading,
+              label: "Sale returns by month",
+            }}
+            picker={{
+              value: ret?.id || "",
+              options: data.list || [],
+              onChange: (next) => next && next !== ret?.id && load(next),
+              placeholder: `Sale Returns (${(data.list || []).length})`,
+              isClearable: false,
+              isDisabled: data.failed || loading || saving,
+            }}
+            table={{
+              view: view === "list" ? "table" : "form",
+              onToggle: () => setView((v) => (v === "list" ? "form" : "list")),
+              disabled: data.failed || loading,
+            }}
+          />
         )}
       </EppPageHeader>
 

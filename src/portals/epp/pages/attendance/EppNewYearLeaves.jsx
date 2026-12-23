@@ -7,6 +7,7 @@ import { getNewYearLeaves, processNewYearLeaves } from "../../services/eppAttend
 import { FieldError, SelectField } from "./AttendanceFields";
 import { fieldErrors, showDate } from "./attendanceUtils";
 import EppPageHeader from "../../components/common/EppPageHeader";
+import TickBox from "../../components/common/EppTickBox";
 import "./eppAttendance.css";
 import "../../components/common/eppGetData.css";
 
@@ -309,16 +310,14 @@ const EppNewYearLeaves = ({ entry }) => {
                   <thead>
                     <tr>
                       <th className="ctr epp-reg-chk">
-                        <input
-                          type="checkbox"
-                          className="form-check-input"
+                        <TickBox
                           checked={all}
                           onChange={() => {
                             setSelected(all ? [] : open.map((e) => e.code));
                             setErrors((prev) => ({ ...prev, emps: "" }));
                           }}
                           disabled={!open.length || saving}
-                          aria-label="Select all"
+                          label="Select all"
                         />
                       </th>
                       <th>Code</th>
@@ -370,13 +369,11 @@ const EppNewYearLeaves = ({ entry }) => {
                                             Done
                                           </span>
                                         ) : (
-                                          <input
-                                            type="checkbox"
-                                            className="form-check-input"
+                                          <TickBox
                                             checked={on}
                                             onChange={() => toggle(e.code)}
                                             disabled={saving}
-                                            aria-label={`Select ${e.code}`}
+                                            label={`Select ${e.code}`}
                                           />
                                         )}
                                       </td>

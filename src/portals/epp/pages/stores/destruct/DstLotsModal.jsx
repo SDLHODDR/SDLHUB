@@ -13,6 +13,7 @@ import { fieldErrors } from "../../attendance/attendanceUtils";
 import { ok } from "../../outward/outwardUtils";
 import { qtyError } from "../indent/indentUtils";
 import { amt2, qty3 } from "../adjIssue/adjIssueUtils";
+import TickBox from "../../../components/common/EppTickBox";
 
 const keyOf = (r) => `${r.lot}|${r.bin}`;
 const CONTEXT = "Destruction Stock";
@@ -206,13 +207,7 @@ const DstLotsModal = ({
         r.locked ? (
           <i className="ti ti-lock text-muted" title="Stock moved after the destruction date" />
         ) : (
-          <input
-            type="checkbox"
-            className="form-check-input"
-            checked={r.on}
-            disabled={r.busy}
-            onChange={(e) => toggle(r, e.target.checked)}
-          />
+          <TickBox checked={r.on} disabled={r.busy} onChange={(on) => toggle(r, on)} />
         ),
     },
     { field: "lot", header: "Lot No", style: { width: "105px" }, className: "fw-semibold" },

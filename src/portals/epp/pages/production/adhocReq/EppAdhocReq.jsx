@@ -17,7 +17,6 @@ import {
   sendAdhocReq,
 } from "../../../services/eppAdhocReqService";
 import EppTaskApproval from "../../tasks/EppTaskApproval";
-import { EppViewToggle } from "../../../components/common/EppRecordsTable";
 import EppPageHeader from "../../../components/common/EppPageHeader";
 import VendorGrid from "../../vendor/common/VendorGrid";
 import EppSearchSelect from "../../item/EppSearchSelect";
@@ -25,6 +24,7 @@ import { fieldErrors } from "../../attendance/attendanceUtils";
 import { ok } from "../../outward/outwardUtils";
 import ArListView from "./ArListView";
 import { AR_STATUS_BADGE, EMPTY_AR, EMPTY_ITEM, itemErrors } from "./adhocReqUtils";
+import EppHeaderControls from "../../../components/common/EppHeaderControls";
 import "../../../components/common/eppPickerLayout.css";
 import "../../system/codeTable/eppCodeTable.css";
 import "../../vendor/common/vendorMaster.css";
@@ -318,23 +318,21 @@ const EppAdhocReq = ({ entry, task, onTaskChange }) => {
     <>
       <EppPageHeader title={pageTitle}>
         {!taskMode && (
-          <div className="epp-mst-actions epp-vnd-actions">
-            <div className="epp-enq-picker">
-              <SDLReactSelect
-                value={request?.id || ""}
-                options={data.requests || []}
-                onChange={(next) => next && next !== request?.id && load(next)}
-                placeholder={`Requests (${(data.requests || []).length})`}
-                isClearable={false}
-                isDisabled={data.failed || loading || Boolean(busy)}
-              />
-            </div>
-            <EppViewToggle
-              view={view === "list" ? "table" : "form"}
-              onToggle={() => (view === "list" ? startNew() : setView("list"))}
-              disabled={data.failed || loading || Boolean(busy)}
-            />
-          </div>
+          <EppHeaderControls
+            picker={{
+              value: request?.id || "",
+              options: data.requests || [],
+              onChange: (next) => next && next !== request?.id && load(next),
+              placeholder: `Requests (${(data.requests || []).length})`,
+              isClearable: false,
+              isDisabled: data.failed || loading || Boolean(busy),
+            }}
+            table={{
+              view: view === "list" ? "table" : "form",
+              onToggle: () => (view === "list" ? startNew() : setView("list")),
+              disabled: data.failed || loading || Boolean(busy),
+            }}
+          />
         )}
       </EppPageHeader>
 

@@ -30,6 +30,7 @@ import {
 import { addDays, fieldErrors, showDate } from "../attendance/attendanceUtils";
 import { TextField } from "../outward/outwardFields";
 import { ok, withValue } from "../outward/outwardUtils";
+import TickBox from "../../components/common/EppTickBox";
 import "../../components/common/eppPickerLayout.css";
 import "./eppOutwardRef.css";
 
@@ -743,12 +744,10 @@ const EppOutwardRef = ({ entry }) => {
                     <div className="col-xl-3 col-md-6">
                       <FieldLabel label="Cancel Outward" />
                       <div className="form-check form-switch epp-orf-switch">
-                        <input
+                        <TickBox
                           id="epp-orf-cancel"
-                          type="checkbox"
-                          className="form-check-input"
                           checked={form.cancel}
-                          onChange={(e) => setField("cancel", e.target.checked)}
+                          onChange={(on) => setField("cancel", on)}
                           disabled={disabled}
                         />
                         <label

@@ -4,6 +4,7 @@ import CancelButton from "../../../../shared/components/buttons/CancelButton";
 import { handleError } from "../../../../shared/services/errorHandler";
 import { confirmAction, notifySuccess } from "../../../../shared/services/alertService";
 import { removeProfileUser, saveProfile } from "../../services/eppProfileService";
+import TickBox from "../../components/common/EppTickBox";
 
 /* A tick box; `partial` shows the indeterminate state (some of a group ticked). */
 const Tick = ({ checked, partial = false, onChange, disabled, children, strong = false, off = false }) => {
@@ -13,14 +14,7 @@ const Tick = ({ checked, partial = false, onChange, disabled, children, strong =
   }, [partial, checked]);
   return (
     <label className={`epp-prof-tick${off ? " is-off" : ""}${strong ? " is-strong" : ""}`}>
-      <input
-        ref={ref}
-        type="checkbox"
-        className="form-check-input"
-        checked={checked}
-        onChange={(event) => onChange(event.target.checked)}
-        disabled={disabled}
-      />
+      <TickBox ref={ref} checked={checked} onChange={(on) => onChange(on)} disabled={disabled} />
       <span>{children}</span>
     </label>
   );

@@ -12,6 +12,7 @@ import { cancelIndents, getCancelIndentList } from "../../../services/eppCancelI
 import { ok } from "../../outward/outwardUtils";
 import CancelIndentLinesModal from "./CancelIndentLinesModal";
 import EppPageHeader from "../../../components/common/EppPageHeader";
+import { tickColumn } from "../../../components/common/eppTickColumn";
 import "../../../components/common/eppPickerLayout.css";
 import "../../system/codeTable/eppCodeTable.css";
 import "../../vendor/common/vendorMaster.css";
@@ -111,33 +112,17 @@ const EppCancelIndent = ({ entry }) => {
   };
 
   const columns = [
-    {
-      header: (
-        <input
-          type="checkbox"
-          className="form-check-input epp-enq-check"
-          title="Tick all listed"
-          aria-label="Tick all listed"
-          checked={allPicked}
-          disabled={busy || !visible.length}
-          onChange={(e) =>
-            setPicked((p) => ({ ...p, ...Object.fromEntries(visible.map((r) => [r.indNo, e.target.checked])) }))
-          }
-        />
-      ),
-      body: (r) => (
-        <input
-          type="checkbox"
-          className="form-check-input epp-enq-check"
-          aria-label={`Tick indent ${r.indNo}`}
-          checked={r.on}
-          disabled={r.busy}
-          onChange={(e) => setPicked((p) => ({ ...p, [r.indNo]: e.target.checked }))}
-        />
-      ),
-      style: { width: "50px" },
-      className: "text-center",
-    },
+    tickColumn({
+      all: allPicked,
+      onAll: (on) => setPicked((p) => ({ ...p, ...Object.fromEntries(visible.map((r) => [r.indNo, on])) })),
+      allDisabled: busy || !visible.length,
+      allLabel: "Tick all listed",
+      on: (r) => r.on,
+      onToggle: (r, on) => setPicked((p) => ({ ...p, [r.indNo]: on })),
+      rowDisabled: (r) => r.busy,
+      label: (r) => `Tick indent ${r.indNo}`,
+      className: "epp-enq-check",
+    }),
     {
       field: "indNo",
       header: "Indent No",

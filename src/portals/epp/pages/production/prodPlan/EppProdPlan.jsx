@@ -19,6 +19,7 @@ import { ok } from "../../outward/outwardUtils";
 import { showDate } from "../../attendance/attendanceUtils";
 import PpPlanTable from "./PpPlanTable";
 import PpBatchTable from "./PpBatchTable";
+import EppHeaderControls from "../../../components/common/EppHeaderControls";
 import "../../../components/common/eppPickerLayout.css";
 import "../../system/codeTable/eppCodeTable.css";
 import "../../vendor/common/vendorMaster.css";
@@ -362,18 +363,16 @@ const EppProdPlan = ({ entry }) => {
   return (
     <>
       <EppPageHeader title={screenName}>
-        <div className="epp-mst-actions epp-vnd-actions">
-          <div className="epp-enq-picker">
-            <SDLReactSelect
-              value={plan?.tranId || ""}
-              options={data.plans || []}
-              onChange={(next) => next && next !== plan?.tranId && load({ id: next })}
-              placeholder={`Production Plans (${(data.plans || []).length})`}
-              isClearable={false}
-              isDisabled={data.failed || lock}
-            />
-          </div>
-        </div>
+        <EppHeaderControls
+          picker={{
+            value: plan?.tranId || "",
+            options: data.plans || [],
+            onChange: (next) => next && next !== plan?.tranId && load({ id: next }),
+            placeholder: `Production Plans (${(data.plans || []).length})`,
+            isClearable: false,
+            isDisabled: data.failed || lock,
+          }}
+        />
       </EppPageHeader>
 
       <div className="card">

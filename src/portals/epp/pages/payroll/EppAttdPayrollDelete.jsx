@@ -10,6 +10,7 @@ import { handleError } from "../../../../shared/services/errorHandler";
 import { confirmAction, notifySuccess } from "../../../../shared/services/alertService";
 import { deleteAttdDel, getAttdDel, getAttdDelSetup } from "../../services/eppAttdDelService";
 import EppPageHeader from "../../components/common/EppPageHeader";
+import { tickColumn } from "../../components/common/eppTickColumn";
 import "../../components/common/eppPickerLayout.css";
 import "../system/codeTable/eppCodeTable.css";
 import "../vendor/common/vendorMaster.css";
@@ -137,30 +138,16 @@ const EppAttdPayrollDelete = ({ entry }) => {
   if (setup === null) return <SDLPageLoader />;
 
   const columns = [
-    {
-      header: (
-        <input
-          type="checkbox"
-          className="form-check-input"
-          checked={allOn}
-          onChange={(event) => toggleAll(event.target.checked)}
-          disabled={!pickable.length || deleting}
-          aria-label="Tick all"
-        />
-      ),
-      body: (row) =>
-        row.voucher ? null : (
-          <input
-            type="checkbox"
-            className="form-check-input"
-            checked={picked.has(row.code)}
-            onChange={(event) => toggle(row.code, event.target.checked)}
-            disabled={deleting}
-            aria-label={`Tick ${row.code}`}
-          />
-        ),
-      style: { width: "50px", ...center },
-    },
+    tickColumn({
+      all: allOn,
+      onAll: toggleAll,
+      allDisabled: !pickable.length || deleting,
+      on: (row) => picked.has(row.code),
+      onToggle: (row, on) => toggle(row.code, on),
+      canTick: (row) => !row.voucher,
+      rowDisabled: () => deleting,
+      label: (row) => `Tick ${row.code}`,
+    }),
     { header: "Site Code", field: "site", style: { width: "100px" } },
     { header: "Proc Group", field: "procGroup", style: { minWidth: "160px" } },
     { header: "Department", field: "department", style: { minWidth: "160px" } },

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
-import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import SDLDataTable from "../../../../../shared/components/datatable/SDLDataTable";
 import SaveButton from "../../../../../shared/components/buttons/SaveButton";
 import CancelButton from "../../../../../shared/components/buttons/CancelButton";
@@ -17,7 +16,6 @@ import EppSearchSelect from "../../item/EppSearchSelect";
 import { fieldErrors } from "../../attendance/attendanceUtils";
 import { ok } from "../../outward/outwardUtils";
 import { money } from "../../purchase/po/poUtils";
-import { EppViewToggle } from "../../../components/common/EppRecordsTable";
 import EppPageHeader from "../../../components/common/EppPageHeader";
 import {
   getSalesOrder,
@@ -33,6 +31,8 @@ import SoAddressModal from "./SoAddressModal";
 import SoListView from "./SoListView";
 import SoTableView from "./SoTableView";
 import { SO_STATUS_BADGE } from "./soUtils";
+import DeleteButton from "../../../../../shared/components/buttons/DeleteButton";
+import EppHeaderControls from "../../../components/common/EppHeaderControls";
 import "../../../components/common/eppPickerLayout.css";
 import "../../system/codeTable/eppCodeTable.css";
 import "../../vendor/common/vendorMaster.css";
@@ -405,15 +405,11 @@ const EppSalesOrder = ({ entry, task, onTaskChange }) => {
                 >
                   <i className="ti ti-pencil" />
                 </button>
-                <button
-                  type="button"
-                  className="btn btn-sm btn-outline-danger"
-                  title="Delete"
+                <DeleteButton
+                  ariaLabel="Delete"
                   disabled={busy}
                   onClick={() => run("Delete item?", `${l.itemCode} - ${l.descr}`, "deleteLine", { lineId: l.id })}
-                >
-                  <i className="ti ti-trash" />
-                </button>
+                />
               </div>
             ),
           },
@@ -462,33 +458,27 @@ const EppSalesOrder = ({ entry, task, onTaskChange }) => {
     <>
       <EppPageHeader title={pageTitle}>
         {!taskMode && (
-          <div className="epp-mst-actions epp-vnd-actions">
-            <button
-              type="button"
-              className={`btn ${view === "month" ? "btn-secondary" : "btn-primary"} epp-ct-view-btn`}
-              onClick={() => setView((v) => (v === "month" ? "form" : "month"))}
-              disabled={data.failed || loading}
-              title={view === "month" ? "Back to the form" : "Sale orders by month"}
-              aria-label={view === "month" ? "Back to the form" : "Sale orders by month"}
-            >
-              <i className={view === "month" ? "fas fa-edit" : "ti ti-list"} />
-            </button>
-            <div className="epp-enq-picker">
-              <SDLReactSelect
-                value={so?.soNo || ""}
-                options={data.orders || []}
-                onChange={(next) => next && next !== so?.soNo && load(next)}
-                placeholder={`Sale orders (${(data.orders || []).length})`}
-                isClearable={false}
-                isDisabled={data.failed || loading || saving}
-              />
-            </div>
-            <EppViewToggle
-              view={view === "list" ? "table" : "form"}
-              onToggle={() => setView((v) => (v === "list" ? "form" : "list"))}
-              disabled={data.failed || loading}
-            />
-          </div>
+          <EppHeaderControls
+            month={{
+              open: view === "month",
+              onToggle: () => setView((v) => (v === "month" ? "form" : "month")),
+              disabled: data.failed || loading,
+              label: "Sale orders by month",
+            }}
+            picker={{
+              value: so?.soNo || "",
+              options: data.orders || [],
+              onChange: (next) => next && next !== so?.soNo && load(next),
+              placeholder: `Sale orders (${(data.orders || []).length})`,
+              isClearable: false,
+              isDisabled: data.failed || loading || saving,
+            }}
+            table={{
+              view: view === "list" ? "table" : "form",
+              onToggle: () => setView((v) => (v === "list" ? "form" : "list")),
+              disabled: data.failed || loading,
+            }}
+          />
         )}
       </EppPageHeader>
 

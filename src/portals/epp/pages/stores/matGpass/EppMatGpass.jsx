@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
-import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import SDLDataTable from "../../../../../shared/components/datatable/SDLDataTable";
 import SDLSearch from "../../../../../shared/components/datatable/SDLSearch";
 import SaveButton from "../../../../../shared/components/buttons/SaveButton";
@@ -11,7 +10,6 @@ import { confirmAction, notifySuccess } from "../../../../../shared/services/ale
 import { formatDashDate } from "../../../../../shared/utils/formatUtils";
 import { getMatGpass, getMatGpassLots, printMatGpass, saveMatGpass } from "../../../services/eppMatGpassService";
 import EppTaskApproval from "../../tasks/EppTaskApproval";
-import { EppViewToggle } from "../../../components/common/EppRecordsTable";
 import EppPageHeader from "../../../components/common/EppPageHeader";
 import VendorGrid from "../../vendor/common/VendorGrid";
 import { fieldErrors } from "../../attendance/attendanceUtils";
@@ -20,6 +18,8 @@ import { qtyError } from "../indent/indentUtils";
 import { qty3 } from "../adjIssue/adjIssueUtils";
 import MgpListView from "./MgpListView";
 import { MGP_STATUS_BADGE } from "./matGpassUtils";
+import TickBox from "../../../components/common/EppTickBox";
+import EppHeaderControls from "../../../components/common/EppHeaderControls";
 import "../../../components/common/eppPickerLayout.css";
 import "../../system/codeTable/eppCodeTable.css";
 import "../../vendor/common/vendorMaster.css";
@@ -333,14 +333,12 @@ const EppMatGpass = ({ entry, task, onTaskChange }) => {
             style: { width: "44px" },
             className: "text-center",
             body: (r) => (
-              <input
-                type="checkbox"
-                className="form-check-input"
-                aria-label={`Send back lot ${r.lot} of ${r.retNo}`}
+              <TickBox
+                label={`Send back lot ${r.lot} of ${r.retNo}`}
                 title={(!r.on && r.blocked) || undefined}
                 checked={r.on}
                 disabled={r.busy || Boolean(!r.on && r.blocked)}
-                onChange={(e) => toggle(r, e.target.checked)}
+                onChange={(on) => toggle(r, on)}
               />
             ),
           },
@@ -391,23 +389,21 @@ const EppMatGpass = ({ entry, task, onTaskChange }) => {
     <>
       <EppPageHeader title={pageTitle}>
         {!taskMode && (
-          <div className="epp-mst-actions epp-vnd-actions">
-            <div className="epp-enq-picker">
-              <SDLReactSelect
-                value={pass?.mpassNo || ""}
-                options={data.passes || []}
-                onChange={(next) => next && next !== pass?.mpassNo && load(next)}
-                placeholder={`Gatepasses (${(data.passes || []).length})`}
-                isClearable={false}
-                isDisabled={data.failed || loading || busy}
-              />
-            </div>
-            <EppViewToggle
-              view={view === "list" ? "table" : "form"}
-              onToggle={() => setView((v) => (v === "list" ? "form" : "list"))}
-              disabled={data.failed || loading || busy}
-            />
-          </div>
+          <EppHeaderControls
+            picker={{
+              value: pass?.mpassNo || "",
+              options: data.passes || [],
+              onChange: (next) => next && next !== pass?.mpassNo && load(next),
+              placeholder: `Gatepasses (${(data.passes || []).length})`,
+              isClearable: false,
+              isDisabled: data.failed || loading || busy,
+            }}
+            table={{
+              view: view === "list" ? "table" : "form",
+              onToggle: () => setView((v) => (v === "list" ? "form" : "list")),
+              disabled: data.failed || loading || busy,
+            }}
+          />
         )}
       </EppPageHeader>
 
@@ -487,13 +483,7 @@ const EppMatGpass = ({ entry, task, onTaskChange }) => {
                       {editable && lines.length > 0 && (
                         <div className="d-flex align-items-center gap-3">
                           <div className="form-check mb-0">
-                            <input
-                              id="epp-mgp-ticked"
-                              type="checkbox"
-                              className="form-check-input"
-                              checked={tickedOnly}
-                              onChange={(e) => setTickedOnly(e.target.checked)}
-                            />
+                            <TickBox id="epp-mgp-ticked" checked={tickedOnly} onChange={(on) => setTickedOnly(on)} />
                             <label className="form-check-label" htmlFor="epp-mgp-ticked">
                               Ticked only ({tickedCount})
                             </label>

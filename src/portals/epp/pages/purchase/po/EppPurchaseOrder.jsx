@@ -19,9 +19,11 @@ import PoAddItemsModal from "./PoAddItemsModal";
 import PoLineModal from "./PoLineModal";
 import PoSpecsModal from "./PoSpecsModal";
 import PoListView from "./PoListView";
-import { EppRecordsTitle, EppViewToggle } from "../../../components/common/EppRecordsTable";
+import { EppRecordsTitle } from "../../../components/common/EppRecordsTable";
 import EppPageHeader from "../../../components/common/EppPageHeader";
 import { money, PO_STATUS_BADGE, qtyText } from "./poUtils";
+import DeleteButton from "../../../../../shared/components/buttons/DeleteButton";
+import EppHeaderControls from "../../../components/common/EppHeaderControls";
 import "../../../components/common/eppPickerLayout.css";
 import "../../system/codeTable/eppCodeTable.css";
 import "../../vendor/common/vendorMaster.css";
@@ -339,15 +341,11 @@ const EppPurchaseOrder = ({ entry, task, onTaskChange }) => {
                 >
                   <i className="ti ti-pencil" />
                 </button>
-                <button
-                  type="button"
-                  className="btn btn-sm btn-outline-danger"
-                  title="Delete"
+                <DeleteButton
+                  ariaLabel="Delete"
                   disabled={busy}
                   onClick={() => run("Delete item?", `${l.itemCode} - ${l.descr}`, "deleteLine", { lineId: l.id })}
-                >
-                  <i className="ti ti-trash" />
-                </button>
+                />
               </div>
             ),
           },
@@ -374,15 +372,11 @@ const EppPurchaseOrder = ({ entry, task, onTaskChange }) => {
             className: "text-center",
             body: (t) =>
               t.fixed ? null : (
-                <button
-                  type="button"
-                  className="btn btn-sm btn-outline-danger"
-                  title="Delete term"
+                <DeleteButton
+                  ariaLabel="Delete term"
                   disabled={busy}
                   onClick={() => run("Delete term?", t.descr, "deleteTerm", { id: t.id })}
-                >
-                  <i className="ti ti-trash" />
-                </button>
+                />
               ),
           },
         ]
@@ -396,23 +390,21 @@ const EppPurchaseOrder = ({ entry, task, onTaskChange }) => {
     <>
       <EppPageHeader title={pageTitle}>
         {!taskMode && (
-          <div className="epp-mst-actions epp-vnd-actions">
-            <div className="epp-enq-picker">
-              <SDLReactSelect
-                value={po?.poNo || ""}
-                options={data.orders || []}
-                onChange={(next) => next && next !== po?.poNo && load(next)}
-                placeholder={`Purchase orders (${(data.orders || []).length})`}
-                isClearable={false}
-                isDisabled={data.failed || loading || saving}
-              />
-            </div>
-            <EppViewToggle
-              view={view === "list" ? "table" : "form"}
-              onToggle={() => setView((v) => (v === "list" ? "form" : "list"))}
-              disabled={data.failed || loading}
-            />
-          </div>
+          <EppHeaderControls
+            picker={{
+              value: po?.poNo || "",
+              options: data.orders || [],
+              onChange: (next) => next && next !== po?.poNo && load(next),
+              placeholder: `Purchase orders (${(data.orders || []).length})`,
+              isClearable: false,
+              isDisabled: data.failed || loading || saving,
+            }}
+            table={{
+              view: view === "list" ? "table" : "form",
+              onToggle: () => setView((v) => (v === "list" ? "form" : "list")),
+              disabled: data.failed || loading,
+            }}
+          />
         )}
       </EppPageHeader>
 

@@ -17,7 +17,6 @@ import {
   sendInterimTest,
 } from "../../../services/eppInterimTestService";
 import EppTaskApproval from "../../tasks/EppTaskApproval";
-import { EppViewToggle } from "../../../components/common/EppRecordsTable";
 import EppPageHeader from "../../../components/common/EppPageHeader";
 import VendorGrid from "../../vendor/common/VendorGrid";
 import { fieldErrors } from "../../attendance/attendanceUtils";
@@ -25,6 +24,7 @@ import { ok } from "../../outward/outwardUtils";
 import ItListView from "./ItListView";
 import ItSpecs from "./ItSpecs";
 import { EMPTY_IT, IT_STATUS_BADGE, itErrors, resultErrors } from "./interimTestUtils";
+import EppHeaderControls from "../../../components/common/EppHeaderControls";
 import "../../../components/common/eppPickerLayout.css";
 import "../../system/codeTable/eppCodeTable.css";
 import "../../vendor/common/vendorMaster.css";
@@ -417,23 +417,21 @@ const EppInterimTest = ({ entry, task, onTaskChange }) => {
     <>
       <EppPageHeader title={deciding ? `Authorize ${pageTitle}` : pageTitle}>
         {!taskMode && (
-          <div className="epp-mst-actions epp-vnd-actions">
-            <div className="epp-enq-picker">
-              <SDLReactSelect
-                value={test?.id || ""}
-                options={data.tests || []}
-                onChange={(next) => next && next !== test?.id && load(next)}
-                placeholder={`Interim Tests (${(data.tests || []).length})`}
-                isClearable={false}
-                isDisabled={data.failed || loading || Boolean(busy)}
-              />
-            </div>
-            <EppViewToggle
-              view={view === "list" ? "table" : "form"}
-              onToggle={() => (view === "list" ? startNew() : setView("list"))}
-              disabled={data.failed || loading || Boolean(busy)}
-            />
-          </div>
+          <EppHeaderControls
+            picker={{
+              value: test?.id || "",
+              options: data.tests || [],
+              onChange: (next) => next && next !== test?.id && load(next),
+              placeholder: `Interim Tests (${(data.tests || []).length})`,
+              isClearable: false,
+              isDisabled: data.failed || loading || Boolean(busy),
+            }}
+            table={{
+              view: view === "list" ? "table" : "form",
+              onToggle: () => (view === "list" ? startNew() : setView("list")),
+              disabled: data.failed || loading || Boolean(busy),
+            }}
+          />
         )}
       </EppPageHeader>
 

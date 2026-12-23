@@ -13,6 +13,7 @@ import { FieldError, FieldLabel, SelectField } from "../attendance/AttendanceFie
 import { fieldErrors } from "../attendance/attendanceUtils";
 import { ok } from "../outward/outwardUtils";
 import EppPageHeader from "../../components/common/EppPageHeader";
+import { tickColumn } from "../../components/common/eppTickColumn";
 import "../adminTran/eppAdminTran.css";
 
 const TYPES = [
@@ -158,43 +159,29 @@ const EppForm16 = ({ entry }) => {
     });
 
   const columns = [
-    {
-      header: (
-        <input
-          type="checkbox"
-          className="form-check-input"
-          aria-label="Tick all with Form 16"
-          checked={allTicked}
-          disabled={!eligible.length || working}
-          onChange={(ev) => {
-            const on = ev.target.checked;
-            setTicked((p) => {
-              const n = new Set(p);
-              eligible.forEach((r) => (on ? n.add(r.key) : n.delete(r.key)));
-              return n;
-            });
-            setErrors((p) => ({ ...p, keys: "" }));
-          }}
-        />
-      ),
+    tickColumn({
+      all: allTicked,
+      onAll: (on) => {
+        setTicked((p) => {
+          const n = new Set(p);
+          eligible.forEach((r) => (on ? n.add(r.key) : n.delete(r.key)));
+          return n;
+        });
+        setErrors((p) => ({ ...p, keys: "" }));
+      },
+      allDisabled: !eligible.length || working,
+      allLabel: "Tick all with Form 16",
+      on: (r) => ticked.has(r.key),
+      onToggle: (r, on) => {
+        toggle(r.key, on);
+        setErrors((p) => ({ ...p, keys: "" }));
+      },
+      rowDisabled: (r) => !r.files.length || working,
+      label: (r) => `Tick ${r.code}`,
+      after: (r, o) => o.rowIndex + 1,
+      columnClassName: "",
       style: { width: "7%" },
-      body: (r, o) => (
-        <span className="d-inline-flex align-items-center gap-2">
-          <input
-            type="checkbox"
-            className="form-check-input"
-            aria-label={`Tick ${r.code}`}
-            checked={ticked.has(r.key)}
-            disabled={!r.files.length || working}
-            onChange={(ev) => {
-              toggle(r.key, ev.target.checked);
-              setErrors((p) => ({ ...p, keys: "" }));
-            }}
-          />
-          {o.rowIndex + 1}
-        </span>
-      ),
-    },
+    }),
     { field: "code", header: "Code", sortable: true, style: { width: "10%" }, className: "text-center" },
     { field: "name", header: "Name", sortable: true, style: { width: "28%" }, body: (r) => (shownType.type === "2" ? `${r.name} (${r.site})` : r.name) },
     {

@@ -9,6 +9,7 @@ import { confirmAction, notifySuccess } from "../../../../shared/services/alertS
 import { getMonthAdSaved, getMonthAdSetup, previewMonthAd, processMonthAd } from "../../services/eppMonthAdService";
 import VendorField from "../vendor/common/VendorField";
 import EppPageHeader from "../../components/common/EppPageHeader";
+import TickBox from "../../components/common/EppTickBox";
 import "../../components/common/eppPickerLayout.css";
 import "../system/codeTable/eppCodeTable.css";
 import "../vendor/common/vendorMaster.css";
@@ -365,12 +366,7 @@ const EppMonthAdUpload = ({ entry }) => {
                   <>
                     <Badge text={`${problems} with problems`} className="bg-danger" />
                     <label className="form-check mb-0 ms-auto">
-                      <input
-                        type="checkbox"
-                        className="form-check-input"
-                        checked={problemsOnly}
-                        onChange={(event) => setProblemsOnly(event.target.checked)}
-                      />
+                      <TickBox checked={problemsOnly} onChange={(on) => setProblemsOnly(on)} />
                       Show only problems
                     </label>
                   </>

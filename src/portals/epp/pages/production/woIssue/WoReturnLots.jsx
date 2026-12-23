@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import { showDate } from "../../attendance/attendanceUtils";
+import TickBox from "../../../components/common/EppTickBox";
 
 /* The lots issued to the work order, by material. Editing: tick a lot that came back and enter its quantity. */
 const WoReturnLots = ({ items, picked, errors, editable, disabled, onToggle, onQty }) => {
@@ -45,13 +46,11 @@ const WoReturnLots = ({ items, picked, errors, editable, disabled, onToggle, onQ
                   <tr key={l.key} className={none ? "text-muted" : undefined}>
                     {editable && (
                       <td className="text-center">
-                        <input
-                          type="checkbox"
-                          className="form-check-input"
-                          aria-label={`Return lot ${l.lot}, bin ${l.bin}`}
+                        <TickBox
+                          label={`Return lot ${l.lot}, bin ${l.bin}`}
                           checked={on}
                           disabled={disabled || none}
-                          onChange={(e) => onToggle(l, e.target.checked)}
+                          onChange={(on) => onToggle(l, on)}
                         />
                       </td>
                     )}

@@ -19,6 +19,7 @@ import EppTaskApproval from "../tasks/EppTaskApproval";
 import VendorGrid from "../vendor/common/VendorGrid";
 import VendorRowsTab from "../vendor/common/VendorRowsTab";
 import EppPageHeader from "../../components/common/EppPageHeader";
+import TickBox from "../../components/common/EppTickBox";
 import "../../components/common/eppPickerLayout.css";
 import "../system/codeTable/eppCodeTable.css";
 import "../vendor/common/vendorMaster.css";
@@ -316,12 +317,7 @@ const EppSalaryStructure = ({ entry, task, onTaskChange }) => {
                 </span>
                 {olderCount > 0 && (
                   <label className="form-check mb-0 ms-auto">
-                    <input
-                      type="checkbox"
-                      className="form-check-input"
-                      checked={history}
-                      onChange={(event) => setHistory(event.target.checked)}
-                    />
+                    <TickBox checked={history} onChange={(on) => setHistory(on)} />
                     Show history ({olderCount})
                   </label>
                 )}

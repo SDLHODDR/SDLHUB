@@ -2,6 +2,7 @@ import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect
 import SDLReactMultiSelect from "../../../../../shared/components/form/SDLReactMultiSelect";
 import SDLCalendar from "../../../../../shared/components/calendar/SDLCalendar";
 import { isoToDate, toISODate } from "../../../../../shared/utils/formatUtils";
+import TickBox from "../../../components/common/EppTickBox";
 
 /*
  * One field of the Vendor Master forms (Customer, Supplier, ...), with its label and error:
@@ -28,12 +29,10 @@ const VendorField = ({
   if (type === "check") {
     return (
       <div className="form-check epp-vnd-check">
-        <input
+        <TickBox
           id={id}
-          type="checkbox"
-          className="form-check-input"
           checked={value === "Y"}
-          onChange={(event) => onChange(name, event.target.checked ? "Y" : "N")}
+          onChange={(on) => onChange(name, on ? "Y" : "N")}
           disabled={disabled}
         />
         <label className="form-check-label" htmlFor={id}>

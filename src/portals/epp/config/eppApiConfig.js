@@ -556,11 +556,20 @@ export const EPP_API = {
     GET: "/sales/getCloseSo.php",
     ACTION: "/sales/closeSoAction.php",
   },
+  DISP_DATE: {
+    GET: "/sales/getDispDate.php",
+    SAVE: "/sales/saveDispDate.php",
+  },
   SALE_RETURN: {
     GET: "/sales/getSaleReturn.php",
     OPTIONS: "/sales/getSretOptions.php",
     SAVE: "/sales/saveSaleReturn.php",
     ACTION: "/sales/sretAction.php",
+  },
+  SO_AMD: {
+    GET: "/sales/getSoAmd.php",
+    OPTIONS: "/sales/getSoAmdOptions.php",
+    ACTION: "/sales/soAmdAction.php",
   },
   INSTRUMENT: {
     GET: "/qa/getInstrument.php",

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
-import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import SDLDataTable from "../../../../../shared/components/datatable/SDLDataTable";
 import SaveButton from "../../../../../shared/components/buttons/SaveButton";
 import CancelButton from "../../../../../shared/components/buttons/CancelButton";
@@ -16,9 +15,11 @@ import { getPoAmendment, poAmdAction, savePoAmendment } from "../../../services/
 import { money, qtyText } from "../po/poUtils";
 import AmdLineModal from "./AmdLineModal";
 import AmdListView from "./AmdListView";
-import { EppRecordsTitle, EppViewToggle } from "../../../components/common/EppRecordsTable";
+import { EppRecordsTitle } from "../../../components/common/EppRecordsTable";
 import EppPageHeader from "../../../components/common/EppPageHeader";
 import { AMD_STATUS_BADGE, changed } from "./amdUtils";
+import DeleteButton from "../../../../../shared/components/buttons/DeleteButton";
+import EppHeaderControls from "../../../components/common/EppHeaderControls";
 import "../../../components/common/eppPickerLayout.css";
 import "../../system/codeTable/eppCodeTable.css";
 import "../../vendor/common/vendorMaster.css";
@@ -236,15 +237,11 @@ const EppPoAmendment = ({ entry, task, onTaskChange }) => {
                 >
                   <i className="ti ti-pencil" />
                 </button>
-                <button
-                  type="button"
-                  className="btn btn-sm btn-outline-danger"
-                  title="Delete"
+                <DeleteButton
+                  ariaLabel="Delete"
                   disabled={busy}
                   onClick={() => run("Delete item?", `${l.itemCode} - ${l.descr}`, "deleteLine", { id: l.id })}
-                >
-                  <i className="ti ti-trash" />
-                </button>
+                />
               </div>
             ),
           },
@@ -256,23 +253,21 @@ const EppPoAmendment = ({ entry, task, onTaskChange }) => {
     <>
       <EppPageHeader title={pageTitle}>
         {!taskMode && (
-          <div className="epp-mst-actions epp-vnd-actions">
-            <div className="epp-enq-picker">
-              <SDLReactSelect
-                value={amd?.amdNo || ""}
-                options={data.amendments || []}
-                onChange={(next) => next && next !== amd?.amdNo && load(next)}
-                placeholder={`Amendments (${(data.amendments || []).length})`}
-                isClearable={false}
-                isDisabled={data.failed || loading || saving}
-              />
-            </div>
-            <EppViewToggle
-              view={view === "list" ? "table" : "form"}
-              onToggle={() => setView((v) => (v === "list" ? "form" : "list"))}
-              disabled={data.failed || loading}
-            />
-          </div>
+          <EppHeaderControls
+            picker={{
+              value: amd?.amdNo || "",
+              options: data.amendments || [],
+              onChange: (next) => next && next !== amd?.amdNo && load(next),
+              placeholder: `Amendments (${(data.amendments || []).length})`,
+              isClearable: false,
+              isDisabled: data.failed || loading || saving,
+            }}
+            table={{
+              view: view === "list" ? "table" : "form",
+              onToggle: () => setView((v) => (v === "list" ? "form" : "list")),
+              disabled: data.failed || loading,
+            }}
+          />
         )}
       </EppPageHeader>
 

@@ -10,7 +10,7 @@ const DeleteButton = ({
   return (
     <button
       type="button"
-      className={`btn btn-sm btn-outline-danger sdl-icon-btn ${className}`.trim()}
+      className={`btn btn-sm btn-danger sdl-icon-btn ${className}`.trim()}
       aria-label={ariaLabel}
       onClick={onClick}
       title={ariaLabel}

@@ -1,3 +1,5 @@
+import TickBox from "../../components/common/EppTickBox";
+
 /*
  * A list of tick boxes with "All" (the old Users page's department / payroll / attendance access):
  * value is the array of ticked option values; onChange(name, values).
@@ -18,11 +20,9 @@ const AccessChecks = ({ name, label, options, value, onChange, disabled, error }
       <div className="epp-usr-access-head">
         <span className="form-label mb-0">{label}</span>
         <label className="form-check mb-0">
-          <input
-            type="checkbox"
-            className="form-check-input"
+          <TickBox
             checked={all}
-            onChange={(event) => onChange(name, event.target.checked ? options.map((o) => o.value) : [])}
+            onChange={(on) => onChange(name, on ? options.map((o) => o.value) : [])}
             disabled={disabled || !options.length}
           />
           <span className="form-check-label">All</span>
@@ -35,13 +35,7 @@ const AccessChecks = ({ name, label, options, value, onChange, disabled, error }
         {options.length === 0 && <span className="text-muted">No values.</span>}
         {options.map((o) => (
           <label className="form-check epp-usr-access-item" key={o.value}>
-            <input
-              type="checkbox"
-              className="form-check-input"
-              checked={ticked.has(o.value)}
-              onChange={(event) => toggle(o.value, event.target.checked)}
-              disabled={disabled}
-            />
+            <TickBox checked={ticked.has(o.value)} onChange={(on) => toggle(o.value, on)} disabled={disabled} />
             <span className="form-check-label">{o.label}</span>
           </label>
         ))}

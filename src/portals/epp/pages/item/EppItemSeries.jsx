@@ -13,6 +13,7 @@ import EppPageHeader from "../../components/common/EppPageHeader";
 import ItemField from "./ItemField";
 import { ITEM_STATUS_BADGE, maxLengthOf, requiredMessage, withGroups } from "./itemConfig";
 import { getItemCctrs, getItemSeries, getItemSeriesSetup, saveItemSeries } from "../../services/eppItemService";
+import TickBox from "../../components/common/EppTickBox";
 import "../../components/common/eppPickerLayout.css";
 import "../system/codeTable/eppCodeTable.css";
 import "../vendor/common/vendorMaster.css";
@@ -234,13 +235,11 @@ const ItemSeriesForm = ({ series, setup, onSaved }) => {
                     <td className="fw-semibold">{s.code}</td>
                     {SITE_FLAGS.map(([f, label]) => (
                       <td key={f} className="text-center">
-                        <input
-                          type="checkbox"
-                          className="form-check-input"
+                        <TickBox
                           checked={row[f] === "Y"}
-                          onChange={(event) => setSite(s.code, f, event.target.checked ? "Y" : "N")}
+                          onChange={(on) => setSite(s.code, f, on ? "Y" : "N")}
                           disabled={saving}
-                          aria-label={`${label} at ${s.code}`}
+                          label={`${label} at ${s.code}`}
                         />
                       </td>
                     ))}
