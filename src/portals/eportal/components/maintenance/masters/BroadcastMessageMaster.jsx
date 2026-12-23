@@ -2,9 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   getBroadcastMessages,
   getBroadcastReaders,
-  saveBroadcastMessage,
-} from "../../../services/broadcastService";
-import {
+  saveBroadcastMessage, deleteBroadcastMessage } from "../../../services/broadcastService";
+import { confirmAction,
   notifyError,
   notifySuccess,
 } from "../../../../../shared/services/alertService";
@@ -122,6 +121,7 @@ const BroadcastMessageMaster = () => {
   const [rows, setRows] = useState([]);
   const [departments, setDepartments] = useState([]);
   const [types, setTypes] = useState([]);
+  const [statuses, setStatuses] = useState([]); // EPT_MASTER_DATA BROADCAST_STATUS
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [tile, setTile] = useState("ALL");
@@ -130,6 +130,7 @@ const BroadcastMessageMaster = () => {
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [readers, setReaders] = useState(null); // { row, list, loading }
+  const [deletingId, setDeletingId] = useState(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -139,6 +140,7 @@ const BroadcastMessageMaster = () => {
       setRows(Array.isArray(d.rows) ? d.rows : []);
       setDepartments(Array.isArray(d.departments) ? d.departments : []);
       setTypes(Array.isArray(d.types) ? d.types : []);
+      setStatuses(Array.isArray(d.statuses) ? d.statuses : []);
     } catch (error) {
       notifyError(error?.message || "Unable to load the broadcast messages.");
     } finally {
@@ -209,6 +211,26 @@ const BroadcastMessageMaster = () => {
     setErrors({});
   };
 
+  // Only while nobody has read it; after that it is closed instead (keeps who read what)
+  const remove = async (row) => {
+    const ok = await confirmAction("Delete message?", `"${row.title}" will be deleted.`);
+    if (!ok) return;
+    setDeletingId(row.id);
+    try {
+      const res = await deleteBroadcastMessage(row.id);
+      if (!res?.status) {
+        notifyError(res?.message || "Unable to delete the message.");
+        return;
+      }
+      notifySuccess(res.message);
+      load();
+    } catch (error) {
+      notifyError(error?.message || "Unable to delete the message.");
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   const openReaders = async (row) => {
     setReaders({ row, list: [], loading: true });
     try {
@@ -238,6 +260,11 @@ const BroadcastMessageMaster = () => {
     ];
   }, [types, form, editingRow]);
 
+  const statusOptions = useMemo(() => {
+    if (!form || !form.status || statuses.some((o) => o.value === form.status)) return statuses;
+    return [...statuses, { value: form.status, label: form.status === "C" ? "Closed" : "Active" }];
+  }, [statuses, form]);
+
   const validate = () => {
     const e = {};
     if (!form.title.trim()) e.title = "Enter the title.";
@@ -246,6 +273,7 @@ const BroadcastMessageMaster = () => {
       e.message =
         "Message is too long with its formatting. Shorten it or remove some formatting.";
     if (!form.msgType) e.msgType = "Select the message type.";
+    if (!form.status) e.status = "Select the status.";
     if (form.forAll === "N" && !form.deptIds.length)
       e.deptIds = "Select at least one department.";
     if (!form.showFrom) e.showFrom = "Select the date to show it from.";
@@ -297,7 +325,7 @@ const BroadcastMessageMaster = () => {
       field: "title",
       header: "Message",
       sortable: true,
-      style: { width: "31%", maxWidth: 0 },
+      style: { width: "29%", maxWidth: 0 },
       body: (r) => (
         <div className={`bc-msg-cell bc-accent-${r.msgType || "I"}`}>
           <div className="d-flex align-items-center gap-2 mb-1">
@@ -420,12 +448,21 @@ const BroadcastMessageMaster = () => {
     },
     {
       header: "Action",
-      style: { width: "8%" },
+      style: { width: "10%" },
       body: (r) => (
         <SDLActionButtons
           row={r}
           align="start"
-          actions={[{ key: "edit", label: "Edit message", onClick: openEdit }]}
+          actions={[
+            { key: "edit", label: "Edit message", onClick: openEdit },
+            {
+              key: "delete",
+              label: r.readCount > 0 ? "Already read: close it instead (Edit > Status)" : "Delete message",
+              onClick: remove,
+              disabled: (x) => x.readCount > 0,
+              loading: (x) => deletingId === x.id,
+            },
+          ]}
         />
       ),
     },
@@ -698,10 +735,15 @@ const BroadcastMessageMaster = () => {
                 value={form.status}
                 onChange={(e) => setField("status", e.target.value)}
                 disabled={saving}
+                className={errors.status ? "is-invalid" : ""}
               >
-                <option value="A">Active</option>
-                <option value="C">Closed</option>
+                {statusOptions.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
               </SDLSelect>
+              {errors.status && <div className="invalid-feedback d-block">{errors.status}</div>}
             </div>
             {form.id && editingRow?.readCount > 0 && (
               <div className="col-12">

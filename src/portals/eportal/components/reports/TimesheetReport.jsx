@@ -121,7 +121,9 @@ const TimesheetReport = () => {
       header: "Date",
       sortable: true,
       body: (row) => toDMYDate(isoToDate(row.date)),
-      style: { width: "115px", whiteSpace: "nowrap" },
+      // Every column a share of the width (they add up to 100%): with fixed pixel widths,
+      // Task and Description were left with no room on screens up to ~1400px wide.
+      style: { width: "9%", whiteSpace: "nowrap" },
     },
     {
       field: "empName",
@@ -133,15 +135,15 @@ const TimesheetReport = () => {
           {row.isMine && <span className="badge bg-light text-dark ms-1">Me</span>}
         </div>
       ),
-      style: { width: "170px" },
+      style: { width: "11%" },
     },
-    { field: "project", header: "Project", sortable: true, body: (row) => row.project || "-", style: { width: "95px" } },
-    { field: "category", header: "Category", sortable: true, style: { width: "115px" } },
+    { field: "project", header: "Project", sortable: true, body: (row) => row.project || "-", style: { width: "6%" } },
+    { field: "category", header: "Category", sortable: true, style: { width: "8%" } },
     {
       field: "title",
       header: "Task",
       body: (row) => <div className="timesheet-text-cell fw-semibold">{row.title}</div>,
-      style: { width: "15%" },
+      style: { width: "14%" },
     },
     {
       field: "description",
@@ -154,6 +156,7 @@ const TimesheetReport = () => {
         ) : (
           <span className="text-muted">-</span>
         ),
+      style: { width: "16%" },
     },
     {
       header: "Document",
@@ -176,34 +179,34 @@ const TimesheetReport = () => {
         ) : (
           <span className="text-muted">-</span>
         ),
-      style: { width: "170px" },
+      style: { width: "8%" },
     },
     {
       field: "timeText",
       header: "Time",
       body: (row) => row.timeText || <span className="text-muted">-</span>,
-      style: { width: "85px" },
+      style: { width: "5%" },
     },
     {
       field: "taskStatus",
       header: "Task Status",
       sortable: true,
       body: (row) => <Badge text={row.taskStatusText} className={taskStatusBadge(row.taskStatus)} />,
-      style: { width: "120px" },
+      style: { width: "7%" },
     },
     {
       field: "dayStatus",
       header: "Day Status",
       sortable: true,
       body: (row) => <Badge text={row.dayStatusText} className={TS_DAY_STATUS_BADGE[row.dayStatus]} />,
-      style: { width: "120px" },
+      style: { width: "7%" },
     },
     {
       // When the day was submitted (only for submitted days).
       field: "submittedOn",
       header: "Date & Time",
       body: (row) => (row.dayStatus === "S" && row.submittedOn ? row.submittedOn : <span className="text-muted">-</span>),
-      style: { width: "150px", whiteSpace: "nowrap" },
+      style: { width: "9%" },
     },
   ];
 

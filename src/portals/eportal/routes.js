@@ -36,7 +36,9 @@ import VisitorMaster from "./components/maintenance/masters/VisitorMaster";
 import StandeeImageMaster from "./components/maintenance/masters/StandeeImageMaster";
 import DescriptionMasters from "./components/maintenance/masters/DescriptionMasters";
 import BroadcastMessageMaster from "./components/maintenance/masters/BroadcastMessageMaster";
+import BirthdayGreetingMaster from "./components/maintenance/masters/BirthdayGreetingMaster";
 import PendingAuthorizations from "./components/maintenance/PendingAuthorizations";
+import MyRequests from "./components/my-activities/MyRequests";
 
 import MyProfile from "../../shared/pages/profile/profile"; 
 
@@ -51,6 +53,7 @@ export const eportalRoutes = [
 	{ path: "eportal/it-return", element: ItReturn, },
 	{ path: "eportal/download-itr", element: DownloadITRDocs, },
 	{ path: "eportal/timesheet", element: Timesheet, },
+	{ path: "eportal/my-requests", element: MyRequests, },
 
 	// Policies & Documents
 	{ path: "eportal/my-documents", element: MyDocuments, },
@@ -67,6 +70,7 @@ export const eportalRoutes = [
 	{ path: "eportal/standee-image-master", element: StandeeImageMaster, },
 	{ path: "eportal/masters", element: DescriptionMasters, },
 	{ path: "eportal/broadcast-messages", element: BroadcastMessageMaster, },
+	{ path: "eportal/birthday-greetings", element: BirthdayGreetingMaster, },
 	{ path: "eportal/pending-authorizations", element: PendingAuthorizations, },
 
 	// Reports

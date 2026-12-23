@@ -54,14 +54,18 @@ const VendorField = ({
     return (
       <>
         {head}
-        <SDLReactSelect
-          value={value}
-          options={options || []}
-          onChange={(next) => onChange(name, next || "")}
-          isDisabled={disabled}
-          isLoading={isLoading}
-          hasError={Boolean(error)}
-        />
+        {/* "is-invalid" on the wrapper: focusFirstInvalid() then puts the cursor in the select. */}
+        <div className={error ? "is-invalid" : undefined}>
+          <SDLReactSelect
+            value={value}
+            options={options || []}
+            onChange={(next) => onChange(name, next || "")}
+            isDisabled={disabled}
+            isLoading={isLoading}
+            hasError={Boolean(error)}
+            maxShown={100}
+          />
+        </div>
         {feedback}
       </>
     );
@@ -71,14 +75,16 @@ const VendorField = ({
     return (
       <>
         {head}
-        <SDLReactMultiSelect
-          value={Array.isArray(value) ? value : []}
-          options={options || []}
-          onChange={(next) => onChange(name, next)}
-          isDisabled={disabled}
-          isLoading={isLoading}
-          hasError={Boolean(error)}
-        />
+        <div className={error ? "is-invalid" : undefined}>
+          <SDLReactMultiSelect
+            value={Array.isArray(value) ? value : []}
+            options={options || []}
+            onChange={(next) => onChange(name, next)}
+            isDisabled={disabled}
+            isLoading={isLoading}
+            hasError={Boolean(error)}
+          />
+        </div>
         {feedback}
       </>
     );

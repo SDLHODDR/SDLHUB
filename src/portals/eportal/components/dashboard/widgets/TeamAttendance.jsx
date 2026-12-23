@@ -57,7 +57,9 @@ const TeamAttendance = () => {
       .then((res) => {
         if (!active) return;
         if (res?.status) {
-          setData(res.data);
+          // A reply without the expected lists must not break the whole dashboard.
+          const d = res.data && typeof res.data === "object" && !Array.isArray(res.data) ? res.data : {};
+          setData({ ...d, employees: Array.isArray(d.employees) ? d.employees : [], days: Array.isArray(d.days) ? d.days : [] });
           setError("");
         } else {
           setError(res?.message || "Unable to load the team attendance.");

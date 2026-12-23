@@ -183,9 +183,18 @@ export const EPORTAL_API = {
     DESCRIPTION_MASTERS: "/masters/descriptionMasters.php", // Maintenance > Masters (EPT_MASTER_DATA, by category)
     PENDING_AUTHORIZATIONS: "/authorization/pendingAuthorizations.php", // admin: every open authorization task
     BROADCAST_MESSAGES: "/masters/broadcastMessages.php", // Maintenance > Broadcast Messages (admin)
+    BIRTHDAY_GREETINGS: "/masters/birthdayGreetings.php", // Maintenance > Birthday Greetings (admin)
   },
   // Broadcast popup for the logged-in employee: GET unread, POST { id } = read
   BROADCAST: {
     MY_MESSAGES: "/broadcast/myBroadcasts.php",
+  },
+  // "Happy Birthday" popup on the employee's birthday: GET greeting or null, POST = thanked
+  BIRTHDAY: {
+    MY_GREETING: "/birthday/myGreeting.php",
+  },
+  // My Requests: the employee's own leave, OD, ticket and conference requests and where each stands
+  MY_REQUESTS: {
+    LIST: "/myrequests/myRequests.php",
   },
 }

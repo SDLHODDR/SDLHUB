@@ -36,6 +36,36 @@ export const EPP_SCREENS = {
   // tax_environments task opens edit_tax_environments.php).
   tax_environments: lazy(() => import("./tax/EppTaxSetup")),
   edit_tax_environments: lazy(() => import("./tax/EppTaxSetup")),
+  // Accounts > Masters
+  accounts: lazy(() => import("./accounts/chart/EppChartOfAccounts")),
+  price_list: lazy(() => import("./accounts/priceList/EppPriceList")),
+  price_list_special: lazy(() => import("./accounts/priceList/EppSpecialPriceList")),
+  derived_price_list: lazy(() => import("./accounts/priceList/EppDerivedPriceList")),
+  budgeted_price_list: lazy(() => import("./accounts/priceList/EppBudgetedPriceList")),
+  // Accounts > Transaction Setup. Statutory Calendar also opens its "pay_cal" and
+  // "pay_cal_payment" tasks; PDC its "pdc" task (Authorize / Reject).
+  acct_inst: lazy(() => import("./accounts/setup/EppAcctInst")),
+  ibca_pay_ctrl: lazy(() => import("./accounts/setup/EppIbcaPayCtrl")),
+  ibca_rcp_ctrl: lazy(() => import("./accounts/setup/EppIbcaRcpCtrl")),
+  fund_transfer_ctrl: lazy(() => import("./accounts/setup/EppFundTransferCtrl")),
+  pay_calendar: lazy(() => import("./accounts/setup/EppPayCalendar")),
+  exp_setup: lazy(() => import("./accounts/setup/EppExpSetup")),
+  pdc: lazy(() => import("./accounts/setup/EppPdc")),
+  pdcmail: lazy(() => import("./accounts/setup/EppPdcMail")),
+  sundrymail: lazy(() => import("./accounts/setup/EppBalConfMail")),
+  // Accounts > Op. Balance
+  gl_balances: lazy(() => import("./accounts/opbal/EppGlBalance")),
+  sundry_opening_bal: lazy(() => import("./accounts/opbal/EppSundryBalance")),
+  receivables: lazy(() => import("./accounts/opbal/EppReceivables")),
+  paybles: lazy(() => import("./accounts/opbal/EppPayables")),
+  // Accounts > Voucher (authorizing / posting stays in the old EPP). Also opens the "journal_voucher" task, read-only.
+  journal: lazy(() => import("./accounts/voucher/EppJournalVoucher")),
+  // Also open the "misc_voucher_det" / "misc_voucher_adv" tasks, read-only.
+  misc_voucher: lazy(() => import("./accounts/voucher/EppMiscVoucher")),
+  misc_voucher_adv: lazy(() => import("./accounts/voucher/EppMiscVoucher").then((m) => ({ default: m.EppAdvanceVoucher }))),
+  // Also opens the "fund_tran" task, read-only.
+  fund_transfer: lazy(() => import("./accounts/voucher/EppFundTransfer")),
+  exp_voucher: lazy(() => import("./accounts/voucher/EppExpenseVoucher")),
   // Inventory masters. Site Items also opens the "site_items" task (site_item.php).
   item_type: lazy(() => import("./item/EppItemType")),
   item_series: lazy(() => import("./item/EppItemSeries")),

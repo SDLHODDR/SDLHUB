@@ -1,3 +1,4 @@
+import { useMemo, useState } from "react";
 import Select from "react-select";
 import CreatableSelect from "react-select/creatable";
 
@@ -152,9 +153,34 @@ const SDLReactSelect = ({
   isCreating = false,
   notifyFilterOnSelect = false, // opt-in: also call onFilterChange(label) on click-select, not just on typing
   width = "100%",
+  // Opt-in, for long lists (thousands of rows): react-select draws every row and redraws them all
+  // on each hover, which freezes the page. With maxShown, at most that many rows are drawn: the
+  // list is searched as the user types, and a last row says how many there are.
+  maxShown = 0,
 }) => {
+  const [typed, setTyped] = useState("");
   const selectedOption =
     options.find((opt) => String(opt.value) === String(value)) || null;
+  const capped = maxShown > 0 && options.length > maxShown;
+  const shownOptions = useMemo(() => {
+    if (!capped) return options;
+    const words = typed.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const hits = words.length
+      ? options.filter((opt) => {
+          const text = `${opt.label} ${opt.value}`.toLowerCase();
+          return words.every((w) => text.includes(w));
+        })
+      : options;
+    const shown = hits.slice(0, maxShown);
+    if (hits.length > maxShown) {
+      shown.push({
+        value: "__sdl_more__",
+        label: `Showing ${maxShown} of ${hits.length}: type to search for more`,
+        isDisabled: true,
+      });
+    }
+    return shown;
+  }, [capped, options, typed, maxShown]);
 
   // NEW
   // const mergedStyles = {
@@ -182,6 +208,7 @@ const SDLReactSelect = ({
   };
 
   const handleInputChange = (text, meta) => {
+    if (capped) setTyped(text || "");
     if (meta.action === "input-change") onFilterChange?.(text);
   };
 
@@ -234,7 +261,8 @@ const SDLReactSelect = ({
   >
     <Select
       value={selectedOption}
-      options={options}
+      options={shownOptions}
+      filterOption={capped ? null : undefined}
       onChange={handleChange}
       onInputChange={handleInputChange}
       placeholder={placeholder}
