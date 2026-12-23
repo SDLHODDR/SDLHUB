@@ -29,7 +29,8 @@ const STATUS = { N: "Approved (waiting to be authorized)", A: "Authorized" };
 /*
  * "Leave" popup of the attendance grids (old emp_attd_leave.php): the employee's leave starting
  * on the day, or a new one. Approved (N) leave is authorized by Save (the code may be changed);
- * authorized leave can only be deleted. Shows the code's balance on the date.
+ * its Upto Date may be moved on, so the approved leave of the following days is authorized in
+ * the same Save, as on the old page. Authorized leave can only be deleted. Shows the code's balance on the date.
  *   screen  "day" | "emp" | "fieldleave" (decides the access check on the server)
  *   emp     { code, name }
  */
@@ -170,7 +171,9 @@ const LeaveModal = ({ screen, emp, date, onClose, onSaved }) => {
             <div className="col-12">
               <div className={`alert ${authorized ? "alert-success" : "alert-warning"} py-2 mb-0`}>
                 {STATUS[leave.status] || leave.status}: {leave.code}, {leave.days} day(s).
-                {authorized ? " To change it, delete it and enter it again." : " Save authorizes it."}
+                {authorized
+                  ? " To change it, delete it and enter it again."
+                  : " Save authorizes it, and every approved leave up to the Upto Date."}
               </div>
             </div>
           )}
@@ -213,7 +216,7 @@ const LeaveModal = ({ screen, emp, date, onClose, onSaved }) => {
               onChange={(v) => setField("to", v)}
               error={errors.to}
               minDate={values.fr || undefined}
-              disabled={locked || Boolean(leave)}
+              disabled={locked || authorized}
             />
           </div>
           <div className="col-md-2">
@@ -229,7 +232,7 @@ const LeaveModal = ({ screen, emp, date, onClose, onSaved }) => {
           </div>
           <div className="col-md-2">
             <FieldLabel label="No. of Days" htmlFor="lveDays" />
-            <input id="lveDays" className="form-control text-end" value={leave ? leave.days : days} readOnly />
+            <input id="lveDays" className="form-control text-end" value={leave && values.to === (leave.to || leave.fr) ? leave.days : days} readOnly />
           </div>
           <div className="col-12">
             <FieldLabel label="Description" required htmlFor="lveRemarks" />

@@ -7,6 +7,7 @@ import OutdoorDuty from "./components/my-activities/OutdoorDuty";
 import TicketBooking from "./components/my-activities/TicketBooking";
 import Leave from "./components/my-activities/Leaves";
 import Timesheet from "./components/my-activities/Timesheet";
+import Helpdesk from "./components/my-activities/Helpdesk";
 
 import Policies from "./components/policies-documents/Policies";
 import HolidayCalendar from "./components/policies-documents/HolidayCalendar";
@@ -15,6 +16,7 @@ import MyDocuments from "./components/policies-documents/MyDocuments";
 import CompanyPolicies from "./components/maintenance/CompanyPolicies";
 import ProfileMaintenance from "./components/maintenance/ProfileMaintenance";
 import EmployeeAccess from "./components/maintenance/EmployeeAccess";
+import HelpdeskSetup from "./components/maintenance/HelpdeskSetup";
 
 import DailyAttendanceInfo from "./components/reports/DailyAttendanceInfo";
 import ItrDownloadReport from "./components/reports/ItrDownloadReport";
@@ -24,6 +26,7 @@ import TimesheetReport from "./components/reports/TimesheetReport";
 import TelephoneExtensionList from "./components/reports/TelephoneExtensionList";
 import VehicleLogSummary from "./components/reports/VehicleLogSummary";
 import LoginReport from "./components/reports/LoginReport";
+import OutdoorDutyReport from "./components/reports/OutdoorDutyReport";
 
 import OutdoorDutyAuthorization from "./authorization/OutdoorDutyAuthorization";
 import TicketBookingAuthorization from "./authorization/TicketBookingAuthorization";
@@ -54,6 +57,7 @@ export const eportalRoutes = [
 	{ path: "eportal/download-itr", element: DownloadITRDocs, },
 	{ path: "eportal/timesheet", element: Timesheet, },
 	{ path: "eportal/my-requests", element: MyRequests, },
+	{ path: "eportal/helpdesk", element: Helpdesk, },
 
 	// Policies & Documents
 	{ path: "eportal/my-documents", element: MyDocuments, },
@@ -72,6 +76,7 @@ export const eportalRoutes = [
 	{ path: "eportal/broadcast-messages", element: BroadcastMessageMaster, },
 	{ path: "eportal/birthday-greetings", element: BirthdayGreetingMaster, },
 	{ path: "eportal/pending-authorizations", element: PendingAuthorizations, },
+	{ path: "eportal/helpdesk-setup", element: HelpdeskSetup, },
 
 	// Reports
 	{ path: "eportal/attendance-info", element: DailyAttendanceInfo, },
@@ -82,6 +87,7 @@ export const eportalRoutes = [
 	{ path: "eportal/telephone-extension-list", element: TelephoneExtensionList, },
 	{ path: "eportal/vehicle-log-summary", element: VehicleLogSummary, },
 	{ path: "eportal/login-report", element: LoginReport, },
+	{ path: "eportal/outdoor-duty-report", element: OutdoorDutyReport, },
 
 	// Profile
 	{ path: "eportal/my-profile", element: MyProfile, },

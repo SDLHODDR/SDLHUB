@@ -1,4 +1,6 @@
 import { eportalRequest } from "../../../shared/services/request"; // central handler
+import { eportalAPI } from "../../../shared/services/api";
+import { downloadFile } from "../../../shared/services/downloadFile";
 import { EPORTAL_API } from "../config/eportalApiConfig";
 
 export const getGPDataDetails = (payload = {}) => 
@@ -118,3 +120,40 @@ export const closePostRemarksTask = (id) =>
     method: "POST",
     data: { ID: id, closePostTask: true },
   });
+
+/* ---------- Reports > Outdoor Duty Report ---------- */
+
+/* Requests in the filters { from, to, empCode, status, outType } that the user may see. */
+export const getOutdoorDutyReport = (filters, { signal } = {}) =>
+  eportalRequest({ url: EPORTAL_API.GATEPASS.REPORT, method: "POST", data: filters, signal });
+
+/* One request with its whole flow (approval, post meeting remarks, review). */
+export const getOutdoorDutyReportDetail = (id) =>
+  eportalRequest({ url: EPORTAL_API.GATEPASS.REPORT, method: "POST", data: { id } });
+
+/* Downloads the report for the same filters as an Excel file. */
+export const exportOutdoorDutyReport = async (filters) => {
+  // The server's { status, message } error arrives as a blob; read its message.
+  const blobMessage = async (blob) => {
+    try {
+      return JSON.parse(await blob.text())?.message;
+    } catch {
+      return "";
+    }
+  };
+
+  let response;
+  try {
+    response = await eportalAPI.post(EPORTAL_API.GATEPASS.REPORT_EXPORT, filters, { responseType: "blob" });
+  } catch (error) {
+    const data = error?.response?.data;
+    const message = data instanceof Blob ? await blobMessage(data) : "";
+    throw message ? new Error(message) : error;
+  }
+
+  if (response.data?.type?.includes("application/json")) {
+    throw new Error((await blobMessage(response.data)) || "Unable to export the report.");
+  }
+
+  downloadFile(response, "Outdoor_Duty_Report.xlsx");
+};
