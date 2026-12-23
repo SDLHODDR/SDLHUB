@@ -150,3 +150,9 @@
 .holiday-rules-content table:empty {
   display: none;
 }
+
+/* Holidays already passed: listed after the upcoming ones and greyed out. */
+.holiday-calendar-grid .p-datatable-tbody > tr.holiday-passed > td,
+.holiday-calendar-grid .p-datatable-tbody > tr.holiday-passed > td .text-muted {
+  color: #9aa0a6 !important;
+}
