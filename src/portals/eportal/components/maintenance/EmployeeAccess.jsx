@@ -28,6 +28,15 @@ import '../../assets/css/wideContentPages.css'
 
 import { getPortalFromPath } from '../../../../shared/config/portalConfig'
 
+/*
+ * Admin (EPT_PROFILES 1) is no longer given on this page: the people who need it have it.
+ * It is left out of the dropdowns; where an employee already has it, it shows without the
+ * remove (x) and stays when the other profiles change. saveEmployeeProfiles.php enforces
+ * the same.
+ */
+const LOCKED_PROFILE_ID = '1'
+const isLockedProfile = id => String(id) === LOCKED_PROFILE_ID
+
 const EmployeeAccess = () => {
   const [companies, setCompanies] = useState([])
   const [divisions, setDivisions] = useState([])
@@ -379,9 +388,17 @@ const handleCompanyChange = async (selected) => {
     () =>
       profiles.map(p => ({
         value: p.PROFILE_ID,
-        label: p.PROFILE_DESC
+        label: p.PROFILE_DESC,
+        // Admin: shown for the people who have it, but cannot be removed here
+        isFixed: isLockedProfile(p.PROFILE_ID)
       })),
     [profiles]
+  )
+
+  // What can be given on this page: every profile except Admin.
+  const assignableOptions = useMemo(
+    () => profileOptions.filter(opt => !opt.isFixed),
+    [profileOptions]
   )
 
   /* ---------------- TOGGLES ---------------- */
@@ -417,16 +434,21 @@ const handleCompanyChange = async (selected) => {
 
   /* ---------------- PROFILE CHANGE ---------------- */
 
-  const handleGroupProfileChange = (groupCode, selected) => {
-    const profileIds = selected ? selected.map(p => p.value) : []
+  // The chosen profiles, plus Admin when the employee already has it (it cannot be
+  // added or removed on this page; the backend keeps it the same way).
+  const withLocked = (emp, selected) => [
+    ...(emp.profiles || []).filter(isLockedProfile),
+    ...(selected || []).map(p => p.value).filter(id => !isLockedProfile(id))
+  ]
 
+  const handleGroupProfileChange = (groupCode, selected) => {
     const updated = groups.map(group => {
       if (group.groupCode === groupCode) {
         return {
           ...group,
           employees: (group.employees || []).map(emp => ({
             ...emp,
-            profiles: profileIds
+            profiles: withLocked(emp, selected)
           }))
         }
       }
@@ -437,12 +459,12 @@ const handleCompanyChange = async (selected) => {
   }
 
   const handleEmployeeProfileChange = (empCode, selected) => {
-    const profileIds = selected ? selected.map(p => p.value) : []
-
     const updated = groups.map(group => ({
       ...group,
       employees: (group.employees || []).map(emp =>
-        emp.empCode === empCode ? { ...emp, profiles: profileIds } : emp
+        emp.empCode === empCode
+          ? { ...emp, profiles: withLocked(emp, selected) }
+          : emp
       )
     }))
 
@@ -529,14 +551,17 @@ const handleCompanyChange = async (selected) => {
       color: '#646B72'
     }),
     // This targets the 'x' remove button
-    multiValueRemove: base => ({
-      ...base,
-      color: '#646B72',
-      ':hover': {
-        backgroundColor: '#c5ccd0',
-        color: '#646B72'
-      }
-    })
+    multiValueRemove: (base, state) =>
+      state.data?.isFixed
+        ? { ...base, display: 'none' }
+        : {
+            ...base,
+            color: '#646B72',
+            ':hover': {
+              backgroundColor: '#c5ccd0',
+              color: '#646B72'
+            }
+          }
   }
 
   return (
@@ -655,7 +680,7 @@ const handleCompanyChange = async (selected) => {
         {/* GROUPS */}
         {!loadingData &&
           groups.map(group => {
-            const groupProfiles = profileOptions.filter(opt =>
+            const groupProfiles = assignableOptions.filter(opt =>
               (group.employees || []).every(emp =>
                 emp.profiles?.includes(opt.value)
               )
@@ -701,7 +726,7 @@ const handleCompanyChange = async (selected) => {
                   <div className='ms-auto' style={{ width: 350 }}>
                     <Select
                       isMulti
-                      options={profileOptions}
+                      options={assignableOptions}
                       value={groupProfiles}
                       styles={selectStyles}
                       isDisabled={!selectedGroups[group.groupCode]}
@@ -717,9 +742,9 @@ const handleCompanyChange = async (selected) => {
                 {!collapsedGroups[group.groupCode] && (
                   <div className='card-body p-2'>
                     {(group.employees || []).map(emp => {
-                      const selectedProfiles = profileOptions.filter(opt =>
-                        emp.profiles?.includes(opt.value)
-                      )
+                      const selectedProfiles = profileOptions
+                        .filter(opt => emp.profiles?.includes(opt.value))
+                        .sort((a, b) => Number(b.isFixed) - Number(a.isFixed))
 
                       return (
                         <div key={emp.empCode} className='row mb-2'>
@@ -741,7 +766,7 @@ const handleCompanyChange = async (selected) => {
                           <div className='col-md-8'>
                             <Select
                               isMulti
-                              options={profileOptions}
+                              options={assignableOptions}
                               value={selectedProfiles}
                               styles={selectStyles}
                               isDisabled={!selectedEmployees[emp.empCode]}

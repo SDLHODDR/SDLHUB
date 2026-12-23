@@ -13,6 +13,10 @@ import { handleError } from "../../../../shared/services/errorHandler";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
+/* Local date as "YYYY-MM-DD", the same format as holiday.date. */
+const toDateKey = (d) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
 const titleCase = (text = "") =>
   String(text).toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
 
@@ -76,13 +80,28 @@ const HolidayCalendar = () => {
 
   /* ================= SEARCH ================= */
 
+  /*
+   * Upcoming holidays first, nearest at the top; once a holiday has passed it moves
+   * below them. Both groups run in date order. Today's holiday still counts as upcoming.
+   * Dates are "YYYY-MM-DD", so plain string comparison is date order.
+   */
+  const todayKey = toDateKey(new Date());
+
   const filteredData = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
 
-    if (!query) return holidays;
+    const rows = query
+      ? holidays.filter((item) => item.title?.toLowerCase().includes(query))
+      : holidays;
 
-    return holidays.filter((item) => item.title?.toLowerCase().includes(query));
-  }, [searchQuery, holidays]);
+    const byDate = (a, b) => String(a.date).localeCompare(String(b.date));
+    const upcoming = rows.filter((h) => String(h.date) >= todayKey).sort(byDate);
+    const passed = rows.filter((h) => String(h.date) < todayKey).sort(byDate);
+
+    return [...upcoming, ...passed];
+  }, [searchQuery, holidays, todayKey]);
+
+  const rowClass = (row) => (String(row.date) < todayKey ? "holiday-passed" : "");
 
   const serialBody = (rowData, options) =>
     options.rowIndex + 1 + (options.props.first || 0);
@@ -236,8 +255,7 @@ const HolidayCalendar = () => {
                     columns={columns}
                     loading={false}
                     rows={25}
-                    sortField="date"
-                    sortOrder={-1}
+                    rowClassName={rowClass}
                     emptyMessage="No holidays found"
                     className="holiday-calendar-grid"
                     removableSort
