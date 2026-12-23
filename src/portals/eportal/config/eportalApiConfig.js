@@ -96,7 +96,10 @@ export const EPORTAL_API = {
     AUTH_BULK: "/gatepass/gp_auth_bulk.php",
     // Pending Authorizations: mark several post meeting remarks reviews (task 21) as read.
     REVIEW_READ_BULK: "/gatepass/gp_review_read_bulk.php",
-    CLOSEGPData: "/gatepass/gp_save.php"
+    CLOSEGPData: "/gatepass/gp_save.php",
+    // Reports > Outdoor Duty Report: list / details, and the same list as Excel.
+    REPORT: "/gatepass/gp_report.php",
+    REPORT_EXPORT: "/gatepass/gp_report_export.php",
   },
 
   TICKETBOOKING: {
@@ -196,5 +199,15 @@ export const EPORTAL_API = {
   // My Requests: the employee's own leave, OD, ticket and conference requests and where each stands
   MY_REQUESTS: {
     LIST: "/myrequests/myRequests.php",
+  },
+  // My Activities > Helpdesk (tickets to a department) and Maintenance > Helpdesk Setup
+  HELPDESK: {
+    LIST: "/helpdesk/getHelpdesk.php", // POST { view: mine | queue, from, to }
+    TICKET: "/helpdesk/getTicket.php", // POST { id }: details, history, files, allowed steps
+    RAISE: "/helpdesk/saveTicket.php", // multipart
+    ACTION: "/helpdesk/ticketAction.php", // multipart { id, action, remarks, ... }
+    VIEW_DOCUMENT: "/helpdesk/viewTicketDoc.php", // GET ?id=
+    SETUP: "/helpdesk/getHelpdeskSetup.php",
+    SAVE_DESK: "/helpdesk/saveHelpdeskDesk.php",
   },
 }
