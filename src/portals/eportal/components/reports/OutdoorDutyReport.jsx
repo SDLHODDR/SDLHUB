@@ -49,6 +49,16 @@ const TABS = [
   { key: "employees", label: "By Employee" },
 ];
 
+/* Which rows each summary card stands for (the same rules as countRows). Clicking a card lists them. */
+const CARD_TESTS = {
+  approved: (r) => r.status === "A",
+  rejected: (r) => r.status === "R",
+  pending: (r) => r.status === "N" || r.status === "T",
+  submitted: (r) => r.postState === "submitted",
+  due: (r) => r.postState === "due",
+  read: (r) => r.reviewState === "read",
+};
+
 /* Counts for the summary cards and the By Employee table. */
 const countRows = (rows) => {
   const c = { total: rows.length, approved: 0, rejected: 0, pending: 0, cancelled: 0, submitted: 0, due: 0, read: 0 };
@@ -105,6 +115,7 @@ const OutdoorDutyReport = () => {
 
   const [filters, setFilters] = useState(defaultFilters);
   const [remarksFilter, setRemarksFilter] = useState("");
+  const [cardFilter, setCardFilter] = useState(""); // summary card clicked, "" = all
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState("list");
   const [rows, setRows] = useState([]);
@@ -160,25 +171,27 @@ const OutdoorDutyReport = () => {
   const resetFilters = () => {
     setFilters(defaultFilters());
     setRemarksFilter("");
+    setCardFilter("");
     setSearch("");
   };
   const initial = defaultFilters();
   const filtersChanged =
-    Object.keys(initial).some((key) => filters[key] !== initial[key]) || remarksFilter !== "" || search !== "";
+    Object.keys(initial).some((key) => filters[key] !== initial[key]) || remarksFilter !== "" || cardFilter !== "" || search !== "";
 
   const filteredRows = useMemo(() => rows.filter((row) => matchesRemarks(row, remarksFilter)), [rows, remarksFilter]);
 
   const visibleRows = useMemo(() => {
     const query = search.trim().toLowerCase();
-    if (!query) return filteredRows;
-    return filteredRows.filter((row) =>
+    const cardRows = CARD_TESTS[cardFilter] ? filteredRows.filter(CARD_TESTS[cardFilter]) : filteredRows;
+    if (!query) return cardRows;
+    return cardRows.filter((row) =>
       [row.empName, row.outTypeText, row.purpose, row.statusText, row.authBy, row.authRemarks, row.postText].some((value) =>
         String(value || "")
           .toLowerCase()
           .includes(query),
       ),
     );
-  }, [filteredRows, search]);
+  }, [filteredRows, cardFilter, search]);
 
   const counts = useMemo(() => countRows(filteredRows), [filteredRows]);
 
@@ -395,21 +408,45 @@ const OutdoorDutyReport = () => {
 
             {/* ---------- counts ---------- */}
             <div className="odr-cards mb-3">
-              {cards.map((card) => (
-                <div key={card.key} className={`odr-card is-${card.tone}`}>
-                  <i className={`ti ${card.icon}`} aria-hidden="true" />
-                  <div>
-                    <div className="odr-card-value">{card.value}</div>
-                    <div className="odr-card-label">{card.label}</div>
-                  </div>
-                </div>
-              ))}
+              {cards.map((card) => {
+                // The total card shows every row; the others list only theirs (click again for all).
+                const active = card.key === "total" ? cardFilter === "" : cardFilter === card.key;
+                return (
+                  <button
+                    key={card.key}
+                    type="button"
+                    className={`odr-card is-${card.tone}${active ? " is-active" : ""}`}
+                    aria-pressed={active}
+                    title={
+                      card.key === "total" || active ? "Show all outdoor duties" : `Show only: ${card.label.toLowerCase()}`
+                    }
+                    onClick={() => {
+                      setCardFilter(card.key === "total" || active ? "" : card.key);
+                      setTab("list");
+                    }}
+                  >
+                    <i className={`ti ${card.icon}`} aria-hidden="true" />
+                    <div>
+                      <div className="odr-card-value">{card.value}</div>
+                      <div className="odr-card-label">{card.label}</div>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
 
             <SDLTabsComponent tabs={TABS} selectedTab={tab} onTabChange={setTab}>
               <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 my-2">
                 <SDLSearch value={search} onChange={setSearch} placeholder="Search outdoor duties..." className="mb-0" />
                 <div className="d-flex flex-wrap align-items-center gap-2">
+                  {cardFilter && (
+                    <span className="odr-filter-pill">
+                      {cards.find((c) => c.key === cardFilter)?.label}
+                      <button type="button" onClick={() => setCardFilter("")} aria-label="Show all outdoor duties">
+                        <i className="ti ti-x" />
+                      </button>
+                    </span>
+                  )}
                   <small className="text-muted">
                     {tab === "list"
                       ? `${visibleRows.length} outdoor duty(s) · click a row for the details and remarks`
