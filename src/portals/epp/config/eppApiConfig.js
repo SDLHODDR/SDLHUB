@@ -582,6 +582,37 @@ export const EPP_API = {
     GET: "/sales/getS4Data.php",
     SAVE: "/sales/saveS4Data.php",
   },
+  // Accounts > Asset > Item Group (old depr_item_groups.php)
+  DEPR_GROUP: {
+    GET: "/accounts/getDeprGroup.php",
+    SAVE: "/accounts/saveDeprGroup.php",
+  },
+  // Accounts > Budget > Budget Groups (old budget_groups.php)
+  BUDGET: {
+    GET: "/accounts/getBudget.php",
+    SAVE: "/accounts/saveBudget.php",
+    PRINT: "/accounts/printBudget.php",
+  },
+  // Accounts > Lists/Reports > Payment (old list_payment.php)
+  PAY_LIST: {
+    GET: "/accounts/listPayment.php",
+    EXPORT: "/accounts/exportPayment.php",
+  },
+  // Sales > Pricelist > Pricelist Company Product Map (old price_cmp_prod_map.php)
+  PRICE_MAP: {
+    GET: "/sales/getPriceMap.php",
+    SAVE: "/sales/savePriceMap.php",
+  },
+  // Sales > Pricelist > Pricelist Prods and Packs (old price_pack.php)
+  PRICE_PROD: {
+    GET: "/sales/getPriceProd.php",
+    SAVE: "/sales/savePriceProd.php",
+  },
+  // Sales > Pricelist > Pricelist (old pricelist.php)
+  PRICELIST: {
+    GET: "/sales/getPricelist.php",
+    SAVE: "/sales/savePricelist.php",
+  },
   SCHEME: {
     GET: "/sales/getScheme.php",
     SAVE: "/sales/saveScheme.php",
@@ -638,9 +669,9 @@ export const EPP_API = {
     GET: "/sales/getCloseSo.php",
     ACTION: "/sales/closeSoAction.php",
   },
-  DISP_DATE: {
-    GET: "/sales/getDispDate.php",
-    SAVE: "/sales/saveDispDate.php",
+  CHANGE_DATE: {
+    GET: "/sales/getChangeDate.php",
+    SAVE: "/sales/saveChangeDate.php",
   },
   SALE_RETURN: {
     GET: "/sales/getSaleReturn.php",
@@ -652,6 +683,12 @@ export const EPP_API = {
     GET: "/sales/getSoAmd.php",
     OPTIONS: "/sales/getSoAmdOptions.php",
     ACTION: "/sales/soAmdAction.php",
+  },
+  CLAIM: {
+    GET: "/sales/getClaim.php",
+    OPTIONS: "/sales/getClaimOptions.php",
+    ACTION: "/sales/claimAction.php",
+    PRINT: "/sales/printClaim.php",
   },
   INSTRUMENT: {
     GET: "/qa/getInstrument.php",

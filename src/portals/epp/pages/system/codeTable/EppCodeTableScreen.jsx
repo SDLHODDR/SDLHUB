@@ -34,6 +34,8 @@ const LOG_SCREEN = {
   finent: "finent",
   site: "site",
   location: "edit_location",
+  pricecat: "price_cat",
+  assetloc: "asset_location",
 };
 
 /** What a field accepts while typing: whole numbers, decimals (up to `scale` places) or text. */

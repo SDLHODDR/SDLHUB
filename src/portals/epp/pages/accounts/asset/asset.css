@@ -1,0 +1,35 @@
+/* Accounts > Asset pages */
+
+.epp-dig-rates {
+  margin-top: 1.5rem;
+}
+
+/* the rate fields with the Add Rate button at their right, on one line */
+.epp-dig-rate-form {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.epp-dig-rate-form > .row {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.epp-dig-rate-add {
+  flex: 0 0 auto;
+  /* level with the inputs, below their labels */
+  padding-top: 1.85rem;
+}
+
+@media (max-width: 767.98px) {
+  .epp-dig-rate-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .epp-dig-rate-add {
+    padding-top: 0;
+  }
+}

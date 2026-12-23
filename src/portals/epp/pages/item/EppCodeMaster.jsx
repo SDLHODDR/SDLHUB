@@ -9,6 +9,7 @@ import { notifySuccess } from "../../../../shared/services/alertService";
 import { focusFirstInvalid } from "../../../../shared/utils/focusFirstInvalid";
 import EppRecordsTable, { EppRecordsTitle, EppViewToggle } from "../../components/common/EppRecordsTable";
 import EppChangeLogButton from "../../components/common/EppChangeLogButton";
+import { lastChangedFirst } from "../../components/common/eppRecordsUtils";
 import EppPageHeader from "../../components/common/EppPageHeader";
 import ItemField from "./ItemField";
 import { ITEM_STATUS_BADGE, maxLengthOf, requiredMessage } from "./itemConfig";
@@ -174,8 +175,9 @@ const EppCodeMaster = ({ entry, screen, title, what, fields }) => {
   }));
   const recordsTable = (
     <EppRecordsTable
-      rows={setup.rows}
+      rows={lastChangedFirst(setup.rows)}
       columns={tableColumns}
+      changedWidth="160px"
       openCode={view === "form" ? selected : null}
       onOpen={openFromTable}
     />
