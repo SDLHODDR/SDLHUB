@@ -85,6 +85,12 @@ const LeaveModal = ({ screen, emp, date, onClose, onSaved }) => {
   const leave = info?.leave;
   const authorized = leave?.status === "A";
   const days = countDays(values.fr, values.to, values.dayType);
+  // Approved leave the Save authorizes: what lies in the chosen From - Upto range (one row per date).
+  const pendingDays = String(
+    (info?.pending || [])
+      .filter((p) => p.to >= values.fr && p.fr <= (values.to || values.fr))
+      .reduce((n, p) => n + Number(p.days || 1), 0)
+  );
 
   const handleSave = async () => {
     if (busy || authorized) return;
@@ -170,10 +176,17 @@ const LeaveModal = ({ screen, emp, date, onClose, onSaved }) => {
           {leave && (
             <div className="col-12">
               <div className={`alert ${authorized ? "alert-success" : "alert-warning"} py-2 mb-0`}>
-                {STATUS[leave.status] || leave.status}: {leave.code}, {leave.days} day(s).
-                {authorized
-                  ? " To change it, delete it and enter it again."
-                  : " Save authorizes it, and every approved leave up to the Upto Date."}
+                {authorized ? (
+                  <>
+                    {STATUS.A}: {leave.code}, {leave.days} day(s). To change it, delete it and enter it again.
+                  </>
+                ) : (
+                  <>
+                    {STATUS[leave.status] || leave.status}: {leave.code}. Save authorizes {pendingDays} day(s) of
+                    approved leave from {showDate(values.fr)} to {showDate(values.to || values.fr)}.
+                    {Number(pendingDays) < Number(days) && " Days without approved leave are not added."}
+                  </>
+                )}
               </div>
             </div>
           )}
@@ -240,7 +253,7 @@ const LeaveModal = ({ screen, emp, date, onClose, onSaved }) => {
               id="lveRemarks"
               className={`form-control${errors.remarks ? " is-invalid" : ""}`}
               value={values.remarks}
-              maxLength={60}
+              maxLength={info.remarksMax || 60}
               onChange={(e) => setField("remarks", e.target.value)}
               disabled={locked || authorized}
             />

@@ -422,3 +422,11 @@
   cursor: pointer;
   user-select: none;
 }
+/* Daily / Employee Attendance / Field Leave: the whole row coloured, as the old pages. */
+.epp-day-table tbody tr.epp-day-tint > td,
+.epp-day-table tbody tr.epp-day-tint:hover > td {
+  background: var(--epp-day-bg, #fff);
+}
+.epp-day-table tbody tr.epp-day-tint:hover > td {
+  box-shadow: inset 0 0 0 9999px rgba(0, 0, 0, 0.04);
+}
