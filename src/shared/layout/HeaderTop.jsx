@@ -1,6 +1,6 @@
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { LOGOS, STOREIMAGES } from "../assets/assets";
-import { useEffect, useContext } from "react";
+import { useEffect, useContext, useState } from "react";
 import AuthContext from "../auth/AuthContext";
 
 import AuthorizationDropdown from "../../portals/eportal/authorization/AuthorizationDropdown";
@@ -20,6 +20,7 @@ import TelegramHeaderMenu from "../../portals/telegram/new/TelegramHeaderMenu";
 import { fetchTelegramCounts } from "../../portals/telegram/store/telegramCountSlice";
 import "../assets/css/headerBar.css";
 import usePortalVisit from "./usePortalVisit";
+import ChangePasswordModal from "../auth/ChangePasswordModal";
 
 // A saved photo path whose file is missing falls back to the default picture (once, so it can't loop).
 const showDefaultAvatar = (event) => {
@@ -81,6 +82,9 @@ const HeaderTop = () => {
 
   // The login already adds ?v=<file time>, so a new photo is not served from the cache.
   const headerImage = user?.profile_image || "";
+
+  // Profile menu > Change Password (every portal).
+  const [showChangePassword, setShowChangePassword] = useState(false);
 
   const handleLogout = async () => {
     await logout();
@@ -254,6 +258,13 @@ const HeaderTop = () => {
               <Link className="dropdown-item" to="/eportal/my-profile">
                 <i className="ti ti-user-circle me-2"></i>MyProfile
               </Link>
+              <button
+                type="button"
+                className="dropdown-item bg-transparent border-0"
+                onClick={() => setShowChangePassword(true)}
+              >
+                <i className="ti ti-lock me-2"></i>Change Password
+              </button>
               <hr className="my-2" />
 
               <button
@@ -296,6 +307,13 @@ const HeaderTop = () => {
             <button
               type="button"
               className="dropdown-item bg-transparent border-0"
+              onClick={() => setShowChangePassword(true)}
+            >
+              Change Password
+            </button>
+            <button
+              type="button"
+              className="dropdown-item bg-transparent border-0"
               onClick={handleLogout}
             >
               Logout
@@ -303,6 +321,7 @@ const HeaderTop = () => {
           </div>
         </div>
       </div>
+      {showChangePassword && <ChangePasswordModal onClose={() => setShowChangePassword(false)} />}
     </div>
   );
 };

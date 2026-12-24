@@ -8,22 +8,23 @@ import { focusFirstInvalid } from "../../../../../shared/utils/focusFirstInvalid
 import { savePriceListHeader } from "../../../services/eppAccountsService";
 import { fieldErrors } from "../../attendance/attendanceUtils";
 import { ok } from "../../outward/outwardUtils";
+import EppPageHeader from "../../../components/common/EppPageHeader";
 import { KIND_TYPE } from "./plUtils";
 
 /*
- * The price list row of the price list screens: "Type : <kind>", the Price List picker and Save / Cancel.
+ * The frame of the price list screens: the page header (title, "Type <kind>" after it, the Price List picker on the
+ * right) and the card, with the Ratio / Save / Cancel row above the page's own content (children).
  *   base      pick one of the MRP lists; Save makes the header of one not saved yet
  *   special, budgeted  pick a saved list, or type a new code and Save it
  *   derived   as special, plus the Ratio (required), which Save also changes on a saved list
  * onPick(code) when another list is picked ("" = none); onSaved({ code, lists }).
  */
-const PlHeader = ({ kind, lists, sizes, value, onPick, onSaved }) => {
+const PlHeader = ({ title, failed = false, kind, lists, sizes, value, onPick, onSaved, children }) => {
   const [draft, setDraft] = useState(""); // a new code typed in the picker
   const current = lists.find((l) => l.value === value) || null;
   const [ratio, setRatio] = useState(current?.ratio || "");
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
-  const [box, setBox] = useState(null);
 
   const isNew = Boolean(draft) && value === draft && !current;
   const options = isNew ? [...lists, { value: draft, label: `${draft} (new)` }] : lists;
@@ -66,7 +67,7 @@ const PlHeader = ({ kind, lists, sizes, value, onPick, onSaved }) => {
     else if (kind === "derived" && !/^\d+(\.\d+)?$/.test(String(ratio).trim())) next.ratio = "Ratio must be a number.";
     if (Object.keys(next).length) {
       setErrors(next);
-      setTimeout(() => focusFirstInvalid(box), 0);
+      setTimeout(() => focusFirstInvalid(), 0);
       return;
     }
     setSaving(true);
@@ -80,64 +81,78 @@ const PlHeader = ({ kind, lists, sizes, value, onPick, onSaved }) => {
       const fe = fieldErrors(error);
       if (Object.keys(fe).length) {
         setErrors(fe);
-        setTimeout(() => focusFirstInvalid(box), 0);
+        setTimeout(() => focusFirstInvalid(), 0);
       } else handleError(error, { context: "Save price list", fallback: "Unable to save." });
     } finally {
       setSaving(false);
     }
   };
 
+  const showRow = !failed && (kind === "derived" ? Boolean(value) : canSave);
+
   return (
-    <div className="row g-3 epp-pl-filters" ref={setBox}>
-      <div className="col-xl-2 col-md-3 col-sm-6">
-        <label className="form-label">Type</label>
-        <div className="form-control-plaintext fw-semibold">{KIND_TYPE[kind]}</div>
-      </div>
-      <div className="col-xl-4 col-md-5">
-        <label className="form-label">
-          Price List<span className="text-danger ms-1">*</span>
-        </label>
-        <SDLReactSelect
-          value={value}
-          options={options}
-          onChange={(next) => pick(next || "")}
-          placeholder={kind === "base" ? `Select price list (${lists.length})` : "Select, or type a new code"}
-          allowAddNew={kind !== "base"}
-          onAddNew={addNew}
-          isDisabled={saving}
-          hasError={Boolean(errors.list)}
-        />
-        {errors.list && <div className="invalid-feedback d-block">{errors.list}</div>}
-        {current && !current.saved && kind === "base" && (
-          <div className="form-text">This price list isn&apos;t saved yet. Save it to add its rates.</div>
-        )}
-      </div>
-      {kind === "derived" && (
-        <div className="col-xl-2 col-md-4 col-sm-6">
-          <label className="form-label" htmlFor="epp-pl-ratio">
-            Ratio (%)<span className="text-danger ms-1">*</span>
-          </label>
-          <input
-            id="epp-pl-ratio"
-            type="text"
-            inputMode="decimal"
-            className={`form-control${errors.ratio ? " is-invalid" : ""}`}
-            value={ratio}
-            maxLength={15}
-            onChange={(e) => {
-              setRatio(e.target.value);
-              setErrors((p) => ({ ...p, ratio: "" }));
-            }}
-            disabled={saving || !value}
-          />
-          {errors.ratio && <div className="invalid-feedback d-block">{errors.ratio}</div>}
+    <>
+      <EppPageHeader
+        title={title}
+        meta={<span className="text-muted small">Type {KIND_TYPE[kind]}</span>}
+        note={current && !current.saved && kind === "base" ? "This price list isn't saved yet. Save it to add its rates." : null}
+      >
+        <div className="epp-page-picker">
+          <div className={errors.list ? "is-invalid" : undefined}>
+            <SDLReactSelect
+              value={value}
+              options={options}
+              onChange={(next) => pick(next || "")}
+              placeholder={kind === "base" ? `Select price list (${lists.length})` : "Select, or type a new code"}
+              allowAddNew={kind !== "base"}
+              onAddNew={addNew}
+              isDisabled={saving || failed}
+              hasError={Boolean(errors.list)}
+            />
+          </div>
+          {errors.list && <div className="invalid-feedback d-block">{errors.list}</div>}
         </div>
-      )}
-      <div className="col-auto d-flex gap-2">
-        {canSave && <SaveButton onClick={save} isSubmitting={saving} isEditing={kind === "derived" && Boolean(current)} />}
-        <CancelButton onClick={() => pick("")} disabled={saving || !value} />
+      </EppPageHeader>
+      <div className="card epp-pl-card">
+        <div className="card-body">
+          {showRow && (
+            <div className="row g-3 epp-pl-filters">
+              {kind === "derived" && (
+                <div className="col-xl-2 col-md-4 col-sm-6">
+                  <label className="form-label" htmlFor="epp-pl-ratio">
+                    Ratio (%)<span className="text-danger ms-1">*</span>
+                  </label>
+                  <input
+                    id="epp-pl-ratio"
+                    type="text"
+                    inputMode="decimal"
+                    className={`form-control${errors.ratio ? " is-invalid" : ""}`}
+                    value={ratio}
+                    maxLength={15}
+                    onChange={(e) => {
+                      setRatio(e.target.value);
+                      setErrors((p) => ({ ...p, ratio: "" }));
+                    }}
+                    disabled={saving || !value}
+                  />
+                  {errors.ratio && <div className="invalid-feedback d-block">{errors.ratio}</div>}
+                </div>
+              )}
+              <div className="col-auto d-flex gap-2">
+                {canSave && <SaveButton onClick={save} isSubmitting={saving} isEditing={kind === "derived" && Boolean(current)} />}
+                <CancelButton onClick={() => pick("")} disabled={saving || !value} />
+              </div>
+            </div>
+          )}
+          {!value && !failed && (
+            <p className="text-muted small mb-0">
+              {kind === "base" ? "Select a price list at the top right." : "Select a price list at the top right, or type a new code there."}
+            </p>
+          )}
+          {children}
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 

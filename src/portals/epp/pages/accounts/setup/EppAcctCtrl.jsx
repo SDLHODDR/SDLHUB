@@ -140,19 +140,21 @@ const EppAcctCtrl = ({ entry, kind }) => {
 
   return (
     <>
-      <SetupHeader entry={entry} title={TITLES[kind]} />
+      <SetupHeader
+        entry={entry}
+        title={TITLES[kind]}
+        meta={
+          <>
+            <span className="text-muted small">{rows.length} site pairs</span>
+            {company && <span className="text-muted small">Company {company}</span>}
+          </>
+        }
+      >
+        <SDLSearch value={search} onChange={setSearch} placeholder="Search site, account..." className="mb-0" />
+        <EppAddButton onClick={() => setModal({ row: null })} disabled={failed} />
+      </SetupHeader>
       <div className="card">
         <div className="card-body">
-          <div className="epp-ts-toolbar">
-            <h5 className="mb-0">
-              Site Pairs ({rows.length})
-              {company && <span className="text-muted fw-normal ms-2">Company {company}</span>}
-            </h5>
-            <div className="epp-ts-toolbar-actions">
-              <SDLSearch value={search} onChange={setSearch} placeholder="Search site, account..." className="mb-0" />
-              <EppAddButton onClick={() => setModal({ row: null })} disabled={failed} />
-            </div>
-          </div>
           <SDLDataTable
             data={shown}
             columns={columns}

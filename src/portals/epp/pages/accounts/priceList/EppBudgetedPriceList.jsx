@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
 import SDLDataTable from "../../../../../shared/components/datatable/SDLDataTable";
 import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
@@ -10,7 +9,6 @@ import { notifySuccess } from "../../../../../shared/services/alertService";
 import { handleError } from "../../../../../shared/services/errorHandler";
 import { focusFirstInvalid } from "../../../../../shared/utils/focusFirstInvalid";
 import { isoToDate, toISODate } from "../../../../../shared/utils/formatUtils";
-import { EPP_HOME } from "../../../menu/eppMenuData";
 import { getPriceListSetup, getPriceListView, saveBudgetedPriceList } from "../../../services/eppAccountsService";
 import { fieldErrors } from "../../attendance/attendanceUtils";
 import { ok } from "../../outward/outwardUtils";
@@ -171,104 +169,86 @@ const EppBudgetedPriceList = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
-        </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "Accounts" },
-            { text: entry?.menu.name || "Masters" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
-
-      <div className="card">
-        <div className="card-body">
-          {!setup.failed && (
-            <PlHeader
-              kind="budgeted"
-              lists={setup.lists}
-              sizes={setup.sizes}
-              value={list}
-              onPick={(code) => {
-                setList(code);
-                setRows(null);
-                setShownFor(null);
-              }}
-              onSaved={({ code, lists }) => {
-                setSetup((prev) => ({ ...prev, lists }));
-                setList(code);
-              }}
-            />
-          )}
-
-          {saved && (
-            <div ref={setBox}>
-              <h6 className="epp-ct-list-title mt-4">Budgeted Rates</h6>
-              <div className="row g-3 epp-pl-filters">
-                <div className="col-xl-4 col-md-6">
-                  <label className="form-label">
-                    Item Series<span className="text-danger ms-1">*</span>
-                  </label>
-                  <SDLReactSelect
-                    value={f.itemSer}
-                    options={setup.itemSeries}
-                    onChange={(v) => setField("itemSer", v || "")}
-                    hasError={Boolean(errors.itemSer)}
-                    isDisabled={Boolean(busy)}
-                  />
-                  {errors.itemSer && <div className="invalid-feedback d-block">{errors.itemSer}</div>}
-                </div>
-                {dateField("effFrom", "Effective From")}
-                {dateField("effTo", "Effective To")}
-                <div className="col-auto">
-                  <button type="button" className="btn btn-primary" onClick={getData} disabled={Boolean(busy)}>
-                    {busy === "get" ? "Processing..." : "Get Data"}
-                  </button>
-                </div>
+      <PlHeader
+        title={pageTitle}
+        failed={Boolean(setup.failed)}
+        kind="budgeted"
+        lists={setup.lists || []}
+        sizes={setup.sizes}
+        value={list}
+        onPick={(code) => {
+          setList(code);
+          setRows(null);
+          setShownFor(null);
+        }}
+        onSaved={({ code, lists }) => {
+          setSetup((prev) => ({ ...prev, lists }));
+          setList(code);
+        }}
+      >
+        {saved && (
+          <div ref={setBox}>
+            <h6 className="epp-ct-list-title mt-4">Budgeted Rates</h6>
+            <div className="row g-3 epp-pl-filters">
+              <div className="col-xl-4 col-md-6">
+                <label className="form-label">
+                  Item Series<span className="text-danger ms-1">*</span>
+                </label>
+                <SDLReactSelect
+                  value={f.itemSer}
+                  options={setup.itemSeries}
+                  onChange={(v) => setField("itemSer", v || "")}
+                  hasError={Boolean(errors.itemSer)}
+                  isDisabled={Boolean(busy)}
+                />
+                {errors.itemSer && <div className="invalid-feedback d-block">{errors.itemSer}</div>}
               </div>
-
-              {rows !== null && (
-                <>
-                  <div className="epp-pl-grid-actions">
-                    <div className="small text-muted">
-                      {rows.length} item{rows.length === 1 ? "" : "s"} of {shownFor.itemSer}, {showDate(shownFor.effFrom)} to{" "}
-                      {showDate(shownFor.effTo)}. Saving an item&apos;s rate replaces its earlier budgeted rate; empty rates are
-                      not changed.
-                    </div>
-                  </div>
-                  <SDLDataTable
-                    // The rows hold the typed rate and its error, so typing re-renders them.
-                    data={rows.map((r) => ({ ...r, input: rates[r.itemCode] ?? "", error: errors[r.itemCode] || "" }))}
-                    columns={columns}
-                    dataKey="itemCode"
-                    rows={50}
-                    tableStyle={{ minWidth: "760px" }}
-                    emptyMessage="No items in this series."
-                  />
-                  {errors.form && <div className="invalid-feedback d-block">{errors.form}</div>}
-                  {rows.length > 0 && (
-                    <div className="epp-vnd-form-actions">
-                      <SaveButton onClick={save} isSubmitting={busy === "save"} disabled={Boolean(busy) && busy !== "save"} />
-                      <CancelButton
-                        onClick={() => {
-                          setRows(null);
-                          setShownFor(null);
-                          setErrors({});
-                        }}
-                        disabled={Boolean(busy)}
-                      />
-                    </div>
-                  )}
-                </>
-              )}
+              {dateField("effFrom", "Effective From")}
+              {dateField("effTo", "Effective To")}
+              <div className="col-auto">
+                <button type="button" className="btn btn-primary" onClick={getData} disabled={Boolean(busy)}>
+                  {busy === "get" ? "Processing..." : "Get Data"}
+                </button>
+              </div>
             </div>
-          )}
-        </div>
-      </div>
+
+            {rows !== null && (
+              <>
+                <div className="epp-pl-grid-actions">
+                  <div className="small text-muted">
+                    {rows.length} item{rows.length === 1 ? "" : "s"} of {shownFor.itemSer}, {showDate(shownFor.effFrom)} to{" "}
+                    {showDate(shownFor.effTo)}. Saving an item&apos;s rate replaces its earlier budgeted rate; empty rates are
+                    not changed.
+                  </div>
+                </div>
+                <SDLDataTable
+                  // The rows hold the typed rate and its error, so typing re-renders them.
+                  data={rows.map((r) => ({ ...r, input: rates[r.itemCode] ?? "", error: errors[r.itemCode] || "" }))}
+                  columns={columns}
+                  dataKey="itemCode"
+                  rows={50}
+                  tableStyle={{ minWidth: "760px" }}
+                  emptyMessage="No items in this series."
+                />
+                {errors.form && <div className="invalid-feedback d-block">{errors.form}</div>}
+                {rows.length > 0 && (
+                  <div className="epp-vnd-form-actions">
+                    <SaveButton onClick={save} isSubmitting={busy === "save"} disabled={Boolean(busy) && busy !== "save"} />
+                    <CancelButton
+                      onClick={() => {
+                        setRows(null);
+                        setShownFor(null);
+                        setErrors({});
+                      }}
+                      disabled={Boolean(busy)}
+                    />
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        )}
+      </PlHeader>
     </>
   );
 };

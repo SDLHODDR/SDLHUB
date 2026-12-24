@@ -342,27 +342,23 @@ const EppExpSetup = ({ entry }) => {
 
   return (
     <>
-      <SetupHeader entry={entry} title="Expense Setup" />
+      <SetupHeader entry={entry} title="Expense Setup">
+        {openId && <EppAddButton onClick={() => setOpenId("")}>New</EppAddButton>}
+        <div className="epp-page-picker">
+          <SDLReactSelect
+            value={openId}
+            options={data.list.map((s) => ({ value: s.id, label: s.descr }))}
+            onChange={(value) => {
+              setOpenId(value || "");
+              setTab("acct");
+            }}
+            placeholder="Select an expense setup to change"
+            isClearable
+          />
+        </div>
+      </SetupHeader>
       <div className="card">
         <div className="card-body">
-          <div className="epp-ts-toolbar">
-            <h5 className="mb-0">{openId ? "Expense Setup Details" : "New Expense Setup"}</h5>
-            <div className="epp-ts-toolbar-actions">
-              <div className="epp-ts-picker">
-                <SDLReactSelect
-                  value={openId}
-                  options={data.list.map((s) => ({ value: s.id, label: s.descr }))}
-                  onChange={(value) => {
-                    setOpenId(value || "");
-                    setTab("acct");
-                  }}
-                  placeholder="Select an expense setup to change"
-                  isClearable
-                />
-              </div>
-              {openId && <EppAddButton onClick={() => setOpenId("")}>New</EppAddButton>}
-            </div>
-          </div>
           {openId && !open ? (
             <SDLPageLoader />
           ) : (

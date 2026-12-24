@@ -303,34 +303,38 @@ const PdcMailBody = ({ entry }) => {
 
   return (
     <>
-      <SetupHeader entry={entry} title="PDC Mail" />
+      <SetupHeader
+        entry={entry}
+        title="PDC Mail"
+        meta={
+          <>
+            {rows && <span className="text-muted small">{rows.length} customers</span>}
+            {data.site && <span className="text-muted small">Site {data.site}</span>}
+            {period.asOnText && <span className="text-muted small">Due on {period.asOnText}</span>}
+          </>
+        }
+        note={
+          !data.failed && !data.mailOn
+            ? "Sending PDC mails from the new EPP isn't switched on yet (EPP_PDC_MAIL in the server settings). The list, mail formats and reports work."
+            : null
+        }
+        noteIcon="ti-alert-triangle"
+      >
+        <div className="epp-page-picker">
+          <SelectField
+            value={type}
+            options={data.types}
+            onChange={chooseType}
+            error={errors.type}
+            disabled={busy && !loading}
+            placeholder="Please select customer type"
+          />
+        </div>
+      </SetupHeader>
       <div className="card">
         <div className="card-body">
-          {!data.failed && !data.mailOn && (
-            <div className="alert alert-warning py-2">
-              Sending PDC mails from the new EPP isn&apos;t switched on yet (EPP_PDC_MAIL in the server settings). The list,
-              mail formats and reports work.
-            </div>
-          )}
-          <div className="epp-ts-toolbar">
-            <h5 className="mb-0">
-              {rows ? `Customers (${rows.length})` : "PDC Customers"}
-              {data.site && <span className="text-muted fw-normal ms-2">Site {data.site}</span>}
-              {period.asOnText && <span className="text-muted fw-normal ms-2">· Due on {period.asOnText}</span>}
-            </h5>
-            <div className="epp-ts-picker">
-              <SelectField
-                value={type}
-                options={data.types}
-                onChange={chooseType}
-                error={errors.type}
-                disabled={busy && !loading}
-                placeholder="Please select customer type"
-              />
-            </div>
-          </div>
 
-          {!type && !data.failed && <p className="text-muted mb-0">Select the customer type to list its PDC customers.</p>}
+          {!type && !data.failed && <p className="text-muted mb-0">Select the customer type at the top right to list its PDC customers.</p>}
 
           {type && (
             <>
