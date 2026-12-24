@@ -9,6 +9,7 @@ export const PORTALAPI = {
     RESET_PASSWORD: "/reset_password.php",
     VERIFY_OTP: "/verify_otp.php",
     CHANGE_PASSWORD: "/change_password.php", // logged in: current password + new one
+    REMOTE_LOGIN: "/remoteLogin.php", // the SFM mobile app's Leave link (RemoteLogin.jsx)
   },
 
   CALENDAR: {
