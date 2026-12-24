@@ -167,8 +167,8 @@ const HeaderTop = () => {
 
         <ul className="nav user-menu">
           {/* Spacer: .nav-searchinputs has margin-right:auto, which keeps the items below right-aligned.
-              ePortal: the quick search for a colleague's extension sits in it. */}
-          {activePortal.key === "eportal" && !isPolicyPage ? (
+              ePortal and EPP: the quick search for a colleague's extension sits in it. */}
+          {["eportal", "epp"].includes(activePortal.key) && !isPolicyPage ? (
             <li className="nav-item nav-searchinputs">
               <QuickEmployeeSearch />
             </li>
