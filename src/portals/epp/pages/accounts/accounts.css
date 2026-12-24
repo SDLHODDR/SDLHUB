@@ -96,16 +96,11 @@
   gap: 8px;
   min-width: 0;
 }
-.epp-ts-picker {
-  width: 340px;
-  max-width: 100%;
-}
 .epp-ts-row-open > td {
   background: var(--bs-primary-bg-subtle, #e7f1ff) !important;
 }
 @media (max-width: 575.98px) {
-  .epp-ts-toolbar-actions,
-  .epp-ts-picker {
+  .epp-ts-toolbar-actions {
     width: 100%;
   }
 }
@@ -304,9 +299,6 @@
 }
 
 /* Voucher > Journal Voucher */
-.epp-jv-pick {
-  width: min(100%, 520px);
-}
 .epp-jv-totals {
   display: flex;
   flex-wrap: wrap;
@@ -355,4 +347,23 @@
   color: #6c757d;
   text-transform: uppercase;
   letter-spacing: 0.04em;
+}
+
+/* Header pickers (EppPageHeader): a short list (e.g. Sundry Type) beside the main picker (.epp-page-picker). */
+.epp-page-picker-sm {
+  flex: 0 1 200px;
+  width: 200px;
+  min-width: 150px;
+}
+@media (max-width: 767.98px) {
+  .epp-page-picker-sm {
+    flex: 1 1 100%;
+    width: auto;
+  }
+}
+
+/* Price lists: the details heading starts the card when there is no Ratio / Save row above it. */
+.epp-pl-card .card-body > .epp-ct-list-title:first-child,
+.epp-pl-card .card-body > div:first-child > .epp-ct-list-title:first-child {
+  margin-top: 0 !important;
 }

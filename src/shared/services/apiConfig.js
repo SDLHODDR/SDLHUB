@@ -8,6 +8,7 @@ export const PORTALAPI = {
     FORGOT_PASSWORD: "/forgot_password.php",
     RESET_PASSWORD: "/reset_password.php",
     VERIFY_OTP: "/verify_otp.php",
+    CHANGE_PASSWORD: "/change_password.php", // logged in: current password + new one
   },
 
   CALENDAR: {

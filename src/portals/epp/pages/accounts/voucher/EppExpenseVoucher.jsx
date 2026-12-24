@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
-import Badge from "../../../../../shared/components/Badge";
 import SDLDataTable from "../../../../../shared/components/datatable/SDLDataTable";
 import SDLActionButtons from "../../../../../shared/components/buttons/SDLActionButtons";
 import SaveButton from "../../../../../shared/components/buttons/SaveButton";
@@ -32,6 +31,7 @@ import {
 import { ok } from "../../outward/outwardUtils";
 import { requireFields, useCoaForm } from "../chart/coaUtils";
 import SetupHeader from "../setup/SetupHeader";
+import { VoucherPicker, VoucherMeta } from "./VoucherHeader";
 import {
   codeText,
   isoText,
@@ -879,7 +879,7 @@ const ExpenseBody = ({ entry }) => {
   if (page.failed) {
     return (
       <>
-        <SetupHeader entry={entry} title={TITLE} menu="Voucher" />
+        <SetupHeader entry={entry} title={TITLE} />
         <div className="card">
           <div className="card-body text-center text-muted py-5">
             Unable to load the expense vouchers. Please reload the page.
@@ -1076,57 +1076,24 @@ const ExpenseBody = ({ entry }) => {
 
   return (
     <>
-      <SetupHeader entry={entry} title={TITLE} menu="Voucher" />
+      <SetupHeader
+        entry={entry}
+        title={TITLE}
+        meta={<VoucherMeta voucher={voucher} context={page.context} badges={STATUS_BADGE} label="Voucher No" />}
+        note={
+          voucher?.status === "A"
+            ? voucher.misc
+              ? `Made into misc. voucher ${voucher.misc.id}: it can't be changed any more. The misc. voucher is authorized and posted in the old EPP.`
+              : "Confirmed: it can't be changed any more."
+            : voucher?.status === "N" && !voucher.editable
+              ? "This voucher is of another year; it can't be changed here."
+              : null
+        }
+      >
+        <VoucherPicker value={voucher?.id} options={page.vouchers} onPick={load} loading={Boolean(loadingId)} disabled={busy} />
+      </SetupHeader>
       <div className="card">
         <div className="card-body">
-          <div className="d-flex flex-wrap gap-2 align-items-start justify-content-between mb-3">
-            <h5 className="mb-0">
-              {voucher ? `Voucher No ${voucher.id}` : `New ${TITLE}`}
-              <span className="text-muted fw-normal ms-2 small">
-                {page.context.year} · Site {page.context.site}
-              </span>
-              {voucher && (
-                <Badge
-                  text={voucher.statusText}
-                  className={`ms-2 ${STATUS_BADGE[voucher.status] || "bg-secondary"}`}
-                />
-              )}
-            </h5>
-            <div className="d-flex flex-wrap gap-2 align-items-end epp-jv-pick">
-              <div className="flex-grow-1">
-                <VendorGrid
-                  idPrefix="epp-ex-pick"
-                  fields={[
-                    [
-                      "id",
-                      "Open a voucher",
-                      "select",
-                      page.vouchers,
-                      false,
-                      "col-12",
-                      { loading: Boolean(loadingId) },
-                    ],
-                  ]}
-                  values={{ id: voucher?.id || "" }}
-                  setField={(_n, value) => load(value || "")}
-                  errors={{}}
-                  disabled={busy}
-                />
-              </div>
-            </div>
-          </div>
-          {voucher && voucher.status === "A" && (
-            <p className="text-muted small mb-3">
-              {voucher.misc
-                ? `Made into misc. voucher ${voucher.misc.id}: it can't be changed any more. The misc. voucher is authorized and posted in the old EPP.`
-                : "Confirmed: it can't be changed any more."}
-            </p>
-          )}
-          {voucher && voucher.status === "N" && !voucher.editable && (
-            <p className="text-muted small mb-3">
-              This voucher is of another year; it can&apos;t be changed here.
-            </p>
-          )}
           {!voucher && page.access !== "edit" ? (
             <p className="text-muted mb-0">Pick a voucher to see it.</p>
           ) : (

@@ -65,6 +65,20 @@ export const EPP_SCREENS = {
   misc_voucher_adv: lazy(() => import("./accounts/voucher/EppMiscVoucher").then((m) => ({ default: m.EppAdvanceVoucher }))),
   // Also opens the "fund_tran" task, read-only.
   fund_transfer: lazy(() => import("./accounts/voucher/EppFundTransfer")),
+  // Also open the "ibca_pay" / "ibca_rcp" tasks, read-only.
+  ibca_payable: lazy(() => import("./accounts/voucher/EppIbca")),
+  ibca_receivable: lazy(() => import("./accounts/voucher/EppIbca").then((m) => ({ default: m.EppIbcaReceivable }))),
+  // Also opens the "jv_netting" task, read-only.
+  journal_knowking: lazy(() => import("./accounts/voucher/EppNettingJv")),
+  // Also opens the "jv_netting_ac" task, read-only.
+  journal_knowking_ac: lazy(() => import("./accounts/voucher/EppNettingJvAc")),
+  // Create Voucher / Allowance authorizes at once, as the old pages; the "expense_vouch" / "incentive_vouch" tasks stay in the old EPP.
+  sfm_exp_voucher: lazy(() => import("./accounts/voucher/EppSfmVoucher")),
+  sfm_incentive_voucher: lazy(() => import("./accounts/voucher/EppSfmVoucher").then((m) => ({ default: m.EppSfmIncentive }))),
+  // Confirm authorizes and posts the employees' vouchers at once, as the old page.
+  misc_voucher_bulk: lazy(() => import("./accounts/voucher/EppBulkVoucher")),
+  po_voucher: lazy(() => import("./accounts/voucher/EppPoVoucher")),
+  banktran_log: lazy(() => import("./accounts/voucher/EppBankReco")),
   exp_voucher: lazy(() => import("./accounts/voucher/EppExpenseVoucher")),
   // Inventory masters. Site Items also opens the "site_items" task (site_item.php).
   item_type: lazy(() => import("./item/EppItemType")),

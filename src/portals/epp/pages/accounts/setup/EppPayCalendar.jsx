@@ -222,10 +222,7 @@ const EppPayCalendar = ({ entry, task, onTaskChange }) => {
 
   if (task) {
     return (
-      <>
-        <SetupHeader entry={entry} title="Statutory Calendar" />
-        <PayCalTask task={task} onTaskChange={onTaskChange} />
-      </>
+      <PayCalTask entry={entry} title="Statutory Calendar" task={task} onTaskChange={onTaskChange} />
     );
   }
   if (data.version !== version || !data.value) return <SDLPageLoader />;
@@ -308,16 +305,25 @@ const EppPayCalendar = ({ entry, task, onTaskChange }) => {
 
   return (
     <>
-      <SetupHeader entry={entry} title="Statutory Calendar" />
+      <SetupHeader
+        entry={entry}
+        title="Statutory Calendar"
+        meta={<span className="text-muted small">{d.list.length} entries</span>}
+      >
+        {tab === "data" ? (
+          openId && <EppAddButton onClick={startNew}>New</EppAddButton>
+        ) : (
+          <>
+            <SDLSearch value={search} onChange={setSearch} placeholder="Search title, site, category..." className="mb-0" />
+            <EppAddButton onClick={startNew} disabled={d.failed} />
+          </>
+        )}
+      </SetupHeader>
       <div className="card">
         <div className="card-body">
           <SDLTabsComponent tabs={TABS} selectedTab={tab} onTabChange={setTab}>
             {tab === "data" ? (
               <>
-                <div className="epp-ts-toolbar">
-                  <h5 className="mb-0">{openId ? "Entry Details" : "New Entry"}</h5>
-                  {openId && <EppAddButton onClick={startNew}>New</EppAddButton>}
-                </div>
                 {openId && !shownEntry ? (
                   <SDLPageLoader />
                 ) : (
@@ -338,13 +344,6 @@ const EppPayCalendar = ({ entry, task, onTaskChange }) => {
               </>
             ) : (
               <>
-                <div className="epp-ts-toolbar">
-                  <h5 className="mb-0">Entries ({d.list.length})</h5>
-                  <div className="epp-ts-toolbar-actions">
-                    <SDLSearch value={search} onChange={setSearch} placeholder="Search title, site, category..." className="mb-0" />
-                    <EppAddButton onClick={startNew} disabled={d.failed} />
-                  </div>
-                </div>
                 <SDLDataTable
                   data={list}
                   columns={columns}

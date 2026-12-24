@@ -366,19 +366,19 @@ const BalConfBody = ({ entry }) => {
 
   return (
     <>
-      <SetupHeader entry={entry} title="Balance Confirmation" />
+      <SetupHeader
+        entry={entry}
+        title="Balance Confirmation"
+        meta={data.site && <span className="text-muted small">Site {data.site}</span>}
+        note={
+          !data.failed && !data.mailOn
+            ? "Sending balance confirmation mails from the new EPP isn't switched on yet (EPP_BALCONF_MAIL in the server settings). The list, mail formats, ageing and ledger work."
+            : null
+        }
+        noteIcon="ti-alert-triangle"
+      />
       <div className="card">
         <div className="card-body">
-          {!data.failed && !data.mailOn && (
-            <div className="alert alert-warning py-2">
-              Sending balance confirmation mails from the new EPP isn&apos;t switched on yet (EPP_BALCONF_MAIL in the server
-              settings). The list, mail formats, ageing and ledger work.
-            </div>
-          )}
-          <h5 className="mb-3">
-            Balance Confirmation Mail
-            {data.site && <span className="text-muted fw-normal ms-2">Site {data.site}</span>}
-          </h5>
 
           <div className="epp-bcm-filters" ref={filterRef}>
             <div>

@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
 import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import Badge from "../../../../../shared/components/Badge";
 import { handleError } from "../../../../../shared/services/errorHandler";
 import SDLTabsComponent from "../../../../hrms/components/tabs/SDLTabsComponent";
-import { EPP_HOME } from "../../../menu/eppMenuData";
+import EppPageHeader from "../../../components/common/EppPageHeader";
 import EppRecordsTable, { EppRecordsTitle, EppViewToggle } from "../../../components/common/EppRecordsTable";
 import EppChangeLogButton from "../../../components/common/EppChangeLogButton";
 import { getAccount, getChart } from "../../../services/eppAccountsService";
@@ -209,47 +208,26 @@ const EppChartOfAccounts = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
+      <EppPageHeader title={pageTitle}>
+        <div className="epp-mst-actions epp-vnd-actions">
+          <EppChangeLogButton screen="accounts" code={isNew ? "" : selected[level]} disabled={data.failed} />
+          <div className="epp-vnd-picker">
+            <SDLReactSelect
+              value={isNew ? "" : selected[level]}
+              options={pickerOptions[level] || []}
+              onChange={(next) => next && open(level, next)}
+              placeholder={`Select ${NOUN[level].toLowerCase()} (${rows.length})`}
+              isClearable={false}
+              isDisabled={data.failed}
+            />
+          </div>
+          <EppViewToggle view={view[level]} onToggle={() => toggleView(level)} disabled={data.failed} />
         </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "Accounts" },
-            { text: entry?.menu.name || "Masters" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
+      </EppPageHeader>
 
       <div className="card">
         <div className="card-body">
           <SDLTabsComponent tabs={TABS} selectedTab={tab} onTabChange={setTab}>
-            <div className="epp-mst-toolbar">
-              <h5 className="epp-mst-title">
-                {view[level] === "table"
-                  ? `All ${NOUN[level]}s (${rows.length})`
-                  : isNew
-                    ? `New ${NOUN[level]}`
-                    : `${NOUN[level]} Details`}
-              </h5>
-              <div className="epp-mst-actions epp-vnd-actions">
-                <EppChangeLogButton screen="accounts" code={isNew ? "" : selected[level]} disabled={data.failed} />
-                <div className="epp-vnd-picker">
-                  <SDLReactSelect
-                    value={isNew ? "" : selected[level]}
-                    options={pickerOptions[level] || []}
-                    onChange={(next) => next && open(level, next)}
-                    placeholder={`Select ${NOUN[level].toLowerCase()} (${rows.length})`}
-                    isClearable={false}
-                    isDisabled={data.failed}
-                  />
-                </div>
-                <EppViewToggle view={view[level]} onToggle={() => toggleView(level)} disabled={data.failed} />
-              </div>
-            </div>
-
             {view[level] === "table" && !data.failed && table(level, rows, null)}
 
             {view[level] === "form" && record && (
