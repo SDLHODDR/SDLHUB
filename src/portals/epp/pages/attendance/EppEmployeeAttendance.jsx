@@ -11,7 +11,7 @@ import {
 import { SelectField } from "./AttendanceFields";
 import AttendancePopup from "./AttendancePopup";
 import { ApplyActions, AttendanceLegend, DayCells } from "./attendanceGrid";
-import { DAY_HEADS, fieldErrors, rowStripe, showDate, showDay } from "./attendanceUtils";
+import { DAY_HEADS, fieldErrors, rowTint, showDate, showDay } from "./attendanceUtils";
 import EppPageHeader from "../../components/common/EppPageHeader";
 import "./eppAttendance.css";
 import "../../components/common/eppGetData.css";
@@ -358,7 +358,7 @@ const EppEmployeeAttendance = ({ entry }) => {
                     )}
                     {!loading &&
                       grid.rows.map((row) => (
-                        <tr key={row.date} style={rowStripe(row)}>
+                        <tr key={row.date} className="epp-day-tint" style={rowTint(row)}>
                           <td className="epp-day-when">
                             <span className="fw-semibold">{showDate(row.date)}</span>
                             <span className="epp-day-wd">{showDay(row.date).slice(0, 3)}</span>

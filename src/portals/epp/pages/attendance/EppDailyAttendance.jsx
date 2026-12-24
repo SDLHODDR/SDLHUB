@@ -11,7 +11,7 @@ import {
 import { DateField, SelectField } from "./AttendanceFields";
 import AttendancePopup from "./AttendancePopup";
 import { ApplyActions, AttendanceLegend, DayCells } from "./attendanceGrid";
-import { addDays, DAY_HEADS, fieldErrors, rowStripe, showDay } from "./attendanceUtils";
+import { addDays, DAY_HEADS, fieldErrors, rowTint, showDay } from "./attendanceUtils";
 import EppPageHeader from "../../components/common/EppPageHeader";
 import "./eppAttendance.css";
 import "../../components/common/eppGetData.css";
@@ -264,7 +264,7 @@ const EppDailyAttendance = ({ entry }) => {
                           </td>
                         </tr>,
                         ...dept.rows.map((row) => (
-                          <tr key={row.emp} style={rowStripe(row)}>
+                          <tr key={row.emp} className="epp-day-tint" style={rowTint(row)}>
                             <td className="epp-day-code">
                               <div className="fw-semibold">{row.emp}</div>
                               {row.shift && <div className="epp-day-shift">{row.shift}</div>}

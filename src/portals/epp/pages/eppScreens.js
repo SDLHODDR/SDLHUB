@@ -243,6 +243,12 @@ export const EPP_SCREENS = {
   budget_groups: lazy(() => import("./accounts/budget/EppBudgetGroups")),
   asset_location: lazy(() => import("./accounts/asset/EppAssetLocation")),
   depr_item_groups: lazy(() => import("./accounts/asset/EppDeprItemGroups")),
+  // Accounts > Asset > Add Asset; its tasks "add_asset" (GRN of item series AS) and "add_asset_conf" open it too.
+  asset_add: lazy(() => import("./accounts/asset/EppAssetAdd")),
+  // Accounts > Asset > Asset Register; its task "asset_register" opens it too.
+  asset_register: lazy(() => import("./accounts/asset/EppAssetRegister")),
+  // Accounts > Asset > Asset Install (no task).
+  asset_install: lazy(() => import("./accounts/asset/EppAssetInstall")),
   // Sales > Transaction > Sale Return (Retail Sales); no task.
   so_return_retail: lazy(() => import("./sales/retailReturn/EppRetailReturn")),
   // Sales > Transaction > Bluedart Remittance (CSV upload); no task.

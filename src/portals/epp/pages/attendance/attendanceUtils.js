@@ -40,7 +40,7 @@ export const LEGEND = [
   ["T", "Tour", "#78E8BB"],
   ["O", "Outdoor duty", "#E2E297"],
   ["TO", "Outdoor tour", "#66B3B3"],
-  ["W/H", "Week off / holiday", "#D8D0F3"],
+  ["W/H", "Week off / holiday", "#BFBFBF"],
 ];
 
 /** Status pill: the old colour; present (no colour) in green. */
@@ -48,6 +48,12 @@ export const statusStyle = (color) => (color ? { backgroundColor: color } : { ba
 
 /** Left stripe colour of a row. */
 export const rowStripe = (row) => ({ "--epp-day-c": row.color || "#7bd39a" });
+
+/** Whole row in the status colour (as the old Daily / Employee Attendance pages); present rows stay white. */
+export const rowTint = (row, bg = row.color) => ({ ...rowStripe(row), "--epp-day-bg": bg || "#fff" });
+
+/** Field Leave (as the old page): only approved-leave rows are coloured. */
+export const leaveTint = (row) => rowTint(row, row.status === "N" ? "#FFD4DB" : "");
 
 /** Header cells matching <DayCells />. */
 export const DAY_HEADS = ["In – Out", "Work Hr", "On Desk", "Off Desk", "Terrace", "Status", "Day"];

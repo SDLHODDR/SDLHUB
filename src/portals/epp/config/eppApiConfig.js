@@ -583,6 +583,18 @@ export const EPP_API = {
     SAVE: "/sales/saveS4Data.php",
   },
   // Accounts > Asset > Item Group (old depr_item_groups.php)
+  ASSET_INSTALL: {
+    GET: "/accounts/getAssetInstall.php",
+    SAVE: "/accounts/saveAssetInstall.php",
+  },
+  ASSET_REG: {
+    GET: "/accounts/getAssetReg.php",
+    SAVE: "/accounts/saveAssetReg.php",
+  },
+  ASSET_ADD: {
+    GET: "/accounts/getAssetAdd.php",
+    SAVE: "/accounts/saveAssetAdd.php",
+  },
   DEPR_GROUP: {
     GET: "/accounts/getDeprGroup.php",
     SAVE: "/accounts/saveDeprGroup.php",
