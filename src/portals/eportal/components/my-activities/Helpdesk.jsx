@@ -94,6 +94,14 @@ const QUEUE_TILES = [
     color: "#059669",
     test: (r) => r.status === "R",
   },
+  {
+    // Raised in the period chosen (3 months / 6 months / 1 year), as the list.
+    key: "closed",
+    label: "Closed / cancelled",
+    icon: "ti-archive",
+    color: "#6b7280",
+    test: (r) => ["C", "X"].includes(r.status),
+  },
 ];
 
 /* Closed tickets of the queue raised in the last ... (open ones are always listed). */

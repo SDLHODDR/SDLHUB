@@ -39,16 +39,17 @@ const COLUMNS = [
 /*
  * Change History of the Editable screen (BCS_INLINE_LOG) for a table, latest first: when,
  * who, which record (the row's key), which column, old and new value. Standard table and
- * search (SDLDataTable / SDLSearch).
+ * search (SDLDataTable / SDLSearch). load: the request (Dynamic Form passes its own, checked
+ * against its screen).
  */
-const DataEditableLogModal = ({ table, onClose }) => {
+const DataEditableLogModal = ({ table, onClose, load = getDataEditableLog }) => {
   const [data, setData] = useState(null); // {rows, limited} | {failed}
   const [search, setSearch] = useState("");
   const [paging, setPaging] = useState({ first: 0, rows: 10 });
 
   useEffect(() => {
     let active = true;
-    getDataEditableLog(table)
+    load(table)
       .then((res) => {
         if (!res?.status) throw Object.assign(new Error(res?.message || "Unable to load the change log."), { data: res });
         if (active) setData(res.data);
@@ -61,7 +62,7 @@ const DataEditableLogModal = ({ table, onClose }) => {
     return () => {
       active = false;
     };
-  }, [table]);
+  }, [table, load]);
 
   const q = search.trim().toLowerCase();
   const rows = (data?.rows || []).filter(

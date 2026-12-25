@@ -37,13 +37,16 @@ const checkValue = (col, value) => {
 };
 
 /*
- * Edit popup for one row of the Editable screen. Every column of the row is shown; the
- * key, password and derived columns are read only. Only the changed columns are sent, after
- * a confirmation listing them. onSaved(row) gets the row as saved.
+ * Edit popup for one row of the Editable / Dynamic Form screens. Every column of the row is
+ * shown; the key, password and derived columns are read only. Only the changed columns are
+ * sent, after a confirmation listing them. onSaved(row) gets the row as saved.
+ *   save(key, changes)  the request (default: Editable's, with `query`)
+ *   isNew               a new row (Dynamic Form): every column the table allows can be given
+ *                       (col.insertable; col.required ones must be); add(values) sends them.
  */
-const DataEditableRowModal = ({ query, meta, row, focusColumn, onClose, onSaved }) => {
+const DataEditableRowModal = ({ query, meta, row = {}, focusColumn, onClose, onSaved, save, isNew = false, add }) => {
   const [form, setForm] = useState(() =>
-    Object.fromEntries(meta.columns.map((c) => [c.name, row[c.name] ?? ""])),
+    Object.fromEntries(meta.columns.map((c) => [c.name, isNew ? "" : (row[c.name] ?? "")])),
   );
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
@@ -54,8 +57,11 @@ const DataEditableRowModal = ({ query, meta, row, focusColumn, onClose, onSaved 
     setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
+  const canEdit = (c) => (isNew ? c.insertable : c.editable);
+  // On a new row, empty is fine where the column has a default or allows NULL.
+  const rule = (c) => (isNew ? { ...c, nullable: !c.required } : c);
   // Compared trimmed (CHAR columns come padded with spaces).
-  const changed = meta.columns.filter((c) => c.editable && (form[c.name] ?? "").trim() !== (row[c.name] ?? "").trim());
+  const changed = meta.columns.filter((c) => canEdit(c) && (form[c.name] ?? "").trim() !== (isNew ? "" : (row[c.name] ?? "").trim()));
 
   const showErrors = (next) => {
     setErrors(next);
@@ -64,30 +70,40 @@ const DataEditableRowModal = ({ query, meta, row, focusColumn, onClose, onSaved 
 
   const handleSave = async () => {
     if (saving) return;
-    if (!changed.length) {
+    if (!changed.length && !isNew) {
       onClose();
       return;
     }
     const next = {};
-    changed.forEach((c) => {
-      const message = checkValue(c, form[c.name].trim());
+    (isNew ? meta.columns.filter(canEdit) : changed).forEach((c) => {
+      const message = checkValue(rule(c), (form[c.name] ?? "").trim());
       if (message) next[c.name] = message;
     });
     if (Object.keys(next).length) {
       showErrors(next);
       return;
     }
-    const list = changed
-      .map((c) => `${c.name}: ${row[c.name] === "" ? "(empty)" : row[c.name]} → ${form[c.name].trim() || "(empty)"}`)
-      .join("\n");
-    const ok = await confirmAction(`Save ${changed.length} change${changed.length > 1 ? "s" : ""} to ${meta.table}?`, list);
+    const list = isNew
+      ? changed.map((c) => `${c.name}: ${form[c.name].trim()}`).join("\n")
+      : changed
+          .map((c) => `${c.name}: ${row[c.name] === "" ? "(empty)" : row[c.name]} → ${form[c.name].trim() || "(empty)"}`)
+          .join("\n");
+    const ok = await confirmAction(
+      isNew ? `Add this row to ${meta.table}?` : `Save ${changed.length} change${changed.length > 1 ? "s" : ""} to ${meta.table}?`,
+      list,
+    );
     if (!ok) return;
 
     setSaving(true);
     try {
-      const key = Object.fromEntries(meta.keys.map((k) => [k, row[k]]));
-      const changes = Object.fromEntries(changed.map((c) => [c.name, { old: row[c.name] ?? "", new: form[c.name].trim() }]));
-      const res = await saveDataEditableRow(query, key, changes);
+      let res;
+      if (isNew) {
+        res = await add(Object.fromEntries(changed.map((c) => [c.name, form[c.name].trim()])));
+      } else {
+        const key = Object.fromEntries(meta.keys.map((k) => [k, row[k]]));
+        const changes = Object.fromEntries(changed.map((c) => [c.name, { old: row[c.name] ?? "", new: form[c.name].trim() }]));
+        res = await (save ? save(key, changes) : saveDataEditableRow(query, key, changes));
+      }
       if (!res?.status) throw Object.assign(new Error(res?.message || "Unable to save."), { data: res });
       notifySuccess(res.message || "Saved.");
       onSaved(res.data.row);
@@ -99,11 +115,11 @@ const DataEditableRowModal = ({ query, meta, row, focusColumn, onClose, onSaved 
     }
   };
 
-  const keyText = meta.keys.map((k) => row[k]).join(" / ");
+  const keyText = isNew ? "" : meta.keys.map((k) => row[k]).join(" / ");
 
   return (
     <EppModal
-      title="Edit Record"
+      title={isNew ? "New Record" : "Edit Record"}
       subtitle={`${meta.table}${keyText ? ` · ${keyText}` : ""}`}
       size="xl"
       busy={saving}
@@ -112,9 +128,13 @@ const DataEditableRowModal = ({ query, meta, row, focusColumn, onClose, onSaved 
       footer={
         <>
           <span className="epp-de-modal-note me-auto">
-            {changed.length ? `${changed.length} column${changed.length > 1 ? "s" : ""} changed` : "No changes yet"}
+            {isNew
+              ? "Empty columns are left out (their default applies)"
+              : changed.length
+                ? `${changed.length} column${changed.length > 1 ? "s" : ""} changed`
+                : "No changes yet"}
           </span>
-          <SaveButton type="submit" onClick={undefined} isSubmitting={saving} isEditing disabled={!changed.length} />
+          <SaveButton type="submit" onClick={undefined} isSubmitting={saving} isEditing={!isNew} disabled={!isNew && !changed.length} />
           <CancelButton onClick={onClose} disabled={saving} />
         </>
       }
@@ -123,13 +143,13 @@ const DataEditableRowModal = ({ query, meta, row, focusColumn, onClose, onSaved 
         {meta.columns.map((c) => {
           const id = `epp-de-f-${c.name}`;
           const error = errors[c.name];
-          const isChanged = changed.includes(c);
-          const readOnly = !c.editable || saving;
+          const isChanged = !isNew && changed.includes(c);
+          const readOnly = !canEdit(c) || saving;
           const common = {
             id,
             className: `form-control form-control-sm${error ? " is-invalid" : ""}${isChanged ? " is-changed" : ""}`,
             disabled: readOnly,
-            autoFocus: c.name === focusColumn && c.editable,
+            autoFocus: c.name === focusColumn && canEdit(c),
             autoComplete: "off",
           };
           return (
@@ -138,13 +158,13 @@ const DataEditableRowModal = ({ query, meta, row, focusColumn, onClose, onSaved 
                 <span className="epp-de-label-name">
                   {c.key && <i className="ti ti-key me-1" aria-label="Key" />}
                   {c.name}
-                  {c.editable && !c.nullable && <span className="text-danger ms-1">*</span>}
+                  {canEdit(c) && !rule(c).nullable && <span className="text-danger ms-1">*</span>}
                 </span>
                 <span className="epp-de-type">{typeLabel(c)}</span>
               </label>
               {c.secret ? (
                 <input {...common} value={SECRET} readOnly />
-              ) : c.type === "DATE" && c.editable ? (
+              ) : c.type === "DATE" && canEdit(c) ? (
                 <input
                   {...common}
                   type="datetime-local"
@@ -158,7 +178,7 @@ const DataEditableRowModal = ({ query, meta, row, focusColumn, onClose, onSaved 
                   type="text"
                   inputMode={NUMERIC.includes(c.type) ? "decimal" : undefined}
                   value={form[c.name]}
-                  maxLength={c.editable && c.size && !NUMERIC.includes(c.type) ? c.size : undefined}
+                  maxLength={canEdit(c) && c.size && !NUMERIC.includes(c.type) ? c.size : undefined}
                   onChange={(e) => setField(c.name, e.target.value)}
                 />
               )}

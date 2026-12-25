@@ -80,6 +80,18 @@ export const EPP_SCREENS = {
   po_voucher: lazy(() => import("./accounts/voucher/EppPoVoucher")),
   banktran_log: lazy(() => import("./accounts/voucher/EppBankReco")),
   exp_voucher: lazy(() => import("./accounts/voucher/EppExpenseVoucher")),
+  // Accounts > Payment (authorizing / posting stays in the old EPP). Also open the "misc_pay" / "direct_pay" tasks, read-only.
+  misc_payment: lazy(() => import("./accounts/payment/EppPaymentVoucher")),
+  payment_exp: lazy(() => import("./accounts/payment/EppDirectPayment")),
+  // Confirm posts the debit note at once (bcs_gentran DRNPAY), as the old page.
+  drcr_notepay: lazy(() => import("./accounts/payment/EppDrCrNotePay")),
+  // Misc Debit / Credit Note and Payment Dishonor / Cancel only send for authorization (authorized / posted in the old EPP).
+  // Their tasks "misc_dr_note_pay" / "misc_cr_note_pay" / "payment_dishonor" open them too, read-only.
+  misc_dr_supplier: lazy(() => import("./accounts/payment/EppMiscNote")),
+  misc_cr_supplier: lazy(() => import("./accounts/payment/EppMiscNote").then((m) => ({ default: m.EppMiscCreditNote }))),
+  payment_dishonor: lazy(() => import("./accounts/payment/EppPaymentDishonor")),
+  payment_salary: lazy(() => import("./accounts/payment/EppSalaryPayment")),
+  payment_asonlist: lazy(() => import("./accounts/payment/EppMahapayUpload")),
   // Inventory masters. Site Items also opens the "site_items" task (site_item.php).
   item_type: lazy(() => import("./item/EppItemType")),
   item_series: lazy(() => import("./item/EppItemSeries")),
@@ -91,6 +103,7 @@ export const EPP_SCREENS = {
   grn_correction: lazy(() => import("./grn/EppGrnCorrection")),
   despatch_correction: lazy(() => import("./despatch/EppDespatchCorrection")),
   data_editable: lazy(() => import("./system/EppDataEditable")),
+  dynamic_form: lazy(() => import("./system/EppDynamicForm")),
   user_task_trf: lazy(() => import("./system/EppTaskTransfer")),
   supplier: lazy(() => import("./vendor/EppSupplier")),
   transporter: lazy(() => import("./vendor/EppTransporter")),
