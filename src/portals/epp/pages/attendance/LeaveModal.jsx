@@ -74,11 +74,15 @@ const LeaveModal = ({ screen, emp, date, onClose, onSaved }) => {
     }
   };
 
+  // The description's size comes from the database (BCS_EMP_LEAVES.REMARKS): the message shows as soon as it's over.
+  const remarksMax = info?.remarksMax || 60;
+  const remarksError = (v) => (v.trim().length > remarksMax ? `Description can be at most ${remarksMax} characters (now ${v.trim().length}).` : "");
+
   const setField = (name, value) => {
     const next = { ...values, [name]: value };
     if ((name === "fr" || name === "to") && next.fr && next.to && next.fr !== next.to) next.dayType = "F";
     setValues(next);
-    setErrors((prev) => ({ ...prev, [name]: "", ...(name === "fr" || name === "to" ? { dayType: "" } : {}) }));
+    setErrors((prev) => ({ ...prev, [name]: name === "remarks" ? remarksError(value) : "", ...(name === "fr" || name === "to" ? { dayType: "" } : {}) }));
     if (name === "lveCode" || (name === "fr" && next.lveCode)) loadBalance(next.lveCode, next.fr);
   };
 
@@ -86,10 +90,12 @@ const LeaveModal = ({ screen, emp, date, onClose, onSaved }) => {
   const authorized = leave?.status === "A";
   const days = countDays(values.fr, values.to, values.dayType);
   // Approved leave the Save authorizes: what lies in the chosen From - Upto range (one row per date).
+  // A one-date save takes the Day field (Full / Half day) for that date's leave.
+  const pendingIn = (info?.pending || []).filter((p) => p.to >= values.fr && p.fr <= (values.to || values.fr));
   const pendingDays = String(
-    (info?.pending || [])
-      .filter((p) => p.to >= values.fr && p.fr <= (values.to || values.fr))
-      .reduce((n, p) => n + Number(p.days || 1), 0)
+    values.fr === (values.to || values.fr) && pendingIn.length === 1 && pendingIn[0].fr === pendingIn[0].to
+      ? days
+      : pendingIn.reduce((n, p) => n + Number(p.days || 1), 0)
   );
 
   const handleSave = async () => {
@@ -101,6 +107,7 @@ const LeaveModal = ({ screen, emp, date, onClose, onSaved }) => {
     else if (values.fr && values.to < values.fr) next.to = "Upto date can't be before the from date.";
     if (values.dayType === "H" && values.fr && values.to && values.fr !== values.to) next.dayType = "Half day is for a single date only.";
     if (!values.remarks.trim()) next.remarks = "Please enter the description.";
+    else if (remarksError(values.remarks)) next.remarks = remarksError(values.remarks);
     if (!next.lveCode && !leave && balance && !balance.system && days) {
       const n = Number(days);
       if (n > Number(balance.net)) next.lveCode = `Not enough balance: ${balance.net} day(s) left, ${days} asked.`;
@@ -240,12 +247,12 @@ const LeaveModal = ({ screen, emp, date, onClose, onSaved }) => {
               options={info.dayTypes}
               onChange={(v) => setField("dayType", v || "F")}
               error={errors.dayType}
-              disabled={locked || Boolean(leave) || (values.fr && values.to && values.fr !== values.to)}
+              disabled={locked || authorized || (values.fr && values.to && values.fr !== values.to)}
             />
           </div>
           <div className="col-md-2">
             <FieldLabel label="No. of Days" htmlFor="lveDays" />
-            <input id="lveDays" className="form-control text-end" value={leave && values.to === (leave.to || leave.fr) ? leave.days : days} readOnly />
+            <input id="lveDays" className="form-control text-end" value={leave && values.to === (leave.to || leave.fr) && values.dayType === (leave.dayType || "F") ? leave.days : days} readOnly />
           </div>
           <div className="col-12">
             <FieldLabel label="Description" required htmlFor="lveRemarks" />
@@ -253,7 +260,6 @@ const LeaveModal = ({ screen, emp, date, onClose, onSaved }) => {
               id="lveRemarks"
               className={`form-control${errors.remarks ? " is-invalid" : ""}`}
               value={values.remarks}
-              maxLength={info.remarksMax || 60}
               onChange={(e) => setField("remarks", e.target.value)}
               disabled={locked || authorized}
             />

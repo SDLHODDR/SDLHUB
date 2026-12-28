@@ -70,6 +70,26 @@
   margin: 0;
 }
 
+/* Tablets and up: the controls keep their width (the picker is fixed), and the title side gives way instead: a long
+   note is cut with "...", down to its icon, rather than running under the controls (right-aligned, they would
+   overflow to the left). */
+@media (min-width: 768px) {
+  .epp-page-header .page-title {
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+
+  /* Short of room, the note shrinks to its icon (its full text is the hover title). */
+  .epp-page-note {
+    flex: 0 1 auto;
+    min-width: 44px;
+  }
+
+  .epp-page-header-actions {
+    flex-shrink: 0;
+  }
+}
+
 /* A search box in the header (SDLSearch): its input fills the box, with no margin under it. */
 .epp-page-header-actions .search-set {
   margin-bottom: 0;
