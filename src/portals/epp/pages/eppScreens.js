@@ -249,6 +249,19 @@ export const EPP_SCREENS = {
   asset_register: lazy(() => import("./accounts/asset/EppAssetRegister")),
   // Accounts > Asset > Asset Install (no task).
   asset_install: lazy(() => import("./accounts/asset/EppAssetInstall")),
+  // Accounts > Asset > Asset Sales (no task).
+  asset_sales: lazy(() => import("./accounts/asset/EppAssetSale")),
+  // Accounts > Receipt > Receipt; its "receipt" task opens it read-only (authorized in the old EPP).
+  receipt: lazy(() => import("./accounts/receipt/EppReceipt")),
+  // Accounts > Receipt > Misc Receipt; its "misc_receipt" task opens it read-only (authorized in the old EPP).
+  misc_receipt: lazy(() => import("./accounts/receipt/EppMiscReceipt")),
+  // Accounts > Receipt > Other Receipt; its "other_receipt" task opens it read-only (authorized in the old EPP).
+  misc_receipt_other: lazy(() => import("./accounts/receipt/EppOtherReceipt")),
+  // Accounts > Receipt > Receipt Dishonour; its "recp_dishnr" task opens it read-only (authorized in the old EPP).
+  receipt_dishnr: lazy(() => import("./accounts/receipt/EppReceiptDishonour")),
+  misc_cr_customer: lazy(() => import("./accounts/receipt/EppMiscCrNote")),
+  misc_dr_customer: lazy(() => import("./accounts/receipt/EppMiscDrNote")),
+  drcr_notercp: lazy(() => import("./accounts/receipt/EppDrcrNoteList")),
   // Sales > Transaction > Sale Return (Retail Sales); no task.
   so_return_retail: lazy(() => import("./sales/retailReturn/EppRetailReturn")),
   // Sales > Transaction > Bluedart Remittance (CSV upload); no task.

@@ -6,7 +6,7 @@ import CancelButton from "../../../../../shared/components/buttons/CancelButton"
 import { handleError } from "../../../../../shared/services/errorHandler";
 import { notifySuccess } from "../../../../../shared/services/alertService";
 import { getAssetInstall, saveAssetInstall } from "../../../services/eppAssetInstallService";
-import EppRecordsTable, { EppRecordsTitle, EppViewToggle } from "../../../components/common/EppRecordsTable";
+import EppRecordsTable, { EppViewToggle } from "../../../components/common/EppRecordsTable";
 import { lastChangedFirst } from "../../../components/common/eppRecordsUtils";
 import EppChangeLogButton from "../../../components/common/EppChangeLogButton";
 import EppPageHeader from "../../../components/common/EppPageHeader";
@@ -186,17 +186,14 @@ const EppAssetInstall = ({ entry }) => {
       <div className="card">
         <div className="card-body">
           {view === "table" ? (
-            <>
-              <EppRecordsTitle>Asset Installs ({list.length})</EppRecordsTitle>
-              <EppRecordsTable
-                rows={list.map((r) => ({ ...r, code: r.id }))}
-                columns={recordColumns}
-                openCode={install?.id ?? null}
-                disabled={Boolean(busy)}
-                changedWidth="150px"
-                onOpen={(id) => open(id)}
-              />
-            </>
+            <EppRecordsTable
+              rows={list.map((r) => ({ ...r, code: r.id }))}
+              columns={recordColumns}
+              openCode={install?.id ?? null}
+              disabled={Boolean(busy)}
+              changedWidth="150px"
+              onOpen={(id) => open(id)}
+            />
           ) : data.failed ? (
             <div className="text-center text-muted py-5">Unable to load the asset installs. Please try again.</div>
           ) : (

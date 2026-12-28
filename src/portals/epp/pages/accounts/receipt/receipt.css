@@ -1,0 +1,30 @@
+/* Accounts > Receipt > Receipt */
+.epp-rcp-head {
+  margin: 1.25rem 0 0.5rem;
+  font-weight: 600;
+}
+
+/* The totals line under the bills (page and Bill Details popup). */
+.epp-rcp-totals {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem 1.75rem;
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+}
+.epp-rcp-totals b {
+  margin-left: 0.35rem;
+}
+
+/* A list's heading with its button (e.g. Add Details) at the right. */
+.epp-rcp-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1.25rem 0 0.5rem;
+}
+.epp-rcp-bar .epp-rcp-head {
+  margin: 0;
+}

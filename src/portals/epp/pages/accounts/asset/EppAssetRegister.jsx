@@ -14,7 +14,7 @@ import {
   searchAssetRegSuppliers,
   sendAssetReg,
 } from "../../../services/eppAssetRegService";
-import EppRecordsTable, { EppRecordsTitle, EppViewToggle } from "../../../components/common/EppRecordsTable";
+import EppRecordsTable, { EppViewToggle } from "../../../components/common/EppRecordsTable";
 import { lastChangedFirst } from "../../../components/common/eppRecordsUtils";
 import EppChangeLogButton from "../../../components/common/EppChangeLogButton";
 import EppPageHeader from "../../../components/common/EppPageHeader";
@@ -382,17 +382,14 @@ const EppAssetRegister = ({ entry, task, onTaskChange }) => {
       <div className="card">
         <div className="card-body">
           {view === "table" && !taskMode ? (
-            <>
-              <EppRecordsTitle>Assets ({list.length})</EppRecordsTitle>
-              <EppRecordsTable
-                rows={list.map((r) => ({ ...r, code: r.id, assetCode: r.code }))}
-                columns={recordColumns.map((c) => (c.field === "code" ? { ...c, field: "assetCode" } : c))}
-                openCode={asset?.id ?? null}
-                disabled={Boolean(busy)}
-                changedWidth="150px"
-                onOpen={(id) => open(id)}
-              />
-            </>
+            <EppRecordsTable
+              rows={list.map((r) => ({ ...r, code: r.id, assetCode: r.code }))}
+              columns={recordColumns.map((c) => (c.field === "code" ? { ...c, field: "assetCode" } : c))}
+              openCode={asset?.id ?? null}
+              disabled={Boolean(busy)}
+              changedWidth="150px"
+              onOpen={(id) => open(id)}
+            />
           ) : data.failed ? (
             <div className="text-center text-muted py-5">Unable to load the asset register. Please try again.</div>
           ) : (

@@ -221,17 +221,14 @@ const EppDeprItemGroups = ({ entry }) => {
       <div className="card">
         <div className="card-body">
           {view === "table" ? (
-            <>
-              <EppRecordsTitle>Item Groups ({list.length})</EppRecordsTitle>
-              <EppRecordsTable
-                rows={list.map((g) => ({ ...g, code: g.id }))}
-                columns={recordColumns}
-                openCode={group?.id ?? null}
-                disabled={Boolean(busy)}
-                changedWidth="150px"
-                onOpen={(id) => open(id)}
-              />
-            </>
+            <EppRecordsTable
+              rows={list.map((g) => ({ ...g, code: g.id }))}
+              columns={recordColumns}
+              openCode={group?.id ?? null}
+              disabled={Boolean(busy)}
+              changedWidth="150px"
+              onOpen={(id) => open(id)}
+            />
           ) : (
             <>
               <form

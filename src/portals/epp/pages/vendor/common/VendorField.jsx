@@ -11,7 +11,8 @@ import TickBox from "../../../components/common/EppTickBox";
  *         formulaArea (3-line textarea, as typed; line breaks become spaces, so it stays one line) | number |
  *         select | multi | date | month (YYYY-MM) | check
  * value is a string ("Y" / "N" for check; an array for multi); onChange(name, value).
- * select: onSearch(text) is called as the user types (to load matching options); placeholder replaces "Please Select".
+ * select: onSearch(text) is called as the user types (to load matching options); placeholder replaces "Please Select";
+ *         onAddNew(text) lets the user type a value that isn't in the list ("Add new ..."), resolving to { value, label }.
  */
 const VendorField = ({
   type = "text",
@@ -28,6 +29,7 @@ const VendorField = ({
   idPrefix = "epp-vnd",
   onSearch,
   placeholder,
+  onAddNew,
 }) => {
   const id = `${idPrefix}-${name}`;
 
@@ -76,6 +78,7 @@ const VendorField = ({
             maxShown={100}
             onFilterChange={onSearch}
             {...(placeholder ? { placeholder } : {})}
+            {...(onAddNew ? { allowAddNew: true, onAddNew } : {})}
           />
         </div>
         {feedback}

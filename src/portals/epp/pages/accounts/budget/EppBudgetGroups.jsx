@@ -7,7 +7,7 @@ import { handleError } from "../../../../../shared/services/errorHandler";
 import { confirmAction, notifyError, notifySuccess } from "../../../../../shared/services/alertService";
 import { formatDashDate } from "../../../../../shared/utils/formatUtils";
 import { deleteBudget, getBudget, printBudget, saveBudget } from "../../../services/eppBudgetService";
-import EppRecordsTable, { EppRecordsTitle, EppViewToggle } from "../../../components/common/EppRecordsTable";
+import EppRecordsTable, { EppViewToggle } from "../../../components/common/EppRecordsTable";
 import { lastChangedFirst } from "../../../components/common/eppRecordsUtils";
 import EppChangeLogButton from "../../../components/common/EppChangeLogButton";
 import EppPageHeader from "../../../components/common/EppPageHeader";
@@ -250,21 +250,18 @@ const EppBudgetGroups = () => {
       <div className="card">
         <div className="card-body">
           {view === "table" ? (
-            <>
-              <EppRecordsTitle>Budgets ({list.length})</EppRecordsTitle>
-              <EppRecordsTable
-                rows={list.map((b) => ({ ...b, code: b.id }))}
-                columns={recordColumns}
-                openCode={budget?.id ?? null}
-                disabled={Boolean(busy)}
-                changedWidth="150px"
-                onOpen={(id) => {
-                  setView("form");
-                  setTab("budget");
-                  open(id);
-                }}
-              />
-            </>
+            <EppRecordsTable
+              rows={list.map((b) => ({ ...b, code: b.id }))}
+              columns={recordColumns}
+              openCode={budget?.id ?? null}
+              disabled={Boolean(busy)}
+              changedWidth="150px"
+              onOpen={(id) => {
+                setView("form");
+                setTab("budget");
+                open(id);
+              }}
+            />
           ) : busy === "load" ? (
             <SDLPageLoader />
           ) : (

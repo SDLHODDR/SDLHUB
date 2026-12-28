@@ -1,6 +1,6 @@
 import VendorField from "./VendorField";
 
-/** Renders [name, label, type, options, required, col, { disabled, loading, onSearch, placeholder }] fields in a grid. */
+/** Renders [name, label, type, options, required, col, { disabled, loading, onSearch, placeholder, onAddNew }] fields in a grid. */
 const VendorGrid = ({ fields, values, setField, errors, disabled, sizes, idPrefix }) => (
   <div className="row g-3">
     {fields.map(([name, label, type, options, isRequired, col, extra]) => (
@@ -20,6 +20,7 @@ const VendorGrid = ({ fields, values, setField, errors, disabled, sizes, idPrefi
           idPrefix={idPrefix}
           onSearch={extra?.onSearch}
           placeholder={extra?.placeholder}
+          onAddNew={extra?.onAddNew}
         />
       </div>
     ))}

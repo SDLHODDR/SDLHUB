@@ -583,6 +583,43 @@ export const EPP_API = {
     SAVE: "/sales/saveS4Data.php",
   },
   // Accounts > Asset > Item Group (old depr_item_groups.php)
+  ASSET_SALE: {
+    GET: "/accounts/getAssetSale.php",
+    SAVE: "/accounts/saveAssetSale.php",
+  },
+  // Accounts > Receipt > Receipt (old receipt.php); authorized in the old EPP.
+  RECEIPT: {
+    GET: "/accounts/getReceipt.php",
+    SAVE: "/accounts/saveReceipt.php",
+    PRINT: "/accounts/printReceipt.php",
+  },
+  // Accounts > Receipt > Misc Receipt (old misc_receipt.php); authorized in the old EPP.
+  MISC_RECEIPT: {
+    GET: "/accounts/getMiscReceipt.php",
+    SAVE: "/accounts/saveMiscReceipt.php",
+    PRINT: "/accounts/printMiscReceipt.php",
+  },
+  // Accounts > Receipt > Other Receipt (old misc_receipt_other.php); authorized in the old EPP.
+  OTHER_RECEIPT: {
+    GET: "/accounts/getOtherReceipt.php",
+    SAVE: "/accounts/saveOtherReceipt.php",
+  },
+  // Accounts > Receipt > Receipt Dishonour (old receipt_dishnr.php); authorized in the old EPP.
+  RCP_DISHNR: {
+    GET: "/accounts/getRcpDishnr.php",
+    SAVE: "/accounts/saveRcpDishnr.php",
+  },
+  CR_NOTE: {
+    GET: "/accounts/getCrNote.php",
+    SAVE: "/accounts/saveCrNote.php",
+    DOC: "/accounts/viewCrNoteDoc.php",
+    PRINT: "/accounts/printCrNote.php",
+  },
+  DRCR_NOTE: {
+    GET: "/accounts/getDrcrNote.php",
+    SAVE: "/accounts/saveDrcrNote.php",
+    PRINT: "/accounts/printDrcrNote.php",
+  },
   ASSET_INSTALL: {
     GET: "/accounts/getAssetInstall.php",
     SAVE: "/accounts/saveAssetInstall.php",
