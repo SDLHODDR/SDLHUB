@@ -156,7 +156,18 @@ const PdcTaskView = ({ entry, task, onTaskChange }) => {
 
   return (
     <>
-      <SetupHeader entry={entry} title="PDC" />
+      <SetupHeader
+        entry={entry}
+        title="PDC"
+        meta={
+          data.key === key &&
+          data.view && (
+            <span className="text-muted small">
+              {data.view.custName || data.view.cust} · {data.view.cust} · {data.view.site}
+            </span>
+          )
+        }
+      />
       <EppTaskApproval task={task} onDecided={onTaskChange} />
       {data.key !== key ? (
         <SDLPageLoader />
@@ -164,12 +175,6 @@ const PdcTaskView = ({ entry, task, onTaskChange }) => {
         data.view && (
           <div className="card">
             <div className="card-body">
-              <h5 className="mb-3">
-                {data.view.custName || data.view.cust}
-                <span className="text-muted fw-normal ms-2">
-                  {data.view.cust} · {data.view.site}
-                </span>
-              </h5>
               <ChequeTable view={data.view} actions={null} />
             </div>
           </div>
@@ -300,31 +305,27 @@ const EppPdc = ({ entry, task, onTaskChange }) => {
 
   return (
     <>
-      <SetupHeader entry={entry} title="PDC" />
+      <SetupHeader entry={entry} title="PDC" meta={<span className="text-muted small">Site {s.site}</span>}>
+        <div className="epp-page-picker">
+          <SDLReactSelect
+            value={cust}
+            options={s.customers}
+            onChange={(value) => {
+              setCust(value || "");
+              setEditing(null);
+            }}
+            placeholder={s.customers.length ? "Select the customer" : `No customers are set up for PDC at ${s.site}`}
+            isDisabled={s.failed || busy !== null}
+            isClearable
+          />
+        </div>
+      </SetupHeader>
       <div className="card">
         <div className="card-body">
-          <div className="row g-3">
-            <div className="col-lg-6">
-              <label className="form-label">
-                Customer Name<span className="text-danger ms-1">*</span>
-              </label>
-              <SDLReactSelect
-                value={cust}
-                options={s.customers}
-                onChange={(value) => {
-                  setCust(value || "");
-                  setEditing(null);
-                }}
-                placeholder={s.customers.length ? "Select the customer" : `No customers are set up for PDC at ${s.site}`}
-                isDisabled={s.failed || busy !== null}
-                isClearable
-              />
-            </div>
-          </div>
-          {!cust && <p className="text-muted small mt-3 mb-0">Select a customer to enter or see their cheques at {s.site}.</p>}
+          {!cust && <p className="text-muted small mb-0">Select a customer at the top right to enter or see their cheques at {s.site}.</p>}
           {cust && !shown && <SDLPageLoader />}
           {shown && (
-            <div className="mt-4">
+            <div>
               <PdcForm
                 key={`${shown.cust}/${editing?.id || "new"}/${shown.cheques.length}`}
                 view={shown}

@@ -11,6 +11,19 @@
   padding-bottom: 0;
 }
 
+/* Dates (SDLCalendar sets 40px with its own !important rules): the box, its input and the calendar button. */
+.epp-shell .sdl-calendar-wrapper .p-calendar,
+.epp-shell .sdl-calendar-wrapper .p-calendar .p-inputtext,
+.epp-shell .sdl-calendar-wrapper button.p-datepicker-trigger {
+  height: 36px !important;
+  min-height: 36px !important;
+}
+
+.epp-shell .sdl-calendar-wrapper .p-calendar .p-inputtext {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
 .epp-shell .sdl-rs__control {
   min-height: 36px !important;
 }
@@ -21,6 +34,16 @@
 
 .epp-shell .sdl-rs__control:has(.sdl-rs__value-container--is-multi) {
   height: auto !important;
+}
+
+/* Multi-select lists (SDLReactMultiSelect): 36px while empty or on one line, growing with their values. */
+.epp-shell .sdl-rms__control {
+  min-height: 36px !important;
+}
+
+.epp-shell .sdl-rms__indicator {
+  padding-top: 6px;
+  padding-bottom: 6px;
 }
 
 .epp-shell .sdl-rs__value-container {

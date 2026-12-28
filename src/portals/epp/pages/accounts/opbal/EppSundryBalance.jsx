@@ -5,6 +5,7 @@ import SDLActionButtons from "../../../../../shared/components/buttons/SDLAction
 import SaveButton from "../../../../../shared/components/buttons/SaveButton";
 import CancelButton from "../../../../../shared/components/buttons/CancelButton";
 import { handleError } from "../../../../../shared/services/errorHandler";
+import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import VendorGrid from "../../vendor/common/VendorGrid";
 import { getSundryBal, getSundryBalRows, getSundryParties, saveSundryBal } from "../../../services/eppOpBalService";
 import { ok } from "../../outward/outwardUtils";
@@ -147,32 +148,44 @@ const SundryBody = ({ entry }) => {
 
   return (
     <>
-      <SetupHeader entry={entry} title="Sundry Balance" menu="Op. Balance" />
+      <SetupHeader
+        entry={entry}
+        title="Sundry Balance"
+        meta={
+          setup.context && (
+            <span className="text-muted small">
+              {setup.context.year} · Site {setup.context.site}
+            </span>
+          )
+        }
+      >
+        <div className="epp-page-picker-sm">
+          <SDLReactSelect
+            value={type}
+            options={setup.types}
+            onChange={(value) => chooseType(value || "")}
+            placeholder="Sundry type"
+            isDisabled={setup.failed}
+          />
+        </div>
+        <div className="epp-page-picker">
+          <SDLReactSelect
+            value={code}
+            options={list || []}
+            onChange={(value) => chooseParty(value || "")}
+            placeholder={type ? "Select the sundry name" : "Sundry name"}
+            isLoading={Boolean(type) && !list}
+            isDisabled={setup.failed || !type}
+            maxShown={100}
+          />
+        </div>
+      </SetupHeader>
       <div className="card">
         <div className="card-body">
-          <h5 className="mb-3">
-            Sundry Opening Balance
-            {setup.context && (
-              <span className="text-muted fw-normal ms-2">
-                {setup.context.year} · Site {setup.context.site}
-              </span>
-            )}
-          </h5>
-          <VendorGrid
-            idPrefix="epp-sob-party"
-            fields={[
-              ["type", "Sundry Type", "select", setup.types, true, "col-lg-4 col-md-6"],
-              ["code", "Sundry Name", "select", list || [], true, "col-lg-8 col-md-6", { loading: Boolean(type) && !list, disabled: !type }],
-            ]}
-            values={{ type, code }}
-            setField={(name, value) => (name === "type" ? chooseType(value) : chooseParty(value))}
-            errors={{}}
-            disabled={setup.failed}
-          />
-          {!code && <p className="text-muted small mt-3 mb-0">Select the sundry type and name to enter or see the party&apos;s opening balances.</p>}
+          {!code && <p className="text-muted small mb-0">Select the sundry type and name at the top right to enter or see the party&apos;s opening balances.</p>}
           {code && !shown && <SDLPageLoader />}
           {shown && (
-            <div className="mt-4">
+            <div>
               <SundryForm
                 key={`${shown.key}/${editing?.id || "new"}/${shown.rows.length}`}
                 party={{ type, code }}

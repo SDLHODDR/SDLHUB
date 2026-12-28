@@ -11,6 +11,7 @@ import { ok } from "../../outward/outwardUtils";
 import { requireFields, useCoaForm } from "../chart/coaUtils";
 import { formatMoney } from "../../../utils/eppFormat";
 import { isoText, todayIso } from "./setupUtils";
+import SetupHeader from "./SetupHeader";
 
 const ITEM_BADGE = { O: "bg-warning", P: "bg-info", C: "bg-success" };
 
@@ -149,7 +150,7 @@ const CloseForm = ({ data, onDone }) => {
  * A Statutory Calendar task (the daily job raises "pay_cal" for the due item; forwarding raises
  * "pay_cal_payment"): the entry and the due item, and the form to close it.
  */
-const PayCalTask = ({ task, onTaskChange }) => {
+const PayCalTask = ({ entry, title, task, onTaskChange }) => {
   const [data, setData] = useState({ id: null, value: null });
 
   useEffect(() => {
@@ -166,57 +167,73 @@ const PayCalTask = ({ task, onTaskChange }) => {
     };
   }, [task.id]);
 
-  if (data.id !== task.id) return <SDLPageLoader />;
+  const header = (meta) => <SetupHeader entry={entry} title={title} meta={meta} />;
+  if (data.id !== task.id)
+    return (
+      <>
+        {header()}
+        <SDLPageLoader />
+      </>
+    );
   const v = data.value;
-  if (!v) return <div className="card"><div className="card-body text-center text-muted py-5">This task can't be opened.</div></div>;
+  if (!v)
+    return (
+      <>
+        {header()}
+        <div className="card">
+          <div className="card-body text-center text-muted py-5">This task can't be opened.</div>
+        </div>
+      </>
+    );
 
   const t = v.task;
   const isOpen = t.status === "O";
   const isPayment = t.group === "pay_cal_payment";
 
   return (
-    <div className="card">
-      <div className="card-body">
-        <div className="epp-ts-toolbar">
-          <h5 className="mb-0">
-            {v.entry.title}
-            <Badge text={isOpen ? "Open" : "Closed"} className={`${isOpen ? "bg-warning" : "bg-success"} ms-2`} />
-          </h5>
+    <>
+      {header(
+        <>
+          <Badge text={isOpen ? "Open" : "Closed"} className={isOpen ? "bg-warning" : "bg-success"} />
           <span className="text-muted small">
-            {isPayment ? "Statutory Payment" : "Statutory Calendar"}
+            {v.entry.title} · {isPayment ? "Statutory Payment" : "Statutory Calendar"}
             {t.createdOn && <> · raised on {t.createdOn}</>}
             {!isOpen && t.authByName && <> · closed by {t.authByName}{t.authOn && <> on {t.authOn}</>}</>}
           </span>
-        </div>
-        <div className="row g-3">
-          <Fact label="Due Date">{isoText(v.item.due)}</Fact>
-          <Fact label="Site">{v.entry.site}</Fact>
-          <Fact label="Type">{v.entry.typeLabel}</Fact>
-          <Fact label="Frequency">{v.entry.freq}</Fact>
-          <Fact label="Category">{v.entry.group}</Fact>
-          <Fact label="Status">
-            <Badge text={v.item.statusText} className={ITEM_BADGE[v.item.status] || "bg-secondary"} />
-          </Fact>
-          <div className="col-12">
-            <div className="text-muted small">Description</div>
-            <div>{v.entry.descr || "-"}</div>
+        </>,
+      )}
+      <div className="card">
+        <div className="card-body">
+          <div className="row g-3">
+            <Fact label="Due Date">{isoText(v.item.due)}</Fact>
+            <Fact label="Site">{v.entry.site}</Fact>
+            <Fact label="Type">{v.entry.typeLabel}</Fact>
+            <Fact label="Frequency">{v.entry.freq}</Fact>
+            <Fact label="Category">{v.entry.group}</Fact>
+            <Fact label="Status">
+              <Badge text={v.item.statusText} className={ITEM_BADGE[v.item.status] || "bg-secondary"} />
+            </Fact>
+            <div className="col-12">
+              <div className="text-muted small">Description</div>
+              <div>{v.entry.descr || "-"}</div>
+            </div>
           </div>
+          {(isPayment || !isOpen) && <ItemFacts item={v.item} />}
+          {isOpen && t.canDecide ? (
+            <CloseForm
+              key={`${t.id}/${t.status}`}
+              data={v}
+              onDone={(saved) => {
+                setData({ id: task.id, value: saved });
+                onTaskChange?.({ ...task, ...saved.task });
+              }}
+            />
+          ) : (
+            isOpen && <p className="text-muted small mt-4 mb-0">You can't close this task.</p>
+          )}
         </div>
-        {(isPayment || !isOpen) && <ItemFacts item={v.item} />}
-        {isOpen && t.canDecide ? (
-          <CloseForm
-            key={`${t.id}/${t.status}`}
-            data={v}
-            onDone={(saved) => {
-              setData({ id: task.id, value: saved });
-              onTaskChange?.({ ...task, ...saved.task });
-            }}
-          />
-        ) : (
-          isOpen && <p className="text-muted small mt-4 mb-0">You can't close this task.</p>
-        )}
       </div>
-    </div>
+    </>
   );
 };
 

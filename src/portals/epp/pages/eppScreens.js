@@ -65,7 +65,33 @@ export const EPP_SCREENS = {
   misc_voucher_adv: lazy(() => import("./accounts/voucher/EppMiscVoucher").then((m) => ({ default: m.EppAdvanceVoucher }))),
   // Also opens the "fund_tran" task, read-only.
   fund_transfer: lazy(() => import("./accounts/voucher/EppFundTransfer")),
+  // Also open the "ibca_pay" / "ibca_rcp" tasks, read-only.
+  ibca_payable: lazy(() => import("./accounts/voucher/EppIbca")),
+  ibca_receivable: lazy(() => import("./accounts/voucher/EppIbca").then((m) => ({ default: m.EppIbcaReceivable }))),
+  // Also opens the "jv_netting" task, read-only.
+  journal_knowking: lazy(() => import("./accounts/voucher/EppNettingJv")),
+  // Also opens the "jv_netting_ac" task, read-only.
+  journal_knowking_ac: lazy(() => import("./accounts/voucher/EppNettingJvAc")),
+  // Create Voucher / Allowance authorizes at once, as the old pages; the "expense_vouch" / "incentive_vouch" tasks stay in the old EPP.
+  sfm_exp_voucher: lazy(() => import("./accounts/voucher/EppSfmVoucher")),
+  sfm_incentive_voucher: lazy(() => import("./accounts/voucher/EppSfmVoucher").then((m) => ({ default: m.EppSfmIncentive }))),
+  // Confirm authorizes and posts the employees' vouchers at once, as the old page.
+  misc_voucher_bulk: lazy(() => import("./accounts/voucher/EppBulkVoucher")),
+  po_voucher: lazy(() => import("./accounts/voucher/EppPoVoucher")),
+  banktran_log: lazy(() => import("./accounts/voucher/EppBankReco")),
   exp_voucher: lazy(() => import("./accounts/voucher/EppExpenseVoucher")),
+  // Accounts > Payment (authorizing / posting stays in the old EPP). Also open the "misc_pay" / "direct_pay" tasks, read-only.
+  misc_payment: lazy(() => import("./accounts/payment/EppPaymentVoucher")),
+  payment_exp: lazy(() => import("./accounts/payment/EppDirectPayment")),
+  // Confirm posts the debit note at once (bcs_gentran DRNPAY), as the old page.
+  drcr_notepay: lazy(() => import("./accounts/payment/EppDrCrNotePay")),
+  // Misc Debit / Credit Note and Payment Dishonor / Cancel only send for authorization (authorized / posted in the old EPP).
+  // Their tasks "misc_dr_note_pay" / "misc_cr_note_pay" / "payment_dishonor" open them too, read-only.
+  misc_dr_supplier: lazy(() => import("./accounts/payment/EppMiscNote")),
+  misc_cr_supplier: lazy(() => import("./accounts/payment/EppMiscNote").then((m) => ({ default: m.EppMiscCreditNote }))),
+  payment_dishonor: lazy(() => import("./accounts/payment/EppPaymentDishonor")),
+  payment_salary: lazy(() => import("./accounts/payment/EppSalaryPayment")),
+  payment_asonlist: lazy(() => import("./accounts/payment/EppMahapayUpload")),
   // Inventory masters. Site Items also opens the "site_items" task (site_item.php).
   item_type: lazy(() => import("./item/EppItemType")),
   item_series: lazy(() => import("./item/EppItemSeries")),
@@ -77,6 +103,7 @@ export const EPP_SCREENS = {
   grn_correction: lazy(() => import("./grn/EppGrnCorrection")),
   despatch_correction: lazy(() => import("./despatch/EppDespatchCorrection")),
   data_editable: lazy(() => import("./system/EppDataEditable")),
+  dynamic_form: lazy(() => import("./system/EppDynamicForm")),
   user_task_trf: lazy(() => import("./system/EppTaskTransfer")),
   supplier: lazy(() => import("./vendor/EppSupplier")),
   transporter: lazy(() => import("./vendor/EppTransporter")),

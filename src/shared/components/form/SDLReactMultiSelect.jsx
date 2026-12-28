@@ -146,6 +146,7 @@ const SDLReactMultiSelect = ({
       isDisabled={isDisabled}
       styles={{...getStyles(hasError), ...menuStyles}}
       components={{ Option: CheckboxOption }}
+      classNamePrefix="sdl-rms"
       closeMenuOnSelect={false}
       hideSelectedOptions={false}
       menuPortalTarget={document.body}

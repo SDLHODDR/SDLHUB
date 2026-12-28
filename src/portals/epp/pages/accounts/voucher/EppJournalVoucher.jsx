@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
-import Badge from "../../../../../shared/components/Badge";
-import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
 import SDLDataTable from "../../../../../shared/components/datatable/SDLDataTable";
 import SDLActionButtons from "../../../../../shared/components/buttons/SDLActionButtons";
 import SaveButton from "../../../../../shared/components/buttons/SaveButton";
@@ -9,7 +7,6 @@ import CancelButton from "../../../../../shared/components/buttons/CancelButton"
 import { handleError } from "../../../../../shared/services/errorHandler";
 import { confirmAction, notifySuccess } from "../../../../../shared/services/alertService";
 import EppModal from "../../../components/common/EppModal";
-import { EPP_HOME } from "../../../menu/eppMenuData";
 import VendorGrid from "../../vendor/common/VendorGrid";
 import {
   deleteJournalLine,
@@ -25,6 +22,7 @@ import {
 import { ok } from "../../outward/outwardUtils";
 import { requireFields, useCoaForm } from "../chart/coaUtils";
 import SetupHeader from "../setup/SetupHeader";
+import { VoucherPicker, VoucherMeta } from "./VoucherHeader";
 import { codeText, isoText, pickable, useEppContextVersion } from "../setup/setupUtils";
 import { amountErrors, amountInput, money } from "../opbal/opBalUtils";
 import "../../vendor/common/vendorMaster.css";
@@ -292,7 +290,7 @@ const JournalBody = ({ entry, task }) => {
   if (page.failed) {
     return (
       <>
-        <SetupHeader entry={entry} title={TITLE} menu="Voucher" />
+        <SetupHeader entry={entry} title={TITLE} />
         <div className="card">
           <div className="card-body text-center text-muted py-5">Unable to load the journal vouchers. Please reload the page.</div>
         </div>
@@ -386,55 +384,24 @@ const JournalBody = ({ entry, task }) => {
 
   return (
     <>
-      {task ? (
-        <div className="page-header">
-          <div className="page-title">
-            <h4>{TITLE}</h4>
-          </div>
-          <BreadcrumbNav items={[{ text: "Home", link: EPP_HOME }, { text: "Tasks" }, { text: task.name || TITLE }]} />
-        </div>
-      ) : (
-        <SetupHeader entry={entry} title={TITLE} menu="Voucher" />
-      )}
-      {task && (
-        <div className="alert alert-info d-flex gap-2 align-items-start">
-          <i className="ti ti-info-circle mt-1" />
-          <div>Journal vouchers are authorized and posted in the old EPP for now. Please authorize this one there.</div>
-        </div>
-      )}
+      <SetupHeader
+        entry={task ? null : entry}
+        title={TITLE}
+        meta={<VoucherMeta voucher={voucher} context={page.context} badges={STATUS_BADGE} />}
+        note={
+          task
+            ? "Journal vouchers are authorized and posted in the old EPP for now. Please authorize this one there."
+            : voucher?.confirmed
+              ? `Authorized${voucher.confDate ? ` on ${voucher.confDate}` : ""}. It can't be changed any more.`
+              : voucher?.status === "T" && !readOnly
+                ? "Awaiting authorization. Changing it takes it back to New; send it again afterwards."
+                : null
+        }
+      >
+        {!task && <VoucherPicker value={voucher?.id} options={page.vouchers} onPick={load} loading={Boolean(loadingId)} disabled={busy} />}
+      </SetupHeader>
       <div className="card">
         <div className="card-body">
-          <div className="d-flex flex-wrap gap-2 align-items-start justify-content-between mb-3">
-            <h5 className="mb-0">
-              {voucher ? `Voucher ${voucher.id}` : "New Journal Voucher"}
-              <span className="text-muted fw-normal ms-2 small">
-                {page.context.year} · Site {page.context.site}
-              </span>
-              {voucher && <Badge text={voucher.statusText} className={`ms-2 ${STATUS_BADGE[voucher.status] || "bg-secondary"}`} />}
-            </h5>
-            {!task && (
-              <div className="d-flex flex-wrap gap-2 align-items-end epp-jv-pick">
-                <div className="flex-grow-1">
-                  <VendorGrid
-                    idPrefix="epp-jv-pick"
-                    fields={[["id", "Open a voucher", "select", page.vouchers, false, "col-12", { loading: Boolean(loadingId) }]]}
-                    values={{ id: voucher?.id || "" }}
-                    setField={(_n, value) => (value ? load(value) : load(""))}
-                    errors={{}}
-                    disabled={busy}
-                  />
-                </div>
-              </div>
-            )}
-          </div>
-          {voucher?.confirmed && (
-            <p className="text-muted small mb-3">
-              Authorized{voucher.confDate ? ` on ${voucher.confDate}` : ""}. It can&apos;t be changed any more.
-            </p>
-          )}
-          {voucher && !voucher.confirmed && voucher.status === "T" && !readOnly && (
-            <p className="text-muted small mb-3">Awaiting authorization. Changing it takes it back to New; send it again afterwards.</p>
-          )}
           {!voucher && page.access !== "edit" ? (
             <p className="text-muted mb-0">Pick a voucher to see it.</p>
           ) : (

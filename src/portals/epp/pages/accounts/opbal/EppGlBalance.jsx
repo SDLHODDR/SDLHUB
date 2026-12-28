@@ -111,26 +111,25 @@ const GlBody = ({ entry }) => {
 
   return (
     <>
-      <SetupHeader entry={entry} title="GL Balance" menu="Op. Balance" />
+      <SetupHeader
+        entry={entry}
+        title="GL Balance"
+        meta={
+          view.context && (
+            <span className="text-muted small">
+              {view.context.year} · Site {view.context.site}
+            </span>
+          )
+        }
+      >
+        <SDLSearch value={search} onChange={setSearch} placeholder="Search accounts..." className="mb-0" />
+        <button type="button" className="btn btn-primary text-nowrap" onClick={() => setEditing("new")} disabled={view.failed}>
+          <i className="ti ti-plus me-1" />
+          Add
+        </button>
+      </SetupHeader>
       <div className="card">
         <div className="card-body">
-          <div className="epp-ts-toolbar">
-            <h5 className="mb-0">
-              GL Open Balances
-              {view.context && (
-                <span className="text-muted fw-normal ms-2">
-                  {view.context.year} · Site {view.context.site}
-                </span>
-              )}
-            </h5>
-            <div className="epp-ts-toolbar-actions">
-              <SDLSearch value={search} onChange={setSearch} placeholder="Search accounts..." className="mb-0" />
-              <button type="button" className="btn btn-primary text-nowrap" onClick={() => setEditing("new")} disabled={view.failed}>
-                <i className="ti ti-plus me-1" />
-                Add
-              </button>
-            </div>
-          </div>
           <div className="epp-ob-totals">
             <span>
               <b>{shown.length}</b> balance(s)

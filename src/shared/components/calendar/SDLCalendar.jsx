@@ -78,6 +78,38 @@ const SDLCalendar = ({
   const selectedDate = isControlled ? value ?? null : internalDate;
 
   /* =========================================================
+     TYPING A DATE
+  ========================================================= */
+  // PrimeReact parses the field on every key and rewrites the text whenever its value
+  // changes, even while the field has the cursor (calendar.esm.js, effect on props.value).
+  // A half-typed date clears the value, so the text was wiped mid-typing and the field and
+  // the form ended up with different dates. While the user types, PrimeReact keeps the value
+  // it had when typing began; the parent still gets every change, and on leaving the field
+  // the text is redrawn from the parent's value, so what shows is what will be saved.
+  // A change the parent makes itself meanwhile (e.g. a form reset) is shown at once. Dates are
+  // compared by time, as many parents build a new Date from a string on every render.
+  // typedFrom: { value: PrimeReact's value while typing, sent: time of the last value sent }.
+  const [typedFrom, setTypedFrom] = useState(undefined);
+  // A field disabled while it has the cursor (e.g. the page loads the date just typed) loses
+  // it without a blur event: typing is done then too.
+  if (disabled && typedFrom) setTypedFrom(undefined);
+  const timeOf = (date) => (date instanceof Date ? date.getTime() : null);
+  const parentMoved = Boolean(typedFrom) && timeOf(selectedDate) !== typedFrom.sent;
+  const calendarValue = typedFrom && !parentMoved && !disabled ? typedFrom.value : selectedDate;
+  // PrimeReact calls onInput twice per key (before and after parsing): act on the first only.
+  const typingEvent = useRef(null);
+  const handleTyping = (event) => {
+    const key = event?.nativeEvent || event;
+    if (key && typingEvent.current === key) return;
+    typingEvent.current = key;
+    if (!typedFrom || parentMoved) setTypedFrom({ value: selectedDate, sent: timeOf(selectedDate) });
+  };
+  const noteSent = (date) => setTypedFrom((t) => (t ? { ...t, sent: timeOf(date) } : t));
+  const handleTypingDone = () => {
+    if (typedFrom) setTypedFrom(undefined);
+  };
+
+  /* =========================================================
      MONTH SHOWN WHEN THE PICKER OPENS
   ========================================================= */
   // PrimeReact keeps the last month it showed, even after the value is cleared, so a
@@ -262,6 +294,7 @@ const SDLCalendar = ({
 
     /* CLEAR DATE */
     if (!selected) {
+      noteSent(null);
       if (!isControlled) {
         setInternalDate(null);
       }
@@ -282,10 +315,18 @@ const SDLCalendar = ({
     const holiday = holidayMap[key];
 
     if (!allowAllDates && holiday && (holiday.type === "H" || holiday.type === "W")) {
+      // A typed holiday clears the field; keeping the last value would leave the form holding
+      // a date other than the one typed (a click on a holiday just does nothing).
+      if (event?.originalEvent?.type === "input") {
+        noteSent(null);
+        if (!isControlled) setInternalDate(null);
+        if (typeof onChange === "function") onChange(null);
+      }
       return;
     }
 
     /* UPDATE STATE */
+    noteSent(selected);
     if (!isControlled) {
       setInternalDate(selected);
     }
@@ -309,11 +350,33 @@ const SDLCalendar = ({
   // A popup form puts the cursor in its first field (utils/modalAutoFocus.js), and a failed
   // save in the first wrong one. With PrimeReact's showOnFocus that opened the picker over
   // the form, so it is off: the picker opens on a click in the field, the icon or Arrow Down.
+  //
+  // PrimeReact takes the focus out of the field when the popup opens, so a date typed after
+  // clicking in the field (or pressing Arrow Down) went nowhere and the field kept its old
+  // date. When the popup was opened from the field the cursor goes back there: typing works
+  // and the popup follows. Arrow Down again, with the popup open, moves into the day grid.
+  const keepInputFocus = useRef(false);
+  const refocusInput = () => {
+    const input = calendarRef.current?.getInput();
+    if (keepInputFocus.current && input && document.activeElement !== input) input.focus();
+  };
+  const openedFromField = () => {
+    keepInputFocus.current = true;
+    setTimeout(refocusInput, 0);
+  };
   const handleFieldClick = (event) => {
     const calendar = calendarRef.current;
     if (!isInline && calendar && event.target === calendar.getInput() && !calendar.getOverlay()) {
       calendar.show();
+      openedFromField();
     }
+  };
+  // Capture phase: runs before PrimeReact's own Arrow Down handler opens the popup.
+  const handleFieldKeyDown = (event) => {
+    const calendar = calendarRef.current;
+    if (isInline || event.key !== "ArrowDown" || !calendar || event.target !== calendar.getInput()) return;
+    if (calendar.getOverlay()) keepInputFocus.current = false;
+    else openedFromField();
   };
 
   /* =========================================================
@@ -327,6 +390,7 @@ const SDLCalendar = ({
           : `sdl-calendar-wrapper ${wrapperClassName}`.trim()
       }
       onClick={handleFieldClick}
+      onKeyDownCapture={handleFieldKeyDown}
     >
       <Calendar
         ref={calendarRef}
@@ -335,8 +399,10 @@ const SDLCalendar = ({
         inputClassName={inputClassName}
         inputId={id || generatedId}
         name={name}
-        value={selectedDate}
+        value={calendarValue}
         onChange={handleChange}
+        onInput={isInline ? undefined : handleTyping}
+        onBlur={isInline ? undefined : handleTypingDone}
         inline={isInline}
         disabled={disabled}
         minDate={minDate}
@@ -352,7 +418,21 @@ const SDLCalendar = ({
                 }
               }
         }
-        onShow={isInline ? undefined : () => setViewDate(openingMonth())}
+        onShow={
+          isInline
+            ? undefined
+            : () => {
+                setViewDate(openingMonth());
+                refocusInput();
+              }
+        }
+        onHide={
+          isInline
+            ? undefined
+            : () => {
+                keepInputFocus.current = false;
+              }
+        }
         dateFormat={dateFormat}
         locale={locale}
         dateTemplate={dateTemplate}

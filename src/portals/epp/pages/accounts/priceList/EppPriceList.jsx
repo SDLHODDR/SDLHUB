@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
 import SDLDataTable from "../../../../../shared/components/datatable/SDLDataTable";
 import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
@@ -7,7 +6,6 @@ import EditButton from "../../../../../shared/components/buttons/EditButton";
 import Badge from "../../../../../shared/components/Badge";
 import { confirmAction, notifySuccess } from "../../../../../shared/services/alertService";
 import { handleError } from "../../../../../shared/services/errorHandler";
-import { EPP_HOME } from "../../../menu/eppMenuData";
 import {
   confirmPriceList,
   getPriceListCategories,
@@ -179,108 +177,90 @@ const EppPriceList = ({ entry, kind = "base" }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
-        </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "Accounts" },
-            { text: entry?.menu.name || "Masters" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
-
-      <div className="card">
-        <div className="card-body">
-          {!setup.failed && (
-            <PlHeader
-              kind={kind}
-              lists={setup.lists}
-              sizes={setup.sizes}
-              value={list}
-              onPick={pickList}
-              onSaved={({ code, lists }) => {
-                setSetup((prev) => ({ ...prev, lists }));
-                setList(code);
-              }}
-            />
-          )}
-
-          {saved && (
-            <>
-              <h6 className="epp-ct-list-title mt-4">Price List Details</h6>
-              <div className="row g-3 epp-pl-filters">
-                <div className="col-xl-3 col-md-4 col-sm-6">
-                  <label className="form-label">
-                    Division<span className="text-danger ms-1">*</span>
-                  </label>
-                  <SDLReactSelect
-                    value={filters.division}
-                    options={setup.divisions}
-                    onChange={(v) => setFilter("division", v || "")}
-                    hasError={Boolean(errors.division)}
-                    isDisabled={Boolean(busy)}
-                  />
-                  {errors.division && <div className="invalid-feedback d-block">{errors.division}</div>}
-                </div>
-                <div className="col-xl-3 col-md-4 col-sm-6">
-                  <label className="form-label">Category</label>
-                  <SDLReactSelect
-                    value={filters.category}
-                    options={filters.division && categories.division === filters.division ? categories.list : []}
-                    onChange={(v) => setFilter("category", v || "")}
-                    isLoading={Boolean(filters.division) && categories.division !== filters.division}
-                    isDisabled={Boolean(busy) || !filters.division}
-                    placeholder={filters.division ? "All categories" : "Select the division first"}
-                  />
-                </div>
-                <div className="col-auto">
-                  <button type="button" className="btn btn-primary" onClick={() => fetchItems()} disabled={Boolean(busy)}>
-                    {busy === "get" ? "Processing..." : "Get Data"}
-                  </button>
-                </div>
+      <PlHeader
+        title={pageTitle}
+        failed={Boolean(setup.failed)}
+        kind={kind}
+        lists={setup.lists || []}
+        sizes={setup.sizes}
+        value={list}
+        onPick={pickList}
+        onSaved={({ code, lists }) => {
+          setSetup((prev) => ({ ...prev, lists }));
+          setList(code);
+        }}
+      >
+        {saved && (
+          <>
+            <h6 className="epp-ct-list-title mt-4">Price List Details</h6>
+            <div className="row g-3 epp-pl-filters">
+              <div className="col-xl-3 col-md-4 col-sm-6">
+                <label className="form-label">
+                  Division<span className="text-danger ms-1">*</span>
+                </label>
+                <SDLReactSelect
+                  value={filters.division}
+                  options={setup.divisions}
+                  onChange={(v) => setFilter("division", v || "")}
+                  hasError={Boolean(errors.division)}
+                  isDisabled={Boolean(busy)}
+                />
+                {errors.division && <div className="invalid-feedback d-block">{errors.division}</div>}
               </div>
+              <div className="col-xl-3 col-md-4 col-sm-6">
+                <label className="form-label">Category</label>
+                <SDLReactSelect
+                  value={filters.category}
+                  options={filters.division && categories.division === filters.division ? categories.list : []}
+                  onChange={(v) => setFilter("category", v || "")}
+                  isLoading={Boolean(filters.division) && categories.division !== filters.division}
+                  isDisabled={Boolean(busy) || !filters.division}
+                  placeholder={filters.division ? "All categories" : "Select the division first"}
+                />
+              </div>
+              <div className="col-auto">
+                <button type="button" className="btn btn-primary" onClick={() => fetchItems()} disabled={Boolean(busy)}>
+                  {busy === "get" ? "Processing..." : "Get Data"}
+                </button>
+              </div>
+            </div>
 
-              {items !== null && (
-                <>
-                  <div className="epp-pl-grid-actions">
-                    <div className="small text-muted">
-                      {items.length} item{items.length === 1 ? "" : "s"} of {shownFor.division}
-                      {shownFor.category ? ` / ${shownFor.category}` : ""}
-                    </div>
-                    <div className="epp-pl-buttons">
-                      <button type="button" className="btn btn-sm btn-outline-primary" onClick={download} disabled={Boolean(busy) || !items.length}>
-                        <i className="ti ti-download me-1" />
-                        {busy === "csv" ? "Processing..." : "Download CSV File"}
-                      </button>
-                      <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => setPopup({ type: "upload" })} disabled={Boolean(busy)}>
-                        <i className="ti ti-upload me-1" />
-                        Upload CSV File
-                      </button>
-                      {pendingCount > 0 && (
-                        <button type="button" className="btn btn-sm btn-warning" onClick={confirm} disabled={Boolean(busy)}>
-                          {busy === "confirm" ? "Processing..." : `Confirm (${pendingCount})`}
-                        </button>
-                      )}
-                    </div>
+            {items !== null && (
+              <>
+                <div className="epp-pl-grid-actions">
+                  <div className="small text-muted">
+                    {items.length} item{items.length === 1 ? "" : "s"} of {shownFor.division}
+                    {shownFor.category ? ` / ${shownFor.category}` : ""}
                   </div>
-                  <SDLDataTable
-                    data={items}
-                    columns={columns}
-                    dataKey="itemCode"
-                    rows={25}
-                    tableStyle={{ minWidth: kind === "special" ? "1400px" : "1250px" }}
-                    emptyMessage="No items of this division."
-                  />
-                </>
-              )}
-            </>
-          )}
-        </div>
-      </div>
+                  <div className="epp-pl-buttons">
+                    <button type="button" className="btn btn-sm btn-outline-primary" onClick={download} disabled={Boolean(busy) || !items.length}>
+                      <i className="ti ti-download me-1" />
+                      {busy === "csv" ? "Processing..." : "Download CSV File"}
+                    </button>
+                    <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => setPopup({ type: "upload" })} disabled={Boolean(busy)}>
+                      <i className="ti ti-upload me-1" />
+                      Upload CSV File
+                    </button>
+                    {pendingCount > 0 && (
+                      <button type="button" className="btn btn-sm btn-warning" onClick={confirm} disabled={Boolean(busy)}>
+                        {busy === "confirm" ? "Processing..." : `Confirm (${pendingCount})`}
+                      </button>
+                    )}
+                  </div>
+                </div>
+                <SDLDataTable
+                  data={items}
+                  columns={columns}
+                  dataKey="itemCode"
+                  rows={25}
+                  tableStyle={{ minWidth: kind === "special" ? "1400px" : "1250px" }}
+                  emptyMessage="No items of this division."
+                />
+              </>
+            )}
+          </>
+        )}
+      </PlHeader>
 
       {popup?.type === "slabs" && (
         <PlSlabsModal

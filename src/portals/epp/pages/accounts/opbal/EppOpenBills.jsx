@@ -5,6 +5,7 @@ import SDLActionButtons from "../../../../../shared/components/buttons/SDLAction
 import SaveButton from "../../../../../shared/components/buttons/SaveButton";
 import CancelButton from "../../../../../shared/components/buttons/CancelButton";
 import { handleError } from "../../../../../shared/services/errorHandler";
+import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import VendorGrid from "../../vendor/common/VendorGrid";
 import { getBillParties, getBillRows, getOpenBills, saveOpenBill } from "../../../services/eppOpBalService";
 import { ok } from "../../outward/outwardUtils";
@@ -16,8 +17,8 @@ import "../../vendor/common/vendorMaster.css";
 import "../accounts.css";
 
 const BILL_KINDS = {
-  rcv: { title: "Receivables", heading: "Open Receivables", party: "customer", billRequired: true, cctrRequired: true, billMax: 15 },
-  pay: { title: "Payables", heading: "Open Payables", party: "party", billRequired: false, cctrRequired: false, billMax: 30 },
+  rcv: { title: "Receivables", party: "customer", billRequired: true, cctrRequired: true, billMax: 15 },
+  pay: { title: "Payables", party: "party", billRequired: false, cctrRequired: false, billMax: 30 },
 };
 
 /** A bill of the party: `row` null = new (account and cost centre start from the party's own). */
@@ -182,39 +183,47 @@ const EppOpenBills = ({ kind, entry }) => {
     },
   ];
 
-  const pickers =
-    kind === "pay"
-      ? [
-          ["type", "Sundry Type", "select", setup.types, true, "col-lg-4 col-md-6"],
-          ["code", "Sundry Name", "select", list || [], true, "col-lg-8 col-md-6", { loading: Boolean(type) && !list, disabled: !type }],
-        ]
-      : [["code", "Sundry Name", "select", list || [], true, "col-lg-8"]];
 
   return (
     <>
-      <SetupHeader entry={entry} title={k.title} menu="Op. Balance" />
+      <SetupHeader
+        entry={entry}
+        title={k.title}
+        meta={setup.context && <span className="text-muted small">Site {setup.context.site}</span>}
+      >
+        {kind === "pay" && (
+          <div className="epp-page-picker-sm">
+            <SDLReactSelect
+              value={type}
+              options={setup.types}
+              onChange={(value) => chooseType(value || "")}
+              placeholder="Sundry type"
+              isDisabled={setup.failed}
+            />
+          </div>
+        )}
+        <div className="epp-page-picker">
+          <SDLReactSelect
+            value={code}
+            options={list || []}
+            onChange={(value) => chooseParty(value || "")}
+            placeholder={kind !== "pay" ? "Select the customer" : type ? "Select the sundry name" : "Sundry name"}
+            isLoading={Boolean(type) && !list}
+            isDisabled={setup.failed || (kind === "pay" && !type)}
+            maxShown={100}
+          />
+        </div>
+      </SetupHeader>
       <div className="card">
         <div className="card-body">
-          <h5 className="mb-3">
-            {k.heading}
-            {setup.context && <span className="text-muted fw-normal ms-2">Site {setup.context.site}</span>}
-          </h5>
-          <VendorGrid
-            idPrefix={`epp-ob-${kind}-party`}
-            fields={pickers}
-            values={{ type, code }}
-            setField={(name, value) => (name === "type" ? chooseType(value) : chooseParty(value))}
-            errors={{}}
-            disabled={setup.failed}
-          />
           {!code && (
-            <p className="text-muted small mt-3 mb-0">
-              {kind === "pay" ? "Select the sundry type and name" : "Select the customer"} to enter or see the {k.party}&apos;s opening bills.
+            <p className="text-muted small mb-0">
+              {kind === "pay" ? "Select the sundry type and name" : "Select the customer"} at the top right to enter or see the {k.party}&apos;s opening bills.
             </p>
           )}
           {code && !shown && <SDLPageLoader />}
           {shown && (
-            <div className="mt-4">
+            <div>
               <BillForm
                 key={`${shown.key}/${editing?.tranId || "new"}/${shown.rows.length}`}
                 kind={kind}

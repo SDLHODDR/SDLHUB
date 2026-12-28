@@ -1,24 +1,14 @@
-import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
-import { EPP_HOME } from "../../../menu/eppMenuData";
+import EppPageHeader from "../../../components/common/EppPageHeader";
 
-/** Title and breadcrumb of an Accounts screen (Transaction Setup unless `menu` says otherwise). */
-const SetupHeader = ({ entry, title, menu = "Transaction Setup" }) => {
-  const pageTitle = entry?.screen.name || title;
-  return (
-    <div className="page-header">
-      <div className="page-title">
-        <h4>{pageTitle}</h4>
-      </div>
-      <BreadcrumbNav
-        items={[
-          { text: "Home", link: EPP_HOME },
-          { text: entry?.module.name || "Accounts" },
-          { text: entry?.menu.name || menu },
-          { text: pageTitle },
-        ]}
-      />
-    </div>
-  );
-};
+/*
+ * Title row of an Accounts screen (EppPageHeader): the page title, small items after it (meta: a status badge, a
+ * count), an optional notice, and on the right, where the breadcrumb was, the page's picker / search (children).
+ * The card below has no title line of its own.
+ */
+const SetupHeader = ({ entry, title, meta, note, noteIcon, children }) => (
+  <EppPageHeader title={entry?.screen.name || title} meta={meta} note={note} noteIcon={noteIcon}>
+    {children}
+  </EppPageHeader>
+);
 
 export default SetupHeader;

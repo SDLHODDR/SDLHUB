@@ -1,0 +1,38 @@
+/* System > Data Process > Dynamic Form (the rest comes from eppDataEditable.css). */
+
+/* Search button in line with the fields (under their labels). */
+.epp-df-btns {
+  padding-top: 1.85rem;
+}
+
+/* The search as SQL, to copy (as the old page's command box). */
+.epp-df-sql-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.epp-df-sql {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: #1e1e1e;
+  color: #7ee787;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 13px;
+  overflow-x: auto;
+  white-space: nowrap;
+  user-select: all;
+}
+
+/* Key columns stand out (the old page marked them yellow). */
+.epp-df-key-head {
+  background: #fff8e1 !important;
+}
+
+@media (max-width: 991.98px) {
+  .epp-df-btns {
+    padding-top: 0;
+  }
+}

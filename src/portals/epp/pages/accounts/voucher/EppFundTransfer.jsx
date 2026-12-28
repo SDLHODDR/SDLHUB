@@ -1,17 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
-import Badge from "../../../../../shared/components/Badge";
-import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
 import SaveButton from "../../../../../shared/components/buttons/SaveButton";
 import CancelButton from "../../../../../shared/components/buttons/CancelButton";
 import { handleError } from "../../../../../shared/services/errorHandler";
 import { confirmAction, notifySuccess } from "../../../../../shared/services/alertService";
-import { EPP_HOME } from "../../../menu/eppMenuData";
 import VendorGrid from "../../vendor/common/VendorGrid";
 import { getFund, getFundAcct, getFundBank, openFundPrint, saveFund, sendFund } from "../../../services/eppVoucherService";
 import { ok } from "../../outward/outwardUtils";
 import { requireFields, useCoaForm } from "../chart/coaUtils";
 import SetupHeader from "../setup/SetupHeader";
+import { VoucherPicker, VoucherMeta } from "./VoucherHeader";
 import { isoText, pickable, useEppContextVersion } from "../setup/setupUtils";
 import { amountErrors, amountInput, money } from "../opbal/opBalUtils";
 import "../../vendor/common/vendorMaster.css";
@@ -262,7 +260,7 @@ const FundBody = ({ entry, task }) => {
   if (page.failed) {
     return (
       <>
-        <SetupHeader entry={entry} title={TITLE} menu="Voucher" />
+        <SetupHeader entry={entry} title={TITLE} />
         <div className="card">
           <div className="card-body text-center text-muted py-5">Unable to load the fund transfers. Please reload the page.</div>
         </div>
@@ -301,54 +299,28 @@ const FundBody = ({ entry, task }) => {
 
   return (
     <>
-      {task ? (
-        <div className="page-header">
-          <div className="page-title">
-            <h4>{TITLE}</h4>
-          </div>
-          <BreadcrumbNav items={[{ text: "Home", link: EPP_HOME }, { text: "Tasks" }, { text: task.name || TITLE }]} />
-        </div>
-      ) : (
-        <SetupHeader entry={entry} title={TITLE} menu="Voucher" />
-      )}
-      {task && (
-        <div className="alert alert-info d-flex gap-2 align-items-start">
-          <i className="ti ti-info-circle mt-1" />
-          <div>Fund transfers are authorized and posted in the old EPP for now. Please authorize this one there.</div>
-        </div>
-      )}
+      <SetupHeader
+        entry={task ? null : entry}
+        title={TITLE}
+        meta={<VoucherMeta voucher={t} context={page.context} badges={STATUS_BADGE} />}
+        note={
+          task
+            ? "Fund transfers are authorized and posted in the old EPP for now. Please authorize this one there."
+            : t?.confirmed
+              ? "Authorized. It can't be changed any more."
+              : t?.status === "T" && !readOnly
+                ? "Awaiting authorization. Changing it takes it back to New; send it again afterwards."
+                : t && !t.editable && page.access === "edit"
+                  ? "This transfer is of another year; it can't be changed here."
+                  : null
+        }
+      >
+        {!task && (
+          <VoucherPicker value={t?.id} options={page.transfers} onPick={load} loading={Boolean(loadingId)} disabled={busy} placeholder="Open a transfer" />
+        )}
+      </SetupHeader>
       <div className="card">
         <div className="card-body">
-          <div className="d-flex flex-wrap gap-2 align-items-start justify-content-between mb-3">
-            <h5 className="mb-0">
-              {t ? `Voucher ${t.id}` : "New Fund Transfer"}
-              <span className="text-muted fw-normal ms-2 small">
-                {page.context.year} · Site {page.context.site}
-              </span>
-              {t && <Badge text={t.statusText} className={`ms-2 ${STATUS_BADGE[t.status] || "bg-secondary"}`} />}
-            </h5>
-            {!task && (
-              <div className="d-flex flex-wrap gap-2 align-items-end epp-jv-pick">
-                <div className="flex-grow-1">
-                  <VendorGrid
-                    idPrefix="epp-ft-pick"
-                    fields={[["id", "Open a transfer", "select", page.transfers, false, "col-12", { loading: Boolean(loadingId) }]]}
-                    values={{ id: t?.id || "" }}
-                    setField={(_n, value) => load(value || "")}
-                    errors={{}}
-                    disabled={busy}
-                  />
-                </div>
-              </div>
-            )}
-          </div>
-          {t?.confirmed && <p className="text-muted small mb-3">Authorized. It can&apos;t be changed any more.</p>}
-          {t && t.status === "T" && !readOnly && (
-            <p className="text-muted small mb-3">Awaiting authorization. Changing it takes it back to New; send it again afterwards.</p>
-          )}
-          {t && !t.editable && !t.confirmed && !task && page.access === "edit" && (
-            <p className="text-muted small mb-3">This transfer is of another year; it can&apos;t be changed here.</p>
-          )}
           {!t && page.access !== "edit" ? (
             <p className="text-muted mb-0">Pick a transfer to see it.</p>
           ) : (

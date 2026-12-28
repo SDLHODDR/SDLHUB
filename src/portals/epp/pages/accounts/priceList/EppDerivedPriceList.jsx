@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import BreadcrumbNav from "../../../../../shared/components/BreadcrumbNav";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
 import SDLDataTable from "../../../../../shared/components/datatable/SDLDataTable";
 import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
@@ -7,7 +6,6 @@ import Badge from "../../../../../shared/components/Badge";
 import { confirmAction, notifySuccess } from "../../../../../shared/services/alertService";
 import { handleError } from "../../../../../shared/services/errorHandler";
 import { focusFirstInvalid } from "../../../../../shared/utils/focusFirstInvalid";
-import { EPP_HOME } from "../../../menu/eppMenuData";
 import {
   getPriceListCategories,
   getPriceListSetup,
@@ -202,133 +200,115 @@ const EppDerivedPriceList = ({ entry }) => {
 
   return (
     <>
-      <div className="page-header">
-        <div className="page-title">
-          <h4>{pageTitle}</h4>
-        </div>
-        <BreadcrumbNav
-          items={[
-            { text: "Home", link: EPP_HOME },
-            { text: entry?.module.name || "Accounts" },
-            { text: entry?.menu.name || "Masters" },
-            { text: pageTitle },
-          ]}
-        />
-      </div>
-
-      <div className="card">
-        <div className="card-body">
-          {!setup.failed && (
-            <PlHeader
-              kind="derived"
-              lists={setup.lists}
-              sizes={setup.sizes}
-              value={list}
-              onPick={pickList}
-              onSaved={({ code, lists }) => {
-                setSetup((prev) => ({ ...prev, lists }));
-                setList(code);
-                const l = lists.find((x) => x.value === code);
-                setF((prev) => ({ ...prev, ratio: l?.ratio || prev.ratio }));
-              }}
-            />
-          )}
-
-          {saved && (
-            <div ref={setBox}>
-              <h6 className="epp-ct-list-title mt-4">Price List Details</h6>
-              <div className="row g-3 epp-pl-filters">
-                <div className="col-xl-3 col-md-4 col-sm-6">
-                  <label className="form-label">
-                    Base Price List<span className="text-danger ms-1">*</span>
-                  </label>
-                  <SDLReactSelect
-                    value={f.base}
-                    options={setup.baseLists}
-                    onChange={(v) => setField("base", v || "")}
-                    hasError={Boolean(errors.base)}
-                    isDisabled={Boolean(busy)}
-                  />
-                  {errors.base && <div className="invalid-feedback d-block">{errors.base}</div>}
-                </div>
-                <div className="col-xl-2 col-md-4 col-sm-6">
-                  <label className="form-label">
-                    Division<span className="text-danger ms-1">*</span>
-                  </label>
-                  <SDLReactSelect
-                    value={f.division}
-                    options={setup.divisions}
-                    onChange={(v) => setField("division", v || "")}
-                    hasError={Boolean(errors.division)}
-                    isDisabled={Boolean(busy)}
-                  />
-                  {errors.division && <div className="invalid-feedback d-block">{errors.division}</div>}
-                </div>
-                <div className="col-xl-3 col-md-4 col-sm-6">
-                  <label className="form-label">Category</label>
-                  <SDLReactSelect
-                    value={f.category}
-                    options={f.division ? categories : []}
-                    onChange={(v) => setField("category", v || "")}
-                    isDisabled={Boolean(busy) || !f.division}
-                    placeholder={f.division ? "All categories" : "Select the division first"}
-                  />
-                </div>
-                <div className="col-xl-2 col-md-4 col-sm-6">
-                  <label className="form-label" htmlFor="epp-drv-ratio">
-                    Ratio (%)<span className="text-danger ms-1">*</span>
-                  </label>
-                  <input
-                    id="epp-drv-ratio"
-                    type="text"
-                    inputMode="decimal"
-                    className={`form-control${errors.ratio ? " is-invalid" : ""}`}
-                    value={f.ratio}
-                    maxLength={15}
-                    onChange={(e) => setField("ratio", e.target.value)}
-                    disabled={Boolean(busy)}
-                  />
-                  {errors.ratio && <div className="invalid-feedback d-block">{errors.ratio}</div>}
-                </div>
-                <div className="col-auto">
-                  <button type="button" className="btn btn-primary" onClick={getData} disabled={Boolean(busy)}>
-                    {busy === "get" ? "Processing..." : "Get Data"}
-                  </button>
-                </div>
+      <PlHeader
+        title={pageTitle}
+        failed={Boolean(setup.failed)}
+        kind="derived"
+        lists={setup.lists || []}
+        sizes={setup.sizes}
+        value={list}
+        onPick={pickList}
+        onSaved={({ code, lists }) => {
+          setSetup((prev) => ({ ...prev, lists }));
+          setList(code);
+          const l = lists.find((x) => x.value === code);
+          setF((prev) => ({ ...prev, ratio: l?.ratio || prev.ratio }));
+        }}
+      >
+        {saved && (
+          <div ref={setBox}>
+            <h6 className="epp-ct-list-title mt-4">Price List Details</h6>
+            <div className="row g-3 epp-pl-filters">
+              <div className="col-xl-3 col-md-4 col-sm-6">
+                <label className="form-label">
+                  Base Price List<span className="text-danger ms-1">*</span>
+                </label>
+                <SDLReactSelect
+                  value={f.base}
+                  options={setup.baseLists}
+                  onChange={(v) => setField("base", v || "")}
+                  hasError={Boolean(errors.base)}
+                  isDisabled={Boolean(busy)}
+                />
+                {errors.base && <div className="invalid-feedback d-block">{errors.base}</div>}
               </div>
-
-              {rows !== null && (
-                <>
-                  <div className="epp-pl-grid-actions">
-                    <div className="small text-muted">
-                      {items.length} item{items.length === 1 ? "" : "s"}, {rows.length} slab{rows.length === 1 ? "" : "s"} of{" "}
-                      {shownFor.base}. Only the slabs valid today are recalculated.
-                    </div>
-                    <div className="epp-pl-buttons">
-                      <button type="button" className="btn btn-sm btn-primary" onClick={recalc} disabled={Boolean(busy) || !ticked.size}>
-                        {busy === "recalc" ? "Processing..." : `Recalculate${ticked.size ? ` (${ticked.size})` : ""}`}
-                      </button>
-                    </div>
-                  </div>
-                  <SDLDataTable
-                    data={rows.map((r, i) => ({
-                      ...r,
-                      key: `${r.itemCode}|${r.slab}`,
-                      first: i === 0 || rows[i - 1].itemCode !== r.itemCode,
-                      on: ticked.has(r.itemCode),
-                    }))}
-                    columns={columns}
-                    dataKey="key"
-                    rows={25}
-                    tableStyle={{ minWidth: "1400px" }}
-                    emptyMessage="No active slabs of these items in the base price list."
-                  />
-                </>
-              )}
+              <div className="col-xl-2 col-md-4 col-sm-6">
+                <label className="form-label">
+                  Division<span className="text-danger ms-1">*</span>
+                </label>
+                <SDLReactSelect
+                  value={f.division}
+                  options={setup.divisions}
+                  onChange={(v) => setField("division", v || "")}
+                  hasError={Boolean(errors.division)}
+                  isDisabled={Boolean(busy)}
+                />
+                {errors.division && <div className="invalid-feedback d-block">{errors.division}</div>}
+              </div>
+              <div className="col-xl-3 col-md-4 col-sm-6">
+                <label className="form-label">Category</label>
+                <SDLReactSelect
+                  value={f.category}
+                  options={f.division ? categories : []}
+                  onChange={(v) => setField("category", v || "")}
+                  isDisabled={Boolean(busy) || !f.division}
+                  placeholder={f.division ? "All categories" : "Select the division first"}
+                />
+              </div>
+              <div className="col-xl-2 col-md-4 col-sm-6">
+                <label className="form-label" htmlFor="epp-drv-ratio">
+                  Ratio (%)<span className="text-danger ms-1">*</span>
+                </label>
+                <input
+                  id="epp-drv-ratio"
+                  type="text"
+                  inputMode="decimal"
+                  className={`form-control${errors.ratio ? " is-invalid" : ""}`}
+                  value={f.ratio}
+                  maxLength={15}
+                  onChange={(e) => setField("ratio", e.target.value)}
+                  disabled={Boolean(busy)}
+                />
+                {errors.ratio && <div className="invalid-feedback d-block">{errors.ratio}</div>}
+              </div>
+              <div className="col-auto">
+                <button type="button" className="btn btn-primary" onClick={getData} disabled={Boolean(busy)}>
+                  {busy === "get" ? "Processing..." : "Get Data"}
+                </button>
+              </div>
             </div>
-          )}
-        </div>
-      </div>
+
+            {rows !== null && (
+              <>
+                <div className="epp-pl-grid-actions">
+                  <div className="small text-muted">
+                    {items.length} item{items.length === 1 ? "" : "s"}, {rows.length} slab{rows.length === 1 ? "" : "s"} of{" "}
+                    {shownFor.base}. Only the slabs valid today are recalculated.
+                  </div>
+                  <div className="epp-pl-buttons">
+                    <button type="button" className="btn btn-sm btn-primary" onClick={recalc} disabled={Boolean(busy) || !ticked.size}>
+                      {busy === "recalc" ? "Processing..." : `Recalculate${ticked.size ? ` (${ticked.size})` : ""}`}
+                    </button>
+                  </div>
+                </div>
+                <SDLDataTable
+                  data={rows.map((r, i) => ({
+                    ...r,
+                    key: `${r.itemCode}|${r.slab}`,
+                    first: i === 0 || rows[i - 1].itemCode !== r.itemCode,
+                    on: ticked.has(r.itemCode),
+                  }))}
+                  columns={columns}
+                  dataKey="key"
+                  rows={25}
+                  tableStyle={{ minWidth: "1400px" }}
+                  emptyMessage="No active slabs of these items in the base price list."
+                />
+              </>
+            )}
+          </div>
+        )}
+      </PlHeader>
     </>
   );
 };

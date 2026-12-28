@@ -110,6 +110,17 @@ export const resetPassword = (payload) =>
   });
 
 /* ============================
+   CHANGE PASSWORD (logged in)
+============================ */
+
+export const changePassword = (payload) =>
+  request({
+    url: PORTALAPI.AUTH.CHANGE_PASSWORD,
+    method: "POST",
+    data: payload,
+  });
+
+/* ============================
    VERIFY OTP
 ============================ */
 
