@@ -312,6 +312,23 @@
   overflow-wrap: anywhere;
 }
 .hd-chosen button { border: 0; background: none; padding: 0 2px; color: #6b7280; }
+/* A chosen file opens in a new tab, to check it before sending; images show a small preview. */
+.hd-chosen-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #1f2937;
+  text-decoration: none;
+}
+.hd-chosen-open:hover { color: #0d6efd; text-decoration: underline; }
+.hd-chosen-thumb {
+  width: 28px;
+  height: 20px;
+  object-fit: cover;
+  border-radius: 3px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+}
 
 @media (max-width: 575.98px) {
   .hd-card { padding: 12px; }
@@ -329,9 +346,21 @@
   /* centred between the card's top edge and the tabs' line (35px row, card padding above) */
   top: -3px;
   right: 0;
-  z-index: 2;
+  /* Above the tabs bar: .sdl-tabs-wrapper (z-index 2) comes after the button and spans the
+     card's width, so at the same level it covered the button and took its clicks. */
+  z-index: 3;
   height: 32px;
   padding: 0 14px;
   display: inline-flex;
   align-items: center;
+}
+
+/* Phones: no room beside the tabs, so the button gets its own line above them (right aligned). */
+@media (max-width: 575.98px) {
+  .hd-tabs-wrap { display: flex; flex-direction: column; }
+  .hd-card-action {
+    position: static;
+    align-self: flex-end;
+    margin-bottom: 8px;
+  }
 }
