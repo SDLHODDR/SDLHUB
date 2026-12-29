@@ -136,6 +136,14 @@
                 font-weight: variables.$font-weight-normal;
                 color: variables.$secondary;
                 line-height: 1.4;
+                // One line where it fits: tablets (form full width) and desktops from 1280px
+                // (form = 70% of the left half). Phones and 992-1279px still wrap.
+                @media (min-width: 576px) and (max-width: 991.98px) {
+                    white-space: nowrap;
+                }
+                @media (min-width: 1280px) {
+                    white-space: nowrap;
+                }
             }
             .verfy-mail-content {
                 max-width: 400px;

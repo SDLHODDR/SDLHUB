@@ -271,12 +271,49 @@ const EppEmployeeAttendance = ({ entry }) => {
                   onClick={() => moveMonth(grid.prev)}
                   disabled={loading || !grid.prev}
                 >
-                  &lsaquo; Previous month
+                  &lsaquo; Previous
                 </button>
-                <div className="epp-day-title">
-                  <span className="epp-day-date">{grid.monthLabel}</span>
-                  <span className="epp-day-sep">·</span>
-                  {emp.code} - {emp.name}
+                <div className="epp-emp-info">
+                  <span>
+                    <b>Site</b>
+                    {emp.site}
+                  </span>
+                  <span>
+                    <b>Department</b>
+                    {emp.deptName || emp.dept || "-"}
+                  </span>
+                  {emp.doj && (
+                    <span>
+                      <b>Joined</b>
+                      {showDate(emp.doj)}
+                    </span>
+                  )}
+                  {grid.shift ? (
+                    <>
+                      <span>
+                        <b>Shift</b>
+                        {grid.shift.label}
+                        {grid.shift.start && ` (${grid.shift.start} – ${grid.shift.end})`}
+                      </span>
+                      {grid.shift.fdayHrs && (
+                        <span>
+                          <b>Full day</b>
+                          {grid.shift.fdayHrs} hrs
+                        </span>
+                      )}
+                      {grid.shift.graceHrs && (
+                        <span>
+                          <b>Grace</b>
+                          {grid.shift.graceHrs}
+                          {grid.shift.graceTimes && ` × ${grid.shift.graceTimes} times`}
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    <span>
+                      <b>Shift</b>-
+                    </span>
+                  )}
                 </div>
                 <button
                   type="button"
@@ -284,51 +321,8 @@ const EppEmployeeAttendance = ({ entry }) => {
                   onClick={() => moveMonth(grid.next)}
                   disabled={loading || !grid.next}
                 >
-                  Next month &rsaquo;
+                  Next &rsaquo;
                 </button>
-              </div>
-
-              <div className="epp-emp-info">
-                <span>
-                  <b>Site</b>
-                  {emp.site}
-                </span>
-                <span>
-                  <b>Department</b>
-                  {emp.deptName || emp.dept || "-"}
-                </span>
-                {emp.doj && (
-                  <span>
-                    <b>Joined</b>
-                    {showDate(emp.doj)}
-                  </span>
-                )}
-                {grid.shift ? (
-                  <>
-                    <span>
-                      <b>Shift</b>
-                      {grid.shift.label}
-                      {grid.shift.start && ` (${grid.shift.start} – ${grid.shift.end})`}
-                    </span>
-                    {grid.shift.fdayHrs && (
-                      <span>
-                        <b>Full day</b>
-                        {grid.shift.fdayHrs} hrs
-                      </span>
-                    )}
-                    {grid.shift.graceHrs && (
-                      <span>
-                        <b>Grace</b>
-                        {grid.shift.graceHrs}
-                        {grid.shift.graceTimes && ` × ${grid.shift.graceTimes} times`}
-                      </span>
-                    )}
-                  </>
-                ) : (
-                  <span>
-                    <b>Shift</b>-
-                  </span>
-                )}
               </div>
 
               <AttendanceLegend note={access ? "" : "View only: you have no attendance access to this employee's group."} />
@@ -361,7 +355,6 @@ const EppEmployeeAttendance = ({ entry }) => {
                         <tr key={row.date} className="epp-day-tint" style={rowTint(row)}>
                           <td className="epp-day-when">
                             <span className="fw-semibold">{showDate(row.date)}</span>
-                            <span className="epp-day-wd">{showDay(row.date).slice(0, 3)}</span>
                           </td>
                           <td className="ctr">{row.shift || <span className="epp-day-nil">-</span>}</td>
                           <DayCells row={row} />

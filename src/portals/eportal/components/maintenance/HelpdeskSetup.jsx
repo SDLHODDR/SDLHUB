@@ -375,15 +375,6 @@ const HelpdeskSetup = () => {
           <h6>Departments that accept tickets and their managers</h6>
         </div>
         <div className="d-flex align-items-center gap-2 flex-wrap">
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => setEditing({})}
-            disabled={loading || !data.departments.length}
-          >
-            <i className="ti ti-plus me-1" aria-hidden="true" />
-            Add Department
-          </button>
           <BreadcrumbNav
             items={[
               { text: "Home", link: "/eportal/dashboard" },
@@ -404,6 +395,18 @@ const HelpdeskSetup = () => {
                 placeholder="Search department, person..."
                 className="mb-0"
               />
+            </div>
+            {/* Inside the card, top-right */}
+            <div className="col-auto ms-auto">
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => setEditing({})}
+                disabled={loading || !data.departments.length}
+              >
+                <i className="ti ti-plus me-1" aria-hidden="true" />
+                Add Department
+              </button>
             </div>
           </div>
           <div className="company-policies-table">

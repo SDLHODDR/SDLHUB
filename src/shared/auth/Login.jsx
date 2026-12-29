@@ -202,7 +202,7 @@ const Login = () => {
 
                 <div className="login-userheading mb-4">
                   <h3>Sign In</h3>
-                  <h4>Access the SDL modules using your email and password.</h4>
+                  <h4>Access the SDL modules with employee code and password.</h4>
                 </div>
 
                 {/* Employee Code */}

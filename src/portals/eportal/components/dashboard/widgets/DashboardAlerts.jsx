@@ -71,8 +71,8 @@ const DashboardAlerts = ({ alerts = [] }) => {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          border-radius: 10px;
-          padding: 12px 16px;
+          border-radius: 8px;
+          padding: 6px 12px;
           background: #fff;
           box-shadow: 0 2px 6px rgba(0,0,0,0.05);
           position: relative;
@@ -95,7 +95,7 @@ const DashboardAlerts = ({ alerts = [] }) => {
         }
 
         .alert-message {
-          font-size: 14px;
+          font-size: 13px;
           font-weight: 500;
           color: #333;
         }
@@ -115,6 +115,8 @@ const DashboardAlerts = ({ alerts = [] }) => {
         .alert-close {
           background: transparent;
           border: none;
+          padding: 0 2px;
+          line-height: 1;
           font-size: 14px;
           cursor: pointer;
           color: #888;

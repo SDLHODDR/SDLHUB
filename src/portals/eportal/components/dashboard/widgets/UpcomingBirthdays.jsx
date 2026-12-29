@@ -58,7 +58,10 @@ const UpcomingBirthdays = ({ data }) => {
   });
 
   const today = days.find((x) => x.isToday);
-  const upcoming = days.filter((x) => !x.isToday);
+  // Nearest first by the real date: across the year end 29-Dec comes before 02-Jan.
+  const upcoming = days
+    .filter((x) => !x.isToday)
+    .sort((a, b) => (dateOf(a.date, todayDate) || 0) - (dateOf(b.date, todayDate) || 0));
   const total = days.reduce((n, x) => n + x.employees.length, 0);
 
   /* Everything one person needs: wish state, click handler, avatar. */
