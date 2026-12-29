@@ -7,7 +7,10 @@ const WorkSummary = ({ data }) => {
   const duration = data.duration || "";
   const avgWorkHrs = data.avgWorkHrs || "0:00"; // "H:MM"
 
-  const labels = summary.map((item) => item.category);
+  // "Work" reads as "Work Days", so 245.5 and 73.5% are clearly days worked.
+  const labels = summary.map((item) =>
+    item.category === "Work" ? "Work Days" : item.category,
+  );
   const series = summary.map((item) => Number(item.value));
 
   const total = series.reduce((a, b) => a + b, 0);
@@ -16,8 +19,9 @@ const WorkSummary = ({ data }) => {
     summary.find((item) => item.category === "Work")?.value || 0
   );
 
-  const workPercent =
-    total > 0 ? ((work / total) * 100).toFixed(1) : "0";
+  const percentOf = (days) =>
+    total > 0 ? ((Number(days) / total) * 100).toFixed(1) : "0";
+  const workPercent = percentOf(work);
 
   const options = {
     chart: {
@@ -78,12 +82,13 @@ const WorkSummary = ({ data }) => {
               offsetY: -18,
               fontSize: "30px",
               fontWeight: 700,
-              formatter: () => `${workPercent}%`,
+              // The part under the pointer: its own share (e.g. Week Off 18.3%).
+              formatter: (val) => `${percentOf(val)}%`,
             },
 
             total: {
               show: true,
-              label: "Work",
+              label: "Work Days",
               formatter: () => `${workPercent}%`,
             },
           },
@@ -93,7 +98,7 @@ const WorkSummary = ({ data }) => {
 
     tooltip: {
       y: {
-        formatter: (val) => `${val} Days`,
+        formatter: (val) => `${val} days (${percentOf(val)}%)`,
       },
     },
 
