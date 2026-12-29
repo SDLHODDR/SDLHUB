@@ -9,6 +9,15 @@ import { getLRDataDetails, saveLRData, editLRData, checkCL, checkOL } from "../s
 
 import { notifySuccess } from "../../../shared/services/alertService";
 
+/* Days as the user reads them: 1.5, 1, 0 (no trailing .0). */
+const daysText = (n) => String(Math.round(Number(n || 0) * 10) / 10);
+
+/*
+ * Leave balance values of a leave code (leaveBal[code] = [allotted, balance, pending]):
+ * balance is before the requests still waiting for approval; free is what can still be applied.
+ */
+const freeDays = (balance, pending) => Math.max(0, Number(balance || 0) - Number(pending || 0));
+
 const LeavesModal = ({
   formSettings,
   modalState,
@@ -929,10 +938,17 @@ const LeavesModal = ({
     if (
       noDays > availableBalance
     ) {
+      /*
+       * Say why: the days already applied and still waiting for approval are
+       * counted, so the balance shown can look enough when it is not.
+       */
+      const free = daysText(Math.max(0, availableBalance));
       return {
         status: false,
         message:
-          "Insufficient leave balance",
+          unauthorizedBalance > 0
+            ? `Not enough ${leaveCode}: ${daysText(unauthorizedBalance)} of your ${daysText(netBalance)} day(s) are already applied and waiting for approval, so ${free} left to apply (this leave needs ${daysText(noDays)}).`
+            : `Not enough ${leaveCode}: ${free} day(s) left to apply (this leave needs ${daysText(noDays)}).`,
       };
     }
   }
@@ -1406,19 +1422,27 @@ const LeavesModal = ({
               style={{
                 display: "flex",
                 alignItems: "center",
-                gap: "10px",
+                flexWrap: "wrap",
+                gap: "4px 10px",
                 width: "100%",
+                minWidth: 0,
               }}
             >
               <h4 className="modal-title mb-1">
                 Apply For Leave Request
               </h4>
 
+              {/* Short messages sit beside the title; a long one (e.g. why the balance
+                  isn't enough) wraps onto its own lines. */}
               {errorMsg && (
                 <span
-                  className="text-danger ms-2 fs-16"
+                  className="text-danger fs-14"
+                  role="alert"
                   style={{
                     fontWeight: 500,
+                    flex: "1 1 260px",
+                    minWidth: 0,
+                    lineHeight: 1.35,
                   }}
                 >
                   {errorMsg}
@@ -1457,7 +1481,8 @@ const LeavesModal = ({
               <div className="leave-balance-grid">
                 {Object.entries(leaveBal || {}).map(([key, values], index) => {
                   const total = Number(values?.[0] ?? 0);
-                  const available = Number(values?.[1] ?? 0);
+                  const pending = Number(values?.[2] ?? 0);
+                  const available = daysText(freeDays(values?.[1], pending));
 
                   return (
                     <div
@@ -1470,6 +1495,11 @@ const LeavesModal = ({
                         <span className="leave-balance-total"> / {total}</span>
                       </div>
                       <div className="leave-balance-label">Available</div>
+                      {pending > 0 && (
+                        <div className="leave-balance-pending">
+                          {daysText(pending)} pending approval
+                        </div>
+                      )}
                     </div>
                   );
                 })}
@@ -1526,8 +1556,8 @@ const LeavesModal = ({
                 {/* UNAPPROVED */}
 
                 <div className="col-md-3">
-                  <label className="form-label">
-                    Unapproved
+                  <label className="form-label" title="Days already applied, still waiting for approval">
+                    Pending Approval
                   </label>
 
                   <input name="UNAUTH_BAL"
@@ -1543,15 +1573,17 @@ const LeavesModal = ({
                 {/* NET */}
 
                 <div className="col-md-3">
-                  <label className="form-label">
-                    Net Balance
+                  <label className="form-label" title="Balance less the days pending approval">
+                    Available To Apply
                   </label>
 
-                  <input name="NET_BAL"
+                  {/* Shown only: formData.NET_BAL stays the balance before pending requests. */}
+                  <input
                     className="form-control"
                     value={
-                      formData.NET_BAL ??
-                      0
+                      formData.LVE_CODE
+                        ? daysText(freeDays(formData.NET_BAL, formData.UNAUTH_BAL))
+                        : 0
                     }
                     readOnly
                   />
