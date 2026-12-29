@@ -6,13 +6,13 @@ import { EPORTAL_API } from "../config/eportalApiConfig";
 
 /* view "mine" = tickets I raised; "queue" = tickets of my desks / assigned to me. */
 export const getHelpdesk = (
-  { view = "mine", from = "", to = "" } = {},
+  { view = "mine", from = "", to = "", noFrom = false } = {},
   { signal } = {},
 ) =>
   eportalRequest({
     url: EPORTAL_API.HELPDESK.LIST,
     method: "POST",
-    data: { view, from, to },
+    data: { view, from, to, ...(noFrom ? { noFrom: 1 } : {}) },
     signal,
   });
 
