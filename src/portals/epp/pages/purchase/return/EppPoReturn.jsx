@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
-import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import SDLDataTable from "../../../../../shared/components/datatable/SDLDataTable";
 import SaveButton from "../../../../../shared/components/buttons/SaveButton";
 import CancelButton from "../../../../../shared/components/buttons/CancelButton";
@@ -16,9 +15,11 @@ import { getPoRetOptions, getPoReturn, poReturnAction, savePoReturn } from "../.
 import { money, qtyText } from "../po/poUtils";
 import RetLineModal from "./RetLineModal";
 import RetListView from "./RetListView";
-import { EppRecordsTitle, EppViewToggle } from "../../../components/common/EppRecordsTable";
+import { EppRecordsTitle } from "../../../components/common/EppRecordsTable";
 import EppPageHeader from "../../../components/common/EppPageHeader";
 import { RET_STATUS_BADGE } from "./retUtils";
+import DeleteButton from "../../../../../shared/components/buttons/DeleteButton";
+import EppHeaderControls from "../../../components/common/EppHeaderControls";
 import "../../../components/common/eppPickerLayout.css";
 import "../../system/codeTable/eppCodeTable.css";
 import "../../vendor/common/vendorMaster.css";
@@ -222,17 +223,13 @@ const EppPoReturn = ({ entry, task, onTaskChange }) => {
             style: { width: "70px" },
             className: "text-center",
             body: (l) => (
-              <button
-                type="button"
-                className="btn btn-sm btn-outline-danger"
-                title="Delete"
+              <DeleteButton
+                ariaLabel="Delete"
                 disabled={busy}
                 onClick={() =>
                   run("Delete item?", `${l.itemCode} - ${l.descr} (lot ${l.lotNo})`, "deleteLine", { id: l.id })
                 }
-              >
-                <i className="ti ti-trash" />
-              </button>
+              />
             ),
           },
         ]
@@ -243,23 +240,21 @@ const EppPoReturn = ({ entry, task, onTaskChange }) => {
     <>
       <EppPageHeader title={pageTitle}>
         {!taskMode && (
-          <div className="epp-mst-actions epp-vnd-actions">
-            <div className="epp-enq-picker">
-              <SDLReactSelect
-                value={ret?.tranId || ""}
-                options={data.returns || []}
-                onChange={(next) => next && next !== ret?.tranId && load(next)}
-                placeholder={`Returns (${(data.returns || []).length})`}
-                isClearable={false}
-                isDisabled={data.failed || loading || saving}
-              />
-            </div>
-            <EppViewToggle
-              view={view === "list" ? "table" : "form"}
-              onToggle={() => setView((v) => (v === "list" ? "form" : "list"))}
-              disabled={data.failed || loading}
-            />
-          </div>
+          <EppHeaderControls
+            picker={{
+              value: ret?.tranId || "",
+              options: data.returns || [],
+              onChange: (next) => next && next !== ret?.tranId && load(next),
+              placeholder: `Returns (${(data.returns || []).length})`,
+              isClearable: false,
+              isDisabled: data.failed || loading || saving,
+            }}
+            table={{
+              view: view === "list" ? "table" : "form",
+              onToggle: () => setView((v) => (v === "list" ? "form" : "list")),
+              disabled: data.failed || loading,
+            }}
+          />
         )}
       </EppPageHeader>
 

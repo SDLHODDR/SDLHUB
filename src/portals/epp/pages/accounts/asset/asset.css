@@ -1,0 +1,74 @@
+/* Accounts > Asset pages */
+
+.epp-dig-rates {
+  margin-top: 1.5rem;
+}
+
+/* the rate fields with the Add Rate button at their right, on one line */
+.epp-dig-rate-form {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.epp-dig-rate-form > .row {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.epp-dig-rate-add {
+  flex: 0 0 auto;
+  /* level with the inputs, below their labels */
+  padding-top: 1.85rem;
+}
+
+@media (max-width: 767.98px) {
+  .epp-dig-rate-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .epp-dig-rate-add {
+    padding-top: 0;
+  }
+}
+
+/* Add Asset: the GRN's details above its rows, as the old page's top lines */
+.epp-aad-info {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #fde3c8;
+  border-radius: 6px;
+  background: #fff7ef;
+  font-size: 0.875rem;
+}
+
+.epp-aad-info span {
+  margin-right: 6px;
+  color: #6b7280;
+}
+
+.epp-aad-info span::after {
+  content: ":";
+}
+
+.epp-aad-info b {
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.epp-aad-sub {
+  margin-top: 2px;
+  font-size: 0.75rem;
+  color: #c96a12;
+}
+
+@media (max-width: 767.98px) {
+  .epp-aad-info {
+    grid-template-columns: 1fr;
+  }
+}

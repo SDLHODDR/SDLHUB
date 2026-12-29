@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
-import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import SDLDataTable from "../../../../../shared/components/datatable/SDLDataTable";
 import SaveButton from "../../../../../shared/components/buttons/SaveButton";
 import CancelButton from "../../../../../shared/components/buttons/CancelButton";
@@ -15,7 +14,6 @@ import {
   sendQcOrder,
 } from "../../../services/eppQcOrderService";
 import EppTaskApproval from "../../tasks/EppTaskApproval";
-import { EppViewToggle } from "../../../components/common/EppRecordsTable";
 import EppPageHeader from "../../../components/common/EppPageHeader";
 import VendorGrid from "../../vendor/common/VendorGrid";
 import { fieldErrors, showDate } from "../../attendance/attendanceUtils";
@@ -24,6 +22,7 @@ import QcoListView from "./QcoListView";
 import QcoDocsModal from "./QcoDocsModal";
 import QcoInterimModal from "./QcoInterimModal";
 import { QCO_STATUS_BADGE, failedQty, qcoErrors } from "./qcOrderUtils";
+import EppHeaderControls from "../../../components/common/EppHeaderControls";
 import "../../../components/common/eppPickerLayout.css";
 import "../../system/codeTable/eppCodeTable.css";
 import "../../vendor/common/vendorMaster.css";
@@ -391,23 +390,21 @@ const EppQcOrder = ({ entry, task, onTaskChange }) => {
     <>
       <EppPageHeader title={deciding ? `Authorize ${pageTitle}` : pageTitle}>
         {!taskMode && (
-          <div className="epp-mst-actions epp-vnd-actions">
-            <div className="epp-enq-picker">
-              <SDLReactSelect
-                value={order?.no || ""}
-                options={data.orders || []}
-                onChange={(next) => next && next !== order?.no && load(next)}
-                placeholder={`Completed QC Orders (${(data.orders || []).length})`}
-                isClearable={false}
-                isDisabled={data.failed || loading || Boolean(busy)}
-              />
-            </div>
-            <EppViewToggle
-              view={view === "list" ? "table" : "form"}
-              onToggle={() => (view === "list" ? startNew() : setView("list"))}
-              disabled={data.failed || loading || Boolean(busy)}
-            />
-          </div>
+          <EppHeaderControls
+            picker={{
+              value: order?.no || "",
+              options: data.orders || [],
+              onChange: (next) => next && next !== order?.no && load(next),
+              placeholder: `Completed QC Orders (${(data.orders || []).length})`,
+              isClearable: false,
+              isDisabled: data.failed || loading || Boolean(busy),
+            }}
+            table={{
+              view: view === "list" ? "table" : "form",
+              onToggle: () => (view === "list" ? startNew() : setView("list")),
+              disabled: data.failed || loading || Boolean(busy),
+            }}
+          />
         )}
       </EppPageHeader>
 

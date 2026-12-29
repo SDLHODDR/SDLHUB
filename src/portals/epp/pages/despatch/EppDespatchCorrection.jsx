@@ -11,6 +11,7 @@ import {
   saveDespatchCorrection,
 } from "../../services/eppDespatchCorrectionService";
 import EppPageHeader from "../../components/common/EppPageHeader";
+import TickBox from "../../components/common/EppTickBox";
 import "../../components/common/eppPickerLayout.css";
 import "../system/codeTable/eppCodeTable.css";
 import "../vendor/common/vendorMaster.css";
@@ -350,12 +351,9 @@ const EppDespatchCorrection = ({ entry }) => {
                   <thead>
                     <tr>
                       <th style={{ width: "36px" }}>
-                        <input
-                          type="checkbox"
-                          className="form-check-input"
+                        <TickBox
                           checked={allTicked}
-                          onChange={(event) => {
-                            const on = event.target.checked;
+                          onChange={(on) => {
                             setTicked(on ? Object.fromEntries(lines.map((l) => [l.id, true])) : {});
                             if (!on) {
                               setDrafts({});
@@ -364,7 +362,7 @@ const EppDespatchCorrection = ({ entry }) => {
                             }
                           }}
                           disabled={busy || !lines.length}
-                          aria-label="Tick all lines"
+                          label="Tick all lines"
                         />
                       </th>
                       <th style={{ width: "36px" }}>#</th>
@@ -384,12 +382,9 @@ const EppDespatchCorrection = ({ entry }) => {
                       return (
                         <tr key={line.id} className={`${ticked[line.id] ? "is-on" : ""}${s.changed ? " is-changed" : ""}`}>
                           <td>
-                            <input
-                              type="checkbox"
-                              className="form-check-input"
+                            <TickBox
                               checked={Boolean(ticked[line.id])}
-                              onChange={(event) => {
-                                const on = event.target.checked;
+                              onChange={(on) => {
                                 setTicked((prev) => ({ ...prev, [line.id]: on }));
                                 if (!on) {
                                   // Unticking drops the line's change.
@@ -399,7 +394,7 @@ const EppDespatchCorrection = ({ entry }) => {
                                 }
                               }}
                               disabled={busy}
-                              aria-label={`Tick line ${line.itemCode}`}
+                              label={`Tick line ${line.itemCode}`}
                             />
                           </td>
                           <td className="text-muted">{i + 1}</td>

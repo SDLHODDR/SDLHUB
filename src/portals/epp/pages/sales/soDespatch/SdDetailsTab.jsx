@@ -10,6 +10,7 @@ import { getDespOptions, saveDespDetails } from "../../../services/eppSoDespatch
 import { ok } from "../../outward/outwardUtils";
 import { money } from "../../purchase/po/poUtils";
 import { lineQty, num, qty3, sdQtyError } from "./sdUtils";
+import TickBox from "../../../components/common/EppTickBox";
 
 const PAGE = 10; // order lines per page
 
@@ -185,12 +186,10 @@ const SdDetailsTab = ({ despId, editable, onSaved }) => {
       style: { width: "42px" },
       className: "text-center",
       body: (x) => (
-        <input
-          type="checkbox"
-          className="form-check-input"
+        <TickBox
           checked={x.checked}
           disabled={disabled}
-          aria-label={`Lot ${x.lotNo} bin ${x.binNo}`}
+          label={`Lot ${x.lotNo} bin ${x.binNo}`}
           onChange={() => toggle(line, x)}
         />
       ),

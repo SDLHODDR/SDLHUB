@@ -121,6 +121,15 @@ export const closePostRemarksTask = (id) =>
     data: { ID: id, closePostTask: true },
   });
 
+/* Close an approved outdoor without post meeting remarks (the meeting had no outcome); the manager is notified. */
+export const closeOutdoorNoRemarks = (id) =>
+  eportalRequest({
+    url: EPORTAL_API.GATEPASS.SENDAUTHGPData,
+    method: "POST",
+    dedupe: true,
+    data: { ID: id, closeNoRemarks: true },
+  });
+
 /* ---------- Reports > Outdoor Duty Report ---------- */
 
 /* Requests in the filters { from, to, empCode, status, outType } that the user may see. */

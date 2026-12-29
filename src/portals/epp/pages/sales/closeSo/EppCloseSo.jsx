@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
-import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import SDLDataTable from "../../../../../shared/components/datatable/SDLDataTable";
 import CancelButton from "../../../../../shared/components/buttons/CancelButton";
 import { handleError } from "../../../../../shared/services/errorHandler";
@@ -9,6 +8,8 @@ import { formatDashDate } from "../../../../../shared/utils/formatUtils";
 import { ok } from "../../outward/outwardUtils";
 import { closeSaleOrders, getCloseSo } from "../../../services/eppCloseSoService";
 import EppPageHeader from "../../../components/common/EppPageHeader";
+import { tickColumn } from "../../../components/common/eppTickColumn";
+import EppHeaderControls from "../../../components/common/EppHeaderControls";
 import "../../../components/common/eppPickerLayout.css";
 import "../../vendor/common/vendorMaster.css";
 import "./closeSo.css";
@@ -121,36 +122,27 @@ const EppCloseSo = ({ entry }) => {
 
   const columns = [
     { header: "#", body: (_r, o) => o.rowIndex + 1, style: { width: "45px" }, className: "text-center" },
-    {
-      header: canEdit ? (
-        <input
-          type="checkbox"
-          className="form-check-input"
-          checked={allTicked}
-          disabled={!closable.length || busy}
-          onChange={() => setTicked(allTicked ? [] : closable)}
-          aria-label="Tick every order that can be closed"
-          title="Tick every order that can be closed"
-        />
-      ) : (
-        ""
-      ),
-      body: (r) =>
-        canEdit && r.canClose ? (
-          <input
-            type="checkbox"
-            className="form-check-input"
-            checked={r.ticked}
-            onChange={() => toggle(r.saleOrder)}
-            disabled={r.busy}
-            aria-label={`Close ${r.saleOrder}`}
-          />
-        ) : r.canClose ? null : (
-          <i className="ti ti-lock text-muted" title="A despatch or GRN is still pending" />
-        ),
-      style: { width: "45px" },
-      className: "text-center",
-    },
+    canEdit
+      ? tickColumn({
+          all: allTicked,
+          onAll: (on) => setTicked(on ? closable : []),
+          allDisabled: !closable.length || busy,
+          allLabel: "Tick every order that can be closed",
+          on: (r) => r.ticked,
+          onToggle: (r) => toggle(r.saleOrder),
+          canTick: (r) => r.canClose,
+          rowDisabled: (r) => r.busy,
+          label: (r) => `Close ${r.saleOrder}`,
+          locked: () => <i className="ti ti-lock text-muted" title="A despatch or GRN is still pending" />,
+          style: { width: "45px" },
+        })
+      : {
+          header: "",
+          body: (r) =>
+            r.canClose ? null : <i className="ti ti-lock text-muted" title="A despatch or GRN is still pending" />,
+          style: { width: "45px" },
+          className: "text-center",
+        },
     { field: "saleOrder", header: "Sale Order", style: { width: "120px" }, className: "fw-semibold" },
     { header: "Date", body: (r) => formatDashDate(r.date), style: { width: "110px" } },
     { header: "Despatch", body: (r) => <Docs docs={r.despatches} /> },
@@ -171,20 +163,18 @@ const EppCloseSo = ({ entry }) => {
   return (
     <>
       <EppPageHeader title={pageTitle}>
-        <div className="epp-mst-actions epp-vnd-actions">
-          <div className="epp-enq-picker">
-            <SDLReactSelect
-              value={cust}
-              options={data.customers || []}
-              onChange={(next) => {
-                setCust(next || "");
-                if (rows !== null) getData(next || "");
-              }}
-              placeholder={`All Customers (${(data.customers || []).length})`}
-              isDisabled={data.failed || loading || busy}
-            />
-          </div>
-        </div>
+        <EppHeaderControls
+          picker={{
+            value: cust,
+            options: data.customers || [],
+            onChange: (next) => {
+              setCust(next || "");
+              if (rows !== null) getData(next || "");
+            },
+            placeholder: `All Customers (${(data.customers || []).length})`,
+            isDisabled: data.failed || loading || busy,
+          }}
+        />
       </EppPageHeader>
 
       <div className="card">

@@ -6,7 +6,7 @@ import { getFieldLeave, getFieldLeaveSetup } from "../../services/eppAttendanceS
 import { SelectField } from "./AttendanceFields";
 import AttendancePopup from "./AttendancePopup";
 import { ApplyActions, AttendanceLegend, DayCells } from "./attendanceGrid";
-import { DAY_HEADS, fieldErrors, rowStripe, showDate, showDay } from "./attendanceUtils";
+import { DAY_HEADS, fieldErrors, leaveTint, showDate, showDay } from "./attendanceUtils";
 import EppPageHeader from "../../components/common/EppPageHeader";
 import "./eppAttendance.css";
 import "../../components/common/eppGetData.css";
@@ -201,7 +201,7 @@ const EppFieldLeave = ({ entry }) => {
                           </td>
                         </tr>,
                         ...dept.rows.map((row) => (
-                          <tr key={`${row.emp}|${row.date}`} style={rowStripe(row)}>
+                          <tr key={`${row.emp}|${row.date}`} className="epp-day-tint" style={leaveTint(row)}>
                             <td className="epp-day-code">
                               <div className="fw-semibold">{row.emp}</div>
                               {(row.shift || row.workShift) && <div className="epp-day-shift">{row.shift || row.workShift}</div>}

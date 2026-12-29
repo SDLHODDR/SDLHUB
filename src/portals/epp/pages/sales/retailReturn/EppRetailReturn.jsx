@@ -1,13 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
-import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import SDLDataTable from "../../../../../shared/components/datatable/SDLDataTable";
 import CancelButton from "../../../../../shared/components/buttons/CancelButton";
 import Badge from "../../../../../shared/components/Badge";
 import { handleError } from "../../../../../shared/services/errorHandler";
 import { confirmAction, notifySuccess } from "../../../../../shared/services/alertService";
 import { formatDashDate } from "../../../../../shared/utils/formatUtils";
-import { EppViewToggle } from "../../../components/common/EppRecordsTable";
 import EppPageHeader from "../../../components/common/EppPageHeader";
 import { ok } from "../../outward/outwardUtils";
 import { money } from "../../purchase/po/poUtils";
@@ -15,6 +13,7 @@ import { findRetailInvoices, getRetailReturn, returnRetailInvoice } from "../../
 import { srBadge } from "../saleReturn/srUtils";
 import { RrListView, RrTableView } from "./RrViews";
 import { amountInWords } from "./rrUtils";
+import EppHeaderControls from "../../../components/common/EppHeaderControls";
 import "../../../components/common/eppPickerLayout.css";
 import "../../system/codeTable/eppCodeTable.css";
 import "../../vendor/common/vendorMaster.css";
@@ -187,35 +186,29 @@ const EppRetailReturn = ({ entry }) => {
   return (
     <>
       <EppPageHeader title={pageTitle}>
-        <div className="epp-mst-actions epp-vnd-actions">
-          <button
-            type="button"
-            className={`btn ${view === "month" ? "btn-secondary" : "btn-primary"} epp-ct-view-btn`}
-            onClick={() => setView((v) => (v === "month" ? "form" : "month"))}
-            disabled={data.failed || loading}
-            title={view === "month" ? "Back to the form" : "Retail sale returns by month"}
-            aria-label={view === "month" ? "Back to the form" : "Retail sale returns by month"}
-          >
-            <i className={view === "month" ? "fas fa-edit" : "ti ti-list"} />
-          </button>
-          <div className="epp-enq-picker">
-            <SDLReactSelect
-              value={inv?.invoiceId || ""}
-              options={pickerOptions}
-              onChange={pick}
-              onFilterChange={find}
-              isLoading={finding}
-              placeholder={`Search Invoices (${Math.max(pending, 0).toLocaleString("en-IN")})`}
-              isClearable={false}
-              isDisabled={data.failed || loading || busy}
-            />
-          </div>
-          <EppViewToggle
-            view={view === "list" ? "table" : "form"}
-            onToggle={() => setView((v) => (v === "list" ? "form" : "list"))}
-            disabled={data.failed || loading}
-          />
-        </div>
+        <EppHeaderControls
+          month={{
+            open: view === "month",
+            onToggle: () => setView((v) => (v === "month" ? "form" : "month")),
+            disabled: data.failed || loading,
+            label: "Retail sale returns by month",
+          }}
+          picker={{
+            value: inv?.invoiceId || "",
+            options: pickerOptions,
+            onChange: pick,
+            onFilterChange: find,
+            isLoading: finding,
+            placeholder: `Search Invoices (${Math.max(pending, 0).toLocaleString("en-IN")})`,
+            isClearable: false,
+            isDisabled: data.failed || loading || busy,
+          }}
+          table={{
+            view: view === "list" ? "table" : "form",
+            onToggle: () => setView((v) => (v === "list" ? "form" : "list")),
+            disabled: data.failed || loading,
+          }}
+        />
       </EppPageHeader>
 
       <div className="card">

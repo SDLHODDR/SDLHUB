@@ -24,6 +24,7 @@ import { fieldErrors, showDate } from "../attendance/attendanceUtils";
 import { ok } from "../outward/outwardUtils";
 import { CreatableField, TextField, TimeField } from "./ticketBookFields";
 import EppPageHeader from "../../components/common/EppPageHeader";
+import TickBox from "../../components/common/EppTickBox";
 import "../system/codeTable/eppCodeTable.css";
 import "../vendor/common/vendorMaster.css";
 import "./eppTicketBook.css";
@@ -496,12 +497,10 @@ const EppTicketBook = ({ entry }) => {
                         .filter(([, , shownField]) => shownField)
                         .map(([name, label]) => (
                           <div className="form-check" key={name}>
-                            <input
+                            <TickBox
                               id={`tkt-${name}`}
-                              type="checkbox"
-                              className="form-check-input"
                               checked={values[name] === "Y"}
-                              onChange={(event) => setField(name, event.target.checked ? "Y" : "N")}
+                              onChange={(on) => setField(name, on ? "Y" : "N")}
                               disabled={busy}
                             />
                             <label className="form-check-label" htmlFor={`tkt-${name}`}>

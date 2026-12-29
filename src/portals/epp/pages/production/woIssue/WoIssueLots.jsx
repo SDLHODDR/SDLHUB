@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import { showDate } from "../../attendance/attendanceUtils";
 import { totalOf } from "./woIssueUtils";
+import TickBox from "../../../components/common/EppTickBox";
 
 /*
  * The materials of the operation, each with its lots and bins: a material's row is green when it is fully issued (with this
@@ -61,13 +62,11 @@ const WoIssueLots = ({ items, picked, errors, editable, disabled, onToggle, onQt
                   <tr key={l.key}>
                     {editable && (
                       <td className="text-center">
-                        <input
-                          type="checkbox"
-                          className="form-check-input"
-                          aria-label={`Issue lot ${l.lot}, bin ${l.bin}`}
+                        <TickBox
+                          label={`Issue lot ${l.lot}, bin ${l.bin}`}
                           checked={on}
                           disabled={disabled}
-                          onChange={(e) => onToggle(m, l, e.target.checked)}
+                          onChange={(on) => onToggle(m, l, on)}
                         />
                       </td>
                     )}

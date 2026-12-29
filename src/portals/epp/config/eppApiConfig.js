@@ -665,6 +665,86 @@ export const EPP_API = {
     GET: "/sales/getS4Data.php",
     SAVE: "/sales/saveS4Data.php",
   },
+  // Accounts > Asset > Item Group (old depr_item_groups.php)
+  ASSET_SALE: {
+    GET: "/accounts/getAssetSale.php",
+    SAVE: "/accounts/saveAssetSale.php",
+  },
+  // Accounts > Receipt > Receipt (old receipt.php); authorized in the old EPP.
+  RECEIPT: {
+    GET: "/accounts/getReceipt.php",
+    SAVE: "/accounts/saveReceipt.php",
+    PRINT: "/accounts/printReceipt.php",
+  },
+  // Accounts > Receipt > Misc Receipt (old misc_receipt.php); authorized in the old EPP.
+  MISC_RECEIPT: {
+    GET: "/accounts/getMiscReceipt.php",
+    SAVE: "/accounts/saveMiscReceipt.php",
+    PRINT: "/accounts/printMiscReceipt.php",
+  },
+  // Accounts > Receipt > Other Receipt (old misc_receipt_other.php); authorized in the old EPP.
+  OTHER_RECEIPT: {
+    GET: "/accounts/getOtherReceipt.php",
+    SAVE: "/accounts/saveOtherReceipt.php",
+  },
+  // Accounts > Receipt > Receipt Dishonour (old receipt_dishnr.php); authorized in the old EPP.
+  RCP_DISHNR: {
+    GET: "/accounts/getRcpDishnr.php",
+    SAVE: "/accounts/saveRcpDishnr.php",
+  },
+  CR_NOTE: {
+    GET: "/accounts/getCrNote.php",
+    SAVE: "/accounts/saveCrNote.php",
+    DOC: "/accounts/viewCrNoteDoc.php",
+    PRINT: "/accounts/printCrNote.php",
+  },
+  DRCR_NOTE: {
+    GET: "/accounts/getDrcrNote.php",
+    SAVE: "/accounts/saveDrcrNote.php",
+    PRINT: "/accounts/printDrcrNote.php",
+  },
+  ASSET_INSTALL: {
+    GET: "/accounts/getAssetInstall.php",
+    SAVE: "/accounts/saveAssetInstall.php",
+  },
+  ASSET_REG: {
+    GET: "/accounts/getAssetReg.php",
+    SAVE: "/accounts/saveAssetReg.php",
+  },
+  ASSET_ADD: {
+    GET: "/accounts/getAssetAdd.php",
+    SAVE: "/accounts/saveAssetAdd.php",
+  },
+  DEPR_GROUP: {
+    GET: "/accounts/getDeprGroup.php",
+    SAVE: "/accounts/saveDeprGroup.php",
+  },
+  // Accounts > Budget > Budget Groups (old budget_groups.php)
+  BUDGET: {
+    GET: "/accounts/getBudget.php",
+    SAVE: "/accounts/saveBudget.php",
+    PRINT: "/accounts/printBudget.php",
+  },
+  // Accounts > Lists/Reports > Payment (old list_payment.php)
+  PAY_LIST: {
+    GET: "/accounts/listPayment.php",
+    EXPORT: "/accounts/exportPayment.php",
+  },
+  // Sales > Pricelist > Pricelist Company Product Map (old price_cmp_prod_map.php)
+  PRICE_MAP: {
+    GET: "/sales/getPriceMap.php",
+    SAVE: "/sales/savePriceMap.php",
+  },
+  // Sales > Pricelist > Pricelist Prods and Packs (old price_pack.php)
+  PRICE_PROD: {
+    GET: "/sales/getPriceProd.php",
+    SAVE: "/sales/savePriceProd.php",
+  },
+  // Sales > Pricelist > Pricelist (old pricelist.php)
+  PRICELIST: {
+    GET: "/sales/getPricelist.php",
+    SAVE: "/sales/savePricelist.php",
+  },
   SCHEME: {
     GET: "/sales/getScheme.php",
     SAVE: "/sales/saveScheme.php",
@@ -721,11 +801,26 @@ export const EPP_API = {
     GET: "/sales/getCloseSo.php",
     ACTION: "/sales/closeSoAction.php",
   },
+  CHANGE_DATE: {
+    GET: "/sales/getChangeDate.php",
+    SAVE: "/sales/saveChangeDate.php",
+  },
   SALE_RETURN: {
     GET: "/sales/getSaleReturn.php",
     OPTIONS: "/sales/getSretOptions.php",
     SAVE: "/sales/saveSaleReturn.php",
     ACTION: "/sales/sretAction.php",
+  },
+  SO_AMD: {
+    GET: "/sales/getSoAmd.php",
+    OPTIONS: "/sales/getSoAmdOptions.php",
+    ACTION: "/sales/soAmdAction.php",
+  },
+  CLAIM: {
+    GET: "/sales/getClaim.php",
+    OPTIONS: "/sales/getClaimOptions.php",
+    ACTION: "/sales/claimAction.php",
+    PRINT: "/sales/printClaim.php",
   },
   INSTRUMENT: {
     GET: "/qa/getInstrument.php",

@@ -11,6 +11,7 @@ import {
   saveGrnLine,
 } from "../../services/eppGrnCorrectionService";
 import EppPageHeader from "../../components/common/EppPageHeader";
+import TickBox from "../../components/common/EppTickBox";
 import "../../components/common/eppPickerLayout.css";
 import "../system/codeTable/eppCodeTable.css";
 import "../vendor/common/vendorMaster.css";
@@ -317,20 +318,17 @@ const EppGrnCorrection = ({ entry }) => {
                       return (
                         <tr key={line.id} className={ticked[line.id] ? "is-on" : undefined}>
                           <td className="text-center">
-                            <input
-                              type="checkbox"
-                              className="form-check-input"
+                            <TickBox
                               checked={Boolean(ticked[line.id])}
                               disabled={busy}
-                              onChange={(event) => {
-                                const on = event.target.checked;
+                              onChange={(on) => {
                                 setTicked((prev) => ({ ...prev, [line.id]: on }));
                                 if (!on) {
                                   setDrafts((prev) => ({ ...prev, [line.id]: undefined }));
                                   setErrors((prev) => ({ ...prev, [line.id]: undefined }));
                                 }
                               }}
-                              aria-label={`Change line ${index + 1}`}
+                              label={`Change line ${index + 1}`}
                               title="Tick to change quantity / rate"
                             />
                           </td>

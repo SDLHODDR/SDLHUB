@@ -20,10 +20,14 @@ const TASK_STATUS = {
  * onDecided(task) gets the task reloaded.
  * getExtra(): what the screen also asks for when authorizing, sent as "extra"; null when it isn't filled in (nothing is sent).
  * closeOnly: the task is only closed (Close Task, no reject), e.g. the employee task.
+ * actionLabel: the authorize / close button's text (e.g. "Release", "Send For Authorization").
+ * askRemarks: authorizing also asks for remarks (required), as rejecting does.
  */
-const EppTaskApproval = ({ task, onDecided, getExtra, closeOnly = false }) => {
+const EppTaskApproval = ({ task, onDecided, getExtra, closeOnly = false, actionLabel = "", askRemarks = false }) => {
   const [busy, setBusy] = useState(false);
-  const [reject, setReject] = useState(null); // { remarks, error } while the reject popup is open
+  // { mode: "X" reject | "C" authorize with remarks, remarks, error, extra } while the remarks popup is open
+  const [reject, setReject] = useState(null);
+  const authText = actionLabel || (closeOnly ? "Close Task" : "Authorize");
   const status =
     closeOnly && task.status !== "X"
       ? [task.status === "O" ? "Open" : "Closed", task.status === "O" ? "bg-warning" : "bg-success"]
@@ -49,7 +53,11 @@ const EppTaskApproval = ({ task, onDecided, getExtra, closeOnly = false }) => {
     if (busy) return;
     const extra = getExtra?.();
     if (extra === null) return;
-    const ok = await confirmAction(closeOnly ? "Close task?" : "Authorize?", task.description || task.tranCode, {
+    if (askRemarks) {
+      setReject({ mode: "C", remarks: "", error: "", extra });
+      return;
+    }
+    const ok = await confirmAction(`${authText}?`, task.description || task.tranCode, {
       confirmButtonClass: "dreampos-btn-primary",
     });
     if (ok) decide("C", "", extra);
@@ -58,10 +66,12 @@ const EppTaskApproval = ({ task, onDecided, getExtra, closeOnly = false }) => {
   const handleReject = () => {
     const remarks = reject.remarks.trim();
     if (!remarks) {
-      setReject((prev) => ({ ...prev, error: "Please enter the reason for rejecting." }));
+      const what = reject.mode === "C" ? "the remarks" : "the reason for rejecting";
+      setReject((prev) => ({ ...prev, error: `Please enter ${what}.` }));
       return;
     }
-    decide("X", remarks);
+    if (reject.mode === "C") decide("C", remarks, reject.extra);
+    else decide("X", remarks);
   };
 
   return (
@@ -87,12 +97,13 @@ const EppTaskApproval = ({ task, onDecided, getExtra, closeOnly = false }) => {
         {task.canDecide && closeOnly ? (
           <button type="button" className="btn btn-warning" onClick={handleAuthorize} disabled={busy}>
             <i className="ti ti-circle-check me-1" />
-            Close Task
+            {authText}
           </button>
         ) : task.canDecide ? (
           <SDLAuthorizationActionButtons
             onAuthorize={handleAuthorize}
-            onReject={() => setReject({ remarks: "", error: "" })}
+            authorizeLabel={authText}
+            onReject={() => setReject({ mode: "X", remarks: "", error: "" })}
             loading={busy}
           />
         ) : (
@@ -104,22 +115,28 @@ const EppTaskApproval = ({ task, onDecided, getExtra, closeOnly = false }) => {
 
       {reject && (
         <EppModal
-          title="Reject"
+          title={reject.mode === "C" ? authText : "Reject"}
           subtitle={task.description || task.tranCode}
           busy={busy}
           onClose={() => !busy && setReject(null)}
           onSubmit={handleReject}
           footer={
             <>
-              <SaveButton type="submit" onClick={undefined} isSubmitting={busy} className="btn-danger">
-                Reject
+              <SaveButton
+                type="submit"
+                onClick={undefined}
+                isSubmitting={busy}
+                className={reject.mode === "C" ? "btn-success" : "btn-danger"}
+              >
+                {reject.mode === "C" ? authText : "Reject"}
               </SaveButton>
               <CancelButton onClick={() => setReject(null)} disabled={busy} />
             </>
           }
         >
           <label className="form-label" htmlFor="epp-task-reject">
-            Reason for rejecting<span className="text-danger ms-1">*</span>
+            {reject.mode === "C" ? "Remarks" : "Reason for rejecting"}
+            <span className="text-danger ms-1">*</span>
           </label>
           <textarea
             id="epp-task-reject"
@@ -128,7 +145,7 @@ const EppTaskApproval = ({ task, onDecided, getExtra, closeOnly = false }) => {
             rows={3}
             maxLength={200}
             value={reject.remarks}
-            onChange={(event) => setReject({ remarks: event.target.value, error: "" })}
+            onChange={(event) => setReject((prev) => ({ ...prev, remarks: event.target.value, error: "" }))}
             disabled={busy}
             autoFocus
           />

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLDataTable from "../../../../shared/components/datatable/SDLDataTable";
 import SDLReactSelect from "../../../../shared/components/form/SDLReactSelect";
+import SDLReactMultiSelect from "../../../../shared/components/form/SDLReactMultiSelect";
 import { getPortalFromPath } from "../../../../shared/config/portalConfig";
 import { handleError } from "../../../../shared/services/errorHandler";
 import {
@@ -42,12 +43,12 @@ const COLUMNS = [
  * ePortal > Reports > Telephone Extension List: Show Data lists the active employees' extensions.
  * The filters work alone or together, and list everyone who matches ("-" without an extension);
  * without a filter only employees who have an extension are listed. "All" in either filter gives
- * the complete list. Choosing a department also limits the employees offered. Export to PDF
- * downloads the list for the chosen filters.
+ * the complete list. Several departments can be chosen; they also limit the employees offered.
+ * Export to PDF downloads the list for the chosen filters.
  */
 const TelephoneExtensionList = () => {
   const [filters, setFilters] = useState(null); // { departments, employees }, null while loading
-  const [department, setDepartment] = useState("");
+  const [departments, setDepartments] = useState([]); // chosen department ids, or [ALL]
   const [employee, setEmployee] = useState("");
   const [rows, setRows] = useState(null); // null until Show Data
   const [loading, setLoading] = useState(false);
@@ -76,17 +77,25 @@ const TelephoneExtensionList = () => {
 
   const employeeOptions = useMemo(() => {
     const all = filters?.employees || [];
-    const offered = department && department !== ALL ? all.filter((e) => e.depts.includes(department)) : all;
+    const chosen = departments.filter((d) => d !== ALL);
+    const offered = chosen.length ? all.filter((e) => e.depts.some((d) => chosen.includes(d))) : all;
     return [ALL_EMPLOYEES, ...offered];
-  }, [filters, department]);
+  }, [filters, departments]);
+
+  // Sent as one comma separated value: "4,31", or "ALL".
+  const department = departments.join(",");
 
   // A changed filter clears the table, so it never shows another selection's data.
-  const changeDepartment = (value) => {
-    setDepartment(value);
-    // Keep the chosen employee when they belong to the new department.
-    if (value && value !== ALL && employee && employee !== ALL) {
+  const changeDepartment = (values) => {
+    // "All Departments" and single departments exclude each other: the one picked last wins.
+    const picked = values.filter((v) => !departments.includes(v));
+    const next = picked.includes(ALL) ? [ALL] : values.filter((v) => v !== ALL);
+    setDepartments(next);
+    // Keep the chosen employee when they belong to one of the departments.
+    const ids = next.filter((d) => d !== ALL);
+    if (ids.length && employee && employee !== ALL) {
       const chosen = (filters?.employees || []).find((e) => e.value === employee);
-      if (!chosen?.depts.includes(value)) setEmployee("");
+      if (!chosen?.depts.some((d) => ids.includes(d))) setEmployee("");
     }
     setRows(null);
   };
@@ -140,11 +149,11 @@ const TelephoneExtensionList = () => {
           <div className="row g-3 align-items-end">
             <div className="col-12 col-md-4">
               <label className="form-label mb-2">Department</label>
-              <SDLReactSelect
-                value={department}
+              <SDLReactMultiSelect
+                value={departments}
                 options={departmentOptions}
                 onChange={changeDepartment}
-                placeholder="Select Department"
+                placeholder="Select Departments"
                 isDisabled={busy}
               />
             </div>

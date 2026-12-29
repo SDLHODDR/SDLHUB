@@ -127,9 +127,9 @@ const Timesheet = () => {
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
 
   const tasks = dayData?.tasks || [];
-  const editable = Boolean(dayData?.editable); // today, before the cut-off (decided by the server)
+  const editable = Boolean(dayData?.editable); // today, or yesterday before 10:30 AM (decided by the server)
   const day = dayData?.day;
-  const cutoff = dayData?.cutoff || "7:30 PM";
+  const cutoff = dayData?.cutoff || "10:30 AM the next day"; // when this day locks (from the server)
   const isSubmitted = day?.status === "S";
   // Submitted earlier, then changed: back to Draft and needs submitting again.
   const needsResubmit = day?.status === "D" && Boolean(day?.submittedOn);
@@ -170,7 +170,7 @@ const Timesheet = () => {
     const confirmed = await confirmAction(
       "Submit Timesheet",
       `Submit ${tasks.length} task(s) for ${toDMYDate(isoToDate(selectedDate))}? You can't change it after submitting.`,
-      { note: `Note: You can add, change and submit today's tasks only till ${cutoff}. Any change after submitting has to be submitted again.` },
+      { note: `Note: You can add, change and submit this day's tasks only till ${cutoff}. Any change after submitting has to be submitted again.` },
     );
     if (!confirmed) return;
 
@@ -372,7 +372,7 @@ const Timesheet = () => {
         {editable && !needsResubmit && (
           <div className="text-muted small mb-2">
             <i className="ti ti-clock me-1" />
-            You can add, edit and submit today's tasks until {cutoff}
+            You can add, edit and submit this day's tasks until {cutoff}
             {isSubmitted ? "; any change will need to be submitted again." : "."}
           </div>
         )}

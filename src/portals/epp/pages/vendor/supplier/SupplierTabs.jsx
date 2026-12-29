@@ -12,6 +12,7 @@ import EppAddButton from "../../../components/common/EppAddButton";
 import VendorRowsTab from "../common/VendorRowsTab";
 import VendorGrid from "../common/VendorGrid";
 import { labelOf, required, show } from "../common/vendorHelpers";
+import TickBox from "../../../components/common/EppTickBox";
 
 /* The list tabs of the Supplier page: Site Supplier and Supplier Items. */
 
@@ -183,12 +184,10 @@ const ItemPicker = ({ supplier, site, itemSer, onClose, onSaved }) => {
               <thead>
                 <tr>
                   <th style={{ width: 50 }} className="text-center">
-                    <input
-                      type="checkbox"
-                      className="form-check-input"
-                      aria-label="Select all"
+                    <TickBox
+                      label="Select all"
                       checked={allVisible}
-                      onChange={(event) => toggleAll(event.target.checked)}
+                      onChange={(on) => toggleAll(on)}
                       disabled={saving || !visible.length}
                     />
                   </th>
@@ -210,15 +209,13 @@ const ItemPicker = ({ supplier, site, itemSer, onClose, onSaved }) => {
                 {visible.map((i) => (
                   <tr key={i.ITEM_CODE}>
                     <td className="text-center">
-                      <input
-                        type="checkbox"
-                        className="form-check-input"
-                        aria-label={`Select ${i.ITEM_CODE}`}
+                      <TickBox
+                        label={`Select ${i.ITEM_CODE}`}
                         checked={i.mapped}
-                        onChange={(event) =>
+                        onChange={(on) =>
                           update(i.ITEM_CODE, {
-                            mapped: event.target.checked,
-                            APPROVED: event.target.checked ? i.APPROVED : "N",
+                            mapped: on,
+                            APPROVED: on ? i.APPROVED : "N",
                           })
                         }
                         disabled={saving}
@@ -227,15 +224,13 @@ const ItemPicker = ({ supplier, site, itemSer, onClose, onSaved }) => {
                     <td>{i.ITEM_CODE}</td>
                     <td>{i.DESCR}</td>
                     <td className="text-center">
-                      <input
-                        type="checkbox"
-                        className="form-check-input"
-                        aria-label={`Approve ${i.ITEM_CODE}`}
+                      <TickBox
+                        label={`Approve ${i.ITEM_CODE}`}
                         checked={i.APPROVED === "Y"}
-                        onChange={(event) =>
+                        onChange={(on) =>
                           update(i.ITEM_CODE, {
-                            APPROVED: event.target.checked ? "Y" : "N",
-                            mapped: i.mapped || event.target.checked,
+                            APPROVED: on ? "Y" : "N",
+                            mapped: i.mapped || on,
                           })
                         }
                         disabled={saving}

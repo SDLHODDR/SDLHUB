@@ -8,6 +8,7 @@ import EppModal from "../../../components/common/EppModal";
 import { getPoOptions, savePoSpecs } from "../../../services/eppPurchaseOrderService";
 import { fieldErrors } from "../../attendance/attendanceUtils";
 import { ok } from "../../outward/outwardUtils";
+import TickBox from "../../../components/common/EppTickBox";
 
 const EXTRA_ROWS = 5;
 
@@ -97,12 +98,11 @@ const PoSpecsModal = ({ po, line, readOnly, maxLength, onClose, onSaved }) => {
           {shownSite.length + shownExtra.length === 0 && <div className="text-muted">No specifications.</div>}
           {shownSite.map((s) => (
             <div className="epp-po-spec" key={s.id}>
-              <input
-                type="checkbox"
-                className="form-check-input epp-enq-check"
+              <TickBox
+                className="epp-enq-check"
                 checked={s.checked}
                 disabled={readOnly || busy}
-                onChange={(e) => setSite(s.id, { checked: e.target.checked })}
+                onChange={(on) => setSite(s.id, { checked: on })}
                 title="Print on the order"
               />
               <div className="flex-grow-1">

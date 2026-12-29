@@ -4,9 +4,10 @@ import {
     getGPDataDetails,
     saveGPData,
     saveGPDataAUTH,
+    closeOutdoorNoRemarks,
 } from "../services/outdoorDutyService";
 
-import { notifyError, notifySuccess } from "../../../shared/services/alertService";
+import { notifyError, notifySuccess, confirmAction } from "../../../shared/services/alertService";
 import SDLtextEditor  from "../../../shared/components/editor/SDLtextEditor";
 import { stripHtmlToText, toDMYDate } from "../../../shared/utils/formatUtils";
 import { handleError } from "../../../shared/services/errorHandler";
@@ -178,6 +179,28 @@ const OutdoorDutyModal = ({
             setSubmittingAction(null); // re-enable on error
         } finally {
             setSubmittingAction(null); // ALWAYS reset
+        }
+    };
+
+    // The meeting had no outcome: close the approved outdoor without remarks (the manager is notified).
+    const hasPostRemarks = !!stripHtmlToText(formData.POST_REMARKS || "").trim();
+    const handleCloseNoRemarks = async () => {
+        if (!(await confirmAction("Close this Outdoor Duty without Post Meeting Remarks? Your manager will be notified."))) return;
+        setSubmittingAction("close");
+        try {
+            const response = await closeOutdoorNoRemarks(modalState.id);
+            if (response?.status) {
+                notifySuccess(response?.message || "Outdoor Duty closed.");
+                resetForm();
+                onSuccess?.();
+                closeModal();
+            } else {
+                notifyError(response?.message || "Unable to close the Outdoor Duty.");
+            }
+        } catch (err) {
+            handleError(err, { context: "Close outdoor duty", fallback: "Unable to close the Outdoor Duty." });
+        } finally {
+            setSubmittingAction(null);
         }
     };
 
@@ -532,6 +555,9 @@ const OutdoorDutyModal = ({
                       <div className="char-counter">
                         {getByteLength(stripHtmlToText(formData.POST_REMARKS || ""))} / {MAX_POST_REMARKS_BYTES}
                       </div>
+                      <div className="text-muted small">
+                        No outcome from the meeting? Leave the remarks empty and use Close without Remarks.
+                      </div>
                     </div>
 
                     {/* Attachments are optional */}
@@ -640,9 +666,25 @@ const OutdoorDutyModal = ({
                           Processing...
                         </>
                       ) : (
-                        "Save"
+                        isPostRemarkNwMode ? "Send Remarks" : "Save"
                       )}
                   </button>
+                  )}
+                  {isPostRemarkNwMode && (
+                    <button type="button" className="btn btn-outline-danger"
+                      onClick={handleCloseNoRemarks}
+                      disabled={isSubmitting || hasPostRemarks}
+                      title={hasPostRemarks ? "Remarks entered: use Send Remarks" : "The meeting had no outcome"}
+                    >
+                      {submittingAction === "close" ? (
+                        <>
+                          <span className="spinner-border spinner-border-sm me-2"></span>
+                          Processing...
+                        </>
+                      ) : (
+                        "Close without Remarks"
+                      )}
+                    </button>
                   )}
                   {!isPostRemarkNwMode && (
                     <button type="submit" className="btn btn-success" data-bs-dismiss="modal"

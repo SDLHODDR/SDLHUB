@@ -12,6 +12,7 @@ import VendorField from "../vendor/common/VendorField";
 import HolidayMonth from "./holiday/HolidayMonth";
 import HolidayYearModal from "./holiday/HolidayYearModal";
 import { showIso } from "./holiday/holidayDates";
+import TickBox from "../../components/common/EppTickBox";
 import "../../components/common/eppPickerLayout.css";
 import "../system/codeTable/eppCodeTable.css";
 import "../vendor/common/vendorMaster.css";
@@ -219,11 +220,9 @@ const EppHolidayCalendar = ({ entry }) => {
               <div className="col-xl-6">
                 <div className="epp-hol-groups-head">
                   <label className="epp-hol-check">
-                    <input
-                      type="checkbox"
-                      className="form-check-input"
+                    <TickBox
                       checked={allShownOn}
-                      onChange={(event) => toggleShown(event.target.checked)}
+                      onChange={(on) => toggleShown(on)}
                       disabled={disabled || !shownGroups.length}
                     />
                     Groups
@@ -241,11 +240,9 @@ const EppHolidayCalendar = ({ entry }) => {
                 <div className={`epp-hol-groups${errors.groups ? " is-invalid" : ""}`}>
                   {shownGroups.map((g) => (
                     <label key={g.value} className={`epp-hol-check${groups.has(g.value) ? " is-on" : ""}`}>
-                      <input
-                        type="checkbox"
-                        className="form-check-input"
+                      <TickBox
                         checked={groups.has(g.value)}
-                        onChange={(event) => toggleGroup(g.value, event.target.checked)}
+                        onChange={(on) => toggleGroup(g.value, on)}
                         disabled={disabled}
                       />
                       {g.label}

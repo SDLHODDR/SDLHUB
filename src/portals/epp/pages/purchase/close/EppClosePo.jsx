@@ -12,6 +12,7 @@ import { ok } from "../../outward/outwardUtils";
 import { money } from "../po/poUtils";
 import PoCloseLinesModal from "./PoCloseLinesModal";
 import EppPageHeader from "../../../components/common/EppPageHeader";
+import { tickColumn } from "../../../components/common/eppTickColumn";
 import "../../../components/common/eppPickerLayout.css";
 import "../../system/codeTable/eppCodeTable.css";
 import "../../vendor/common/vendorMaster.css";
@@ -101,30 +102,17 @@ const EppClosePo = ({ entry }) => {
   };
 
   const columns = [
-    {
-      header: (
-        <input
-          type="checkbox"
-          className="form-check-input epp-enq-check"
-          title="Tick all"
-          checked={allPicked}
-          disabled={busy || !closable.length}
-          onChange={(e) => setPicked(Object.fromEntries(closable.map((o) => [o.poNo, e.target.checked])))}
-        />
-      ),
-      body: (r) => (
-        <input
-          type="checkbox"
-          className="form-check-input epp-enq-check"
-          checked={r.on}
-          disabled={busy || Boolean(r.amdNo)}
-          title={r.amdNo ? `Amendment ${r.amdNo} is in progress` : ""}
-          onChange={(e) => setPicked((p) => ({ ...p, [r.poNo]: e.target.checked }))}
-        />
-      ),
-      style: { width: "50px" },
-      className: "text-center",
-    },
+    tickColumn({
+      all: allPicked,
+      onAll: (on) => setPicked(Object.fromEntries(closable.map((o) => [o.poNo, on]))),
+      allDisabled: busy || !closable.length,
+      on: (r) => r.on,
+      onToggle: (r, on) => setPicked((p) => ({ ...p, [r.poNo]: on })),
+      rowDisabled: (r) => busy || Boolean(r.amdNo),
+      label: (r) => `Close ${r.poNo}`,
+      title: (r) => (r.amdNo ? `Amendment ${r.amdNo} is in progress` : `Close ${r.poNo}`),
+      className: "epp-enq-check",
+    }),
     { field: "poNo", header: "Purchase Order", sortable: true, style: { width: "150px" }, className: "fw-semibold" },
     {
       field: "date",

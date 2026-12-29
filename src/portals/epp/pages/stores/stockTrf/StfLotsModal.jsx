@@ -13,6 +13,7 @@ import { fieldErrors } from "../../attendance/attendanceUtils";
 import { ok } from "../../outward/outwardUtils";
 import { qtyError } from "../indent/indentUtils";
 import { amt2, qty3 } from "../adjIssue/adjIssueUtils";
+import TickBox from "../../../components/common/EppTickBox";
 
 const keyOf = (r) => `${r.lot}|${r.bin}`;
 const CONTEXT = "Stock Transfer - Site";
@@ -183,15 +184,7 @@ const StfLotsModal = ({ adj, itemCode: fixedItem = "", itemLabel: fixedLabel = "
       header: "",
       style: { width: "36px" },
       className: "text-center",
-      body: (r) => (
-        <input
-          type="checkbox"
-          className="form-check-input"
-          checked={r.on}
-          disabled={r.busy}
-          onChange={(e) => toggle(r, e.target.checked)}
-        />
-      ),
+      body: (r) => <TickBox checked={r.on} disabled={r.busy} onChange={(on) => toggle(r, on)} />,
     },
     { field: "lot", header: "Lot No", style: { width: "105px" }, className: "fw-semibold" },
     { field: "bin", header: "Bin No", style: { width: "80px" } },

@@ -12,6 +12,7 @@ import { confirmAction, notifySuccess } from "../../../../shared/services/alertS
 import { deleteAuditColumn, getAuditTable, getAuditTables, saveAuditColumn } from "../../services/eppAuditLogService";
 import SDLSearch from "../../../../shared/components/datatable/SDLSearch";
 import EppPageHeader from "../../components/common/EppPageHeader";
+import TickBox from "../../components/common/EppTickBox";
 import "../../components/common/eppPickerLayout.css";
 import "./eppAuditLog.css";
 
@@ -373,9 +374,7 @@ const EppAuditLog = ({ entry }) => {
                   const pk = data.pkColumns.includes(col.name);
                   return (
                     <div className="form-check" key={col.name}>
-                      <input
-                        className="form-check-input"
-                        type="checkbox"
+                      <TickBox
                         id={`epp-audit-key-${col.name}`}
                         checked={pk || values.keys.includes(col.name)}
                         disabled={pk || busy}

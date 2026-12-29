@@ -23,6 +23,7 @@ import { fieldErrors } from "../attendance/attendanceUtils";
 import { ok } from "../outward/outwardUtils";
 import { TextField } from "./ticketBookFields";
 import EppPageHeader from "../../components/common/EppPageHeader";
+import TickBox from "../../components/common/EppTickBox";
 import "../system/codeTable/eppCodeTable.css";
 import "../vendor/common/vendorMaster.css";
 import "./eppTicketBook.css";
@@ -378,12 +379,10 @@ const EppTicketVoucher = ({ entry }) => {
               </div>
               <div className="col-xl-3 col-md-4">
                 <div className="form-check" style={{ paddingTop: 34 }}>
-                  <input
+                  <TickBox
                     id="tkv-pers"
-                    type="checkbox"
-                    className="form-check-input"
                     checked={head.PERS_BOOK === "Y"}
-                    onChange={(e) => setHeadField("PERS_BOOK", e.target.checked ? "Y" : "N")}
+                    onChange={(on) => setHeadField("PERS_BOOK", on ? "Y" : "N")}
                     disabled={locked || working}
                   />
                   <label className="form-check-label" htmlFor="tkv-pers">
@@ -455,13 +454,11 @@ const EppTicketVoucher = ({ entry }) => {
                     return [
                       <tr key={`${t.ticketId}-h`} className={`epp-tkv-head${l.on ? " on" : ""}`}>
                         <td className="text-center">
-                          <input
-                            type="checkbox"
-                            className="form-check-input"
+                          <TickBox
                             checked={l.on}
-                            onChange={(e) => setLine(t.ticketId, { on: e.target.checked })}
+                            onChange={(on) => setLine(t.ticketId, { on: on })}
                             disabled={locked || working}
-                            aria-label={`Tick ${t.person}`}
+                            label={`Tick ${t.person}`}
                           />
                         </td>
                         <td colSpan={2} className="fw-semibold">

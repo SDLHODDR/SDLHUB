@@ -1,5 +1,6 @@
 import { getSupplierOptions, saveSupplier } from "../../../services/eppSupplierService";
 import VendorBasicForm from "../common/VendorBasicForm";
+import TickBox from "../../../components/common/EppTickBox";
 
 const ADDR = ["ADDR1", "ADDR2", "ADDR3", "CITY", "STATE_CODE", "PIN", "TELE1", "TELE2", "TELE3"];
 const address = (prefix) => [
@@ -20,16 +21,15 @@ const SameAsAbove = ({ values, setValues, disabled }) => {
   const same = Boolean(values.ADDR1) && ADDR.every((f) => (values[f] || "") === (values[`CORS_${f}`] || ""));
   return (
     <span className="form-check d-inline-flex align-items-center gap-2">
-      <input
+      <TickBox
         id="epp-supp-same-addr"
-        type="checkbox"
-        className="form-check-input m-0"
+        className="m-0"
         checked={same}
         disabled={disabled}
-        onChange={(event) =>
+        onChange={(on) =>
           setValues((prev) => ({
             ...prev,
-            ...Object.fromEntries(ADDR.map((f) => [`CORS_${f}`, event.target.checked ? prev[f] || "" : ""])),
+            ...Object.fromEntries(ADDR.map((f) => [`CORS_${f}`, on ? prev[f] || "" : ""])),
           }))
         }
       />

@@ -208,7 +208,7 @@ const OutdoorDuty = () => {
     if (!row) return;
 
     const status = row.status?.trim()?.toUpperCase();
-    if (status === "A" && !row.postremarks) {
+    if (status === "A" && !row.postremarks && !row.postTaskClosed) {
       if (Number.isFinite(row.dateTimePass) && row.dateTimePass > 0) {
         notifyInfo("You can submit the Post Meeting Remarks on or after the outdoor duty date.");
       } else {

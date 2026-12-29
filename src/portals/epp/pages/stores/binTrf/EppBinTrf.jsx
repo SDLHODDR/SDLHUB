@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
-import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import SDLDataTable from "../../../../../shared/components/datatable/SDLDataTable";
 import SDLSearch from "../../../../../shared/components/datatable/SDLSearch";
 import SaveButton from "../../../../../shared/components/buttons/SaveButton";
@@ -12,6 +11,7 @@ import { fieldErrors } from "../../attendance/attendanceUtils";
 import { ok } from "../../outward/outwardUtils";
 import { qty3 } from "../adjIssue/adjIssueUtils";
 import EppPageHeader from "../../../components/common/EppPageHeader";
+import EppHeaderControls from "../../../components/common/EppHeaderControls";
 import "../../../components/common/eppPickerLayout.css";
 import "../../system/codeTable/eppCodeTable.css";
 import "../../vendor/common/vendorMaster.css";
@@ -228,18 +228,16 @@ const EppBinTrf = ({ entry }) => {
   return (
     <>
       <EppPageHeader title={pageTitle}>
-        <div className="epp-mst-actions epp-vnd-actions">
-          <div className="epp-enq-picker">
-            <SDLReactSelect
-              value={letter}
-              options={data.letters || []}
-              onChange={pick}
-              placeholder={`Items starting with (${(data.letters || []).length})`}
-              isClearable={false}
-              isDisabled={data.failed || loading || saving}
-            />
-          </div>
-        </div>
+        <EppHeaderControls
+          picker={{
+            value: letter,
+            options: data.letters || [],
+            onChange: pick,
+            placeholder: `Items starting with (${(data.letters || []).length})`,
+            isClearable: false,
+            isDisabled: data.failed || loading || saving,
+          }}
+        />
       </EppPageHeader>
 
       <div className="card">

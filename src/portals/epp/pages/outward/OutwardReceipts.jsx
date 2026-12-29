@@ -19,6 +19,7 @@ import {
 } from "../attendance/AttendanceFields";
 import { fieldErrors, showDate } from "../attendance/attendanceUtils";
 import { ok, withValue } from "./outwardUtils";
+import TickBox from "../../components/common/EppTickBox";
 
 const MAX_RECEIPT = 50;
 
@@ -306,14 +307,10 @@ const OutwardReceipts = ({ options, onSaved }) => {
           <div className="epp-out-check">
             <FieldLabel label="Receipt Entered" />
             <div className="form-check form-switch">
-              <input
+              <TickBox
                 id="epp-out-with-receipt"
-                type="checkbox"
-                className="form-check-input"
                 checked={filter.withReceipt}
-                onChange={(e) =>
-                  setFilterField("withReceipt", e.target.checked)
-                }
+                onChange={(on) => setFilterField("withReceipt", on)}
                 disabled={busy}
               />
               <label

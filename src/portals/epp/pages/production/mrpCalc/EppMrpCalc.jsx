@@ -20,6 +20,7 @@ import MrpPlanTable from "./MrpPlanTable";
 import MrpLevelTable from "./MrpLevelTable";
 import MrpMaterials from "./MrpMaterials";
 import { PLAN_TAB, levelTab, planErrors, isWhole, toNum } from "./mrpCalcUtils";
+import EppHeaderControls from "../../../components/common/EppHeaderControls";
 import "../../../components/common/eppPickerLayout.css";
 import "../../system/codeTable/eppCodeTable.css";
 import "../../vendor/common/vendorMaster.css";
@@ -433,18 +434,16 @@ const EppMrpCalc = ({ entry }) => {
   return (
     <>
       <EppPageHeader title={screenName}>
-        <div className="epp-mst-actions epp-vnd-actions">
-          <div className="epp-enq-picker">
-            <SDLReactSelect
-              value={calc?.id || ""}
-              options={data.calcs || []}
-              onChange={(next) => next && next !== calc?.id && load({ id: next })}
-              placeholder={`Calculations (${(data.calcs || []).length})`}
-              isClearable={false}
-              isDisabled={data.failed || lock}
-            />
-          </div>
-        </div>
+        <EppHeaderControls
+          picker={{
+            value: calc?.id || "",
+            options: data.calcs || [],
+            onChange: (next) => next && next !== calc?.id && load({ id: next }),
+            placeholder: `Calculations (${(data.calcs || []).length})`,
+            isClearable: false,
+            isDisabled: data.failed || lock,
+          }}
+        />
       </EppPageHeader>
 
       <div className="card">

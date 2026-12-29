@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
-import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import SaveButton from "../../../../../shared/components/buttons/SaveButton";
 import CancelButton from "../../../../../shared/components/buttons/CancelButton";
 import Badge from "../../../../../shared/components/Badge";
@@ -14,7 +13,6 @@ import {
   saveWoIssue,
 } from "../../../services/eppWoIssueService";
 import EppTaskApproval from "../../tasks/EppTaskApproval";
-import { EppViewToggle } from "../../../components/common/EppRecordsTable";
 import EppPageHeader from "../../../components/common/EppPageHeader";
 import VendorGrid from "../../vendor/common/VendorGrid";
 import { fieldErrors, showDate } from "../../attendance/attendanceUtils";
@@ -22,6 +20,7 @@ import { ok } from "../../outward/outwardUtils";
 import WoIssueListView from "./WoIssueListView";
 import WoIssueLots from "./WoIssueLots";
 import { dateError, fillQty, lotErrors, pickedOf, WI_STATUS_BADGE } from "./woIssueUtils";
+import EppHeaderControls from "../../../components/common/EppHeaderControls";
 import "../../../components/common/eppPickerLayout.css";
 import "../../system/codeTable/eppCodeTable.css";
 import "../../vendor/common/vendorMaster.css";
@@ -230,23 +229,21 @@ const EppWoIssue = ({ entry, task, onTaskChange }) => {
     <>
       <EppPageHeader title={pageTitle}>
         {!taskMode && (
-          <div className="epp-mst-actions epp-vnd-actions">
-            <div className="epp-enq-picker">
-              <SDLReactSelect
-                value={issue?.issueNo || ""}
-                options={setup.issues || []}
-                onChange={(next) => next && next !== issue?.issueNo && open(() => getWoIssue(next))}
-                placeholder={`Issues (${(setup.issues || []).length})`}
-                isClearable={false}
-                isDisabled={setup.failed || loading || locked}
-              />
-            </div>
-            <EppViewToggle
-              view={view === "list" ? "table" : "form"}
-              onToggle={() => (view === "list" ? startNew() : setView("list"))}
-              disabled={setup.failed || loading || locked}
-            />
-          </div>
+          <EppHeaderControls
+            picker={{
+              value: issue?.issueNo || "",
+              options: setup.issues || [],
+              onChange: (next) => next && next !== issue?.issueNo && open(() => getWoIssue(next)),
+              placeholder: `Issues (${(setup.issues || []).length})`,
+              isClearable: false,
+              isDisabled: setup.failed || loading || locked,
+            }}
+            table={{
+              view: view === "list" ? "table" : "form",
+              onToggle: () => (view === "list" ? startNew() : setView("list")),
+              disabled: setup.failed || loading || locked,
+            }}
+          />
         )}
       </EppPageHeader>
 

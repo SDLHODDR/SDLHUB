@@ -13,6 +13,7 @@ const statusNote = (row) => {
   }
   if (row?.status !== "A") return null;
 
+  if (!row.postremarks && row.postTaskClosed && !row.postTaskOpen) return { text: "Closed without remarks", tone: "muted" };
   if (!row.postremarks) {
     // Post meeting remarks open on the duty date (Update Remarks button)
     const notYet = Number.isFinite(row.dateTimePass) && row.dateTimePass > 0;

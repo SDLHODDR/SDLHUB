@@ -1,4 +1,5 @@
 import { MONTH_NAMES, daysIn, firstWeekday, isoOf } from "./holidayDates";
+import TickBox from "../../../components/common/EppTickBox";
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -74,13 +75,7 @@ const HolidayMonth = ({ view, onView, selected, onChange, disabled }) => {
                 return (
                   <td key={col} className={on ? "is-on" : ""}>
                     <label className="epp-hol-day">
-                      <input
-                        type="checkbox"
-                        className="form-check-input"
-                        checked={on}
-                        onChange={(event) => toggle([iso], event.target.checked)}
-                        disabled={disabled}
-                      />
+                      <TickBox checked={on} onChange={(on) => toggle([iso], on)} disabled={disabled} />
                       {day}
                     </label>
                   </td>

@@ -1,0 +1,59 @@
+/* Accounts > Budget > Budget Groups */
+
+.epp-bdg-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 2rem;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+/* group rows, as the old page: a top group grey, a sum formula group green */
+.epp-bdg-top > td {
+  background: #eef0f2 !important;
+}
+
+.epp-bdg-formula > td {
+  background: #dcf7dc !important;
+}
+
+.epp-bdg-months {
+  margin-top: 0.25rem;
+}
+
+.epp-bdg-months .form-label {
+  font-size: 0.8rem;
+  margin-bottom: 0.15rem;
+}
+
+.epp-bdg-months input {
+  text-align: right;
+}
+
+.epp-bdg-actual {
+  font-size: 0.72rem;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.epp-bdg-total {
+  font-weight: 600;
+  margin-top: 0.5rem;
+}
+
+.epp-bdg-actions {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.epp-bdg-reprocess {
+  display: flex;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+.epp-bdg-prints {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}

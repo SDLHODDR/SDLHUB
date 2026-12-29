@@ -1,12 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
 import Badge from "../../../../../shared/components/Badge";
-import { handleError } from "../../../../../shared/services/errorHandler";
 import { formatDashDate } from "../../../../../shared/utils/formatUtils";
-import EppRecordsTable from "../../../components/common/EppRecordsTable";
-import { lastChangedFirst } from "../../../components/common/eppRecordsUtils";
 import { getSoOptions } from "../../../services/eppSalesOrderService";
-import { ok } from "../../outward/outwardUtils";
 import { SO_STATUS_BADGE } from "./soUtils";
+import EppYearTable from "../../../components/common/EppYearTable";
 
 const COLUMNS = [
   { field: "code", header: "Sale Order", sortable: true, style: { width: "130px" }, className: "fw-semibold" },
@@ -32,32 +28,15 @@ const COLUMNS = [
 
 /* Table view: every sale order of the company in the EPP year, last changed first. */
 const SoTableView = ({ onOpen, canEdit = true }) => {
-  const [rows, setRows] = useState(null);
-
-  useEffect(() => {
-    let live = true;
-    getSoOptions("all")
-      .then((res) => live && setRows(ok(res, "Unable to load the sale orders.")))
-      .catch((error) => {
-        if (!live || error?.cancelled) return;
-        handleError(error, { context: "Sales Order", fallback: "Unable to load the sale orders." });
-        setRows([]);
-      });
-    return () => {
-      live = false;
-    };
-  }, []);
-
-  const sorted = useMemo(() => lastChangedFirst((rows || []).map((r) => ({ ...r, code: r.soNo }))), [rows]);
-
   return (
-    <EppRecordsTable
-      rows={sorted}
+    <EppYearTable
+      load={() => getSoOptions("all")}
+      codeOf={(r) => r.soNo}
       columns={COLUMNS}
-      changedWidth="190px"
-      loading={rows === null}
-      onOpen={(code) => onOpen(code)}
+      onOpen={onOpen}
       view={(r) => !canEdit || r.status !== "N"}
+      context="Sales Order"
+      what="the sale orders"
     />
   );
 };

@@ -31,7 +31,8 @@ export const getOutdoorDutyActions = ({
     show: (row) => {
       const status = row.status?.trim()?.toUpperCase();
       // Flow: post meeting remarks once the request is approved, on or after the duty date
-      return !row.postremarks && status === "A" && Number.isFinite(row.dateTimePass) && row.dateTimePass <= 0 && !!row.outType;
+      // (not after it was closed without remarks)
+      return !row.postremarks && !row.postTaskClosed && status === "A" && Number.isFinite(row.dateTimePass) && row.dateTimePass <= 0 && !!row.outType;
     },
     onClick: (row) => updateRemarks(row),
   },

@@ -1,14 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
 import Badge from "../../../../../shared/components/Badge";
-import { handleError } from "../../../../../shared/services/errorHandler";
 import { formatDashDate } from "../../../../../shared/utils/formatUtils";
-import EppRecordsTable from "../../../components/common/EppRecordsTable";
-import { lastChangedFirst } from "../../../components/common/eppRecordsUtils";
 import { getRetailReturnRows } from "../../../services/eppRetailReturnService";
 import PurchaseMonthList from "../../purchase/PurchaseMonthList";
-import { ok } from "../../outward/outwardUtils";
 import { money } from "../../purchase/po/poUtils";
 import { srBadge } from "../saleReturn/srUtils";
+import EppYearTable from "../../../components/common/EppYearTable";
 
 const status = (r) => <Badge text={r.statusText} className={srBadge(r.status)} />;
 const net = (r) => money(r.net);
@@ -35,31 +31,10 @@ export const RrListView = ({ onOpen }) => (
 
 /* Table view: every retail return of the company in the EPP year, last changed first. */
 export const RrTableView = ({ onOpen }) => {
-  const [rows, setRows] = useState(null);
-
-  useEffect(() => {
-    let live = true;
-    getRetailReturnRows("all")
-      .then((res) => live && setRows(ok(res, "Unable to load the retail sale returns.")))
-      .catch((error) => {
-        if (!live || error?.cancelled) return;
-        handleError(error, {
-          context: "Sale Return (Retail Sales)",
-          fallback: "Unable to load the retail sale returns.",
-        });
-        setRows([]);
-      });
-    return () => {
-      live = false;
-    };
-  }, []);
-
-  const sorted = useMemo(() => lastChangedFirst((rows || []).map((r) => ({ ...r, code: r.tranId }))), [rows]);
-  const invOf = useMemo(() => Object.fromEntries((rows || []).map((r) => [r.tranId, r.invoiceId])), [rows]);
-
   return (
-    <EppRecordsTable
-      rows={sorted}
+    <EppYearTable
+      load={() => getRetailReturnRows("all")}
+      codeOf={(r) => r.tranId}
       columns={[
         { field: "code", header: "Return No", sortable: true, style: { width: "130px" }, className: "fw-semibold" },
         {
@@ -82,10 +57,10 @@ export const RrTableView = ({ onOpen }) => {
         },
         { field: "statusText", header: "Status", sortable: true, body: status, style: { width: "140px" } },
       ]}
-      changedWidth="190px"
-      loading={rows === null}
-      onOpen={(code) => onOpen(invOf[code])}
+      onOpen={(_code, r) => onOpen(r.invoiceId)}
       view={() => true}
+      context="Sale Return (Retail Sales)"
+      what="the retail sale returns"
     />
   );
 };

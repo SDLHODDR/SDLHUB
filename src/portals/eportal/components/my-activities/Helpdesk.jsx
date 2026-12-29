@@ -217,7 +217,13 @@ const Helpdesk = () => {
       style: { width: view === "queue" ? "30%" : "34%" },
       body: (r) => (
         <div>
-          <div className="hd-no">{r.no}</div>
+          <div className="hd-no">
+            {r.no}
+            {/* raised date (the time is in the ticket) */}
+            {r.raisedOn && (
+              <span className="hd-raised"> - {r.raisedOn.slice(0, 11)}</span>
+            )}
+          </div>
           <div className="hd-title">{r.title}</div>
           {r.category && <div className="hd-sub">{r.category}</div>}
         </div>
@@ -290,15 +296,14 @@ const Helpdesk = () => {
         ),
     },
     {
-      header: "Raised / Due",
-      field: "raisedIso",
+      // Last change (raised, reply, note, assign, status...): the list comes last changed first.
+      header: "Updated / Due",
+      field: "updatedIso",
       sortable: true,
-      sortFunction: (e) =>
-        [...e.data].sort((a, b) => (Number(a.id) - Number(b.id)) * e.order),
       style: { width: "15%" },
       body: (r) => (
         <div>
-          <div className="text-nowrap">{r.raisedOn}</div>
+          <div className="text-nowrap">{r.updatedOn || r.raisedOn}</div>
           {OPEN.includes(r.status) && r.dueOn && (
             <div className={`hd-sub${r.overdue ? " hd-over" : ""}`}>
               {r.overdue ? "Overdue since " : "Due "}
@@ -325,15 +330,6 @@ const Helpdesk = () => {
           </h6>
         </div>
         <div className="d-flex align-items-center gap-2 flex-wrap">
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => setRaising(true)}
-            disabled={!data}
-          >
-            <i className="ti ti-plus me-1" aria-hidden="true" />
-            New Ticket
-          </button>
           <BreadcrumbNav
             items={[
               { text: "Home", link: "/eportal/dashboard" },
@@ -346,112 +342,124 @@ const Helpdesk = () => {
 
       <div className="card eportal-wide-card">
         <div className="card-body">
-          <SDLTabsComponent
-            tabs={tabs}
-            selectedTab={view}
-            onTabChange={changeView}
-          >
-            <div className="hd-tiles mt-3">
-              {tiles.map((t) => (
-                <button
-                  key={t.key}
-                  type="button"
-                  className={`hd-tile${tile === t.key ? " is-active" : ""}`}
-                  style={{ "--hd-c": t.color }}
-                  onClick={() => setTile(tile === t.key ? null : t.key)}
-                  aria-pressed={tile === t.key}
-                  title={
-                    tile === t.key
-                      ? "Show all tickets"
-                      : `Show only: ${t.label.toLowerCase()}`
-                  }
-                >
-                  <i className={`ti ${t.icon}`} aria-hidden="true" />
-                  <span>
-                    <span className="hd-tile-num">
-                      {loading ? "…" : counts[t.key] || 0}
-                    </span>
-                    <span className="hd-tile-lbl">{t.label}</span>
-                  </span>
-                </button>
-              ))}
-            </div>
-
-            <div className="row g-2 align-items-center mb-3">
-              <div className="col-lg-4 col-md-6 col-12">
-                <SDLSearch
-                  value={search}
-                  onChange={setSearch}
-                  placeholder="Search ticket, subject, person..."
-                  className="mb-0"
-                />
-              </div>
-              <div className="col-lg-3 col-md-6 col-12">
-                <SDLReactSelect
-                  value={status}
-                  options={data?.statuses || []}
-                  onChange={(v) => setStatus(v)}
-                  placeholder="All statuses"
-                />
-              </div>
-              {view === "queue" && (
-                <div className="col-auto">
-                  <div
-                    className="hd-period"
-                    role="group"
-                    aria-label="Closed tickets of the last"
+          {/* Inside the card, top-right: on the tabs' line, above the tab content's border */}
+          <div className="hd-tabs-wrap">
+            <button
+              type="button"
+              className="btn btn-primary hd-card-action"
+              onClick={() => setRaising(true)}
+              disabled={!data}
+            >
+              <i className="ti ti-plus me-1" aria-hidden="true" />
+              New Ticket
+            </button>
+            <SDLTabsComponent
+              tabs={tabs}
+              selectedTab={view}
+              onTabChange={changeView}
+            >
+              <div className="hd-tiles mt-3">
+                {tiles.map((t) => (
+                  <button
+                    key={t.key}
+                    type="button"
+                    className={`hd-tile${tile === t.key ? " is-active" : ""}`}
+                    style={{ "--hd-c": t.color }}
+                    onClick={() => setTile(tile === t.key ? null : t.key)}
+                    aria-pressed={tile === t.key}
+                    title={
+                      tile === t.key
+                        ? "Show all tickets"
+                        : `Show only: ${t.label.toLowerCase()}`
+                    }
                   >
-                    {PERIODS.map((p) => (
-                      <button
-                        key={p.days}
-                        type="button"
-                        className={days === p.days ? "is-active" : ""}
-                        onClick={() => setDays(p.days)}
-                        disabled={loading}
-                        aria-pressed={days === p.days}
-                      >
-                        {p.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-              <div className="col d-none d-lg-block" />
-              <div className="col-auto">
-                <ResetButton onClick={reset} disabled={loading} />
+                    <i className={`ti ${t.icon}`} aria-hidden="true" />
+                    <span>
+                      <span className="hd-tile-num">
+                        {loading ? "…" : counts[t.key] || 0}
+                      </span>
+                      <span className="hd-tile-lbl">{t.label}</span>
+                    </span>
+                  </button>
+                ))}
               </div>
-            </div>
 
-            <div className="company-policies-table">
-              <SDLDataTable
-                key={`${view}|${tile}|${status}|${search}`}
-                data={filtered}
-                columns={columns}
-                onRowClick={(e) => setOpenId(e.data.id)}
-                loading={loading}
-                emptyMessage={
-                  loading
-                    ? " "
-                    : rows.length
-                      ? "No tickets match."
-                      : view === "mine"
-                        ? "You have not raised any tickets. Use New Ticket to raise one."
-                        : "No tickets in this period."
-                }
-                className="company-policies-grid hd-grid"
-                tableStyle={{ width: "100%", tableLayout: "fixed" }}
-                removableSort
-                paginator
-                rows={10}
-              />
-            </div>
-            <p className="hd-foot">
-              <i className="ti ti-info-circle me-1" aria-hidden="true" />
-              {view === "mine"
-                ? `A resolved ticket closes by itself after ${data?.limits?.autoCloseDays || 3} days if you do not confirm or reopen it.`
-                : "Open and resolved tickets are always listed; closed and cancelled ones for the period chosen."}
-            </p>
-          </SDLTabsComponent>
+              <div className="row g-2 align-items-center mb-3">
+                <div className="col-lg-4 col-md-6 col-12">
+                  <SDLSearch
+                    value={search}
+                    onChange={setSearch}
+                    placeholder="Search ticket, subject, person..."
+                    className="mb-0"
+                  />
+                </div>
+                <div className="col-lg-3 col-md-6 col-12">
+                  <SDLReactSelect
+                    value={status}
+                    options={data?.statuses || []}
+                    onChange={(v) => setStatus(v)}
+                    placeholder="All statuses"
+                  />
+                </div>
+                {view === "queue" && (
+                  <div className="col-auto">
+                    <div
+                      className="hd-period"
+                      role="group"
+                      aria-label="Closed tickets of the last"
+                    >
+                      {PERIODS.map((p) => (
+                        <button
+                          key={p.days}
+                          type="button"
+                          className={days === p.days ? "is-active" : ""}
+                          onClick={() => setDays(p.days)}
+                          disabled={loading}
+                          aria-pressed={days === p.days}
+                        >
+                          {p.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                <div className="col d-none d-lg-block" />
+                <div className="col-auto">
+                  <ResetButton onClick={reset} disabled={loading} />
+                </div>
+              </div>
+
+              <div className="company-policies-table">
+                <SDLDataTable
+                  key={`${view}|${tile}|${status}|${search}`}
+                  data={filtered}
+                  columns={columns}
+                  onRowClick={(e) => setOpenId(e.data.id)}
+                  loading={loading}
+                  emptyMessage={
+                    loading
+                      ? " "
+                      : rows.length
+                        ? "No tickets match."
+                        : view === "mine"
+                          ? "You have not raised any tickets. Use New Ticket to raise one."
+                          : "No tickets in this period."
+                  }
+                  className="company-policies-grid hd-grid"
+                  tableStyle={{ width: "100%", tableLayout: "fixed" }}
+                  removableSort
+                  paginator
+                  rows={10}
+                />
+              </div>
+              <p className="hd-foot">
+                <i className="ti ti-info-circle me-1" aria-hidden="true" />
+                {view === "mine"
+                  ? `A resolved ticket closes by itself after ${data?.limits?.autoCloseDays || 3} days if you do not confirm or reopen it.`
+                  : "Open and resolved tickets are always listed; closed and cancelled ones for the period chosen."}
+              </p>
+            </SDLTabsComponent>
+          </div>
         </div>
       </div>
 

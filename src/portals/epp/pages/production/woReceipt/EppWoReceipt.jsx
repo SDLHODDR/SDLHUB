@@ -1,19 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import SDLPageLoader from "../../../../../shared/components/SDLPageLoader";
-import SDLReactSelect from "../../../../../shared/components/form/SDLReactSelect";
 import SaveButton from "../../../../../shared/components/buttons/SaveButton";
 import CancelButton from "../../../../../shared/components/buttons/CancelButton";
 import Badge from "../../../../../shared/components/Badge";
 import { handleError } from "../../../../../shared/services/errorHandler";
 import { confirmAction, notifySuccess } from "../../../../../shared/services/alertService";
 import { getWoReceipt, receiveWoReceipt, saveWoReceipt, sendWoReceipt } from "../../../services/eppWoReceiptService";
-import { EppViewToggle } from "../../../components/common/EppRecordsTable";
 import EppPageHeader from "../../../components/common/EppPageHeader";
 import VendorGrid from "../../vendor/common/VendorGrid";
 import { fieldErrors, showDate } from "../../attendance/attendanceUtils";
 import { ok } from "../../outward/outwardUtils";
 import WrcListView from "./WrcListView";
 import { WRC_STATUS_BADGE } from "./woReceiptUtils";
+import EppHeaderControls from "../../../components/common/EppHeaderControls";
 import "../../../components/common/eppPickerLayout.css";
 import "../../system/codeTable/eppCodeTable.css";
 import "../../vendor/common/vendorMaster.css";
@@ -271,23 +270,21 @@ const EppWoReceipt = ({ entry, task, onTaskChange }) => {
     <>
       <EppPageHeader title={pageTitle}>
         {!taskMode && (
-          <div className="epp-mst-actions epp-vnd-actions">
-            <div className="epp-enq-picker">
-              <SDLReactSelect
-                value={receipt?.tranId || ""}
-                options={data.receipts || []}
-                onChange={(next) => next && next !== receipt?.tranId && load(next)}
-                placeholder={`Receipts (${(data.receipts || []).length})`}
-                isClearable={false}
-                isDisabled={data.failed || loading || Boolean(busy)}
-              />
-            </div>
-            <EppViewToggle
-              view={view === "list" ? "table" : "form"}
-              onToggle={() => setView(view === "list" ? "form" : "list")}
-              disabled={data.failed || loading || Boolean(busy)}
-            />
-          </div>
+          <EppHeaderControls
+            picker={{
+              value: receipt?.tranId || "",
+              options: data.receipts || [],
+              onChange: (next) => next && next !== receipt?.tranId && load(next),
+              placeholder: `Receipts (${(data.receipts || []).length})`,
+              isClearable: false,
+              isDisabled: data.failed || loading || Boolean(busy),
+            }}
+            table={{
+              view: view === "list" ? "table" : "form",
+              onToggle: () => setView(view === "list" ? "form" : "list"),
+              disabled: data.failed || loading || Boolean(busy),
+            }}
+          />
         )}
       </EppPageHeader>
 

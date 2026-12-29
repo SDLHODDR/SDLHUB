@@ -7,6 +7,7 @@ import EppModal from "../../../components/common/EppModal";
 import { deleteQcOrderDoc, openQcOrderDoc, uploadQcOrderDoc } from "../../../services/eppQcOrderService";
 import { fieldErrors } from "../../attendance/attendanceUtils";
 import { ok } from "../../outward/outwardUtils";
+import DeleteButton from "../../../../../shared/components/buttons/DeleteButton";
 
 const DOC_ACCEPT = ".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx";
 
@@ -84,18 +85,7 @@ const QcoDocsModal = ({ order, docs, canEdit, onClose, onChanged }) => {
               ) : (
                 <span className="text-muted small">Not on this server</span>
               )}
-              {canEdit && (
-                <button
-                  type="button"
-                  className="btn btn-sm btn-outline-danger"
-                  title="Remove"
-                  aria-label={`Remove ${d.name}`}
-                  disabled={busy}
-                  onClick={() => remove(d)}
-                >
-                  <i className="ti ti-trash" />
-                </button>
-              )}
+              {canEdit && <DeleteButton ariaLabel={`Remove ${d.name}`} disabled={busy} onClick={() => remove(d)} />}
             </li>
           ))}
         </ul>

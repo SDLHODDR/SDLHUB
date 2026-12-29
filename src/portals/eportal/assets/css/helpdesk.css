@@ -40,6 +40,7 @@
 .hd-period button.is-active { background: #ea7a12; color: #fff; font-weight: 600; }
 .hd-page .p-datatable thead th .p-column-title { word-break: keep-all; overflow-wrap: normal; }
 .hd-no { font-weight: 600; color: #1f2937; white-space: nowrap; }
+.hd-raised { font-weight: 400; color: #6b7280; }
 .hd-title { font-weight: 600; color: #1f2937; overflow-wrap: anywhere; }
 .hd-sub { font-size: 12px; color: #6b7280; overflow-wrap: anywhere; }
 .hd-over { color: #dc2626; font-weight: 600; }
@@ -320,3 +321,17 @@
 /* ---------- Setup ---------- */
 .hd-members { display: flex; flex-wrap: wrap; gap: 4px; }
 
+
+/* Helpdesk: New Ticket inside the card, top-right, on the line of the tabs (above the content border). */
+.hd-tabs-wrap { position: relative; }
+.hd-card-action {
+  position: absolute;
+  /* centred between the card's top edge and the tabs' line (35px row, card padding above) */
+  top: -3px;
+  right: 0;
+  z-index: 2;
+  height: 32px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+}

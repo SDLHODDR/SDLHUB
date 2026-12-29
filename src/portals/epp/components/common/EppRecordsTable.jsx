@@ -48,6 +48,7 @@ const EppRecordsTable = ({
   isOpen = null,
   changedWidth = null,
 }) => {
+  // PrimeReact redraws a cell only when its row changes: `disabled` goes into the rows so the buttons follow it.
   const viewOnly = (r) => (typeof view === "function" ? view(r) : view);
   const showChanged = rows.some((r) => r.changedOn);
   const allColumns = [
@@ -76,7 +77,7 @@ const EppRecordsTable = ({
         <EditButton
           ariaLabel={viewOnly(r) ? "View" : "Update"}
           iconClassName={viewOnly(r) ? "ti ti-eye" : "ti ti-edit"}
-          disabled={disabled}
+          disabled={r.eppRecDisabled}
           onClick={() => {
             onOpen(r.code, r);
             window.scrollTo({ top: 0, behavior: "smooth" });
@@ -91,7 +92,7 @@ const EppRecordsTable = ({
 
   return (
     <SDLDataTable
-      data={rows}
+      data={rows.map((r) => ({ ...r, eppRecDisabled: disabled }))}
       columns={allColumns}
       dataKey="code"
       loading={loading}

@@ -22,6 +22,7 @@ import EppTaskApproval from "../../tasks/EppTaskApproval";
 import { RateItemField, StageTimesPanel } from "./BomMainPanels";
 import BomModal from "./BomModal";
 import { numberError } from "./bomUtils";
+import TickBox from "../../../components/common/EppTickBox";
 import "../../../components/common/eppPickerLayout.css";
 import "../../system/codeTable/eppCodeTable.css";
 import "../../vendor/common/vendorMaster.css";
@@ -463,13 +464,7 @@ const BomPage = ({ entry, task, onTaskChange, title: TITLE, logScreen, api, main
           <div className="d-flex align-items-center gap-3">
             {endedCount > 0 && (
               <div className="form-check mb-0">
-                <input
-                  id="epp-bsd-ended"
-                  type="checkbox"
-                  className="form-check-input"
-                  checked={showEnded}
-                  onChange={(e) => setShowEnded(e.target.checked)}
-                />
+                <TickBox id="epp-bsd-ended" checked={showEnded} onChange={(on) => setShowEnded(on)} />
                 <label className="form-check-label" htmlFor="epp-bsd-ended">
                   Show removed ({endedCount})
                 </label>

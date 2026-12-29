@@ -7,6 +7,7 @@ import { getAttendanceRegularize, processAttendanceRegularize } from "../../serv
 import { DateField, FieldError, SelectField } from "./AttendanceFields";
 import { fieldErrors, showDate } from "./attendanceUtils";
 import EppPageHeader from "../../components/common/EppPageHeader";
+import TickBox from "../../components/common/EppTickBox";
 import "./eppAttendance.css";
 import "../../components/common/eppGetData.css";
 
@@ -244,13 +245,11 @@ const EppAttendanceRegularize = ({ entry }) => {
                   <thead>
                     <tr>
                       <th className="ctr epp-reg-chk">
-                        <input
-                          type="checkbox"
-                          className="form-check-input"
+                        <TickBox
                           checked={all}
                           onChange={toggleAll}
                           disabled={!list.employees.length || Boolean(busy)}
-                          aria-label="Select all"
+                          label="Select all"
                         />
                       </th>
                       <th className="ctr">No</th>
@@ -282,13 +281,11 @@ const EppAttendanceRegularize = ({ entry }) => {
                           onClick={(ev) => ev.target.type !== "checkbox" && !busy && toggle(e.code)}
                         >
                           <td className="ctr epp-reg-chk">
-                            <input
-                              type="checkbox"
-                              className="form-check-input"
+                            <TickBox
                               checked={selected.includes(e.code)}
                               onChange={() => toggle(e.code)}
                               disabled={Boolean(busy)}
-                              aria-label={`Select ${e.code}`}
+                              label={`Select ${e.code}`}
                             />
                           </td>
                           <td className="ctr text-muted">{i + 1}</td>

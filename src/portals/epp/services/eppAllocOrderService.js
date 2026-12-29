@@ -86,6 +86,40 @@ export const openEppPdf = async (url, params) => {
   }
 };
 
+/*
+ * Downloads a file (e.g. an Excel export) from the EPP API: saved under the server's file name, else `name`.
+ * An error the server sends as JSON is thrown with its message.
+ */
+export const downloadEppFile = async (url, params, name = "download") => {
+  try {
+    const response = await eppAPI.get(url, { params, responseType: "blob" });
+    if (response.data?.type?.includes("application/json")) {
+      const body = JSON.parse(await response.data.text());
+      throw new Error(body?.message || "Unable to download.");
+    }
+    const given = /filename="?([^";]+)"?/i.exec(response.headers?.["content-disposition"] || "")?.[1];
+    const objectUrl = URL.createObjectURL(response.data);
+    const link = document.createElement("a");
+    link.href = objectUrl;
+    link.download = given || name;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+  } catch (error) {
+    const blob = error?.response?.data;
+    if (blob instanceof Blob) {
+      try {
+        const body = JSON.parse(await blob.text());
+        if (body?.message) error.message = body.message;
+      } catch {
+        // not JSON: keep the original error
+      }
+    }
+    throw error;
+  }
+};
+
 /* Opens an issue's print (kind: letter | address) in a new tab. */
 export const printAllocIssue = (issueId, kind = "letter") => openEppPdf(A.PRINT, { issueId, kind });
 

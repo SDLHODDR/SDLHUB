@@ -14,6 +14,7 @@ import EppSearchSelect from "./EppSearchSelect";
 import ItemField from "./ItemField";
 import { ITEM_STATUS_BADGE, maxLengthOf, requiredMessage, withGroups } from "./itemConfig";
 import { getItem, getItemSetup, saveItem, searchItems } from "../../services/eppItemService";
+import TickBox from "../../components/common/EppTickBox";
 import "../../components/common/eppPickerLayout.css";
 import "../system/codeTable/eppCodeTable.css";
 import "../vendor/common/vendorMaster.css";
@@ -221,13 +222,11 @@ const ItemForm = ({ item, setup, onSaved }) => {
                 rows.push(
                   <tr key={s.code} className={on ? "is-on" : undefined}>
                     <td className="text-center">
-                      <input
-                        type="checkbox"
-                        className="form-check-input"
+                      <TickBox
                         checked={on}
-                        onChange={(event) => setSite(s.code, event.target.checked)}
+                        onChange={(on) => setSite(s.code, on)}
                         disabled={saving}
-                        aria-label={`Keep at ${s.code}`}
+                        label={`Keep at ${s.code}`}
                       />
                     </td>
                     <td className="fw-semibold">

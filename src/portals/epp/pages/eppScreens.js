@@ -253,6 +253,42 @@ export const EPP_SCREENS = {
   retail_order: lazy(() => import("./sales/retail/EppRetailOrder")),
   // Sales > Transaction > Sale Return; its task "sale_return" (PROG_URL so_return.php) opens it too.
   so_return: lazy(() => import("./sales/saleReturn/EppSaleReturn")),
+  // Sales > Transaction > SO Amendment; its task "so_amd" (PROG_URL so_amd.php) opens it too.
+  so_amd: lazy(() => import("./sales/soAmd/EppSoAmendment")),
+  // Sales > Transaction > Claims; its tasks stk_claim / stk_claim_item / stk_claim_item_conf / stk_claim_cr_note
+  // (PROG_URL claims.php) open it too.
+  claims: lazy(() => import("./sales/claims/EppClaims")),
+  // Sales > Transaction > Claims - Expired: closed claims' Expired items (no task).
+  claims_exp: lazy(() => import("./sales/claims/EppClaimsExpired")),
+  // Sales > Pricelist > Pricelist (no task).
+  pricelist: lazy(() => import("./sales/pricelist/EppPricelist")),
+  price_cat: lazy(() => import("./sales/pricelist/EppPriceCategory")),
+  price_trade: lazy(() => import("./sales/pricelist/EppPriceTrade")),
+  price_pack: lazy(() => import("./sales/pricelist/EppPriceProd")),
+  price_cmp_prod_map: lazy(() => import("./sales/pricelist/EppPriceMap")),
+  list_payment: lazy(() => import("./accounts/lists/EppPaymentList")),
+  budget_groups: lazy(() => import("./accounts/budget/EppBudgetGroups")),
+  asset_location: lazy(() => import("./accounts/asset/EppAssetLocation")),
+  depr_item_groups: lazy(() => import("./accounts/asset/EppDeprItemGroups")),
+  // Accounts > Asset > Add Asset; its tasks "add_asset" (GRN of item series AS) and "add_asset_conf" open it too.
+  asset_add: lazy(() => import("./accounts/asset/EppAssetAdd")),
+  // Accounts > Asset > Asset Register; its task "asset_register" opens it too.
+  asset_register: lazy(() => import("./accounts/asset/EppAssetRegister")),
+  // Accounts > Asset > Asset Install (no task).
+  asset_install: lazy(() => import("./accounts/asset/EppAssetInstall")),
+  // Accounts > Asset > Asset Sales (no task).
+  asset_sales: lazy(() => import("./accounts/asset/EppAssetSale")),
+  // Accounts > Receipt > Receipt; its "receipt" task opens it read-only (authorized in the old EPP).
+  receipt: lazy(() => import("./accounts/receipt/EppReceipt")),
+  // Accounts > Receipt > Misc Receipt; its "misc_receipt" task opens it read-only (authorized in the old EPP).
+  misc_receipt: lazy(() => import("./accounts/receipt/EppMiscReceipt")),
+  // Accounts > Receipt > Other Receipt; its "other_receipt" task opens it read-only (authorized in the old EPP).
+  misc_receipt_other: lazy(() => import("./accounts/receipt/EppOtherReceipt")),
+  // Accounts > Receipt > Receipt Dishonour; its "recp_dishnr" task opens it read-only (authorized in the old EPP).
+  receipt_dishnr: lazy(() => import("./accounts/receipt/EppReceiptDishonour")),
+  misc_cr_customer: lazy(() => import("./accounts/receipt/EppMiscCrNote")),
+  misc_dr_customer: lazy(() => import("./accounts/receipt/EppMiscDrNote")),
+  drcr_notercp: lazy(() => import("./accounts/receipt/EppDrcrNoteList")),
   // Sales > Transaction > Sale Return (Retail Sales); no task.
   so_return_retail: lazy(() => import("./sales/retailReturn/EppRetailReturn")),
   // Sales > Transaction > Bluedart Remittance (CSV upload); no task.
@@ -263,6 +299,9 @@ export const EPP_SCREENS = {
   remmitance_shiprocket_upld: lazy(() => import("./sales/remittance/EppShiprocketRemit")),
   // Sales > Transaction > SO Close; no task.
   close_sales_order: lazy(() => import("./sales/closeSo/EppCloseSo")),
+  // Sales > Transaction > Change Dispatch Date / Change Order Date (no task)
+  so_change_disp_date: lazy(() => import("./sales/changeDate/EppChangeDispDate")),
+  so_change_order_date: lazy(() => import("./sales/changeDate/EppChangeOrderDate")),
   // QA > Maintenance > Instrument (no old page)
   instrument: lazy(() => import("./qa/instrument/EppInstrument")),
   // QA > Maintenance > Calibration Test; its task "qc_instr_cal_test" (PROG_URL instrument_cal_test.php) opens it too.

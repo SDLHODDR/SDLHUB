@@ -8,6 +8,7 @@ import { savePoReceiptLines } from "../../../services/eppPoReceiptService";
 import { fieldErrors } from "../../attendance/attendanceUtils";
 import { ok } from "../../outward/outwardUtils";
 import { money, QTY_RE, qtyText } from "../po/poUtils";
+import DeleteButton from "../../../../../shared/components/buttons/DeleteButton";
 
 let seq = 0;
 const blankLot = (lineId) => ({
@@ -287,15 +288,12 @@ const RcpLotsGrid = ({ receipt, items, editable, sizes, onSaved, onDirty, busy: 
                               <i className="ti ti-plus" />
                             </button>
                           )}
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-outline-danger"
-                            title={mine.length > 1 ? "Remove this lot" : "Clear this lot"}
+                          <DeleteButton
+                            ariaLabel={mine.length > 1 ? "Remove this lot" : "Clear this lot"}
+                            iconClassName={`ti ${mine.length > 1 ? "ti-trash" : "ti-eraser"}`}
                             disabled={disabled}
                             onClick={() => removeLot(l.key)}
-                          >
-                            <i className={`ti ${mine.length > 1 ? "ti-trash" : "ti-eraser"}`} />
-                          </button>
+                          />
                         </td>
                       )}
                     </tr>

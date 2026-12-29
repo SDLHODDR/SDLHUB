@@ -16,7 +16,7 @@ const SECTIONS = [
       ["SLAB_OPTION", "Slab", "select", "slabOptions", true],
       ["COST_COMPANY", "Company Cost", "select", "yesNo", true],
       null,
-      ["RES_FORMULA", "Result Formula", "formula", null, false, "col-xl-9 col-md-12"],
+      ["RES_FORMULA", "Result Formula", "formulaArea", null, false, "col-xl-9 col-md-12"],
       null,
       ["POST_YN", "Posting", "select", "yesNo", true],
       ["ACCT_CODE_SAL", "A/c", "select", "accounts"],
