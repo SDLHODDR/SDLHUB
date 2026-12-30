@@ -602,7 +602,7 @@ const Helpdesk = () => {
                 <i className="ti ti-info-circle me-1" aria-hidden="true" />
                 {datesText && <strong className="me-1">{datesText}</strong>}
                 {view === "mine"
-                  ? `A resolved ticket closes by itself after ${data?.limits?.autoCloseDays || 3} days if you do not confirm or reopen it.`
+                  ? `A resolved ticket closes by itself after ${data?.limits?.autoCloseDays || 3} working days if you do not confirm or reopen it.`
                   : !datesText &&
                     `Any date: all open and resolved tickets, and closed / cancelled ones raised in the last ${QUEUE_CLOSED_DAYS / 30} months.`}
               </p>
