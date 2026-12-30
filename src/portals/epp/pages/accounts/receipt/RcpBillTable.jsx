@@ -93,7 +93,8 @@ const LINE_MONEY = [
   ["dr", "Dr"],
   ["cr", "Cr"],
 ];
-const LINE_COLUMNS = [
+/** The bill columns; with totals, the footer row has "Total" under Bill Amount and the Dr / Cr totals under theirs. */
+const lineColumns = (totals) => [
   { field: "series", header: "Tran Ref", style: { width: "10%" } },
   { field: "refNo", header: "Bill No", style: { width: "13%" } },
   { field: "refDate", header: "Bill Date", style: { width: "11%" } },
@@ -105,6 +106,10 @@ const LINE_COLUMNS = [
     className: "text-end",
     alignHeader: "right",
     body: (r) => money(r[field]),
+    ...(totals && {
+      footer: field === "billAmt" ? "Total" : money(totals[field]),
+      footerClassName: "text-end text-nowrap",
+    }),
   })),
   { field: "acct", header: "A/c" },
 ];
@@ -118,24 +123,16 @@ export const RcpLinesTable = ({ lines, emptyMessage }) => (
   <>
     <SDLDataTable
       data={lines.rows.map((r, i) => ({ ...r, rowKey: i }))}
-      columns={LINE_COLUMNS}
+      columns={lineColumns(lines.rows.length > 0 ? lines : null)}
       dataKey="rowKey"
       tableStyle={{ width: "100%", tableLayout: "fixed" }}
       emptyMessage={emptyMessage}
     />
-    {lines.rows.length > 0 && (
+    {lines.rows.length > 0 && Number(lines.advance || 0) !== 0 && (
       <div className="epp-rcp-totals">
         <span>
-          Total Dr <b>{money(lines.dr)}</b>
+          Remaining Amount (Advance) <b>{money(lines.advance)}</b>
         </span>
-        <span>
-          Total Cr <b>{money(lines.cr)}</b>
-        </span>
-        {Number(lines.advance || 0) !== 0 && (
-          <span>
-            Remaining Amount (Advance) <b>{money(lines.advance)}</b>
-          </span>
-        )}
       </div>
     )}
   </>

@@ -237,6 +237,8 @@ export const EPP_SCREENS = {
   qc_spec_item: lazy(() => import("./qa/qcSpecItem/EppQcSpecItem")),
   // QA > Transaction > QC Order; its tasks "qc_order" (QC's results) and "qc_conf" (authorize) open it too.
   qc_order: lazy(() => import("./qa/qcOrder/EppQcOrder")),
+  // QA > Transaction > PDO Entry (old pdo_epp_edit.php); its tasks "pdo_hcs", "pdo_qc", "pdo_mkt" open it too.
+  pdo_epp_edit: lazy(() => import("./qa/pdo/EppPdo")),
   // Sales > Masters > S4 Data (menu edit_s4_data.php; old s4_data.php)
   edit_s4_data: lazy(() => import("./sales/s4Data/EppS4Data")),
   // Sales > Masters > Scheme; its task "scheme" (PROG_URL scheme_master.php) opens it too.

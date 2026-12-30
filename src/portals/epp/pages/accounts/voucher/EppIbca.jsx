@@ -22,6 +22,8 @@ import { ok } from "../../outward/outwardUtils";
 import { requireFields, useCoaForm } from "../chart/coaUtils";
 import SetupHeader from "../setup/SetupHeader";
 import { VoucherPicker, VoucherMeta } from "./VoucherHeader";
+import VoucherTable from "./VoucherTable";
+import { EppViewToggle } from "../../../components/common/EppRecordsTable";
 import { isoText, useEppContextVersion } from "../setup/setupUtils";
 import { amountErrors, amountInput, money } from "../opbal/opBalUtils";
 import { useRemote, withKept } from "./voucherUtils";
@@ -434,6 +436,8 @@ const IbcaBody = ({ kind, entry, task }) => {
   const [formKey, setFormKey] = useState(0);
   const seq = useRef(0);
 
+  const [view, setView] = useState("form"); // form | table (the year's records)
+
   const load = async (id) => {
     const mine = ++seq.current;
     setLoadingId(id || "");
@@ -449,6 +453,12 @@ const IbcaBody = ({ kind, entry, task }) => {
     } finally {
       if (mine === seq.current) setLoadingId("");
     }
+  };
+
+  // Picking a record (picker or table) shows it in the form.
+  const pickVoucher = (id) => {
+    setView("form");
+    load(id);
   };
 
   useEffect(() => {
@@ -521,9 +531,19 @@ const IbcaBody = ({ kind, entry, task }) => {
         }
       >
         {!task && (
-          <VoucherPicker value={ib?.id} options={page.ibcas} onPick={load} loading={Boolean(loadingId)} disabled={busy} placeholder="Open an IBCA" />
+          <VoucherPicker value={ib?.id} options={page.ibcas} onPick={pickVoucher} loading={Boolean(loadingId)} disabled={busy} placeholder="Open an IBCA" />
         )}
+        {!task && <EppViewToggle view={view} onToggle={() => setView(view === "table" ? "form" : "table")} disabled={busy} />}
       </SetupHeader>
+      {view === "table" && !task ? (
+        <VoucherTable
+          kind={kind === "R" ? "ir" : "ip"}
+          onOpen={pickVoucher}
+          canEdit={page.access === "edit"}
+          context={k.title}
+        />
+      ) : (
+      <>
       <div className="card">
         <div className="card-body">
           {!ib && page.access !== "edit" ? (
@@ -572,6 +592,8 @@ const IbcaBody = ({ kind, entry, task }) => {
             onSaved(data);
           }}
         />
+      )}
+      </>
       )}
     </>
   );

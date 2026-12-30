@@ -22,6 +22,8 @@ import { ok } from "../../outward/outwardUtils";
 import { requireFields, useCoaForm } from "../chart/coaUtils";
 import SetupHeader from "../setup/SetupHeader";
 import { VoucherPicker, VoucherMeta } from "./VoucherHeader";
+import VoucherTable from "./VoucherTable";
+import { EppViewToggle } from "../../../components/common/EppRecordsTable";
 import { codeText, isoText, pickable, useEppContextVersion } from "../setup/setupUtils";
 import { amountErrors, amountInput, money } from "../opbal/opBalUtils";
 import { useRemote, withKept } from "./voucherUtils";
@@ -249,6 +251,8 @@ const NettingAcBody = ({ entry, task }) => {
   const [formKey, setFormKey] = useState(0);
   const seq = useRef(0);
 
+  const [view, setView] = useState("form"); // form | table (the year's records)
+
   const load = async (id) => {
     const mine = ++seq.current;
     setLoadingId(id || "");
@@ -264,6 +268,12 @@ const NettingAcBody = ({ entry, task }) => {
     } finally {
       if (mine === seq.current) setLoadingId("");
     }
+  };
+
+  // Picking a record (picker or table) shows it in the form.
+  const pickVoucher = (id) => {
+    setView("form");
+    load(id);
   };
 
   useEffect(() => {
@@ -370,8 +380,13 @@ const NettingAcBody = ({ entry, task }) => {
                 : null
         }
       >
-        {!task && <VoucherPicker value={voucher?.id} options={page.vouchers} onPick={load} loading={Boolean(loadingId)} disabled={busy} />}
+        {!task && <VoucherPicker value={voucher?.id} options={page.vouchers} onPick={pickVoucher} loading={Boolean(loadingId)} disabled={busy} />}
+        {!task && <EppViewToggle view={view} onToggle={() => setView(view === "table" ? "form" : "table")} disabled={busy} />}
       </SetupHeader>
+      {view === "table" && !task ? (
+        <VoucherTable kind="na" onOpen={pickVoucher} canEdit={page.access === "edit"} context={TITLE} />
+      ) : (
+      <>
       <div className="card">
         <div className="card-body">
           {!voucher && page.access !== "edit" ? (
@@ -448,6 +463,8 @@ const NettingAcBody = ({ entry, task }) => {
             setLine(null);
           }}
         />
+      )}
+      </>
       )}
     </>
   );

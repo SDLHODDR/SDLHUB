@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import SDLPageLoader from "../../../shared/components/SDLPageLoader";
+import SDLDataTable from "../../../shared/components/datatable/SDLDataTable";
 import { notifyError } from "../../../shared/services/alertService";
 import { getEppTaskList } from "../services/eppTaskService";
 import { EPP_CONTEXT_CHANGED } from "../services/eppContextService";
@@ -63,10 +64,35 @@ const EppTaskList = () => {
   const rows = data?.rows || [];
   const showRemarks = kind !== "mine";
   const canOpen = Boolean(eppScreenPage(data?.task?.proc));
-  const colCount = (showRemarks ? 5 : 4) + (canOpen ? 1 : 0);
-
-  // A group heading row before the first task of each task group (as the old list).
-  const isNewGroup = (row, index) => Boolean(row.group) && row.group !== rows[index - 1]?.group;
+  const grouped = rows.some((row) => row.group);
+  const columns = [
+    { field: "date", header: "Date", style: { width: "120px" }, className: "text-nowrap" },
+    { field: "tranCode", header: "Transaction No", style: { width: "140px" } },
+    { field: "description", header: "Description" },
+    {
+      field: "person",
+      header: PERSON_HEADER[kind] || "Person",
+      style: { width: "200px" },
+      body: (r) => r.person || "-",
+    },
+    showRemarks && {
+      field: "remarks",
+      header: kind === "rejected" ? "Rejection Remarks" : "Remarks",
+      style: { width: "240px" },
+      className: kind === "rejected" ? "text-danger" : "",
+      body: (r) => r.remarks || "-",
+    },
+    canOpen && {
+      header: "",
+      style: { width: "90px" },
+      className: "text-center",
+      body: (r) => (
+        <Link to={`/epp/task/${r.id}`} className="btn btn-sm btn-outline-primary">
+          {kind === "auth" ? "Review" : "Open"}
+        </Link>
+      ),
+    },
+  ].filter(Boolean);
 
   return (
     <>
@@ -77,60 +103,20 @@ const EppTaskList = () => {
 
       <div className="card">
         <div className="card-body">
-          <div className="table-responsive">
-            <table className="table epp-task-table mb-0">
-              <thead>
-                <tr>
-                  <th style={{ width: 120 }}>Date</th>
-                  <th style={{ width: 140 }}>Transaction No</th>
-                  <th>Description</th>
-                  <th style={{ width: 200 }}>{PERSON_HEADER[kind] || "Person"}</th>
-                  {showRemarks && (
-                    <th style={{ width: 240 }}>{kind === "rejected" ? "Rejection Remarks" : "Remarks"}</th>
-                  )}
-                  {canOpen && <th style={{ width: 90 }} />}
-                </tr>
-              </thead>
-              <tbody>
-                {!rows.length && (
-                  <tr>
-                    <td colSpan={colCount} className="text-center text-muted py-4">
-                      {tab?.empty || "No tasks"}
-                    </td>
-                  </tr>
-                )}
-                {rows.flatMap((row, index) => {
-                  const out = [];
-                  if (isNewGroup(row, index)) {
-                    out.push(
-                      <tr key={`g-${row.id}`} className="epp-task-group-row">
-                        <td colSpan={colCount}>{row.group}</td>
-                      </tr>,
-                    );
-                  }
-                  out.push(
-                    <tr key={row.id}>
-                      <td>{row.date}</td>
-                      <td>{row.tranCode}</td>
-                      <td>{row.description}</td>
-                      <td>{row.person || "-"}</td>
-                      {showRemarks && (
-                        <td className={kind === "rejected" ? "text-danger" : ""}>{row.remarks || "-"}</td>
-                      )}
-                      {canOpen && (
-                        <td className="text-end">
-                          <Link to={`/epp/task/${row.id}`} className="btn btn-sm btn-outline-primary">
-                            {kind === "auth" ? "Review" : "Open"}
-                          </Link>
-                        </td>
-                      )}
-                    </tr>,
-                  );
-                  return out;
-                })}
-              </tbody>
-            </table>
-          </div>
+          <SDLDataTable
+            data={rows}
+            columns={columns}
+            dataKey="id"
+            rows={25}
+            tableStyle={{ width: "100%", minWidth: 0 }}
+            emptyMessage={tab?.empty || "No tasks"}
+            // A heading row before each task group's tasks (as the old list); rows come grouped.
+            {...(grouped && {
+              rowGroupMode: "subheader",
+              groupRowsBy: "group",
+              rowGroupHeaderTemplate: (row) => <span className="epp-task-group">{row.group}</span>,
+            })}
+          />
           <div className="mt-3">
             <Link to={EPP_HOME} className="btn btn-secondary">
               Back to dashboard

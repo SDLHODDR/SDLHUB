@@ -11,6 +11,8 @@ import { ok } from "../../outward/outwardUtils";
 import { requireFields, useCoaForm } from "../chart/coaUtils";
 import SetupHeader from "../setup/SetupHeader";
 import { VoucherPicker, VoucherMeta } from "../voucher/VoucherHeader";
+import VoucherTable from "../voucher/VoucherTable";
+import { EppViewToggle } from "../../../components/common/EppRecordsTable";
 import { isoText, useEppContextVersion } from "../setup/setupUtils";
 import { money } from "../opbal/opBalUtils";
 import { useRemote } from "../voucher/voucherUtils";
@@ -237,6 +239,8 @@ const DishonorBody = ({ entry, task }) => {
   const [formKey, setFormKey] = useState(0);
   const seq = useRef(0);
 
+  const [view, setView] = useState("form"); // form | table (the year's records)
+
   const load = async (id) => {
     const mine = ++seq.current;
     setLoadingId(id || "");
@@ -252,6 +256,12 @@ const DishonorBody = ({ entry, task }) => {
     } finally {
       if (mine === seq.current) setLoadingId("");
     }
+  };
+
+  // Picking a record (picker or table) shows it in the form.
+  const pickVoucher = (id) => {
+    setView("form");
+    load(id);
   };
 
   useEffect(() => {
@@ -323,9 +333,14 @@ const DishonorBody = ({ entry, task }) => {
         }
       >
         {!task && (
-          <VoucherPicker value={cancel?.id} options={page.cancels} onPick={load} loading={Boolean(loadingId)} disabled={busy} placeholder="Open a dishonor / cancel" />
+          <VoucherPicker value={cancel?.id} options={page.cancels} onPick={pickVoucher} loading={Boolean(loadingId)} disabled={busy} placeholder="Open a dishonor / cancel" />
         )}
+        {!task && <EppViewToggle view={view} onToggle={() => setView(view === "table" ? "form" : "table")} disabled={busy} />}
       </SetupHeader>
+      {view === "table" && !task ? (
+        <VoucherTable kind="pc" onOpen={pickVoucher} canEdit={page.access === "edit"} context={TITLE} />
+      ) : (
+      <>
       <div className="card">
         <div className="card-body">
           {!cancel && page.access !== "edit" ? (
@@ -344,6 +359,8 @@ const DishonorBody = ({ entry, task }) => {
           onSave={(ids) => act(() => savePayCancelLines(cancel.id, ids), "Unable to save the bills.")}
           onSend={send}
         />
+      )}
+      </>
       )}
     </>
   );

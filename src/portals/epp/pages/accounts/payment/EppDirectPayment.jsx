@@ -26,6 +26,8 @@ import { ok } from "../../outward/outwardUtils";
 import { requireFields, useCoaForm } from "../chart/coaUtils";
 import SetupHeader from "../setup/SetupHeader";
 import { VoucherPicker, VoucherMeta } from "../voucher/VoucherHeader";
+import VoucherTable from "../voucher/VoucherTable";
+import { EppViewToggle } from "../../../components/common/EppRecordsTable";
 import { codeText, isoText, pickable, useEppContextVersion } from "../setup/setupUtils";
 import { amountErrors, amountInput, money } from "../opbal/opBalUtils";
 import { useRemote, withKept } from "../voucher/voucherUtils";
@@ -343,6 +345,8 @@ const DirectBody = ({ entry, task }) => {
   const [formKey, setFormKey] = useState(0);
   const seq = useRef(0);
 
+  const [view, setView] = useState("form"); // form | table (the year's records)
+
   const load = async (id) => {
     const mine = ++seq.current;
     setLoadingId(id || "");
@@ -358,6 +362,12 @@ const DirectBody = ({ entry, task }) => {
     } finally {
       if (mine === seq.current) setLoadingId("");
     }
+  };
+
+  // Picking a record (picker or table) shows it in the form.
+  const pickVoucher = (id) => {
+    setView("form");
+    load(id);
   };
 
   useEffect(() => {
@@ -488,13 +498,18 @@ const DirectBody = ({ entry, task }) => {
           <VoucherPicker
             value={payment?.id}
             options={page.payments}
-            onPick={load}
+            onPick={pickVoucher}
             loading={Boolean(loadingId)}
             disabled={busy}
             placeholder="Open a payment"
           />
         )}
+        {!task && <EppViewToggle view={view} onToggle={() => setView(view === "table" ? "form" : "table")} disabled={busy} />}
       </SetupHeader>
+      {view === "table" && !task ? (
+        <VoucherTable kind="dp" onOpen={pickVoucher} canEdit={page.access === "edit"} context={TITLE} />
+      ) : (
+      <>
       <div className="card">
         <div className="card-body">
           {!payment && page.access !== "edit" ? (
@@ -565,6 +580,8 @@ const DirectBody = ({ entry, task }) => {
       )}
       {popup?.ref && payment && (
         <RefModal title={TITLE} payment={payment} onSave={saveDirectPaymentRef} onSaved={onSaved} onClose={() => setPopup(null)} />
+      )}
+      </>
       )}
     </>
   );

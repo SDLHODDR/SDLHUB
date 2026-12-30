@@ -11,6 +11,8 @@ import { getBillParties, getBillRows, getOpenBills, saveOpenBill } from "../../.
 import { ok } from "../../outward/outwardUtils";
 import { requireFields, useCoaForm } from "../chart/coaUtils";
 import SetupHeader from "../setup/SetupHeader";
+import VoucherTable from "../voucher/VoucherTable";
+import { EppViewToggle } from "../../../components/common/EppRecordsTable";
 import { codeText, isoText, pickable } from "../setup/setupUtils";
 import { amountErrors, amountInput, money, useAcctCctrs } from "./opBalUtils";
 import "../../vendor/common/vendorMaster.css";
@@ -106,6 +108,7 @@ const EppOpenBills = ({ kind, entry }) => {
   const [code, setCode] = useState("");
   const [view, setView] = useState(null); // { key, defaults, rows, accounts, tranSers }
   const [editing, setEditing] = useState(null);
+  const [mode, setMode] = useState("form"); // form | table (Receivables: the site's opening bills)
   const seq = useRef(0);
 
   useEffect(() => {
@@ -145,15 +148,19 @@ const EppOpenBills = ({ kind, entry }) => {
     }
   };
 
-  const chooseParty = async (value) => {
+  // tranId: the bill to open in the form once the party's bills are loaded (from the table view).
+  const chooseParty = async (value, tranId = "") => {
     const mine = ++seq.current;
+    setMode("form");
     setCode(value);
     setView(null);
     setEditing(null);
     if (!value) return;
     try {
       const res = ok(await getBillRows(kind, type, value), "Unable to load the bills.");
-      if (mine === seq.current) setView({ key: `${type}/${value}`, ...res });
+      if (mine !== seq.current) return;
+      setView({ key: `${type}/${value}`, ...res });
+      if (tranId) setEditing((res.rows || []).find((r) => r.tranId === tranId) || null);
     } catch (error) {
       if (mine !== seq.current) return;
       handleError(error, { context: k.title, fallback: "Unable to load the bills." });
@@ -213,7 +220,14 @@ const EppOpenBills = ({ kind, entry }) => {
             maxShown={100}
           />
         </div>
+        {kind === "rcv" && (
+          <EppViewToggle view={mode} onToggle={() => setMode(mode === "table" ? "form" : "table")} disabled={setup.failed} />
+        )}
       </SetupHeader>
+      {mode === "table" ? (
+        <VoucherTable kind="rcv" onOpen={(_id, row) => chooseParty(row.cust, row.tranId)} canEdit context={k.title} />
+      ) : (
+      <>
       <div className="card">
         <div className="card-body">
           {!code && (
@@ -268,6 +282,8 @@ const EppOpenBills = ({ kind, entry }) => {
             />
           </div>
         </div>
+      )}
+      </>
       )}
     </>
   );

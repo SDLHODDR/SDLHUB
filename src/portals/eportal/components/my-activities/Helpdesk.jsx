@@ -183,6 +183,8 @@ const Helpdesk = () => {
         r.priorityText,
         r.statusText,
         r.raisedBy,
+        r.raisedDept,
+        r.raisedDesig,
         r.assignedTo,
       ]
         .join(" ")
@@ -238,12 +240,15 @@ const Helpdesk = () => {
           body: (r) => (
             <div>
               <div>{r.raisedBy}</div>
-              <div className="hd-sub">{r.desk}</div>
+              <div className="hd-sub">
+                {[r.raisedDept, r.raisedDesig].filter(Boolean).join(" - ") ||
+                  "-"}
+              </div>
             </div>
           ),
         }
       : {
-          header: "Department",
+          header: "Raised To",
           field: "desk",
           sortable: true,
           style: { width: "15%" },
