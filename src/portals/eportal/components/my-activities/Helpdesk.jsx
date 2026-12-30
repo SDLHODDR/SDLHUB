@@ -1,15 +1,20 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import SDLDataTable from "../../../../shared/components/datatable/SDLDataTable";
 import SDLSearch from "../../../../shared/components/datatable/SDLSearch";
 import SDLReactSelect from "../../../../shared/components/form/SDLReactSelect";
+import SDLCalendar from "../../../../shared/components/calendar/SDLCalendar";
 import ResetButton from "../../../../shared/components/buttons/ResetButton";
 import SDLTabsComponent from "../../../hrms/components/tabs/SDLTabsComponent";
 import {
   handleError,
   apiError,
 } from "../../../../shared/services/errorHandler";
-import { toISODate } from "../../../../shared/utils/formatUtils";
+import {
+  isoToDate,
+  toDMYDate,
+  toISODate,
+} from "../../../../shared/utils/formatUtils";
 import { getHelpdesk } from "../../services/helpdeskService";
 import HelpdeskNewTicketModal from "../../modal/HelpdeskNewTicketModal";
 import HelpdeskTicketModal from "../../modal/HelpdeskTicketModal";
@@ -104,12 +109,51 @@ const QUEUE_TILES = [
   },
 ];
 
-/* Closed tickets of the queue raised in the last ... (open ones are always listed). */
-const PERIODS = [
-  { days: 90, label: "3 months" },
-  { days: 180, label: "6 months" },
-  { days: 365, label: "1 year" },
+/* Queue with "Any date": open tickets always, closed / cancelled ones raised in the last ... days. */
+const QUEUE_CLOSED_DAYS = 90;
+/* Raised date ranges for the dropdown: [from, to] as YYYY-MM-DD, worked out on the day chosen.
+   "Any date" clears the dates; "Custom" keeps them for typing / picking. */
+const RANGES = [
+  { value: "any", label: "Any date" },
+  { value: "today", label: "Today" },
+  { value: "yesterday", label: "Yesterday" },
+  { value: "week", label: "This Week" },
+  { value: "last7", label: "Last 7 Days" },
+  { value: "month", label: "This Month" },
+  { value: "prevMonth", label: "Previous Month" },
+  { value: "last3m", label: "Last 3 Months" },
+  { value: "last6m", label: "Last 6 Months" },
+  { value: "year", label: "This Year" },
+  { value: "custom", label: "Custom" },
 ];
+const rangeDates = (key) => {
+  const t = new Date();
+  const d = (y, m, day) => toISODate(new Date(y, m, day));
+  const [y, m, day] = [t.getFullYear(), t.getMonth(), t.getDate()];
+  switch (key) {
+    case "today":
+      return [d(y, m, day), d(y, m, day)];
+    case "yesterday":
+      return [d(y, m, day - 1), d(y, m, day - 1)];
+    case "week": // Monday to today
+      return [d(y, m, day - ((t.getDay() + 6) % 7)), d(y, m, day)];
+    case "last7":
+      return [d(y, m, day - 6), d(y, m, day)];
+    case "month":
+      return [d(y, m, 1), d(y, m, day)];
+    case "prevMonth":
+      return [d(y, m - 1, 1), d(y, m, 0)];
+    case "last3m": // e.g. 30-Sep to 30-Dec
+      return [d(y, m - 3, day), d(y, m, day)];
+    case "last6m":
+      return [d(y, m - 6, day), d(y, m, day)];
+    case "year":
+      return [d(y, 0, 1), d(y, m, day)];
+    default:
+      return null;
+  }
+};
+
 const daysAgoISO = (n) => {
   const d = new Date();
   d.setDate(d.getDate() - (n - 1));
@@ -118,48 +162,105 @@ const daysAgoISO = (n) => {
 
 const Helpdesk = () => {
   const [view, setView] = useState("mine");
-  const [days, setDays] = useState(90);
   const [data, setData] = useState(null);
   const [hasQueue, setHasQueue] = useState(false);
   const [loading, setLoading] = useState(true);
   const [tile, setTile] = useState(null);
   const [status, setStatus] = useState("");
   const [search, setSearch] = useState("");
+  // Raised date filter (YYYY-MM-DD, "" = no limit). In the queue it also replaces the period.
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+  const [range, setRange] = useState("any"); // the dropdown in front of the dates
   const [raising, setRaising] = useState(false);
   const [openId, setOpenId] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
 
   const reload = useCallback(() => setReloadKey((k) => k + 1), []);
 
+  /* Queue: the server sends the open tickets and the closed / cancelled ones raised since
+     a date, up to today. Closed ones are needed from: the From date; nothing (= all) when
+     only a To date is chosen; else the start of the period. The page filters the rest. */
+  const periodFrom = daysAgoISO(QUEUE_CLOSED_DAYS);
+  const needFrom =
+    view === "queue" ? dateFrom || (dateTo ? "" : periodFrom) : null;
+  // What is loaded: { view, from ("" = all), key }. A narrower range needs no new load.
+  const loadedRef = useRef({ view: null, from: null, key: -1 });
+  const loadSeq = useRef(0);
+
   useEffect(() => {
     const controller = new AbortController();
+    const seq = ++loadSeq.current;
     const run = async () => {
+      const l = loadedRef.current;
+      if (
+        view === "queue" &&
+        l.view === "queue" &&
+        l.key === reloadKey &&
+        (l.from === "" || (needFrom !== "" && l.from <= needFrom))
+      ) {
+        setLoading(false); // a load cancelled just before may have left it on
+        return;
+      }
       setLoading(true);
       try {
         const filters =
           view === "queue"
-            ? { view, from: daysAgoISO(days), to: toISODate(new Date()) }
+            ? {
+                view,
+                from: needFrom,
+                to: toISODate(new Date()),
+                noFrom: needFrom === "",
+              }
             : { view };
         const res = await getHelpdesk(filters, { signal: controller.signal });
         if (!res?.status) throw apiError(res, "Unable to load the helpdesk.");
+        loadedRef.current = { view, from: needFrom, key: reloadKey };
         setData(res.data);
         setHasQueue(Boolean(res.data?.roles?.hasQueue));
       } catch (error) {
         if (controller.signal.aborted) return;
+        loadedRef.current = { view: null, from: null, key: -1 };
         setData((current) => (current ? { ...current, rows: [] } : current));
         handleError(error, {
           context: "Load helpdesk",
           fallback: "Unable to load the helpdesk.",
         });
       } finally {
-        if (!controller.signal.aborted) setLoading(false);
+        // Only the latest load turns the spinner off.
+        if (seq === loadSeq.current) setLoading(false);
       }
     };
     run();
     return () => controller.abort();
-  }, [view, days, reloadKey]);
+  }, [view, needFrom, reloadKey]);
 
-  const rows = useMemo(() => data?.rows || [], [data]);
+  /* Tickets raised between the dates chosen (both ends included). With no dates, the queue
+     keeps open tickets and closed / cancelled ones of the period. The tiles count these too. */
+  const usingDates = Boolean(dateFrom || dateTo);
+  const rows = useMemo(
+    () =>
+      (data?.rows || []).filter((r) => {
+        if (usingDates)
+          return (
+            (!dateFrom || r.raisedIso >= dateFrom) &&
+            (!dateTo || r.raisedIso <= dateTo)
+          );
+        if (view === "queue" && ["C", "X"].includes(r.status))
+          return r.raisedIso >= periodFrom;
+        return true;
+      }),
+    [data, usingDates, dateFrom, dateTo, view, periodFrom],
+  );
+  const datesText = !usingDates
+    ? ""
+    : dateFrom && dateTo
+      ? dateFrom === dateTo
+        ? `Showing tickets raised on ${toDMYDate(isoToDate(dateFrom))}.`
+        : `Showing tickets raised from ${toDMYDate(isoToDate(dateFrom))} to ${toDMYDate(isoToDate(dateTo))}.`
+      : dateFrom
+        ? `Showing tickets raised from ${toDMYDate(isoToDate(dateFrom))} to today.`
+        : `Showing tickets raised up to ${toDMYDate(isoToDate(dateTo))}.`;
   const tiles = view === "queue" ? QUEUE_TILES : MINE_TILES;
 
   const counts = useMemo(() => {
@@ -199,14 +300,47 @@ const Helpdesk = () => {
     setTile(null);
     setStatus("");
     setSearch("");
+    setDateFrom("");
+    setDateTo("");
+    setRange("any");
+  };
+
+  const clearDates = () => {
+    setDateFrom("");
+    setDateTo("");
+    setRange("any");
+  };
+  const changeRange = (key) => {
+    if (key === "custom") {
+      setRange("custom"); // keeps the dates: pick or type them
+      return;
+    }
+    const dates = rangeDates(key);
+    if (!dates) return clearDates();
+    setRange(key);
+    setDateFrom(dates[0]);
+    setDateTo(dates[1]);
+  };
+  // A date picked or typed by hand makes the range Custom (Any date when both are cleared).
+  const changeFrom = (date) => {
+    const from = toISODate(date) || "";
+    setDateFrom(from);
+    if (from && dateTo && dateTo < from) setDateTo(from);
+    setRange(from || dateTo ? "custom" : "any");
+  };
+  const changeTo = (date) => {
+    const to = toISODate(date) || "";
+    setDateTo(to);
+    if (to && dateFrom && dateFrom > to) setDateFrom(to);
+    setRange(to || dateFrom ? "custom" : "any");
   };
 
   const reset = () => {
     setTile(null);
     setStatus("");
     setSearch("");
-    if (days !== 90) setDays(90);
-    else reload();
+    clearDates();
+    reload(); // Reset also fetches the latest tickets
   };
 
   const columns = [
@@ -390,7 +524,7 @@ const Helpdesk = () => {
               </div>
 
               <div className="row g-2 align-items-center mb-3">
-                <div className="col-lg-4 col-md-6 col-12">
+                <div className="col-xl-3 col-lg-4 col-md-6 col-12">
                   <SDLSearch
                     value={search}
                     onChange={setSearch}
@@ -398,7 +532,7 @@ const Helpdesk = () => {
                     className="mb-0"
                   />
                 </div>
-                <div className="col-lg-3 col-md-6 col-12">
+                <div className="col-xl-2 col-lg-3 col-md-6 col-12">
                   <SDLReactSelect
                     value={status}
                     options={data?.statuses || []}
@@ -406,37 +540,47 @@ const Helpdesk = () => {
                     placeholder="All statuses"
                   />
                 </div>
-                {view === "queue" && (
-                  <div className="col-auto">
-                    <div
-                      className="hd-period"
-                      role="group"
-                      aria-label="Closed tickets of the last"
-                    >
-                      {PERIODS.map((p) => (
-                        <button
-                          key={p.days}
-                          type="button"
-                          className={days === p.days ? "is-active" : ""}
-                          onClick={() => setDays(p.days)}
-                          disabled={loading}
-                          aria-pressed={days === p.days}
-                        >
-                          {p.label}
-                        </button>
-                      ))}
-                    </div>
+                <div className="col-auto hd-dates">
+                  <span className="hd-dates-lbl">Raised</span>
+                  <div className="hd-range">
+                    <SDLReactSelect
+                      value={range}
+                      options={RANGES}
+                      onChange={(v) => changeRange(v || "any")}
+                      isClearable={false}
+                    />
                   </div>
-                )}
-                <div className="col d-none d-lg-block" />
-                <div className="col-auto">
+                  <div className="hd-date" title="Raised from (leave empty for no limit)">
+                    <SDLCalendar
+                      name="hdFrom"
+                      value={dateFrom ? isoToDate(dateFrom) : null}
+                      onChange={changeFrom}
+                      allowAllDates
+                      showHolidays={false}
+                      maxDate={new Date()}
+                    />
+                  </div>
+                  <span className="hd-dates-lbl">to</span>
+                  <div className="hd-date" title="Raised to (leave empty for no limit)">
+                    <SDLCalendar
+                      name="hdTo"
+                      value={dateTo ? isoToDate(dateTo) : null}
+                      onChange={changeTo}
+                      allowAllDates
+                      showHolidays={false}
+                      minDate={dateFrom ? isoToDate(dateFrom) : undefined}
+                      maxDate={new Date()}
+                    />
+                  </div>
+                </div>
+                <div className="col-auto ms-auto">
                   <ResetButton onClick={reset} disabled={loading} />
                 </div>
               </div>
 
               <div className="company-policies-table">
                 <SDLDataTable
-                  key={`${view}|${tile}|${status}|${search}`}
+                  key={`${view}|${tile}|${status}|${search}|${dateFrom}|${dateTo}`}
                   data={filtered}
                   columns={columns}
                   onRowClick={(e) => setOpenId(e.data.id)}
@@ -446,7 +590,9 @@ const Helpdesk = () => {
                       ? " "
                       : rows.length
                         ? "No tickets match."
-                        : view === "mine"
+                        : dateFrom || dateTo
+                          ? "No tickets raised in these dates."
+                          : view === "mine"
                           ? "You have not raised any tickets. Use New Ticket to raise one."
                           : "No tickets in this period."
                   }
@@ -459,9 +605,11 @@ const Helpdesk = () => {
               </div>
               <p className="hd-foot">
                 <i className="ti ti-info-circle me-1" aria-hidden="true" />
+                {datesText && <strong className="me-1">{datesText}</strong>}
                 {view === "mine"
                   ? `A resolved ticket closes by itself after ${data?.limits?.autoCloseDays || 3} days if you do not confirm or reopen it.`
-                  : "Open and resolved tickets are always listed; closed and cancelled ones for the period chosen."}
+                  : !datesText &&
+                    `Any date: all open and resolved tickets, and closed / cancelled ones raised in the last ${QUEUE_CLOSED_DAYS / 30} months.`}
               </p>
             </SDLTabsComponent>
           </div>

@@ -61,3 +61,10 @@
   font-size: 11px;
   color: #646b72;
 }
+
+/* Days already applied and waiting for approval (not in the Available number). */
+.leave-balance-pending {
+  margin-top: 2px;
+  font-size: 10.5px;
+  color: #b45309;
+}
