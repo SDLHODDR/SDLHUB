@@ -24,6 +24,7 @@ export const PORTALAPI = {
   NOTIFICATIONS: {
     LIST: "/notifications/getNotifications.php",
     MARK_READ: "/notifications/markNotificationRead.php",
+    MARK_ALL_READ: "/notifications/markAllNotificationsRead.php",
   },
 
   TELEGRAM: {

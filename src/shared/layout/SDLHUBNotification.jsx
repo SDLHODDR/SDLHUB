@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useLocation } from "react-router-dom";
 import {
   getNotifications,
+  markAllNotificationsRead,
   markNotificationRead,
 } from "../store/notificationSlice";
 import { getPortalFromPath } from "../config/portalConfig";
@@ -124,7 +125,7 @@ const SDLHUBNotification = () => {
   const [selectedNotification, setSelectedNotification] = useState(null);
   const [selectedPortal, setSelectedPortal] = useState(null);
   const [markError, setMarkError] = useState(null); // { id, message }, shown inside that popup
-  const { items, unreadCount, status, error, markingReadIds } = useSelector(
+  const { items, unreadCount, status, error, markingReadIds, markingAll } = useSelector(
     (state) => state.notifications,
   );
 
@@ -195,6 +196,9 @@ const SDLHUBNotification = () => {
 
   const handleRetry = () => dispatch(getNotifications(activePortal));
 
+  // Unread notifications move to Archived, where they can still be opened.
+  const handleMarkAllRead = () => dispatch(markAllNotificationsRead({ portal: activePortal }));
+
   return (
     <div className="sdlhub-notification" ref={wrapperRef}>
       <button
@@ -251,6 +255,20 @@ const SDLHUBNotification = () => {
               Archived <span>{archivedItems.length}</span>
             </button>
           </div>
+
+          {activeTab === "unread" && unreadItems.length > 0 && (
+            <div className="sdlhub-notification__bulk">
+              <button
+                type="button"
+                className="sdlhub-notification__mark-all"
+                disabled={markingAll}
+                onClick={handleMarkAllRead}
+              >
+                <i className="ti ti-checks" aria-hidden="true" />
+                {markingAll ? "Marking as read..." : "Mark all as read"}
+              </button>
+            </div>
+          )}
 
           <div className="sdlhub-notification__content" role="tabpanel">
             {error && items.length > 0 && (

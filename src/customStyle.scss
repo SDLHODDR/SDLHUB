@@ -2439,6 +2439,36 @@ textarea {
   text-align: center;
 }
 
+.sdlhub-notification__bulk {
+  display: flex;
+  justify-content: flex-end;
+  padding: 6px 14px;
+  border-bottom: 1px solid #e5e7eb;
+  background: #fafbfc;
+}
+
+.sdlhub-notification__mark-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: #176b87;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sdlhub-notification__mark-all:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.sdlhub-notification__mark-all:disabled {
+  color: #9aa3af;
+  cursor: wait;
+}
+
 .sdlhub-notification__content {
   max-height: 340px;
   overflow-y: auto;

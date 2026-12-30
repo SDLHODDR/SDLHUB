@@ -21,3 +21,13 @@ export const markNotificationRead = async ({ ID, portal } = {}) => {
         data: { ID },
     });
 };
+
+// All unread notifications up to maxId (the newest one in the list) become read.
+export const markAllNotificationsRead = async ({ portal, maxId } = {}) => {
+    return hrmsRequest({
+        url: HRMS_API.NOTIFICATIONS.MARK_ALL_READ,
+        method: "POST",
+        params: { portal },
+        data: { maxId },
+    });
+};

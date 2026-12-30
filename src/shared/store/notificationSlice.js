@@ -2,6 +2,7 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import {
   fetchNotifications as fetchNotificationsRequest,
   markNotificationRead as markNotificationReadRequest,
+  markAllNotificationsRead as markAllNotificationsReadRequest,
 } from "../services/notificationService";
 
 const initialState = {
@@ -10,6 +11,7 @@ const initialState = {
   status: "idle",
   error: null,
   markingReadIds: [],
+  markingAll: false,
   portal: null,
   currentRequestId: null,
 };
@@ -74,6 +76,31 @@ export const markNotificationRead = createAsyncThunk(
   },
 );
 
+/* Every unread notification in the list (up to the newest one shown) becomes read. */
+export const markAllNotificationsRead = createAsyncThunk(
+  "notifications/markAllRead",
+  async ({ portal }, { getState, rejectWithValue }) => {
+    const ids = getState().notifications.items
+      .filter(isUnread)
+      .map((item) => Number(item.ID ?? item.id))
+      .filter((id) => Number.isFinite(id));
+    if (!ids.length) return { portal, maxId: 0, viewedOn: null };
+    const maxId = Math.max(...ids);
+    try {
+      const response = await markAllNotificationsReadRequest({ portal, maxId });
+      if (response?.status === false) {
+        return rejectWithValue(response.message || "Unable to mark the notifications as read.");
+      }
+      return { portal, maxId, viewedOn: new Date().toISOString() };
+    } catch (error) {
+      return rejectWithValue(error?.message || "Unable to mark the notifications as read.");
+    }
+  },
+  {
+    condition: (_, { getState }) => !getState().notifications.markingAll,
+  },
+);
+
 const notificationSlice = createSlice({
   name: "notifications",
   initialState,
@@ -125,6 +152,24 @@ const notificationSlice = createSlice({
         const { id, portal } = action.meta.arg;
         const readKey = `${portal}:${id}`;
         state.markingReadIds = state.markingReadIds.filter((item) => item !== readKey);
+        state.error = action.payload || action.error.message;
+      })
+      .addCase(markAllNotificationsRead.pending, (state) => {
+        state.markingAll = true;
+        state.error = null;
+      })
+      .addCase(markAllNotificationsRead.fulfilled, (state, action) => {
+        state.markingAll = false;
+        const { portal, maxId, viewedOn } = action.payload;
+        if (state.portal !== portal || !viewedOn) return;
+        state.items.forEach((item) => {
+          if (isUnread(item) && Number(item.ID ?? item.id) <= maxId) item.VIEWED_ON = viewedOn;
+        });
+        refreshUnreadCount(state);
+      })
+      .addCase(markAllNotificationsRead.rejected, (state, action) => {
+        if (action.meta.condition) return;
+        state.markingAll = false;
         state.error = action.payload || action.error.message;
       });
   },
