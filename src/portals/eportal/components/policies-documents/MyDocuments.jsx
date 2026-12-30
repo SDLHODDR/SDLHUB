@@ -60,9 +60,8 @@ const MyDocuments = () => {
 
       setPayslips(payslips);
 
-      setSelectedPdf(
-        payslips.length > 0 ? payslips[0].downloadUrl : null
-      );
+      // Nothing opens until a month is clicked.
+      setSelectedPdf(null);
 
       // Clear any previous error
       setError(null);
@@ -94,9 +93,8 @@ const MyDocuments = () => {
 
       setDocuments(documents);
 
-      setSelectedDoc(
-        documents.length > 0 ? documents[0].previewUrl : null
-      );
+      // Nothing opens until a document is clicked.
+      setSelectedDoc(null);
     } catch (err) {
       // handleError ignores cancelled requests
       handleError(err, { context: "Load documents", fallback: "Unable to load documents." });

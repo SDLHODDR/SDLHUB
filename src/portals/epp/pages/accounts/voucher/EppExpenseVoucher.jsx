@@ -32,6 +32,8 @@ import { ok } from "../../outward/outwardUtils";
 import { requireFields, useCoaForm } from "../chart/coaUtils";
 import SetupHeader from "../setup/SetupHeader";
 import { VoucherPicker, VoucherMeta } from "./VoucherHeader";
+import VoucherTable from "./VoucherTable";
+import { EppViewToggle } from "../../../components/common/EppRecordsTable";
 import {
   codeText,
   isoText,
@@ -848,6 +850,8 @@ const ExpenseBody = ({ entry }) => {
   const [formKey, setFormKey] = useState(0);
   const seq = useRef(0);
 
+  const [view, setView] = useState("form"); // form | table (the year's records)
+
   const load = async (id) => {
     const mine = ++seq.current;
     setLoadingId(id || "");
@@ -869,6 +873,12 @@ const ExpenseBody = ({ entry }) => {
     } finally {
       if (mine === seq.current) setLoadingId("");
     }
+  };
+
+  // Picking a record (picker or table) shows it in the form.
+  const pickVoucher = (id) => {
+    setView("form");
+    load(id);
   };
 
   useEffect(() => {
@@ -1090,8 +1100,13 @@ const ExpenseBody = ({ entry }) => {
               : null
         }
       >
-        <VoucherPicker value={voucher?.id} options={page.vouchers} onPick={load} loading={Boolean(loadingId)} disabled={busy} />
+        <VoucherPicker value={voucher?.id} options={page.vouchers} onPick={pickVoucher} loading={Boolean(loadingId)} disabled={busy} />
+        <EppViewToggle view={view} onToggle={() => setView(view === "table" ? "form" : "table")} disabled={busy} />
       </SetupHeader>
+      {view === "table" ? (
+        <VoucherTable kind="ex" onOpen={pickVoucher} canEdit={page.access === "edit"} context={TITLE} />
+      ) : (
+      <>
       <div className="card">
         <div className="card-body">
           {!voucher && page.access !== "edit" ? (
@@ -1241,6 +1256,8 @@ const ExpenseBody = ({ entry }) => {
             setDetail(null);
           }}
         />
+      )}
+      </>
       )}
     </>
   );

@@ -313,6 +313,7 @@ h4 .epp-task-total {
 }
 
 /* ---------- Task list page ---------- */
+/* Plain tables with task-list styling (e.g. Supplier tabs). */
 .epp-task-table th {
   background: #f4f6f9;
   color: #0d2b4d;
@@ -329,6 +330,12 @@ h4 .epp-task-total {
   background: #fafbfc;
   color: #0d2b4d;
   font-weight: 700;
+}
+
+/* A task group's heading row in the task list (SDLDataTable subheader). */
+.epp-task-group {
+  color: #0d2b4d;
+  font-weight: 600;
 }
 
 /* ---------- Financial year next to the logo ---------- */

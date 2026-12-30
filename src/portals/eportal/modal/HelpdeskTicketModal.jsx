@@ -740,7 +740,7 @@ const HelpdeskTicketModal = ({ ticketId, onClose, onChanged }) => {
                     <div className="hd-tk-side">
                       <div className="hd-card">
                         <div className="hd-card-title">Details</div>
-                        <Fact icon="ti-building" label="Department">
+                        <Fact icon="ti-building" label="Raised to (helpdesk)">
                           {t.desk}
                         </Fact>
                         <Fact icon="ti-category" label="Category">
@@ -758,7 +758,12 @@ const HelpdeskTicketModal = ({ ticketId, onClose, onChanged }) => {
                           <Person name={t.manager} />
                         </Fact>
                         <Fact icon="ti-user" label="Raised by">
-                          <Person name={t.raisedBy} sub={t.raisedDept} />
+                          <Person
+                            name={t.raisedBy}
+                            sub={[t.raisedDept, t.raisedDesig]
+                              .filter(Boolean)
+                              .join(" - ")}
+                          />
                         </Fact>
                         <Fact icon="ti-calendar" label="Raised on">
                           {t.raisedOn}

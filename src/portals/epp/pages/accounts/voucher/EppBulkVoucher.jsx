@@ -17,6 +17,8 @@ import { ok } from "../../outward/outwardUtils";
 import { requireFields, useCoaForm } from "../chart/coaUtils";
 import SetupHeader from "../setup/SetupHeader";
 import { VoucherPicker, VoucherMeta } from "./VoucherHeader";
+import VoucherTable from "./VoucherTable";
+import { EppViewToggle } from "../../../components/common/EppRecordsTable";
 import { isoText, pickable, useEppContextVersion } from "../setup/setupUtils";
 import { money } from "../opbal/opBalUtils";
 import { useRemote, withKept } from "./voucherUtils";
@@ -296,6 +298,8 @@ const BulkBody = ({ entry }) => {
   const [formKey, setFormKey] = useState(0);
   const seq = useRef(0);
 
+  const [view, setView] = useState("form"); // form | table (the year's records)
+
   const load = async (id) => {
     const mine = ++seq.current;
     setLoadingId(id || "");
@@ -311,6 +315,12 @@ const BulkBody = ({ entry }) => {
     } finally {
       if (mine === seq.current) setLoadingId("");
     }
+  };
+
+  // Picking a record (picker or table) shows it in the form.
+  const pickVoucher = (id) => {
+    setView("form");
+    load(id);
   };
 
   useEffect(() => {
@@ -343,8 +353,13 @@ const BulkBody = ({ entry }) => {
         meta={<VoucherMeta voucher={voucher} context={page.context} badges={STATUS_BADGE} label="Bulk Voucher" />}
         note={voucher?.status === "A" ? "Authorized: its vouchers are made and posted. It can't be changed any more." : null}
       >
-        <VoucherPicker value={voucher?.id} options={page.vouchers} onPick={load} loading={Boolean(loadingId)} placeholder="Open a bulk voucher" />
+        <VoucherPicker value={voucher?.id} options={page.vouchers} onPick={pickVoucher} loading={Boolean(loadingId)} placeholder="Open a bulk voucher" />
+        <EppViewToggle view={view} onToggle={() => setView(view === "table" ? "form" : "table")} disabled={Boolean(loadingId)} />
       </SetupHeader>
+      {view === "table" ? (
+        <VoucherTable kind="bv" onOpen={pickVoucher} canEdit={page.access === "edit"} context={TITLE} />
+      ) : (
+      <>
       <div className="card">
         <div className="card-body">
           {!voucher && page.access !== "edit" ? (
@@ -355,6 +370,8 @@ const BulkBody = ({ entry }) => {
         </div>
       </div>
       {voucher && <AmountsCard key={`${voucher.id}/${formKey}`} voucher={voucher} readOnly={readOnly} onSaved={onSaved} />}
+      </>
+      )}
     </>
   );
 };

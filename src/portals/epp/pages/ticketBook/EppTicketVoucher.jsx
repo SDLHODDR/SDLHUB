@@ -314,7 +314,7 @@ const EppTicketVoucher = ({ entry }) => {
   return (
     <>
       <EppPageHeader title={pageTitle} meta={<span className="epp-tkv-count">{(setup.bills || []).length} bills this year</span>}>
-        <div className="epp-tkv-picker">
+        <div className="epp-page-picker">
           <SDLReactSelect
             value={bill?.code || ""}
             options={setup.bills || []}

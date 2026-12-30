@@ -101,8 +101,8 @@ const validate = (values, isNew) => {
 /*
  * EPP > Admin > Payroll > Salary Structure (old employee_ad.php, BCS_EMPLOYEE_AD): pick the site
  * and employee, then add / edit the employee's allowances and deductions (each with type,
- * amount and period) and Send For Authorization. Only an AD code's latest row is listed;
- * Show history lists the older ones. Ended rows can't be changed; only un-authorized ones
+ * amount and period) and Send For Authorization. Only the current rows (not ended) are listed;
+ * Show history lists the ended ones too. Ended rows can't be changed; only un-authorized ones
  * deleted; nothing while the structure is awaiting authorization.
  *
  * Opened from the "emp_ad" task (`task`, by EppTaskOpen): the task's employee, read-only, with
@@ -215,12 +215,11 @@ const EppSalaryStructure = ({ entry, task, onTaskChange }) => {
     }
   };
 
-  // An AD code's latest row (rows come newest first per code); history adds the older ones.
+  // The current structure: rows not ended yet (running today or starting later); history adds the ended ones.
   const { shownRows, olderCount } = useMemo(() => {
     const rows = loaded?.rows || [];
-    const seen = new Set();
-    const latest = rows.filter((row) => (seen.has(row.AD_CODE) ? false : seen.add(row.AD_CODE)));
-    return { shownRows: history ? rows : latest, olderCount: rows.length - latest.length };
+    const current = rows.filter((row) => !row.past);
+    return { shownRows: history ? rows : current, olderCount: rows.length - current.length };
   }, [loaded, history]);
 
   const pageTitle = entry?.screen.name || "Salary Structure";

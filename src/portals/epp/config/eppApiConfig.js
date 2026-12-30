@@ -149,6 +149,8 @@ export const EPP_API = {
   },
   // Accounts > Voucher (authorizing / posting stays in the old EPP)
   VOUCHER: {
+    // The table view of the voucher / payment pages and Receivables: GET ?kind=
+    TABLE_GET: "/voucher/getVoucherTable.php",
     JV_GET: "/voucher/getJournal.php",
     JV_SAVE: "/voucher/saveJournal.php",
     JV_LINE_SAVE: "/voucher/saveJournalLine.php",
@@ -836,6 +838,12 @@ export const EPP_API = {
     UPLOAD_DOC: "/qa/saveQcOrderDoc.php",
     DOCUMENT: "/qa/viewQcOrderDoc.php",
     PRINT: "/qa/printQcCoa.php",
+  },
+  PDO: {
+    GET: "/qa/getPdo.php",
+    SAVE: "/qa/savePdo.php",
+    UPLOAD_DOC: "/qa/savePdoDoc.php",
+    DOCUMENT: "/qa/viewPdoDoc.php",
   },
   ITEM_SPEC: {
     GET: "/qa/getItemSpec.php",
