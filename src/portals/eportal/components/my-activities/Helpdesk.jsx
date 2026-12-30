@@ -109,12 +109,51 @@ const QUEUE_TILES = [
   },
 ];
 
-/* Closed tickets of the queue raised in the last ... (open ones are always listed). */
-const PERIODS = [
-  { days: 90, label: "3 months" },
-  { days: 180, label: "6 months" },
-  { days: 365, label: "1 year" },
+/* Queue with "Any date": open tickets always, closed / cancelled ones raised in the last ... days. */
+const QUEUE_CLOSED_DAYS = 90;
+/* Raised date ranges for the dropdown: [from, to] as YYYY-MM-DD, worked out on the day chosen.
+   "Any date" clears the dates; "Custom" keeps them for typing / picking. */
+const RANGES = [
+  { value: "any", label: "Any date" },
+  { value: "today", label: "Today" },
+  { value: "yesterday", label: "Yesterday" },
+  { value: "week", label: "This Week" },
+  { value: "last7", label: "Last 7 Days" },
+  { value: "month", label: "This Month" },
+  { value: "prevMonth", label: "Previous Month" },
+  { value: "last3m", label: "Last 3 Months" },
+  { value: "last6m", label: "Last 6 Months" },
+  { value: "year", label: "This Year" },
+  { value: "custom", label: "Custom" },
 ];
+const rangeDates = (key) => {
+  const t = new Date();
+  const d = (y, m, day) => toISODate(new Date(y, m, day));
+  const [y, m, day] = [t.getFullYear(), t.getMonth(), t.getDate()];
+  switch (key) {
+    case "today":
+      return [d(y, m, day), d(y, m, day)];
+    case "yesterday":
+      return [d(y, m, day - 1), d(y, m, day - 1)];
+    case "week": // Monday to today
+      return [d(y, m, day - ((t.getDay() + 6) % 7)), d(y, m, day)];
+    case "last7":
+      return [d(y, m, day - 6), d(y, m, day)];
+    case "month":
+      return [d(y, m, 1), d(y, m, day)];
+    case "prevMonth":
+      return [d(y, m - 1, 1), d(y, m, 0)];
+    case "last3m": // e.g. 30-Sep to 30-Dec
+      return [d(y, m - 3, day), d(y, m, day)];
+    case "last6m":
+      return [d(y, m - 6, day), d(y, m, day)];
+    case "year":
+      return [d(y, 0, 1), d(y, m, day)];
+    default:
+      return null;
+  }
+};
+
 const daysAgoISO = (n) => {
   const d = new Date();
   d.setDate(d.getDate() - (n - 1));
@@ -123,7 +162,6 @@ const daysAgoISO = (n) => {
 
 const Helpdesk = () => {
   const [view, setView] = useState("mine");
-  const [days, setDays] = useState(90);
   const [data, setData] = useState(null);
   const [hasQueue, setHasQueue] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -133,6 +171,7 @@ const Helpdesk = () => {
   // Raised date filter (YYYY-MM-DD, "" = no limit). In the queue it also replaces the period.
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
+  const [range, setRange] = useState("any"); // the dropdown in front of the dates
   const [raising, setRaising] = useState(false);
   const [openId, setOpenId] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -142,7 +181,7 @@ const Helpdesk = () => {
   /* Queue: the server sends the open tickets and the closed / cancelled ones raised since
      a date, up to today. Closed ones are needed from: the From date; nothing (= all) when
      only a To date is chosen; else the start of the period. The page filters the rest. */
-  const periodFrom = daysAgoISO(days);
+  const periodFrom = daysAgoISO(QUEUE_CLOSED_DAYS);
   const needFrom =
     view === "queue" ? dateFrom || (dateTo ? "" : periodFrom) : null;
   // What is loaded: { view, from ("" = all), key }. A narrower range needs no new load.
@@ -261,26 +300,44 @@ const Helpdesk = () => {
     setSearch("");
     setDateFrom("");
     setDateTo("");
+    setRange("any");
   };
 
+  const clearDates = () => {
+    setDateFrom("");
+    setDateTo("");
+    setRange("any");
+  };
+  const changeRange = (key) => {
+    if (key === "custom") {
+      setRange("custom"); // keeps the dates: pick or type them
+      return;
+    }
+    const dates = rangeDates(key);
+    if (!dates) return clearDates();
+    setRange(key);
+    setDateFrom(dates[0]);
+    setDateTo(dates[1]);
+  };
+  // A date picked or typed by hand makes the range Custom (Any date when both are cleared).
   const changeFrom = (date) => {
     const from = toISODate(date) || "";
     setDateFrom(from);
     if (from && dateTo && dateTo < from) setDateTo(from);
+    setRange(from || dateTo ? "custom" : "any");
   };
   const changeTo = (date) => {
     const to = toISODate(date) || "";
     setDateTo(to);
     if (to && dateFrom && dateFrom > to) setDateFrom(to);
+    setRange(to || dateFrom ? "custom" : "any");
   };
 
   const reset = () => {
     setTile(null);
     setStatus("");
     setSearch("");
-    setDateFrom("");
-    setDateTo("");
-    setDays(90);
+    clearDates();
     reload(); // Reset also fetches the latest tickets
   };
 
@@ -480,6 +537,14 @@ const Helpdesk = () => {
                 </div>
                 <div className="col-auto hd-dates">
                   <span className="hd-dates-lbl">Raised</span>
+                  <div className="hd-range">
+                    <SDLReactSelect
+                      value={range}
+                      options={RANGES}
+                      onChange={(v) => changeRange(v || "any")}
+                      isClearable={false}
+                    />
+                  </div>
                   <div className="hd-date" title="Raised from (leave empty for no limit)">
                     <SDLCalendar
                       name="hdFrom"
@@ -503,37 +568,6 @@ const Helpdesk = () => {
                     />
                   </div>
                 </div>
-                {view === "queue" && (
-                  <div className="col-auto">
-                    <div
-                      className="hd-period"
-                      role="group"
-                      aria-label="Closed tickets of the last"
-                    >
-                      {PERIODS.map((p) => (
-                        <button
-                          key={p.days}
-                          type="button"
-                          className={
-                            days === p.days && !dateFrom && !dateTo
-                              ? "is-active"
-                              : ""
-                          }
-                          onClick={() => {
-                            // A period replaces the dates chosen.
-                            setDateFrom("");
-                            setDateTo("");
-                            setDays(p.days);
-                          }}
-                          disabled={loading}
-                          aria-pressed={days === p.days && !dateFrom && !dateTo}
-                        >
-                          {p.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
                 <div className="col-auto ms-auto">
                   <ResetButton onClick={reset} disabled={loading} />
                 </div>
@@ -570,7 +604,7 @@ const Helpdesk = () => {
                 {view === "mine"
                   ? `A resolved ticket closes by itself after ${data?.limits?.autoCloseDays || 3} days if you do not confirm or reopen it.`
                   : !datesText &&
-                    "Open and resolved tickets are always listed; closed and cancelled ones for the period chosen."}
+                    `Any date: all open and resolved tickets, and closed / cancelled ones raised in the last ${QUEUE_CLOSED_DAYS / 30} months.`}
               </p>
             </SDLTabsComponent>
           </div>

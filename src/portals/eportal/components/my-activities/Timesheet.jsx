@@ -209,6 +209,12 @@ const Timesheet = () => {
       body: (row) => (
         <div className="timesheet-text-cell">
           <span className="fw-semibold">{row.title}</span>
+          {row.helpdeskNo && (
+            <div className="small text-muted">
+              <i className="ti ti-headset me-1" />
+              Helpdesk ticket {row.helpdeskNo}
+            </div>
+          )}
           {row.carriedFrom && (
             <div className="small text-muted">
               <i className="ti ti-arrow-forward-up me-1" />
@@ -380,6 +386,12 @@ const Timesheet = () => {
           <div className="alert alert-info py-2 mb-3">
             {dayData.carried} unfinished task(s) from your last working day were carried forward. Update their status
             and submit the timesheet.
+          </div>
+        )}
+        {editable && dayData?.helpdeskAdded > 0 && (
+          <div className="alert alert-info py-2 mb-3">
+            {dayData.helpdeskAdded} Helpdesk ticket(s) assigned to you were added as tasks. Fill in the project and time
+            taken, and keep the status up to date until the work is done.
           </div>
         )}
         {day?.authRemarks && <div className="alert alert-warning py-2 mb-3">Remarks: {day.authRemarks}</div>}
