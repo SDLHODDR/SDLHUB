@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Badge from "../../../../../shared/components/Badge";
+import ModalPortal from "../../../../../shared/components/ModalPortal";
+import CancelButton from "../../../../../shared/components/buttons/CancelButton";
 import {
   HD_FILES,
   checkFiles,
@@ -7,6 +9,81 @@ import {
 } from "../../../constants/helpdeskConstants";
 
 /* Pieces shared by My Activities > Helpdesk and its popups. */
+
+/* How a file can be shown in the preview: image, pdf, text, or none (Word / Excel: download). */
+const previewKind = (name = "", type = "") => {
+  const ext = String(name).split(".").pop().toLowerCase();
+  if (/^image\/(png|jpe?g|gif|webp)$/i.test(type) || ["png", "jpg", "jpeg", "gif", "webp"].includes(ext)) return "image";
+  if (type === "application/pdf" || ext === "pdf") return "pdf";
+  if (type === "text/plain" || ext === "txt") return "text";
+  return "none";
+};
+
+/*
+ * An attached file shown over the page (not in a new tab, where people looked for a way
+ * back): image or PDF in the popup, with Download and Close. Word / Excel can't be shown
+ * in the browser: a note and Download. file = { name, url (blob: URL), type? }.
+ * Escape closes only this popup, not the ticket under it.
+ */
+export const FilePreview = ({ file, onClose }) => {
+  useEffect(() => {
+    const key = (e) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    document.addEventListener("keydown", key, true);
+    return () => document.removeEventListener("keydown", key, true);
+  }, [onClose]);
+
+  if (!file) return null;
+  const kind = previewKind(file.name, file.type);
+  return (
+    <ModalPortal>
+      <div
+        className="modal fade show d-block hd-preview"
+        tabIndex="-1"
+        role="dialog"
+        aria-label={`Preview of ${file.name}`}
+        style={{ backgroundColor: "rgba(0,0,0,0.6)" }}
+        onClick={(e) => e.target === e.currentTarget && onClose()}
+        data-sdl-tip
+      >
+        <div className="modal-dialog modal-dialog-centered modal-xl">
+          <div className="modal-content">
+            <div className="modal-header">
+              <h4 className="modal-title hd-preview-name" title={file.name}>
+                <i className="ti ti-paperclip me-1" aria-hidden="true" />
+                {file.name}
+              </h4>
+              <button type="button" className="btn-close custom-btn-close p-0" onClick={onClose} aria-label="Close">
+                <i className="ti ti-x" />
+              </button>
+            </div>
+            <div className="modal-body hd-preview-body">
+              {kind === "image" && <img src={file.url} alt={file.name} />}
+              {(kind === "pdf" || kind === "text") && <iframe src={file.url} title={file.name} />}
+              {kind === "none" && (
+                <div className="hd-preview-none">
+                  <i className="ti ti-file-text" aria-hidden="true" />
+                  <p>This file (Word / Excel) can't be shown here. Download it to open it on your computer.</p>
+                </div>
+              )}
+            </div>
+            <div className="modal-footer gap-2">
+              <a className="btn btn-outline-secondary" href={file.url} download={file.name}>
+                <i className="ti ti-download me-1" aria-hidden="true" />
+                Download
+              </a>
+              <CancelButton onClick={onClose}>Close</CancelButton>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ModalPortal>
+  );
+};
 
 /* Bootstrap colour from the backend's status colour name. */
 const BADGE_CLASS = {
@@ -87,6 +164,7 @@ const pastedImageFile = async (blob, n) => {
 export const FilePicker = ({ id, files, onChange, error, disabled }) => {
   const inputRef = useRef(null);
   const [pasted, setPasted] = useState(""); // short note after a paste
+  const [preview, setPreview] = useState(null); // chosen file shown in FilePreview
   // The latest files / onChange for the paste listener (set up once).
   const latest = useRef({ files, onChange, disabled });
   useEffect(() => {
@@ -168,13 +246,12 @@ export const FilePicker = ({ id, files, onChange, error, disabled }) => {
         <div className="hd-chosen">
           {files.map((f, i) => (
             <span key={`${f.name}-${i}`}>
-              {/* Opens the file in a new tab (images and PDFs show there; Word / Excel download). */}
-              <a
-                href={urls[i]}
-                target="_blank"
-                rel="noopener noreferrer"
+              {/* Opens the file in the preview popup, to check it before sending. */}
+              <button
+                type="button"
                 className="hd-chosen-open"
-                title={`Open ${f.name}`}
+                title={`View ${f.name}`}
+                onClick={() => setPreview({ name: f.name, url: urls[i], type: f.type })}
               >
                 {isImage(f) ? (
                   <img src={urls[i]} alt="" className="hd-chosen-thumb" />
@@ -182,7 +259,7 @@ export const FilePicker = ({ id, files, onChange, error, disabled }) => {
                   <i className="ti ti-file" aria-hidden="true" />
                 )}
                 {f.name} ({formatSize(f.size)})
-              </a>
+              </button>
               <button
                 type="button"
                 onClick={() => remove(i)}
@@ -202,6 +279,7 @@ export const FilePicker = ({ id, files, onChange, error, disabled }) => {
         </div>
       )}
       {error && <div className="invalid-feedback d-block">{error}</div>}
+      {preview && <FilePreview file={preview} onClose={() => setPreview(null)} />}
     </div>
   );
 };

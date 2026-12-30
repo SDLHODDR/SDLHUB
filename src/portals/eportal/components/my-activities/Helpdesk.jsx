@@ -455,7 +455,7 @@ const Helpdesk = () => {
   ];
 
   return (
-    <div className="hd-page">
+    <div className="hd-page" data-sdl-tip /* the ePortal tooltip for every title="" on the page */>
       <div className="page-header">
         <div className="page-title">
           <h4>Helpdesk</h4>

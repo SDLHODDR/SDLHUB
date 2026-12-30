@@ -14,10 +14,11 @@ import { focusFirstInvalid } from "../../../shared/utils/focusFirstInvalid";
 import {
   getHelpdeskTicket,
   helpdeskTicketAction,
-  openHelpdeskDocument,
+  getHelpdeskDocument,
 } from "../services/helpdeskService";
 import {
   FilePicker,
+  FilePreview,
   PriorityTag,
   Stars,
   StatusBadge,
@@ -218,33 +219,55 @@ const Person = ({ name, sub }) =>
     <span className="text-muted fw-normal">Not yet</span>
   );
 
-const Files = ({ docs }) =>
-  docs.length > 0 && (
+/* Saved files of a ticket step: a click shows the file in the preview popup (FilePreview). */
+const Files = ({ docs }) => {
+  const [preview, setPreview] = useState(null); // { name, url, type }
+  const [opening, setOpening] = useState(null); // doc id being fetched
+
+  const open = async (d) => {
+    setOpening(d.id);
+    try {
+      const file = await getHelpdeskDocument(d.id);
+      setPreview({ name: d.name, ...file });
+    } catch (e) {
+      handleError(e, {
+        context: "Open helpdesk file",
+        fallback: "Unable to open the file.",
+      });
+    } finally {
+      setOpening(null);
+    }
+  };
+  const close = useCallback(() => {
+    setPreview((p) => {
+      if (p) URL.revokeObjectURL(p.url);
+      return null;
+    });
+  }, []);
+
+  if (!docs.length) return null;
+  return (
     <div className="hd-files">
       {docs.map((d) => (
         <button
           key={d.id}
           type="button"
           className="hd-file"
-          title={`${d.name}${d.internal ? " (internal)" : ""}`}
-          onClick={() =>
-            openHelpdeskDocument(d.id).catch((e) =>
-              handleError(e, {
-                context: "Open helpdesk file",
-                fallback: "Unable to open the file.",
-              }),
-            )
-          }
+          title={`View ${d.name}${d.internal ? " (internal)" : ""}`}
+          onClick={() => open(d)}
+          disabled={opening === d.id}
         >
           <i
-            className={`ti ${d.internal ? "ti-lock" : "ti-paperclip"}`}
+            className={`ti ${opening === d.id ? "ti-loader-2" : d.internal ? "ti-lock" : "ti-paperclip"}`}
             aria-hidden="true"
           />
           <span>{d.name}</span>
         </button>
       ))}
+      {preview && <FilePreview file={preview} onClose={close} />}
     </div>
   );
+};
 
 const EMPTY_STEP = {
   remarks: "",
@@ -670,6 +693,7 @@ const HelpdeskTicketModal = ({ ticketId, onClose, onChanged }) => {
         tabIndex="-1"
         role="dialog"
         style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
+        data-sdl-tip /* the ePortal tooltip for every title="" in the popup */
       >
         <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
           <div className="modal-content">
