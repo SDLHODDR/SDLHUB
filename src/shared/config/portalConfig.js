@@ -36,7 +36,9 @@ export const PORTALS = {
 };
 
 // HRMS opens only for the employees listed in the backend (api/config/portalAccess.php).
-export const canOpenPortal = (portal, user) => portal.key !== "hrms" || user?.hrmsAccess === true;
+// Guest users (outside the company) open only the ePortal.
+export const canOpenPortal = (portal, user) =>
+  user?.isGuest === true ? portal.key === "eportal" : portal.key !== "hrms" || user?.hrmsAccess === true;
 
 export const getPortalFromPath = (pathname) => {
   const portal = pathname.split("/")[1];

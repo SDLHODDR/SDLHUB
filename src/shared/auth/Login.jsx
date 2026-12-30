@@ -6,6 +6,7 @@ import { LOGOS, IMAGES } from "../assets/assets";
 import { getPendingPolicies } from "../services/policyEndorsement";
 import { API_MESSAGES } from "../services/apiMessages";
 import { confirmAction } from "../services/alertService";
+import { guestHome } from "../config/guestAccess";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -113,6 +114,13 @@ const Login = () => {
 
       // Optional: redirect
       // navigate(redirect || "/eportal/dashboard");
+
+      // Guest users (outside the company) don't accept the company policies: straight to their pages.
+      if (normalizedUser.isGuest) {
+        sessionStorage.removeItem("HAS_PENDING_POLICY");
+        navigate(guestHome(normalizedUser), { replace: true });
+        return;
+      }
 
       /*
       ====================================

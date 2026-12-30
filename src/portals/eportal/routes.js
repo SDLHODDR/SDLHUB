@@ -17,6 +17,7 @@ import CompanyPolicies from "./components/maintenance/CompanyPolicies";
 import ProfileMaintenance from "./components/maintenance/ProfileMaintenance";
 import EmployeeAccess from "./components/maintenance/EmployeeAccess";
 import HelpdeskSetup from "./components/maintenance/HelpdeskSetup";
+import GuestUsers from "./components/maintenance/GuestUsers";
 
 import DailyAttendanceInfo from "./components/reports/DailyAttendanceInfo";
 import ItrDownloadReport from "./components/reports/ItrDownloadReport";
@@ -77,6 +78,7 @@ export const eportalRoutes = [
 	{ path: "eportal/birthday-greetings", element: BirthdayGreetingMaster, },
 	{ path: "eportal/pending-authorizations", element: PendingAuthorizations, },
 	{ path: "eportal/helpdesk-setup", element: HelpdeskSetup, },
+	{ path: "eportal/guest-users", element: GuestUsers, },
 
 	// Reports
 	{ path: "eportal/attendance-info", element: DailyAttendanceInfo, },

@@ -24,7 +24,7 @@ import "../../assets/css/helpdesk.css";
 /*
  * Maintenance > Helpdesk Setup: which departments accept tickets and who manages them.
  * The manager sees every ticket of the department and assigns it to its staff (the department's
- * employees in HRMS) or to the extra members chosen here. A desk is never deleted (its tickets
+ * employees in HRMS) or to the extra members chosen here (guest users too, e.g. an outside vendor). A desk is never deleted (its tickets
  * keep it); made Inactive it is no longer offered to people raising tickets.
  * Ticket categories are in Maintenance > Masters (Helpdesk Category).
  */
@@ -34,7 +34,7 @@ const STATUS_OPTIONS = [
   { value: "I", label: "Inactive" },
 ];
 
-const DeskModal = ({ desk, departments, employees, onClose, onSaved }) => {
+const DeskModal = ({ desk, departments, employees, guests, onClose, onSaved }) => {
   const isEdit = Boolean(desk?.id);
   const [form, setForm] = useState({
     deptId: desk?.deptId || "",
@@ -54,6 +54,12 @@ const DeskModal = ({ desk, departments, employees, onClose, onSaved }) => {
     (desk?.members || []).forEach((m) => !known.has(m.value) && extra.push(m));
     return [...extra, ...employees];
   }, [employees, desk]);
+
+  // Extra members can also be guest users (an outside vendor); a guest is never the manager.
+  const memberPeople = useMemo(() => {
+    const known = new Set(people.map((p) => p.value));
+    return [...people, ...guests.filter((g) => !known.has(g.value))];
+  }, [people, guests]);
 
   const setField = (name, value) => {
     setForm((current) => ({ ...current, [name]: value }));
@@ -187,7 +193,7 @@ const DeskModal = ({ desk, departments, employees, onClose, onSaved }) => {
                     {/* Search and add one at a time: the list has every employee (over 1,000). */}
                     <SDLReactSelect
                       value=""
-                      options={people.filter(
+                      options={memberPeople.filter(
                         (p) =>
                           p.value !== form.managerCode &&
                           !form.members.includes(p.value),
@@ -203,7 +209,7 @@ const DeskModal = ({ desk, departments, employees, onClose, onSaved }) => {
                       <div className="hd-chosen">
                         {form.members.map((code) => {
                           const label =
-                            people.find((p) => p.value === code)?.label || code;
+                            memberPeople.find((p) => p.value === code)?.label || code;
                           return (
                             <span key={code}>
                               {label}
@@ -255,6 +261,7 @@ const HelpdeskSetup = () => {
     desks: [],
     departments: [],
     employees: [],
+    guests: [],
   });
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -269,6 +276,7 @@ const HelpdeskSetup = () => {
         desks: res.data?.desks || [],
         departments: res.data?.departments || [],
         employees: res.data?.employees || [],
+        guests: res.data?.guests || [],
       });
     } catch (error) {
       if (signal?.aborted) return;
@@ -442,6 +450,7 @@ const HelpdeskSetup = () => {
           desk={editing.id ? editing : null}
           departments={data.departments}
           employees={data.employees}
+          guests={data.guests}
           onClose={() => setEditing(null)}
           onSaved={() => {
             setEditing(null);

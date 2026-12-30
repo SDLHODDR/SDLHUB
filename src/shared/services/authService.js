@@ -143,4 +143,7 @@ export const normalizeUser = (user) => ({
   // EPP portal: only for the users the server allows (backend config/eppAccess.php).
   eppAccess: user.epp_access === true,
   hrmsAccess: (user.HRMS_ACCESS ?? user.hrms_access) === true,
+  // Guest user (outside the company): only the pages in guestRoutes (config/guestAccess.js).
+  isGuest: user.is_guest === true,
+  guestRoutes: Array.isArray(user.guest_routes) ? user.guest_routes : [],
 });
