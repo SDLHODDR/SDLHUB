@@ -4,6 +4,10 @@ import { Overlay, Tooltip } from "react-bootstrap";
 const SHOW_DELAY = 200;
 const LONG_TEXT = 150;
 
+// A title that is a label, not a tooltip: frames (read out by screen readers), and
+// anything marked data-native-title to keep the browser's own tooltip.
+const NOT_A_TOOLTIP = "iframe, object, embed, [data-native-title]";
+
 const plain = (text) => String(text || "").replace(/\s+/g, " ").trim();
 
 /* Some of the element's text is cut off by its own box or its table cell. */
@@ -20,9 +24,10 @@ const addsNothing = (el, title) =>
   plain(el.textContent).replace(/\s*(\.\.\.|…)$/, "") === title && !isCutOff(el);
 
 /*
- * The ePortal tooltip for every title="" inside a table (popups too), in place of the
- * browser's own black one, which CSS cannot style. Mounted once in MainLayout: a table
- * only needs the usual title attribute; elsewhere add data-sdl-tip to the element too. The look is in shared/assets/css/eportal.css.
+ * The ePortal tooltip for every title="" on an ePortal page (header, menus, tables, popups),
+ * in place of the browser's own black one, which CSS cannot style. Mounted once in MainLayout
+ * for ePortal only: an element only needs the usual title attribute (data-sdl-tip is no longer
+ * needed). The look is in shared/assets/css/eportal.css.
  */
 const TableTooltip = () => {
   const [tip, setTip] = useState(null); // { el, text }
@@ -50,8 +55,7 @@ const TableTooltip = () => {
 
       leave();
       const title = el?.getAttribute("title");
-      // Inside a table, or outside one where the element (or a parent) has data-sdl-tip.
-      if (!title || !el.closest("table, [data-sdl-tip]")) return;
+      if (!title || el.matches(NOT_A_TOOLTIP)) return;
 
       current = { el, title };
       el.removeAttribute("title"); // or the browser shows its own as well
@@ -82,7 +86,9 @@ const TableTooltip = () => {
   }, []);
 
   return (
-    <Overlay target={tip?.el ?? null} show={!!tip} placement="top" container={document.body} transition={false}>
+    // Above the element, or below it when there is no room above (the header, the top of a popup):
+    // react-bootstrap only flips "auto" placements unless flip is set.
+    <Overlay target={tip?.el ?? null} show={!!tip} placement="top" flip container={document.body} transition={false}>
       {(props) => (
         <Tooltip {...props} className={`show table-tooltip ${tip?.text.length > LONG_TEXT ? "is-long" : ""}`}>
           {tip?.text}

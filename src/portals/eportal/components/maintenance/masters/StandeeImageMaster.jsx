@@ -5,6 +5,8 @@ import { focusFirstInvalid } from "../../../../../shared/utils/focusFirstInvalid
 import SDLActionButtons from "../../../../../shared/components/buttons/SDLActionButtons";
 import SDLCalendar from "../../../../../shared/components/calendar/SDLCalendar";
 import SDLSelect from "../../../../../shared/components/form/SDLSelect";
+import ModalPortal from "../../../../../shared/components/ModalPortal";
+import CancelButton from "../../../../../shared/components/buttons/CancelButton";
 import { MasterModal, MasterPage, StatusPill } from "./MasterLayout";
 import { cutToBytes, fieldErrors, showDate, toDate, toYmd } from "./masterUtils";
 
@@ -19,7 +21,7 @@ const today = () => toYmd(new Date());
 const EMPTY = { id: "", descr: "", fromDate: "", toDate: "", status: "A", version: "" };
 
 /* Small preview; shows a placeholder when the file is not on this server. */
-const Thumb = ({ id, version, alt }) => {
+const Thumb = ({ id, version, alt, onOpen }) => {
   const [failed, setFailed] = useState(false);
   if (failed) {
     return (
@@ -29,9 +31,66 @@ const Thumb = ({ id, version, alt }) => {
     );
   }
   return (
-    <a href={standeeImageUrl(id, version)} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} title="Open full size">
+    <button
+      type="button"
+      className="mst-thumb-btn"
+      onClick={(e) => {
+        e.stopPropagation();
+        onOpen();
+      }}
+      title="View full size"
+    >
       <img className="mst-thumb" src={standeeImageUrl(id, version)} alt={alt} loading="lazy" onError={() => setFailed(true)} />
-    </a>
+    </button>
+  );
+};
+
+/* The image full size on this page (Esc, ✕ or a click outside closes it); a new tab is still one click away. */
+const ImagePreview = ({ row, onClose }) => {
+  const url = standeeImageUrl(row.ID, row.CHG_ON || "");
+  const name = row.DESCR || "Standee";
+
+  useEffect(() => {
+    const onKey = (e) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <ModalPortal>
+      <div
+        className="modal fade show d-block mst-preview"
+        tabIndex="-1"
+        role="dialog"
+        aria-label={`Preview of ${name}`}
+        style={{ backgroundColor: "rgba(0,0,0,0.6)" }}
+        onClick={(e) => e.target === e.currentTarget && onClose()}
+      >
+        <div className="modal-dialog modal-dialog-centered modal-lg">
+          <div className="modal-content">
+            <div className="modal-header">
+              <h4 className="modal-title mst-preview-name" title={(row.FILE_PATH || "").split("/").pop()}>
+                <i className="ti ti-photo me-1" aria-hidden="true" />
+                {name}
+              </h4>
+              <button type="button" className="btn-close custom-btn-close p-0" onClick={onClose} aria-label="Close">
+                <i className="ti ti-x" />
+              </button>
+            </div>
+            <div className="modal-body mst-preview-body">
+              <img src={url} alt={name} />
+            </div>
+            <div className="modal-footer gap-2">
+              <a className="btn btn-outline-secondary" href={url} target="_blank" rel="noreferrer">
+                <i className="ti ti-external-link me-1" aria-hidden="true" />
+                Open in new tab
+              </a>
+              <CancelButton onClick={onClose}>Close</CancelButton>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ModalPortal>
   );
 };
 
@@ -42,6 +101,7 @@ const StandeeImageMaster = () => {
   const [form, setForm] = useState(null);
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState("");
+  const [viewing, setViewing] = useState(null); // row whose image is shown full size
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const fileInput = useRef(null);
@@ -176,11 +236,15 @@ const StandeeImageMaster = () => {
     }
   };
 
+  const closePreview = useCallback(() => setViewing(null), []);
+
   const columns = [
     {
       header: "Image",
       style: { width: "110px" },
-      body: (r) => <Thumb key={`${r.ID}-${r.CHG_ON}`} id={r.ID} version={r.CHG_ON} alt={r.DESCR || "Standee"} />,
+      body: (r) => (
+        <Thumb key={`${r.ID}-${r.CHG_ON}`} id={r.ID} version={r.CHG_ON} alt={r.DESCR || "Standee"} onOpen={() => setViewing(r)} />
+      ),
     },
     {
       field: "DESCR",
@@ -229,6 +293,8 @@ const StandeeImageMaster = () => {
         loading={loading}
         emptyMessage={searchQuery ? "No standee images match your search." : "No standee images found."}
       />
+
+      {viewing && <ImagePreview row={viewing} onClose={closePreview} />}
 
       {form && (
         <MasterModal

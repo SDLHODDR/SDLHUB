@@ -1,0 +1,27 @@
+/* Maintenance > Guest Users (components/maintenance/GuestUsers.jsx) */
+.gu-page .p-datatable thead th .p-column-title { word-break: keep-all; overflow-wrap: normal; }
+.gu-page .p-datatable tbody td { overflow-wrap: anywhere; }
+.gu-sub { font-size: 12px; color: #6b7280; }
+.gu-foot { margin: 12px 0 0; font-size: 12.5px; color: #6b7280; }
+
+/* Login ID and password, shown once */
+.gu-login {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 16px;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: #f9fafb;
+}
+.gu-login dt { font-weight: 500; color: #6b7280; }
+.gu-login dd {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 15px;
+  font-weight: 600;
+  color: #111827;
+  user-select: all;
+}
+.gu-note { font-size: 13px; color: #92400e; }

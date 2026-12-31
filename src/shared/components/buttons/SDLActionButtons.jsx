@@ -1,4 +1,5 @@
 //import React from "react";
+import { Fragment } from 'react'
 import EditButton from './EditButton'
 import DeleteButton from './DeleteButton'
 
@@ -46,7 +47,7 @@ const SDLActionButtons = ({ actions = [], row, showEmptyDash = false, align = 'c
           //   )}
           // </button>
 
-          <>
+          <Fragment key={action.key}>
             {action.key === 'edit' ? (
               <EditButton
                 key={action.key}
@@ -85,7 +86,7 @@ const SDLActionButtons = ({ actions = [], row, showEmptyDash = false, align = 'c
                 )}
               </button>
             )}
-          </>
+          </Fragment>
         )
       })}
     </div>

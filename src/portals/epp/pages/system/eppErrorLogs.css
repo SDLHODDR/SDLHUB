@@ -1,0 +1,55 @@
+/* EPP > System > Reports > Error Log (EppErrorLogs.jsx). The popup body: shared/components/errorLog/errorLogDetails.css. */
+
+/* Top right: date, Today, Refresh. The date is 36px tall, as every EPP field (eppCompact.css). */
+.epp-errlog-date {
+  width: 170px;
+}
+
+.epp-errlog-btn {
+  height: 36px;
+  min-height: 36px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.epp-errlog-meta {
+  color: #646b72;
+  font-size: 13px;
+}
+
+/* Details popup: wide enough for the query; a long one scrolls inside, the title and Close stay in view. */
+.epp-errlog-modal .modal-dialog {
+  max-width: 1000px;
+}
+
+.epp-errlog-modal .modal-header,
+.epp-errlog-modal .modal-footer {
+  padding: 10px 20px;
+}
+
+.epp-errlog-modal .modal-header {
+  background: #f8f9fa;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.epp-errlog-modal .modal-title {
+  font-weight: 600;
+}
+
+.epp-errlog-modal .modal-body {
+  padding: 14px 20px;
+  overflow-y: auto;
+}
+
+@media (max-width: 575.98px) {
+  .epp-errlog-actions {
+    flex-wrap: wrap;
+  }
+
+  .epp-errlog-date {
+    flex: 1 1 100%;
+    width: auto;
+  }
+}

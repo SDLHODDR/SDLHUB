@@ -137,6 +137,7 @@ const HelpdeskNewTicketModal = ({
         tabIndex="-1"
         role="dialog"
         style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
+        data-sdl-tip /* the ePortal tooltip for every title="" in the popup */
       >
         <div className="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
           <div className="modal-content">

@@ -201,6 +201,11 @@ export const EPORTAL_API = {
     LIST: "/myrequests/myRequests.php",
   },
   // My Activities > Helpdesk (tickets to a department) and Maintenance > Helpdesk Setup
+  GUEST: {
+    LIST: "/guest/getGuests.php", // Maintenance > Guest Users: guests + form lists
+    SAVE: "/guest/saveGuest.php", // POST { code? (empty = new), name, organisation, ... }
+    RESET_PASSWORD: "/guest/resetGuestPassword.php", // POST { code }
+  },
   HELPDESK: {
     LIST: "/helpdesk/getHelpdesk.php", // POST { view: mine | queue, from, to }
     TICKET: "/helpdesk/getTicket.php", // POST { id }: details, history, files, allowed steps

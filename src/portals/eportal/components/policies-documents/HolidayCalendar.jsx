@@ -10,6 +10,7 @@ import BreadcrumbNav from "../../../../shared/components/BreadcrumbNav";
 import { getPortalFromPath } from "../../../../shared/config/portalConfig";
 import "../../assets/css/wideContentPages.css";
 import { handleError } from "../../../../shared/services/errorHandler";
+import PrintButton from "../../../../shared/components/buttons/PrintButton";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -19,6 +20,80 @@ const toDateKey = (d) =>
 
 const titleCase = (text = "") =>
   String(text).toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+
+const escapeHtml = (text = "") =>
+  String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+/* "YYYY-MM-DD" as dd-Mon-yyyy (fixed month names, as on the page). */
+const toDMY = (key) => {
+  const [y, m, d] = String(key).split("-");
+  return `${d}-${MONTHS[Number(m) - 1] || m}-${y}`;
+};
+
+/*
+ * Prints the year's holiday list (all holidays in date order, then the notes) from a hidden frame,
+ * so the page's menus and month calendars are not printed.
+ */
+const printHolidayList = (year, holidays, rules) => {
+  const today = new Date();
+  const rows = [...holidays]
+    .sort((a, b) => String(a.date).localeCompare(String(b.date)))
+    .map(
+      (h, i) => `<tr>
+        <td class="n">${i + 1}</td>
+        <td>${escapeHtml(toDMY(h.date))}</td>
+        <td>${escapeHtml(titleCase(h.day))}</td>
+        <td>${escapeHtml(h.title)}${h.type === "O" ? ' <span class="opt">(Optional Leave)</span>' : ""}</td>
+      </tr>`,
+    )
+    .join("");
+  const notes = rules.map((r) => String(r.descr || "").replace(/<\/?html>/gi, "")).join("");
+  const company = escapeHtml(document.title || "");
+
+  const html = `<!doctype html><html><head><meta charset="utf-8">
+    <title>Holiday List ${year}</title>
+    <style>
+      @page { size: A4 portrait; margin: 14mm; }
+      body { font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #000; margin: 0; }
+      .company { font-size: 15px; font-weight: bold; text-align: center; }
+      h1 { font-size: 14px; text-align: center; margin: 4px 0 12px; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { border: 1px solid #555; padding: 5px 7px; text-align: left; vertical-align: top; }
+      th { background: #eee; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      td.n, th.n { width: 34px; text-align: right; }
+      tr { page-break-inside: avoid; }
+      .opt { color: #444; }
+      .notes { margin-top: 14px; page-break-inside: avoid; }
+      .notes h2 { font-size: 13px; margin: 0 0 4px; }
+      .notes p, .notes li { margin: 2px 0; }
+      .printed { margin-top: 12px; font-size: 10px; color: #444; text-align: right; }
+    </style></head><body>
+    ${company ? `<div class="company">${company}</div>` : ""}
+    <h1>Holiday List ${year}</h1>
+    <table>
+      <thead><tr><th class="n">#</th><th style="width:110px">Date</th><th style="width:100px">Day</th><th>Holiday</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    ${notes ? `<div class="notes"><h2>Note</h2>${notes}</div>` : ""}
+    <div class="printed">Printed on ${escapeHtml(toDMY(toDateKey(today)))}</div>
+    </body></html>`;
+
+  const frame = document.createElement("iframe");
+  frame.setAttribute("aria-hidden", "true");
+  frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
+  document.body.appendChild(frame);
+  const remove = () => setTimeout(() => frame.remove(), 500);
+  const doc = frame.contentWindow.document;
+  doc.open();
+  doc.write(html);
+  doc.close();
+  frame.contentWindow.addEventListener("afterprint", remove);
+  setTimeout(() => {
+    frame.contentWindow.focus();
+    frame.contentWindow.print();
+    setTimeout(remove, 60000); // in case afterprint never comes
+  }, 100);
+};
 
 const HolidayCalendar = () => {
   const [year, setYear] = useState(new Date().getFullYear());
@@ -235,12 +310,19 @@ const HolidayCalendar = () => {
         <div className="col-xl-8">
           <div className="card">
             <div className="card-body">
-              <div className="row mb-3">
+              <div className="row mb-3 g-2 align-items-center">
                 <div className="col-12 col-md-auto">
                   <SDLSearch
                     value={searchQuery}
                     onChange={setSearchQuery}
                     placeholder="Search Holiday..."
+                  />
+                </div>
+                <div className="col-12 col-md-auto ms-md-auto">
+                  <PrintButton
+                    onClick={() => printHolidayList(year, holidays, holidayRules)}
+                    disabled={loading || rulesLoading || holidays.length === 0}
+                    title={`Print the ${year} holiday list and notes`}
                   />
                 </div>
               </div>

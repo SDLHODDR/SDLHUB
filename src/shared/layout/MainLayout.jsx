@@ -1,5 +1,6 @@
 import { useLocation, Outlet } from "react-router-dom";
-import { useEffect } from "react";
+import { useContext, useEffect } from "react";
+import AuthContext from "../auth/AuthContext";
 
 import HeaderTop from "./HeaderTop";
 import Footer from "./Footer";
@@ -18,6 +19,8 @@ import EppSidebar from "../../portals/epp/menu/EppSidebar";
 import { getPortalFromPath } from "../config/portalConfig";
 
 const MainLayout = () => {
+  // Guest users (outside the company) don't get the company's broadcasts or birthday popups.
+  const isGuest = useContext(AuthContext)?.user?.isGuest === true;
   const location = useLocation();
 
   const portal = getPortalFromPath(location.pathname);
@@ -174,11 +177,12 @@ const MainLayout = () => {
           <EportalMenu />
           <EportalTableTooltip />
           {/* Admin broadcast messages, once per login / reload (not on the policy page) */}
-          {!isPolicyPage && <BroadcastPopup />}
+          {!isPolicyPage && !isGuest && <BroadcastPopup />}
           {/* "Happy Birthday" on the employee's birthday (shown above the broadcasts) */}
           {!isPolicyPage && <BirthdayGreetingPopup />}
           {/* "Happy New Year" on the greeting day; its button on the dashboard */}
           {!isPolicyPage && <NewYearGreeting />}
+          {!isPolicyPage && !isGuest && <BirthdayGreetingPopup />}
         </>
       )}
 

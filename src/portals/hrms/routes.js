@@ -48,6 +48,7 @@ import RecruitmentRequest from "./pages/recruitment/RecruitmentRequest";
 import PendingRecruitment from "./pages/recruitment/PendingRecruitment";
 import NewJoinee from "./pages/joining/NewJoinee";
 import RehireEmployee from "./pages/joining/RehireEmployee";
+import NotificationHistory from "../../shared/pages/notifications/NotificationHistory";
 //import TenureChange from "../portals/hrms/pages/reports/TenureChange";
 // // import DepartmentTable from "../portals/hrms/components/DepartmentTable";
 // // import Department from "../portals/hrms/components/Department";
@@ -115,6 +116,8 @@ export const hrmsRoutes = [
   { path: "hrms/appraisal/appraisal-status", element: AppraisalStatus },
   { path: "hrms/appraisal/final-appraisal", element: FinalAppraisal },
   {path: "hrms/taskauthorization/M/:tid", element: MastersAuthorization,},
+  // Bell panel > View older notifications
+  { path: "hrms/notification-history", element: NotificationHistory },
 
   // { path: "hrms/maintainance/department", element: Department }
 

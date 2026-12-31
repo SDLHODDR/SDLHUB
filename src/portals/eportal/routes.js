@@ -17,6 +17,7 @@ import CompanyPolicies from "./components/maintenance/CompanyPolicies";
 import ProfileMaintenance from "./components/maintenance/ProfileMaintenance";
 import EmployeeAccess from "./components/maintenance/EmployeeAccess";
 import HelpdeskSetup from "./components/maintenance/HelpdeskSetup";
+import GuestUsers from "./components/maintenance/GuestUsers";
 
 import DailyAttendanceInfo from "./components/reports/DailyAttendanceInfo";
 import ItrDownloadReport from "./components/reports/ItrDownloadReport";
@@ -44,6 +45,7 @@ import PendingAuthorizations from "./components/maintenance/PendingAuthorization
 import MyRequests from "./components/my-activities/MyRequests";
 
 import MyProfile from "../../shared/pages/profile/profile"; 
+import NotificationHistory from "../../shared/pages/notifications/NotificationHistory";
 
 export const eportalRoutes = [
 	{ path: "eportal/dashboard", element: Dashboard, },
@@ -77,6 +79,7 @@ export const eportalRoutes = [
 	{ path: "eportal/birthday-greetings", element: BirthdayGreetingMaster, },
 	{ path: "eportal/pending-authorizations", element: PendingAuthorizations, },
 	{ path: "eportal/helpdesk-setup", element: HelpdeskSetup, },
+	{ path: "eportal/guest-users", element: GuestUsers, },
 
 	// Reports
 	{ path: "eportal/attendance-info", element: DailyAttendanceInfo, },
@@ -91,6 +94,8 @@ export const eportalRoutes = [
 
 	// Profile
 	{ path: "eportal/my-profile", element: MyProfile, },
+	// Bell panel > View older notifications (every user, guests too)
+	{ path: "eportal/notification-history", element: NotificationHistory, },
 
 	// Authorization
 	{ path: "eportal/taskauthorization/109", element: LeavesAuthorization, },

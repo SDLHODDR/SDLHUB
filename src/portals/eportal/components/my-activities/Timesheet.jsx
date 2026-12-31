@@ -394,6 +394,12 @@ const Timesheet = () => {
             taken, and keep the status up to date until the work is done.
           </div>
         )}
+        {editable && dayData?.helpdeskDone > 0 && (
+          <div className="alert alert-success py-2 mb-3">
+            {dayData.helpdeskDone} task(s) were marked Completed because their Helpdesk ticket is resolved or closed.
+            Enter the time taken before you submit.
+          </div>
+        )}
         {day?.authRemarks && <div className="alert alert-warning py-2 mb-3">Remarks: {day.authRemarks}</div>}
         {!editable && tasks.length > 0 && (
           <div className="text-muted small mb-2">

@@ -326,8 +326,13 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  border: 0;
+  background: none;
+  padding: 0;
   color: #1f2937;
   text-decoration: none;
+  text-align: left;
+  overflow-wrap: anywhere;
 }
 .hd-chosen-open:hover { color: #0d6efd; text-decoration: underline; }
 .hd-chosen-thumb {
@@ -373,3 +378,20 @@
     margin-bottom: 8px;
   }
 }
+
+/* ---------- File preview popup (over the ticket) ---------- */
+.hd-preview .modal-title.hd-preview-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; }
+.hd-preview-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  max-height: calc(100vh - 210px);
+  overflow: auto;
+  background: #f3f4f6;
+}
+.hd-preview-body img { max-width: 100%; max-height: calc(100vh - 240px); object-fit: contain; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15); }
+.hd-preview-body iframe { width: 100%; height: calc(100vh - 240px); border: 0; background: #fff; }
+.hd-preview-none { text-align: center; color: #4b5563; padding: 32px 16px; }
+.hd-preview-none .ti { font-size: 48px; color: #9ca3af; }
+.hd-preview-none p { margin: 8px 0 0; }

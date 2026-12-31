@@ -56,23 +56,16 @@ export const helpdeskTicketAction = ({ files = [], ...fields }) =>
     headers: { "Content-Type": "multipart/form-data" },
   });
 
-/* Opens an attached file in a new tab. */
-export const openHelpdeskDocument = async (docId) => {
-  // Opened before the request so the browser does not block it as a pop-up.
-  const tab = window.open("", "_blank");
-  try {
-    const response = await eportalAPI.get(EPORTAL_API.HELPDESK.VIEW_DOCUMENT, {
-      params: { id: docId },
-      responseType: "blob",
-    });
-    const url = URL.createObjectURL(response.data);
-    if (tab) tab.location.href = url;
-    else window.open(url, "_blank");
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
-  } catch (error) {
-    tab?.close();
-    throw error;
-  }
+/* An attached file for the preview popup: { url (blob:, revoke it when done), type }. */
+export const getHelpdeskDocument = async (docId) => {
+  const response = await eportalAPI.get(EPORTAL_API.HELPDESK.VIEW_DOCUMENT, {
+    params: { id: docId },
+    responseType: "blob",
+  });
+  return {
+    url: URL.createObjectURL(response.data),
+    type: response.data?.type || "",
+  };
 };
 
 /* ---------- Maintenance > Helpdesk Setup (admin) ---------- */

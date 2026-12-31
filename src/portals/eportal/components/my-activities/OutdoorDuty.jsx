@@ -242,7 +242,10 @@ const OutdoorDuty = () => {
       <ActivityPageLayout
         calendarTitle="Select Duty Date"
         calendarSubtitle="Select a date to create an outdoor duty request"
-        calendar={<SDLCalendar mode="inline" openModal={openModal} />}
+        calendar={
+          // Any day: outdoor duty can be on a weekly off or a holiday too (they still show coloured).
+          <SDLCalendar mode="inline" openModal={openModal} allowAllDates />
+        }
       >
               <ActivitySectionHead
                 title="Outdoor Duty Requests"

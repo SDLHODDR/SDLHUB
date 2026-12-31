@@ -974,6 +974,12 @@ body.eportal-layout .alert-success i {
   justify-content: center;
 }
 .mst-thumb-missing { color: #adb5bd; font-size: 22px; }
+/* Standee Image Master: the thumbnail opens the image full size on the page */
+.mst-thumb-btn { display: inline-block; padding: 0; border: 0; background: none; border-radius: 6px; cursor: zoom-in; }
+.mst-thumb-btn:focus-visible { outline: 2px solid #fe9f43; outline-offset: 2px; }
+.mst-preview .modal-title.mst-preview-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; }
+.mst-preview-body { display: flex; justify-content: center; align-items: center; min-height: 240px; background: #f5f6f8; }
+.mst-preview-body img { max-width: 100%; max-height: calc(100vh - 220px); object-fit: contain; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15); }
 .mst-drop {
   border: 1px dashed #ced4da;
   border-radius: 8px;

@@ -21,6 +21,7 @@ import { fetchTelegramCounts } from "../../portals/telegram/store/telegramCountS
 import "../assets/css/headerBar.css";
 import usePortalVisit from "./usePortalVisit";
 import ChangePasswordModal from "../auth/ChangePasswordModal";
+import { guestHome } from "../config/guestAccess";
 
 // A saved photo path whose file is missing falls back to the default picture (once, so it can't loop).
 const showDefaultAvatar = (event) => {
@@ -41,6 +42,10 @@ const HeaderTop = () => {
   const isPolicyPage = location.pathname === "/policy-acceptance";
 
   const { user, logout } = useContext(AuthContext);
+  // Guest users (outside the company): only their pages; no colleague search, tasks to
+  // authorize, Telegram, wishes, portal switch or My Profile.
+  const isGuest = user?.isGuest === true;
+  const homePath = isGuest ? guestHome(user) : activePortal.path;
 
   const successCnt = useSelector((state) => state.eportalAuthCounts.success);
   const hrmsSuccessCnt = useSelector((state) => state.hrmsAuthCounts.success);
@@ -48,6 +53,7 @@ const HeaderTop = () => {
   const dispatch = useDispatch();
 
   useEffect(() => {
+    if (isGuest) return;
     switch (activePortal.key) {
       case "eportal":
         dispatch(getAuthroizationTaskCount());
@@ -60,13 +66,13 @@ const HeaderTop = () => {
       default:
         break;
     }
-  }, [dispatch, activePortal]);
+  }, [dispatch, activePortal, isGuest]);
 
   useEffect(() => {
-    if (TELEGRAM_ENABLED) {
+    if (TELEGRAM_ENABLED && !isGuest) {
       dispatch(fetchTelegramCounts());
     }
-  }, [dispatch]);
+  }, [dispatch, isGuest]);
 
   useEffect(() => {
     const refreshHrmsTaskCount = () => {
@@ -124,7 +130,8 @@ const HeaderTop = () => {
   const config = authorizationConfig[activePortal.key];
 
   const AuthorizationComponent = config?.Component;
-  const showAuthorization = config?.success;
+  const showAuthorization = config?.success && !isGuest;
+  const showTelegram = TELEGRAM_ENABLED && !isGuest;
 
 
   return (
@@ -138,15 +145,15 @@ const HeaderTop = () => {
             isPolicyPage ? "policy-header-left" : ""
           }`}
         >
-          <Link to={activePortal.path} className="logo logo-normal">
+          <Link to={homePath} className="logo logo-normal">
             <img src={LOGOS.MAIN} alt="Img" style={{ width: 90 }} />
           </Link>
 
-          <Link to={activePortal.path} className="logo logo-white">
+          <Link to={homePath} className="logo logo-white">
             <img src={LOGOS.MAIN} alt="Img" />
           </Link>
 
-          <Link to={activePortal.path} className="logo-small">
+          <Link to={homePath} className="logo-small">
             <img src={LOGOS.MAIN} alt="Img" />
           </Link>
 
@@ -172,7 +179,7 @@ const HeaderTop = () => {
         <ul className="nav user-menu">
           {/* Spacer: .nav-searchinputs has margin-right:auto, which keeps the items below right-aligned.
               ePortal and EPP: the quick search for a colleague's extension sits in it. */}
-          {["eportal", "epp"].includes(activePortal.key) && !isPolicyPage ? (
+          {["eportal", "epp"].includes(activePortal.key) && !isPolicyPage && !isGuest ? (
             <li className="nav-item nav-searchinputs">
               <QuickEmployeeSearch />
             </li>
@@ -181,11 +188,15 @@ const HeaderTop = () => {
           )}
 
           {/* 1. Portals: a segmented switch */}
-          <li className="nav-item hdr-portals">
-            <PortalSwitcher />
-          </li>
+          {!isGuest && (
+            <>
+              <li className="nav-item hdr-portals">
+                <PortalSwitcher />
+              </li>
 
-          <li className="hdr-sep" aria-hidden="true" />
+              <li className="hdr-sep" aria-hidden="true" />
+            </>
+          )}
 
           {/* 2. Alerts tray: notifications, tasks to authorize, Telegram, birthday wishes */}
           <li className="nav-item hdr-tray">
@@ -197,13 +208,13 @@ const HeaderTop = () => {
                 <AuthorizationComponent />
               </div>
             )}
-            {TELEGRAM_ENABLED && (
+            {showTelegram && (
               <div className="hdr-tray-item hdr-tray-telegram">
                 <TelegramHeaderMenu />
               </div>
             )}
             {/* Birthday wishes (ePortal only; renders nothing when there are none) */}
-            {activePortal.key === "eportal" && (
+            {activePortal.key === "eportal" && !isGuest && (
               <div className="hdr-tray-item hdr-tray-wishes">
                 <ReceivedWishes />
               </div>
@@ -255,9 +266,11 @@ const HeaderTop = () => {
                 </div>
               </div>
 
-              <Link className="dropdown-item" to="/eportal/my-profile">
-                <i className="ti ti-user-circle me-2"></i>MyProfile
-              </Link>
+              {!isGuest && (
+                <Link className="dropdown-item" to="/eportal/my-profile">
+                  <i className="ti ti-user-circle me-2"></i>MyProfile
+                </Link>
+              )}
               <button
                 type="button"
                 className="dropdown-item bg-transparent border-0"
@@ -280,10 +293,10 @@ const HeaderTop = () => {
 
         {/* Mobile Notification + Dropdown */}
         <div className="mobile-notification d-flex align-items-center d-lg-none">
-          {activePortal.key === "eportal" && <ReceivedWishes />}
-          {!isPolicyPage && <PortalSwitcher compact />}
+          {activePortal.key === "eportal" && !isGuest && <ReceivedWishes />}
+          {!isPolicyPage && !isGuest && <PortalSwitcher compact />}
           <SDLHUBNotification />
-          {TELEGRAM_ENABLED && (
+          {showTelegram && (
             <TelegramHeaderMenu mobile />
           )}
           {showAuthorization && AuthorizationComponent && (
@@ -301,9 +314,11 @@ const HeaderTop = () => {
           </a>
 
           <div className="dropdown-menu dropdown-menu-right">
-            <Link className="dropdown-item" to="/eportal/my-profile">
-              My Profile
-            </Link>
+            {!isGuest && (
+              <Link className="dropdown-item" to="/eportal/my-profile">
+                My Profile
+              </Link>
+            )}
             <button
               type="button"
               className="dropdown-item bg-transparent border-0"
