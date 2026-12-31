@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { keepSessionAlive, logoutAPI } from "../services/authService";
-import { redirectToLogin } from "../services/api";
+import { isPublicPage, redirectToLogin } from "../services/api";
 
 // The backend's limit (SESSION_IDLE_TIMEOUT in config/session.php) replaces this
 // on the first keepalive response.
@@ -72,8 +72,10 @@ const SessionTimeoutGuard = () => {
   useEffect(() => {
     let ending = false;
 
+    // The warning closes as soon as the session ends: nothing is left to keep.
     const endSession = async () => {
       ending = true;
+      setSecondsLeft(null);
       await Promise.race([
         logoutAPI().catch(() => {}),
         new Promise((resolve) => setTimeout(resolve, LOGOUT_WAIT_MS)),
@@ -83,6 +85,12 @@ const SessionTimeoutGuard = () => {
 
     const tick = () => {
       if (ending) return;
+
+      // The login page has nothing to lose, so it never warns or logs out.
+      if (isPublicPage()) {
+        setSecondsLeft(null);
+        return;
+      }
 
       const now = Date.now();
       const lastActivity = readTime(LAST_ACTIVITY_KEY);
@@ -120,6 +128,15 @@ const SessionTimeoutGuard = () => {
       sendKeepalive();
     };
 
+    // Logging out, or a session expiring, clears localStorage (key null).
+    // The session cookie is shared, so this tab's session has ended too.
+    const onStorage = (e) => {
+      if (ending || e.key !== null) return;
+      ending = true;
+      setSecondsLeft(null);
+      redirectToLogin();
+    };
+
     writeTime(LAST_ACTIVITY_KEY, Date.now());
     sendKeepalive();
 
@@ -128,6 +145,7 @@ const SessionTimeoutGuard = () => {
       window.addEventListener(name, onActivity, { passive: true, capture: true })
     );
     document.addEventListener("visibilitychange", tick);
+    window.addEventListener("storage", onStorage);
 
     return () => {
       clearInterval(timer);
@@ -135,6 +153,7 @@ const SessionTimeoutGuard = () => {
         window.removeEventListener(name, onActivity, { capture: true })
       );
       document.removeEventListener("visibilitychange", tick);
+      window.removeEventListener("storage", onStorage);
     };
   }, []);
 

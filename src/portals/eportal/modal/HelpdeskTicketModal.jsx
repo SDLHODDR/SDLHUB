@@ -340,7 +340,20 @@ const HelpdeskTicketModal = ({ ticketId, onClose, onChanged }) => {
   const limits = data?.limits || {};
   const remarksMax = limits.remarks || 2000;
   const feedbackMax = limits.feedback || 500;
-  const conf = STEPS[step];
+  // The manager assigning or transferring a resolved ticket reopens it: a reason is needed
+  // (hdAllowedActions / ticketAction.php).
+  const managerReopen =
+    t?.status === "R" && (step === "assign" || step === "transfer");
+  const conf =
+    managerReopen && STEPS[step]
+      ? {
+          ...STEPS[step],
+          remarks: "required",
+          label:
+            step === "assign" ? "Reason for reopening" : STEPS[step].label,
+          button: step === "assign" ? "Reopen & Assign" : "Reopen & Transfer",
+        }
+      : STEPS[step];
 
   /* Files grouped by the log row they came with; files of no row go with the raise. */
   const docsByLog = useMemo(() => {
@@ -518,6 +531,26 @@ const HelpdeskTicketModal = ({ ticketId, onClose, onChanged }) => {
 
   const renderStepFields = () => (
     <div className="row g-2">
+      {managerReopen && (
+        <div className="col-12">
+          <div className="alert alert-warning py-2 mb-1 small">
+            <i className="ti ti-refresh me-1" aria-hidden="true" />
+            This ticket is resolved.{" "}
+            {step === "assign"
+              ? "Assigning it reopens it, and the due time starts again from now."
+              : "Transferring it reopens it for the other department."}
+          </div>
+        </div>
+      )}
+      {step === "comment" && t?.status === "R" && roles.raiser && (
+        <div className="col-12">
+          <div className="alert alert-info py-2 mb-1 small">
+            <i className="ti ti-info-circle me-1" aria-hidden="true" />
+            Not solved? Use <strong>Reopen</strong> so the helpdesk works on it
+            again. A reply leaves the ticket resolved.
+          </div>
+        </div>
+      )}
       {step === "assign" && (
         <div className="col-md-7">
           <label className="form-label">
@@ -556,7 +589,9 @@ const HelpdeskTicketModal = ({ ticketId, onClose, onChanged }) => {
             <small className="d-block mt-1 text-muted">
               {(form.assignPriority || t.priority) === t.priority
                 ? "As raised; change it if needed"
-                : "The due time is worked out again from when it was raised"}
+                : managerReopen
+                  ? "The due time is worked out from now"
+                  : "The due time is worked out again from when it was raised"}
             </small>
           )}
         </div>

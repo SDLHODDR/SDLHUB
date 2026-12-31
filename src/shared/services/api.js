@@ -98,6 +98,9 @@ const isGetRequest = (method = "") => {
 
 const PUBLIC_PATHS = ["/login", "/forgot-password"];
 
+/** True on the login and forgot-password pages, where there is no session to lose. */
+export const isPublicPage = () => PUBLIC_PATHS.includes(window.location.pathname);
+
 // A wrong password also returns 401, and logout redirects by itself.
 const isLoginOrLogoutCall = (url = "") =>
   url.includes("auth.php") || url.includes("logout.php");
@@ -107,7 +110,7 @@ let redirectingToLogin = false;
 // Returns false on a public page, where there is no session to lose.
 // reason: "expired" (timed out) or "replaced" (signed in again elsewhere).
 export const redirectToLogin = (reason = "expired") => {
-  if (PUBLIC_PATHS.includes(window.location.pathname)) {
+  if (isPublicPage()) {
     return false;
   }
 
