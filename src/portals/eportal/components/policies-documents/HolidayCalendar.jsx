@@ -322,7 +322,7 @@ const HolidayCalendar = () => {
                   <PrintButton
                     onClick={() => printHolidayList(year, holidays, holidayRules)}
                     disabled={loading || rulesLoading || holidays.length === 0}
-                    data-sdl-tip={`Print the ${year} holiday list and notes`}
+                    title={`Print the ${year} holiday list and notes`}
                   />
                 </div>
               </div>

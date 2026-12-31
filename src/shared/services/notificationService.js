@@ -31,3 +31,12 @@ export const markAllNotificationsRead = async ({ portal, maxId } = {}) => {
         data: { maxId },
     });
 };
+
+// Notification History page: the user's notifications between two dates (YYYY-MM-DD).
+export const fetchNotificationHistory = async ({ portal, from, to } = {}) => {
+    return hrmsRequest({
+        url: HRMS_API.NOTIFICATIONS.HISTORY,
+        method: "GET",
+        params: { portal, from, to },
+    });
+};

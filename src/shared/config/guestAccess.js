@@ -5,6 +5,8 @@
  * only those pages' APIs.
  */
 const DEFAULT_GUEST_HOME = "/eportal/helpdesk";
+// Pages every guest may open, whatever their profile: their own older notifications (bell panel).
+const GUEST_ALWAYS_PATHS = ["/eportal/notification-history"];
 
 const guestPaths = (user) => (user?.guestRoutes || []).map((route) => `/${String(route).replace(/^\/+/, "")}`);
 
@@ -12,4 +14,4 @@ const guestPaths = (user) => (user?.guestRoutes || []).map((route) => `/${String
 export const guestHome = (user) => guestPaths(user)[0] || DEFAULT_GUEST_HOME;
 
 export const isGuestPath = (pathname = "", user) =>
-  guestPaths(user).some((path) => pathname === path || pathname.startsWith(`${path}/`));
+  [...guestPaths(user), ...GUEST_ALWAYS_PATHS].some((path) => pathname === path || pathname.startsWith(`${path}/`));

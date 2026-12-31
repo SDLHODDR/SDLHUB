@@ -45,6 +45,7 @@ import PendingAuthorizations from "./components/maintenance/PendingAuthorization
 import MyRequests from "./components/my-activities/MyRequests";
 
 import MyProfile from "../../shared/pages/profile/profile"; 
+import NotificationHistory from "../../shared/pages/notifications/NotificationHistory";
 
 export const eportalRoutes = [
 	{ path: "eportal/dashboard", element: Dashboard, },
@@ -93,6 +94,8 @@ export const eportalRoutes = [
 
 	// Profile
 	{ path: "eportal/my-profile", element: MyProfile, },
+	// Bell panel > View older notifications (every user, guests too)
+	{ path: "eportal/notification-history", element: NotificationHistory, },
 
 	// Authorization
 	{ path: "eportal/taskauthorization/109", element: LeavesAuthorization, },
