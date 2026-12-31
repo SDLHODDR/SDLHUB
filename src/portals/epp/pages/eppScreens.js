@@ -10,6 +10,8 @@ export const EPP_SCREENS = {
   master_code: lazy(() => import("./system/EppMasterCodes")),
   ref_id_acct_inst: lazy(() => import("./system/EppRefIdAcctInst")),
   audit_log: lazy(() => import("./system/EppAuditLog")),
+  // System > Reports > Error Logs > Application Error Logs (new in SDL Hub: menu proc "app_error_log")
+  app_error_log: lazy(() => import("./system/EppErrorLogs")),
   development_portal: lazy(() => import("./system/EppDevPortal")),
   edit_sys_params: lazy(() => import("./system/EppSysParams")),
   edit_rept_scheduler: lazy(() => import("./system/EppReptScheduler")),

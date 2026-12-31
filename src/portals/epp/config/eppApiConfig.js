@@ -36,6 +36,10 @@ export const EPP_API = {
     DELETE: "/system/deleteAuditColumn.php",
     CHANGES: "/system/getAuditChanges.php",
   },
+  // System > Reports > Application Error Logs: one day's EPP error log
+  ERROR_LOG: {
+    GET: "/system/getErrorLogs.php",
+  },
   TASK_TRANSFER: {
     SETUP: "/system/getTaskTransferSetup.php",
     TASKS: "/system/getTaskTransferTasks.php",
