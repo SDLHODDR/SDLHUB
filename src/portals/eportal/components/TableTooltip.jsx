@@ -86,7 +86,9 @@ const TableTooltip = () => {
   }, []);
 
   return (
-    <Overlay target={tip?.el ?? null} show={!!tip} placement="top" container={document.body} transition={false}>
+    // Above the element, or below it when there is no room above (the header, the top of a popup):
+    // react-bootstrap only flips "auto" placements unless flip is set.
+    <Overlay target={tip?.el ?? null} show={!!tip} placement="top" flip container={document.body} transition={false}>
       {(props) => (
         <Tooltip {...props} className={`show table-tooltip ${tip?.text.length > LONG_TEXT ? "is-long" : ""}`}>
           {tip?.text}
