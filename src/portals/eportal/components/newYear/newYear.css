@@ -1,0 +1,232 @@
+/* ePortal "Happy New Year" popup (NewYearGreeting.jsx) and its "Celebrate <year>" button. */
+
+.nyg-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1080; /* above the birthday (1070) and broadcast (1065) popups */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(5, 10, 24, 0.55);
+  animation: nyg-fade 0.3s ease-out both;
+}
+.nyg-frame {
+  width: min(720px, 100%);
+}
+.nyg-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 520px;
+  border-radius: 20px;
+  border: 1px solid #f1e4cc;
+  background: #fffaf2;
+  color: #0d2b4d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+.nyg-bit {
+  position: absolute;
+  top: 0;
+  animation: nyg-fall 4.5s linear infinite;
+  animation-delay: var(--d);
+}
+.nyg-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 3;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid #ecdcc0;
+  background: #ffffff;
+  color: #5b6b80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.nyg-body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 520px;
+  padding: 56px 32px;
+  text-align: center;
+}
+
+/* The year: the old year's last digit rolls over to the new one (done 1.5 s after it opens). */
+.nyg-year {
+  display: flex;
+  align-items: flex-start;
+  font-weight: 800;
+  font-size: 120px;
+  line-height: 130px;
+  letter-spacing: -2px;
+  color: #0d2b4d;
+}
+.nyg-roll {
+  display: inline-block;
+  height: 130px;
+  overflow: hidden;
+  color: #f97316;
+}
+.nyg-digits {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(-50%);
+  animation: nyg-flip 1.3s cubic-bezier(0.6, 0, 0.2, 1) 0.2s both;
+}
+.nyg-title {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 700;
+  color: #0d2b4d;
+}
+.nyg-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #c2410c;
+}
+.nyg-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #4b5b70;
+}
+.nyg-thanks {
+  margin-top: 14px;
+  height: 46px;
+  padding: 0 30px;
+  border-radius: 999px;
+  border: 0;
+  background: #0d2b4d;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+}
+.nyg-rise {
+  animation: nyg-rise 0.7s ease-out 1.2s both;
+}
+
+/* The button at the bottom of the page, centred. */
+.nyg-open {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 1040;
+  height: 38px;
+  padding: 0 16px 0 12px;
+  border-radius: 999px;
+  border: 0;
+  overflow: hidden;
+  background: #0d2b4d;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(13, 43, 77, 0.3);
+}
+.nyg-shine {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 32px;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.22);
+  transform: translateX(-120%) skewX(-20deg);
+  animation: nyg-shine 2.8s ease-in-out infinite;
+}
+.nyg-spark {
+  animation: nyg-spark 1.6s ease-in-out infinite;
+}
+
+@media (max-width: 575px) {
+  .nyg-card {
+    min-height: 460px;
+  }
+  .nyg-body {
+    padding: 64px 20px 40px;
+  }
+  .nyg-year {
+    font-size: 84px;
+    line-height: 92px;
+  }
+  .nyg-roll {
+    height: 92px;
+  }
+  .nyg-title {
+    font-size: 30px;
+  }
+}
+
+@keyframes nyg-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes nyg-fall {
+  from {
+    transform: translateY(-40px) rotate(0deg);
+  }
+  to {
+    transform: translateY(560px) rotate(540deg);
+  }
+}
+@keyframes nyg-flip {
+  0%,
+  30% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-50%);
+  }
+}
+@keyframes nyg-rise {
+  from {
+    transform: translateY(18px);
+    opacity: 0;
+  }
+}
+@keyframes nyg-shine {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  60%,
+  100% {
+    transform: translateX(520%) skewX(-20deg);
+  }
+}
+@keyframes nyg-spark {
+  0%,
+  100% {
+    transform: scale(0.6);
+    opacity: 0.4;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nyg-overlay,
+  .nyg-bit,
+  .nyg-digits,
+  .nyg-rise,
+  .nyg-shine,
+  .nyg-spark {
+    animation: none;
+  }
+}

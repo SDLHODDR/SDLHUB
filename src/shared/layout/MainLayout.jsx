@@ -11,6 +11,7 @@ import EportalMenu from "../../portals/eportal/components/horizontal-menu/Horizo
 import EportalTableTooltip from "../../portals/eportal/components/TableTooltip";
 import BroadcastPopup from "../../portals/eportal/components/broadcast/BroadcastPopup";
 import BirthdayGreetingPopup from "../../portals/eportal/components/birthday/BirthdayGreetingPopup";
+import NewYearGreeting from "../../portals/eportal/components/newYear/NewYearGreeting";
 import HrmsMenu from "../../portals/hrms/components/horizontal-menu/HorizontalMenu";
 import EppMenu from "../../portals/epp/menu/EppMenu";
 import EppSidebar from "../../portals/epp/menu/EppSidebar";
@@ -178,6 +179,9 @@ const MainLayout = () => {
           {/* Admin broadcast messages, once per login / reload (not on the policy page) */}
           {!isPolicyPage && !isGuest && <BroadcastPopup />}
           {/* "Happy Birthday" on the employee's birthday (shown above the broadcasts) */}
+          {!isPolicyPage && <BirthdayGreetingPopup />}
+          {/* "Happy New Year" on the greeting day; its button on the dashboard */}
+          {!isPolicyPage && <NewYearGreeting />}
           {!isPolicyPage && !isGuest && <BirthdayGreetingPopup />}
         </>
       )}
