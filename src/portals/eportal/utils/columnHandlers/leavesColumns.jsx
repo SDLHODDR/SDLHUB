@@ -13,9 +13,11 @@ export const leavesColumns = () => [
     field: "LVE_CODE",
     header: "Type",
     sortable: true,
-    // Only CL / SL / PL / OL, so a narrow column is enough.
+    // CL / SL / PL / OL / LWP, or Absent (a day with no attendance and no leave).
     style: { width: "8%" },
-    body: (rowData) => <span className="leave-type">{rowData.LVE_CODE}</span>,
+    body: (rowData) => (
+      <span className={`leave-type${rowData.status === "AB" ? " is-absent" : ""}`}>{rowData.LVE_CODE}</span>
+    ),
   },
   // The API already sends the dates as 16-Dec-2026.
   {
@@ -40,7 +42,21 @@ export const leavesColumns = () => [
     header: "Reason",
     sortable: true,
     style: { width: "20%" },
-    body: (rowData) => (rowData.REMARKS ? <ClampedText text={rowData.REMARKS} className="leave-text" /> : "-"),
+    body: (rowData) => (
+      <>
+        {/* Added by HRMS itself, e.g. the month-end late-mark deduction: not applied for. */}
+        {rowData.bySystem && (
+          <span className="leave-system-tag" title="Added by the system (HRMS), not applied for">
+            By system
+          </span>
+        )}
+        {rowData.REMARKS && rowData.REMARKS !== "-" ? (
+          <ClampedText text={rowData.REMARKS} className="leave-text" />
+        ) : (
+          !rowData.bySystem && "-"
+        )}
+      </>
+    ),
   },
   {
     field: "statusText",

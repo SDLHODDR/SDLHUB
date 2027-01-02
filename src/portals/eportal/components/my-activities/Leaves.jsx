@@ -43,6 +43,22 @@ const Leaves = () => {
 
   const [refreshKey, setRefreshKey] = useState(0);
 
+  // "YYYY-MM": the month shown in the calendar; the list shows that month's leaves.
+  const [viewMonth, setViewMonth] = useState(() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  });
+
+  const monthLabel = useMemo(() => {
+    const [y, m] = viewMonth.split("-").map(Number);
+    return new Date(y, m - 1, 1).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+  }, [viewMonth]);
+
+  // "month": the calendar's month; "year": every leave of the calendar's year.
+  const [period, setPeriod] = useState("month");
+  const viewYear = viewMonth.slice(0, 4);
+  const periodLabel = period === "year" ? viewYear : monthLabel;
+
   const [modalLoading, setModalLoading] = useState(false);
 
   const [modalState, setModalState] = useState({
@@ -65,9 +81,18 @@ const Leaves = () => {
      FETCH LEAVE DATA
   ============================================================ */
 
+  // Whole year: moving between months of the same year keeps the list (no new request).
+  const periodKey = period === "year" ? viewYear : viewMonth;
+
   useEffect(() => {
-    dispatch(getLeavesDataResponse());
-  }, [dispatch, refreshKey]);
+    dispatch(getLeavesDataResponse(period === "year" ? { year: periodKey } : { month: periodKey }));
+  }, [dispatch, period, periodKey, refreshKey]);
+
+  // Moving quickly between months: show only the answer for the period on screen.
+  const listIsCurrent =
+    period === "year"
+      ? leavesData?.year === viewYear
+      : !leavesData?.month || leavesData.month === viewMonth;
 
   /* ============================================================
      NORMALIZE API DATA
@@ -75,7 +100,7 @@ const Leaves = () => {
 
   const listData = useMemo(() => {
     try {
-      const data = leavesData?.data || [];
+      const data = listIsCurrent ? leavesData?.data || [] : [];
 
       if (!Array.isArray(data)) {
         return [];
@@ -98,6 +123,10 @@ const Leaves = () => {
           LVE_CODE: item?.LVE_CODE || "-",
 
           NO_DAYS: item?.NO_DAYS || "-",
+
+          days: Number(item?.days) || 0,
+
+          bySystem: Boolean(item?.bySystem),
 
           REMARKS: item?.REMARKS || "-",
 
@@ -129,7 +158,42 @@ const Leaves = () => {
 
       return [];
     }
-  }, [leavesData]);
+  }, [leavesData, listIsCurrent]);
+
+  const periodButtons = (
+    <div className="btn-group btn-group-sm leave-period-toggle" role="group" aria-label="Show leaves of">
+      {[
+        { key: "month", label: monthLabel },
+        { key: "year", label: `Whole year ${viewYear}` },
+      ].map((p) => (
+        <button
+          key={p.key}
+          type="button"
+          className={`btn ${period === p.key ? "btn-primary" : "btn-outline-secondary"}`}
+          aria-pressed={period === p.key}
+          onClick={() => setPeriod(p.key)}
+        >
+          {p.label}
+        </button>
+      ))}
+    </div>
+  );
+
+  /* ============================================================
+     MONTH TOTALS: days per leave type (LWP included), taken
+     (Approved / Pending from Admin) and still waiting (In Process)
+  ============================================================ */
+
+  const monthTotals = useMemo(() => {
+    const add = (map, row) => ({ ...map, [row.LVE_CODE]: (map[row.LVE_CODE] || 0) + row.days });
+    const taken = listData.filter((r) => r.status === "A" || r.status === "N").reduce(add, {});
+    const waiting = listData.filter((r) => r.status === "T").reduce(add, {});
+    const absentDays = listData.filter((r) => r.status === "AB").reduce((a, r) => a + r.days, 0);
+    const sum = (map) => Object.values(map).reduce((a, b) => a + b, 0);
+    return { taken, waiting, takenDays: sum(taken), waitingDays: sum(waiting), absentDays };
+  }, [listData]);
+
+  const dayCount = (n) => `${n} ${n === 1 ? "day" : "days"}`;
 
   /* ============================================================
      STATUS OPTIONS
@@ -160,7 +224,13 @@ const Leaves = () => {
       {
         value: "T",
         label: "In Process",
-      }
+      },
+
+      // A past working day with no attendance and no leave (month / year view).
+      {
+        value: "AB",
+        label: "Absent",
+      },
     ];
   }, []);
 
@@ -369,12 +439,7 @@ const Leaves = () => {
 
   const handleSuccess = () => {
     /*
-     * Refresh leave list
-     */
-    dispatch(getLeavesDataResponse());
-
-    /*
-     * Refresh table
+     * Refresh the leave list (the month shown)
      */
     setRefreshKey((prev) => prev + 1);
 
@@ -434,12 +499,58 @@ const Leaves = () => {
       <ActivityPageLayout
         calendarTitle="Select Leave Date"
         calendarSubtitle="Select a date to apply for leave"
-        calendar={<SDLCalendar mode="inline" openModal={openModal} />}
+        calendar={
+          <SDLCalendar
+            mode="inline"
+            openModal={openModal}
+            onMonthChange={(first) =>
+              setViewMonth(`${first.getFullYear()}-${String(first.getMonth() + 1).padStart(2, "0")}`)
+            }
+          />
+        }
       >
               <ActivitySectionHead
                 title="Leave Requests"
-                subtitle="View and track your leave requests"
+                subtitle={
+                  period === "year"
+                    ? `All your leaves in ${viewYear} (the year shown in the calendar)`
+                    : `Your leaves in ${monthLabel} (the month shown in the calendar)`
+                }
+                actions={periodButtons}
               />
+
+              {/* The month's totals, so taken leaves and LWP show at a glance. */}
+              {listIsCurrent && !loading && (
+                <div className="leave-month-summary" aria-live="polite">
+                  <span className="leave-month-label">
+                    Taken in {periodLabel}:{" "}
+                    <strong className="leave-month-total">{dayCount(monthTotals.takenDays)}</strong>
+                  </span>
+                  {Object.entries(monthTotals.taken).map(([code, n]) => (
+                    <span key={code} className={`leave-month-chip is-${String(code).toLowerCase()}`}>
+                      {code} <strong>{n}</strong>
+                    </span>
+                  ))}
+                  {monthTotals.absentDays > 0 && (
+                    <span
+                      className="leave-month-label leave-month-absent ms-2"
+                      title="Working days with no attendance and no leave: counted as LWP if no CL, PL or SL is left"
+                    >
+                      Absent: <strong>{dayCount(monthTotals.absentDays)}</strong>
+                    </span>
+                  )}
+                  {monthTotals.waitingDays > 0 && (
+                    <span className="leave-month-label ms-2">
+                      Waiting for approval: <strong>{dayCount(monthTotals.waitingDays)}</strong>
+                    </span>
+                  )}
+                  {Object.entries(monthTotals.waiting).map(([code, n]) => (
+                    <span key={code} className={`leave-month-chip is-waiting is-${String(code).toLowerCase()}`}>
+                      {code} <strong>{n}</strong>
+                    </span>
+                  ))}
+                </div>
+              )}
 
               <div className="position-relative flex-grow-1">
                 {/* =================================================
@@ -465,11 +576,11 @@ const Leaves = () => {
                   scrollable={false}
                   loading={false}
                   emptyMessage={
-                    loading
+                    loading || !listIsCurrent
                       ? " "
                       : searchQuery || statusFilter !== "ALL"
-                      ? "No leave requests match the selected filter"
-                      : "No leave requests found"
+                      ? "No leaves match the selected filter"
+                      : `No leaves in ${periodLabel}`
                   }
                   removableSort
                 />

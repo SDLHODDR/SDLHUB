@@ -1,10 +1,13 @@
 import { eportalRequest } from "../../../shared/services/request"; // central handler
 import { EPORTAL_API } from "../config/eportalApiConfig";
 
-export const leaveRequestFetchData = () => 
+// month: "YYYY-MM", the month shown in the page's calendar; year: "YYYY", that whole year
+// (neither: the current year).
+export const leaveRequestFetchData = ({ month, year } = {}) =>
   eportalRequest({
     url: EPORTAL_API.LEAVEREQUEST.GET_LR_LIST,
     method: "GET",
+    params: year ? { year } : month ? { month } : undefined,
     dedupe: true,
     fallback: {
       status: false,

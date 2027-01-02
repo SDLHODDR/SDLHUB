@@ -95,7 +95,16 @@ const SDLCalendar = ({
   if (disabled && typedFrom) setTypedFrom(undefined);
   const timeOf = (date) => (date instanceof Date ? date.getTime() : null);
   const parentMoved = Boolean(typedFrom) && timeOf(selectedDate) !== typedFrom.sent;
-  const calendarValue = typedFrom && !parentMoved && !disabled ? typedFrom.value : selectedDate;
+  const newValue = typedFrom && !parentMoved && !disabled ? typedFrom.value : selectedDate;
+  // The same Date object while the day is the same: PrimeReact moves an inline calendar back to
+  // the value's month whenever it gets a new object (e.g. value={isoToDate(...)} on each render),
+  // which undid the user's Previous / Next.
+  const valueTime = timeOf(newValue);
+  const otherValue = valueTime === null ? newValue : null; // not a Date: passed on as it is
+  const calendarValue = useMemo(
+    () => (valueTime === null ? otherValue : new Date(valueTime)),
+    [valueTime, otherValue],
+  );
   // PrimeReact calls onInput twice per key (before and after parsing): act on the first only.
   const typingEvent = useRef(null);
   const handleTyping = (event) => {
@@ -123,7 +132,9 @@ const SDLCalendar = ({
     return date;
   };
   const [viewDate, setViewDate] = useState(openingMonth);
-  // Inline calendars follow PrimeReact's own month unless the parent wants month changes.
+  // Inline calendars keep PrimeReact's own month. A parent that wants month changes gets them
+  // from PrimeReact's onMonthChange: controlling viewDate instead loses the year when the month
+  // crosses it (January 2027 -> "December 2027" shown, then January 2028 on Next).
   const tracksMonth = isInline && typeof onMonthChange === "function";
 
   /* =========================================================
@@ -407,16 +418,12 @@ const SDLCalendar = ({
         disabled={disabled}
         minDate={minDate}
         maxDate={maxDate}
-        viewDate={isInline && !tracksMonth ? undefined : viewDate}
-        onViewDateChange={
-          isInline && !tracksMonth
-            ? undefined
-            : (event) => {
-                setViewDate(event.value);
-                if (tracksMonth && event.value instanceof Date) {
-                  onMonthChange(new Date(event.value.getFullYear(), event.value.getMonth(), 1));
-                }
-              }
+        viewDate={isInline ? undefined : viewDate}
+        onViewDateChange={isInline ? undefined : (event) => setViewDate(event.value)}
+        onMonthChange={
+          tracksMonth
+            ? ({ month, year }) => onMonthChange(new Date(year, month - 1, 1)) // month is 1-12
+            : undefined
         }
         onShow={
           isInline

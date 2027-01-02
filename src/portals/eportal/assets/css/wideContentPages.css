@@ -94,6 +94,12 @@
   color: #0d2b4d;
 }
 
+/* Absent: a working day with no attendance and no leave (counted as LWP when no leave is left). */
+.leaves-request-table .leave-type.is-absent,
+.leave-month-summary .leave-month-absent {
+  color: #b42318;
+}
+
 .leaves-request-table .leave-nowrap {
   white-space: nowrap;
 }
@@ -109,6 +115,87 @@
 
 .leaves-request-table .leave-reject-text {
   color: #b42318;
+}
+
+/* Leave Requests: "By system" (added by HRMS, e.g. a late-mark deduction). */
+.leaves-request-table .leave-system-tag {
+  display: inline-block;
+  margin: 0 6px 2px 0;
+  padding: 1px 7px;
+  border: 1px solid #f5a623;
+  border-radius: 4px;
+  background: #fff4e0;
+  font-size: 11px;
+  font-weight: 700;
+  color: #9a4d00; /* dark amber on light amber: readable, stands out from the grey text */
+  white-space: nowrap;
+}
+
+/* Leave Requests: the month's totals above the table. */
+.leave-month-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.leave-month-summary .leave-month-chip {
+  padding: 2px 8px;
+  border: 1px solid var(--bs-border-color, #d0d5dd);
+  border-radius: 12px;
+  background: var(--bs-tertiary-bg, #f8f9fa);
+  white-space: nowrap;
+}
+
+/* The month's total days: plain bold text (the chips after it are the split by leave type),
+   with a line between the total and the chips. */
+.leave-month-summary .leave-month-total {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0d2b4d;
+}
+
+.leave-month-summary .leave-month-label:first-child {
+  padding-right: 10px;
+  margin-right: 4px;
+  border-right: 1px solid var(--bs-border-color, #d0d5dd);
+}
+
+/* One colour per leave type; leave without pay in red so it stands out. */
+.leave-month-summary .leave-month-chip.is-pl {
+  border-color: #9ec5fe;
+  background: #e7f1ff;
+  color: #0b5ed7;
+}
+
+.leave-month-summary .leave-month-chip.is-cl {
+  border-color: #a3cfbb;
+  background: #e8f5ee;
+  color: #146c43;
+}
+
+.leave-month-summary .leave-month-chip.is-sl {
+  border-color: #c5b3e6;
+  background: #f1ebfa;
+  color: #59359a;
+}
+
+.leave-month-summary .leave-month-chip.is-ol {
+  border-color: #9eeaf9;
+  background: #e6f8fc;
+  color: #087990;
+}
+
+.leave-month-summary .leave-month-chip.is-lwp {
+  border-color: #f1aeb5;
+  background: #fdecee;
+  color: #b42318;
+}
+
+.leave-month-summary .leave-month-chip.is-waiting {
+  border-style: dashed;
 }
 
 /* "Pending from Admin": dark text, white is hard to read on yellow. */
