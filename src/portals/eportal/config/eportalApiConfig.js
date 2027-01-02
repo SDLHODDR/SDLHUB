@@ -183,7 +183,10 @@ export const EPORTAL_API = {
     STANDEE_IMAGES: "/masters/standeeImages.php",
     STANDEE_IMAGE: "/masters/standeeImage.php",
     OPTIONS: "/common/getMasterOptions.php", // active rows of one category, for a form dropdown
+    // The dates Outdoor Duty / Leave may be applied for (EPT_SYS_PARAM: OD_ / LEAVE_ BACK_DAYS, EXTRA_DATES).
+    DATE_WINDOW: "/common/getDateWindow.php",
     DESCRIPTION_MASTERS: "/masters/descriptionMasters.php", // Maintenance > Masters (EPT_MASTER_DATA, by category)
+    SYS_PARAMS: "/masters/sysParams.php", // Maintenance > Masters > System Parameters (EPT_SYS_PARAM values)
     PENDING_AUTHORIZATIONS: "/authorization/pendingAuthorizations.php", // admin: every open authorization task
     BROADCAST_MESSAGES: "/masters/broadcastMessages.php", // Maintenance > Broadcast Messages (admin)
     BIRTHDAY_GREETINGS: "/masters/birthdayGreetings.php", // Maintenance > Birthday Greetings (admin)

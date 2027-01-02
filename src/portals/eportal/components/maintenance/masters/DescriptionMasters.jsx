@@ -14,6 +14,7 @@ import {
 import EportalPageLoader from "../../loader/EportalPageLoader";
 import { MasterModal } from "./MasterLayout";
 import { fieldErrors } from "./masterUtils";
+import SysParamsPanel from "./SysParamsPanel";
 import "../../../assets/css/wideContentPages.css";
 
 /*
@@ -30,6 +31,9 @@ const same = (a, b) => clean(a).toLowerCase() === clean(b).toLowerCase();
 
 const NO_ROWS = [];
 
+// The left-list entry for System Parameters (EPT_SYS_PARAM), shown after the master lists.
+const SYS_PARAMS_KEY = "__SYS_PARAMS";
+
 // The lists as last loaded: shown at once when the page is opened again, while they are refreshed.
 let lastLists = [];
 
@@ -43,7 +47,8 @@ const DescriptionMasters = () => {
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
 
-  const active = categories.find((c) => c.key === activeKey) || categories[0] || null;
+  const showSysParams = activeKey === SYS_PARAMS_KEY;
+  const active = showSysParams ? null : categories.find((c) => c.key === activeKey) || categories[0] || null;
   const rows = active?.rows || NO_ROWS;
 
   const showLists = (lists) => {
@@ -227,11 +232,23 @@ const DescriptionMasters = () => {
                     {t.title}
                   </button>
                 ))}
+                {/* Not a master list: the system's settings (EPT_SYS_PARAM), edit only. */}
+                {(categories.length > 0 || !loading) && (
+                  <button
+                    type="button"
+                    className={`dm-table-item dm-sys-item${showSysParams ? " is-active" : ""}`}
+                    onClick={() => !showSysParams && selectCategory({ key: SYS_PARAMS_KEY })}
+                  >
+                    <i className="ti ti-settings me-2" aria-hidden="true" />
+                    System Parameters
+                  </button>
+                )}
               </div>
             </div>
 
             {/* Right: the rows of the chosen category */}
             <div className="col-lg-9 col-md-8 col-12">
+              {showSysParams && <SysParamsPanel />}
               {active && (
                 <>
                   <div className="row g-2 mb-3 align-items-center">
@@ -363,6 +380,8 @@ const DescriptionMasters = () => {
         .dm-table-item + .dm-table-item { margin-top: 2px; }
         .dm-table-item:hover { background: #fff3e6; color: #d9630b; }
         .dm-table-item.is-active { background: #fe9f43; color: #fff; }
+        .dm-table-item.dm-sys-item { margin-top: 8px; border-top: 1px solid #eceef1; border-radius: 0 0 8px 8px; padding-top: 11px; }
+        .dm-table-item.dm-sys-item.is-active { border-radius: 8px; }
         .dm-locked { position: relative; }
         .dm-locked .form-control:disabled {
           background: #eef0f3; border-color: #cbd5e1; color: #4b5563;

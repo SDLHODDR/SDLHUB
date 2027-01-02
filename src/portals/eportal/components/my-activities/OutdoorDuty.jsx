@@ -17,6 +17,7 @@ import { getPortalFromPath } from "../../../../shared/config/portalConfig";
 import EportalPageLoader from "../loader/EportalPageLoader";
 import "../../assets/css/wideContentPages.css";
 import { handleError } from "../../../../shared/services/errorHandler";
+import { useDateWindow, inDateWindow } from "../../utils/dateWindow";
 
 const OutdoorDuty = () => {
   const dispatch = useDispatch();
@@ -117,21 +118,14 @@ const OutdoorDuty = () => {
     modalDate: null,
   });
 
+  // The dates Outdoor Duty may be applied for (null while loading).
+  const odWindow = useDateWindow("OD");
+
   const openModal = (config = {}) => {
-    if (config.modalDate) {
-      const currentDate = new Date();
-      const modalDate = new Date(config.modalDate);
-
-      currentDate.setHours(0, 0, 0, 0);
-      modalDate.setHours(0, 0, 0, 0);
-
-      const diffTime = Math.abs(currentDate - modalDate);
-      const diffDays = diffTime / (1000 * 60 * 60 * 24);
-
-      if (diffDays > 25) {
-        notifyWarning("It is not permitted to raise an Outdoor Duty request", "Not Permitted");
-        return;
-      }
+    // Only the dates set in EPT_SYS_PARAM (OD_BACK_DAYS, OD_EXTRA_DATES); the save checks them too.
+    if (config.modalDate && !inDateWindow(odWindow, config.modalDate)) {
+      notifyWarning(odWindow?.message || "Outdoor Duty cannot be applied for this date.", "Not Permitted");
+      return;
     }
 
     setModalState({

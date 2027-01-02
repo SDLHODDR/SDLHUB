@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import "../assets/css/leaveModal.css";
 import SDLReactSelect from "../../../shared/components/form/SDLReactSelect";
 import moment from "moment";
+import { useDateWindow, dateWindowBounds } from "../utils/dateWindow";
 
 import SDLCalendar from "../../../shared/components/calendar/SDLCalendar";
 
@@ -27,6 +28,8 @@ const LeavesModal = ({
   const { mode } = formSettings || {};
 
   const { isOpen, modalDate } = modalState || {};
+
+  const leaveWindow = useDateWindow("LEAVE");
 
   /* ============================================================
      STATE
@@ -1381,12 +1384,18 @@ const LeavesModal = ({
      CALENDAR LIMITS
   ============================================================ */
 
+  // The dates leave may be applied for (EPT_SYS_PARAM, utils/dateWindow.js); until known,
+  // this month to the end of next month as before. The save checks the dates too.
+  const windowBounds = dateWindowBounds(leaveWindow);
+
   const calendarMinDate =
+    windowBounds.minDate ||
     moment()
       .startOf("month")
       .toDate();
 
   const calendarMaxDate =
+    windowBounds.maxDate ||
     moment()
       .add(1, "month")
       .endOf("month")

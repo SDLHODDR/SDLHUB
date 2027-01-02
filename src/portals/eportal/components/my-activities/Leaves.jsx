@@ -14,13 +14,14 @@ import SDLCalendar from "../../../../shared/components/calendar/SDLCalendar";
 import LeavesModal from "../../modal/LeavesModal";
 import { leavesColumns } from "../../utils/columnHandlers/leavesColumns";
 
-import { notifyError } from "../../../../shared/services/alertService";
+import { notifyError, notifyWarning } from "../../../../shared/services/alertService";
 
 import { getLRDataDetails } from "../../services/leavesService";
 
 import { getPortalFromPath } from "../../../../shared/config/portalConfig";
 import "../../assets/css/wideContentPages.css";
 import { handleError } from "../../../../shared/services/errorHandler";
+import { useDateWindow, inDateWindow } from "../../utils/dateWindow";
 
 const Leaves = () => {
   const dispatch = useDispatch();
@@ -293,7 +294,16 @@ const Leaves = () => {
      OPEN MODAL
   ============================================================ */
 
+  // The dates leave may be applied for (EPT_SYS_PARAM LEAVE_BACK_DAYS, LEAVE_EXTRA_DATES).
+  const leaveWindow = useDateWindow("LEAVE");
+
   const openModal = (config = {}) => {
+    // A new leave only on an allowed date; the save checks it too.
+    if ((config.mode || "create") === "create" && config.modalDate && !inDateWindow(leaveWindow, config.modalDate)) {
+      notifyWarning(leaveWindow?.message || "Leave cannot be applied for this date.", "Not Permitted");
+      return;
+    }
+
     setModalLoading(true);
 
     const formatLocalDateTime = (date) => {

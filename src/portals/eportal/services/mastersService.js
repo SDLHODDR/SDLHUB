@@ -72,3 +72,12 @@ export const getAuthorizationTask = (taskType, userTaskId) =>
     method: "POST",
     data: { task_id: String(taskType), user_task_id: String(userTaskId) },
   });
+
+/* Maintenance > Masters > System Parameters (EPT_SYS_PARAM):
+   [{ id, label, title, hint, type, value, chgOn, chgBy }]. Save answers with the same list. */
+export const getSysParams = () =>
+  eportalRequest({ url: EPORTAL_API.MASTERS.SYS_PARAMS, method: "GET", dedupe: true });
+
+/* { id, value } */
+export const saveSysParam = (payload) =>
+  eportalRequest({ url: EPORTAL_API.MASTERS.SYS_PARAMS, method: "POST", data: payload });
