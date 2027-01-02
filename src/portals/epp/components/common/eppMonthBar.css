@@ -1,0 +1,12 @@
+/* The month filter above a table view: ◀ Dec 2026 ▶ */
+.epp-po-month {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.epp-po-month b {
+  min-width: 80px;
+  text-align: center;
+}

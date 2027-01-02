@@ -11,7 +11,7 @@ import { ok } from "../../outward/outwardUtils";
 import { money } from "../../purchase/po/poUtils";
 import { findRetailInvoices, getRetailReturn, returnRetailInvoice } from "../../../services/eppRetailReturnService";
 import { srBadge } from "../saleReturn/srUtils";
-import { RrListView, RrTableView } from "./RrViews";
+import { RrTableView } from "./RrViews";
 import { amountInWords } from "./rrUtils";
 import EppHeaderControls from "../../../components/common/EppHeaderControls";
 import "../../../components/common/eppPickerLayout.css";
@@ -187,12 +187,6 @@ const EppRetailReturn = ({ entry }) => {
     <>
       <EppPageHeader title={pageTitle}>
         <EppHeaderControls
-          month={{
-            open: view === "month",
-            onToggle: () => setView((v) => (v === "month" ? "form" : "month")),
-            disabled: data.failed || loading,
-            label: "Retail sale returns by month",
-          }}
           picker={{
             value: inv?.invoiceId || "",
             options: pickerOptions,
@@ -220,8 +214,6 @@ const EppRetailReturn = ({ entry }) => {
               <SDLPageLoader />
               <div className="text-muted mt-2">Returning the invoice: stock, credit note and postings...</div>
             </div>
-          ) : view === "month" ? (
-            <RrListView onOpen={(id) => id && load(id)} />
           ) : view === "list" ? (
             <RrTableView onOpen={(id) => id && load(id)} />
           ) : !inv ? (

@@ -222,6 +222,8 @@ const EppReceiptDishonour = ({ entry, task }) => {
               disabled={Boolean(busy)}
               changedWidth="150px"
               onOpen={(id) => open(id)}
+              monthBy="date"
+              noun="dishonour(s)"
             />
           ) : data.failed ? (
             <div className="text-center text-muted py-5">Unable to load the receipt dishonours. Please try again.</div>

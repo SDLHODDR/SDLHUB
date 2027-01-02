@@ -16,7 +16,6 @@ import { money } from "../../purchase/po/poUtils";
 import EppPageHeader from "../../../components/common/EppPageHeader";
 import { despAction, getDespatch, getDespOptions, saveDespatch } from "../../../services/eppSoDespatchService";
 import SdDetailsTab from "./SdDetailsTab";
-import SdListView from "./SdListView";
 import SdTableView from "./SdTableView";
 import SdPickListModal from "./SdPickListModal";
 import { INV_FLAGS, sdBadge } from "./sdUtils";
@@ -52,7 +51,7 @@ const headerOf = (desp, setup) =>
  * proforma, invoice type, remarks; saving gives the number (by the order's category, PR for a proforma). Dispatch
  * Details tab: the lots / bins to despatch per order line. Declaration tab: the S-INV declarations printed. Summary:
  * lines, taxes, gross, credit notes, rounding and net; Send For Authorization raises the "sales_despatch" task; Show
- * Pick List. The list button swaps the form for a month's despatches; the table toggle shows all of the year. Opened
+ * Pick List. The table toggle shows the year's despatches month by month. Opened
  * from the task (`task`): read-only, with Authorize (invoice, stock issue, accounts) / Reject.
  */
 const EppSoDespatch = ({ entry, task, onTaskChange }) => {
@@ -322,12 +321,6 @@ const EppSoDespatch = ({ entry, task, onTaskChange }) => {
       <EppPageHeader title={pageTitle}>
         {!taskMode && (
           <EppHeaderControls
-            month={{
-              open: view === "month",
-              onToggle: () => setView((v) => (v === "month" ? "form" : "month")),
-              disabled: data.failed || loading,
-              label: "Despatches by month",
-            }}
             picker={{
               value: desp?.despId || "",
               options: data.list || [],
@@ -366,13 +359,6 @@ const EppSoDespatch = ({ entry, task, onTaskChange }) => {
             <SDLPageLoader />
           ) : view === "list" && !taskMode ? (
             <SdTableView onOpen={(id) => load(id)} canEdit={data.canEdit} />
-          ) : view === "month" && !taskMode ? (
-            <SdListView
-              onOpen={(id) => load(id)}
-              openKey={desp?.despId ?? null}
-              openDate={desp?.despDate ?? null}
-              canEdit={data.canEdit}
-            />
           ) : (
             <>
               {desp && (

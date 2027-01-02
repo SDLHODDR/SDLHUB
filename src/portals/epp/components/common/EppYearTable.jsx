@@ -10,6 +10,7 @@ import { lastChangedFirst } from "./eppRecordsUtils";
  *   codeOf    row => its number (shown in the first column, field "code")
  *   columns   the EppRecordsTable columns; onOpen (code, row); view (row => true: view only)
  *   context   the error's context ("Sales Order"); what: "the sale orders" for the error text
+ *   monthBy   the date field: the table shows one month at a time (◀ month ▶), counted as noun ("sale order(s)")
  */
 const EppYearTable = ({
   load,
@@ -20,6 +21,8 @@ const EppYearTable = ({
   context,
   what = "the records",
   changedWidth = "190px",
+  monthBy = null,
+  noun = "record(s)",
 }) => {
   const [rows, setRows] = useState(null);
 
@@ -49,6 +52,8 @@ const EppYearTable = ({
       loading={rows === null}
       onOpen={onOpen}
       view={view}
+      monthBy={monthBy}
+      noun={noun}
     />
   );
 };

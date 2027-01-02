@@ -346,6 +346,8 @@ const EppAssetAdd = ({ entry, task, onTaskChange }) => {
                 disabled={Boolean(busy)}
                 changedWidth="150px"
                 onOpen={(no) => openGrn(no)}
+                monthBy="date"
+                noun="GRN(s)"
               />
             </>
           ) : !grn ? (

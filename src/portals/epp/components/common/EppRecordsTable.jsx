@@ -1,5 +1,8 @@
+import { useState } from "react";
 import SDLDataTable from "../../../../shared/components/datatable/SDLDataTable";
 import EditButton from "../../../../shared/components/buttons/EditButton";
+import EppMonthBar from "./EppMonthBar";
+import { monthKey, monthOfDate, shiftMonth } from "./eppMonthUtils";
 import "../../pages/system/codeTable/eppCodeTable.css";
 
 /*
@@ -28,6 +31,19 @@ export const EppViewToggle = ({ view, onToggle, disabled }) => {
 /** Title above the records table shown below the form. */
 export const EppRecordsTitle = ({ children }) => <h6 className="epp-ct-list-title">{children}</h6>;
 
+/*
+ * The month the table opens on: this month, or the latest month with records when this month is outside the
+ * financial year (April - March) of the records (an earlier EPP year is open).
+ */
+const defaultMonth = (months) => {
+  const now = monthKey(new Date());
+  const known = months.filter(Boolean).sort();
+  if (!known.length) return now;
+  const [y, m] = known[0].split("-").map(Number);
+  const from = `${m < 4 ? y - 1 : y}-04`;
+  return now >= from && now <= shiftMonth(from, 11) ? now : known[known.length - 1];
+};
+
 /**
  *   rows      [{ code, changedOn?, changedBy?, ... }]
  *   columns   the record's columns (SDLDataTable column objects)
@@ -36,6 +52,8 @@ export const EppRecordsTitle = ({ children }) => <h6 className="epp-ct-list-titl
  *   view      true (or row => true): the action only views the record (eye icon) - records that can't be changed
  *   changedWidth  width of the Last Changed column; a wider one keeps the date on one line
  *   isOpen    row => highlighted, in place of matching openCode (e.g. every slab of the open AD code)
+ *   monthBy   the date field (or row => its date): a ◀ month ▶ bar above the table shows one month's records;
+ *             noun names them in the count ("sale order(s)")
  */
 const EppRecordsTable = ({
   rows,
@@ -47,10 +65,16 @@ const EppRecordsTable = ({
   view = false,
   isOpen = null,
   changedWidth = null,
+  monthBy = null,
+  noun = "record(s)",
 }) => {
+  const [picked, setPicked] = useState(null);
+  const monthOfRow = (r) => monthOfDate(typeof monthBy === "function" ? monthBy(r) : r[monthBy]);
+  const month = monthBy ? picked || defaultMonth(rows.map(monthOfRow)) : null;
+  const shown = monthBy ? rows.filter((r) => monthOfRow(r) === month) : rows;
   // PrimeReact redraws a cell only when its row changes: `disabled` goes into the rows so the buttons follow it.
   const viewOnly = (r) => (typeof view === "function" ? view(r) : view);
-  const showChanged = rows.some((r) => r.changedOn);
+  const showChanged = shown.some((r) => r.changedOn);
   const allColumns = [
     ...columns,
     ...(showChanged
@@ -90,17 +114,29 @@ const EppRecordsTable = ({
   const tableStyle =
     allColumns.length > 10 ? { minWidth: `${allColumns.length * 115}px` } : { width: "100%", minWidth: 0 };
 
-  return (
+  const table = (
     <SDLDataTable
-      data={rows.map((r) => ({ ...r, eppRecDisabled: disabled }))}
+      data={shown.map((r) => ({ ...r, eppRecDisabled: disabled }))}
       columns={allColumns}
       dataKey="code"
       loading={loading}
-      emptyMessage="No records."
+      emptyMessage={monthBy ? "No records in this month." : "No records."}
       removableSort
       tableStyle={tableStyle}
       rowClassName={(r) => ((isOpen ? isOpen(r) : openCode != null && r.code === openCode) ? "epp-ct-row-open" : "")}
     />
+  );
+  if (!monthBy) return table;
+  return (
+    <>
+      <EppMonthBar
+        month={month}
+        onShift={(by) => setPicked(shiftMonth(month, by))}
+        count={loading ? null : shown.length}
+        noun={noun}
+      />
+      {table}
+    </>
   );
 };
 

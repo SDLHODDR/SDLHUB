@@ -28,7 +28,7 @@ const COLUMNS = [
   },
 ];
 
-/* Table view: every despatch of the company in the EPP year, last changed first. */
+/* Table view: every despatch of the company in the EPP year, a month at a time, last changed first. */
 const SdTableView = ({ onOpen, canEdit = true }) => {
   return (
     <EppYearTable
@@ -39,6 +39,8 @@ const SdTableView = ({ onOpen, canEdit = true }) => {
       view={(r) => !canEdit || r.status !== "N"}
       context="SO Despatch"
       what="the despatches"
+      monthBy="date"
+      noun="despatch(es)"
     />
   );
 };

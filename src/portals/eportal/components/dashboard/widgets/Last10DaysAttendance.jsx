@@ -5,7 +5,7 @@
  * workingHrs ("HH:MM", e.g. "09:10", or "Day Off"), onDesk, offDesk, terrace ("HH:MM"),
  * leaveType ("--", "CL(1.0)", a holiday name, or SATURDAY / SUNDAY),
  * late, early, extra ("HH:MM:SS" or null), tour ("T" approved / "R" requested / ""),
- * leaveDays (0.5 = half-day leave), status (P A L W H U) + description: same rules as Daily Attendance Info.
+ * leaveDays (0.5 = half-day leave), status (P A L W H U, T tour) + description: same rules as Daily Attendance Info.
  */
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -82,7 +82,7 @@ const Tour = ({ value }) => {
 };
 
 // Status dot + text, as the Description column of Daily Attendance Info.
-const STATUS_TONE = { P: "present", A: "absent", L: "leave", W: "weekly", H: "weekly", U: "upcoming" };
+const STATUS_TONE = { P: "present", T: "present", A: "absent", L: "leave", W: "weekly", H: "weekly", U: "upcoming" };
 const StatusBadge = ({ row, isToday }) => {
   if (!row.status) return <span className="l10-muted">—</span>;
   // Today's punches reach the register only after the day is processed: not "Absent" yet.

@@ -17,7 +17,7 @@ import { ok } from "../../outward/outwardUtils";
 import { money } from "../../purchase/po/poUtils";
 import { getSaleReturn, getSretOptions, saveSaleReturn, sretAction } from "../../../services/eppSaleReturnService";
 import SrItemModal from "./SrItemModal";
-import { SrListView, SrTableView } from "./SrViews";
+import { SrTableView } from "./SrViews";
 import { srBadge } from "./srUtils";
 import DeleteButton from "../../../../../shared/components/buttons/DeleteButton";
 import EppHeaderControls from "../../../components/common/EppHeaderControls";
@@ -323,12 +323,6 @@ const EppSaleReturn = ({ entry, task, onTaskChange }) => {
       <EppPageHeader title={pageTitle}>
         {!taskMode && (
           <EppHeaderControls
-            month={{
-              open: view === "month",
-              onToggle: () => setView((v) => (v === "month" ? "form" : "month")),
-              disabled: data.failed || loading,
-              label: "Sale returns by month",
-            }}
             picker={{
               value: ret?.id || "",
               options: data.list || [],
@@ -360,8 +354,6 @@ const EppSaleReturn = ({ entry, task, onTaskChange }) => {
         <div className="card-body">
           {loading ? (
             <SDLPageLoader />
-          ) : view === "month" ? (
-            <SrListView onOpen={(id) => load(id)} canEdit={data.canEdit} />
           ) : view === "list" ? (
             <SrTableView onOpen={(id) => load(id)} canEdit={data.canEdit} />
           ) : (

@@ -536,6 +536,8 @@ const EppPdo = ({ entry, task }) => {
               view={view === "table"}
               context={TITLE}
               what="the PDOs"
+              monthBy="regDate"
+              noun="PDO(s)"
             />
           ) : (
             <>

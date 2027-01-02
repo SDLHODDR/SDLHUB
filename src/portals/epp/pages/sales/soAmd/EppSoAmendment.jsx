@@ -13,7 +13,6 @@ import EppTabs from "../../../components/common/EppTabs";
 import EppPageHeader from "../../../components/common/EppPageHeader";
 import EppTaskApproval from "../../tasks/EppTaskApproval";
 import VendorGrid from "../../vendor/common/VendorGrid";
-import PurchaseMonthList from "../../purchase/PurchaseMonthList";
 import { fieldErrors } from "../../attendance/attendanceUtils";
 import { ok } from "../../outward/outwardUtils";
 import { SD_STATUS_BADGE } from "../soDespatch/sdUtils";
@@ -40,27 +39,7 @@ const headerOf = (amd, today) => ({
   remarks: amd?.remarks || "",
 });
 
-/* The site's amendments of a month (in place of the form). */
-const AmdMonthList = ({ onOpen, canEdit }) => (
-  <PurchaseMonthList
-    onOpen={(r) => onOpen(r.amdNo)}
-    viewOnly={(r) => !canEdit || r.status !== "N"}
-    fetchMonth={(month) => getSoAmdOptions("month", { month })}
-    columns={[
-      { field: "amdNo", header: "Amendment No", sortable: true, style: { width: "140px" }, className: "fw-semibold" },
-      { field: "date", header: "Date", sortable: true, body: (r) => formatDashDate(r.date), style: { width: "120px" } },
-      { field: "saleOrder", header: "Sales Order", sortable: true, style: { width: "130px" } },
-      { field: "customer", header: "Customer", sortable: true },
-      { field: "lines", header: "Items", style: { width: "70px" }, className: "text-end", alignHeader: "right" },
-      { header: "Status", body: statusCell, style: { width: "170px" } },
-    ]}
-    dataKey="amdNo"
-    noun="amendment(s)"
-    emptyMessage="No SO amendments in this month."
-  />
-);
-
-/* Table view: every amendment of the company in the EPP year, last changed first. */
+/* Table view: the company's amendments of the EPP year, a month at a time, last changed first. */
 const AmdTableView = ({ onOpen, canEdit }) => {
   return (
     <EppYearTable
@@ -83,6 +62,8 @@ const AmdTableView = ({ onOpen, canEdit }) => {
       view={(r) => !canEdit || r.status !== "N"}
       context="SO Amendment"
       what="the SO amendments"
+      monthBy="date"
+      noun="amendment(s)"
     />
   );
 };
@@ -418,12 +399,6 @@ const EppSoAmendment = ({ entry, task, onTaskChange }) => {
       <EppPageHeader title={pageTitle} meta={meta} note={note}>
         {!taskMode && (
           <EppHeaderControls
-            month={{
-              open: view === "month",
-              onToggle: () => setView((v) => (v === "month" ? "form" : "month")),
-              disabled: data.failed || loading,
-              label: "SO amendments by month",
-            }}
             picker={{
               value: amd?.amdNo || "",
               options: data.list || [],
@@ -455,8 +430,6 @@ const EppSoAmendment = ({ entry, task, onTaskChange }) => {
         <div className="card-body">
           {loading ? (
             <SDLPageLoader />
-          ) : view === "month" ? (
-            <AmdMonthList onOpen={(id) => load(id)} canEdit={data.canEdit} />
           ) : view === "list" ? (
             <AmdTableView onOpen={(id) => load(id)} canEdit={data.canEdit} />
           ) : (

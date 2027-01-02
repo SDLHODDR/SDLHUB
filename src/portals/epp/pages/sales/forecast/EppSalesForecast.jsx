@@ -350,6 +350,8 @@ const EppSalesForecast = ({ entry, task, onTaskChange }) => {
               onOpen={openFromTable}
               disabled={Boolean(busy)}
               view={!data.canEdit}
+              monthBy="monthText"
+              noun="forecast(s)"
             />
           )}
 

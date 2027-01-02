@@ -3,19 +3,9 @@ import SDLDataTable from "../../../../shared/components/datatable/SDLDataTable";
 import EditButton from "../../../../shared/components/buttons/EditButton";
 import { handleError } from "../../../../shared/services/errorHandler";
 import { ok } from "../outward/outwardUtils";
+import EppMonthBar from "../../components/common/EppMonthBar";
+import { monthKey, monthOfDate as monthOf, shiftMonth as shift } from "../../components/common/eppMonthUtils";
 import "../system/codeTable/eppCodeTable.css";
-
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const monthKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-const shift = (key, by) => {
-  const [y, m] = key.split("-").map(Number);
-  return monthKey(new Date(y, m - 1 + by, 1));
-};
-const monthLabel = (key) => {
-  const [y, m] = key.split("-").map(Number);
-  return `${MONTHS[m - 1]} ${y}`;
-};
-const monthOf = (isoDate) => (/^\d{4}-\d{2}/.test(isoDate || "") ? isoDate.slice(0, 7) : null);
 
 /*
  * A month's records with previous / next month (the old purchase screens' list button): shown in place of
@@ -97,25 +87,7 @@ const PurchaseMonthList = ({
 
   return (
     <>
-      <div className="epp-po-month">
-        <button
-          type="button"
-          className="btn btn-sm btn-outline-secondary"
-          onClick={() => go(-1)}
-          title="Previous month"
-        >
-          <i className="ti ti-chevron-left" />
-        </button>
-        <b>{monthLabel(month)}</b>
-        <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => go(1)} title="Next month">
-          <i className="ti ti-chevron-right" />
-        </button>
-        {rows && (
-          <span className="text-muted small ms-2">
-            {rows.length} {noun}
-          </span>
-        )}
-      </div>
+      <EppMonthBar month={month} onShift={go} count={rows ? rows.length : null} noun={noun} />
       <SDLDataTable
         data={rows || []}
         columns={allColumns}
