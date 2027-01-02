@@ -59,6 +59,63 @@ const PLACEHOLDER = {
   emails: "name@example.com",
 };
 
+// Example dates for the help box, taken from last month so they never look stale.
+const exampleDay = (day) => {
+  const d = new Date();
+  const m = new Date(d.getFullYear(), d.getMonth() - 1, day);
+  return `${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+};
+
+// "How to enter" rows for each value type: [what you want, what to type].
+const formatRows = (type) => {
+  const a = exampleDay(1), b = exampleDay(10), one = exampleDay(5), c = exampleDay(24);
+  if (type === "ranges") {
+    return [
+      ["Nothing extra", null],
+      ["One day", one],
+      ["A range (from,to)", `${a},${b}`],
+      ["Several (separate with ;)", `${a},${b};${c}`],
+    ];
+  }
+  if (type === "range") return [["From,to", `${a},${b}`]];
+  if (type === "days") {
+    return [
+      ["Current month only", "0"],
+      ["Also the last 15 days", "15"],
+    ];
+  }
+  if (type === "emails") {
+    return [
+      ["One address", "name@example.com"],
+      ["Several (separate with ,)", "a@example.com,b@example.com"],
+    ];
+  }
+  return [];
+};
+
+const ValueHelp = ({ hint, type }) => {
+  const rows = formatRows(type);
+  return (
+    <div className="sp-help">
+      {hint && <div className="sp-help-text">{hint}</div>}
+      {rows.length > 0 && (
+        <table className="sp-help-table">
+          <caption>How to enter</caption>
+          <tbody>
+            {rows.map(([what, example]) => (
+              <tr key={what}>
+                <th scope="row">{what}</th>
+                <td>{example === null ? <em>leave empty</em> : <code>{example}</code>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {(type === "range" || type === "ranges") && <div className="sp-help-note">Dates are written as YYYY-MM-DD.</div>}
+    </div>
+  );
+};
+
 // The list as last loaded: shown at once when the panel is opened again, while it is refreshed.
 let lastParams = [];
 
@@ -225,7 +282,8 @@ const SysParamsPanel = () => {
                 disabled={saving}
                 autoFocus
               />
-              {error ? <div className="invalid-feedback">{error}</div> : <div className="form-text">{form.hint}</div>}
+              {error && <div className="invalid-feedback">{error}</div>}
+              <ValueHelp hint={form.hint} type={form.type} />
             </div>
           </div>
         </MasterModal>
@@ -233,6 +291,16 @@ const SysParamsPanel = () => {
 
       <style>{`
         .sp-value { color: #0d2b4d; background: #f3f5f8; padding: 2px 6px; border-radius: 4px; font-size: 12.5px; }
+        .sp-help { margin-top: 10px; font-size: 13px; color: #4a5568; }
+        .sp-help-text { margin-bottom: 8px; line-height: 1.45; }
+        .sp-help-table { width: 100%; border: 1px solid #e3e8ef; border-radius: 6px; border-collapse: separate; border-spacing: 0; overflow: hidden; }
+        .sp-help-table caption { caption-side: top; padding: 0 0 4px; font-size: 12px; font-weight: 600; color: #0d2b4d; text-transform: uppercase; letter-spacing: .03em; }
+        .sp-help-table th, .sp-help-table td { padding: 6px 10px; border-top: 1px solid #eef1f5; vertical-align: middle; }
+        .sp-help-table tr:first-child th, .sp-help-table tr:first-child td { border-top: 0; }
+        .sp-help-table th { width: 45%; font-weight: 500; color: #4a5568; background: #f8fafc; }
+        .sp-help-table code { color: #0d2b4d; background: #f3f5f8; padding: 1px 6px; border-radius: 4px; font-size: 12.5px; white-space: nowrap; }
+        .sp-help-table em { color: #8a94a6; }
+        .sp-help-note { margin-top: 6px; font-size: 12px; color: #8a94a6; }
       `}</style>
     </>
   );

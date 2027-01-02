@@ -10,8 +10,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Standee</title>
+    <!-- The birthday slides are hidden until their turn: load the name font at once so it is ready. -->
+    <link rel="preload" href="/standee/magnolia-script.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.ico" />
     <style>
+      @font-face {
+        font-family: "Magnolia Script";
+        src: url("/standee/magnolia-script.woff2") format("woff2"),
+             url("/standee/magnolia-script.otf") format("opentype");
+        font-display: swap;
+      }
       html, body { margin: 0; padding: 0; background: #fff; overflow-x: hidden; scrollbar-width: none; }
       body { font-family: Arial, Helvetica, sans-serif; }
       html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
@@ -29,8 +37,8 @@
       .meetings th { color: #bbf828; }
       .time { white-space: nowrap; }
 
-      .birthday { position: absolute; top: 50%; left: 19%; width: 60%; -webkit-transform: translateY(-50%); transform: translateY(-50%); }
-      .birthday div { font-size: 64px; font-weight: bold; line-height: 1.2; color: #397943; text-align: center; }
+      .birthday { position: absolute; top: 48%; left: 4%; width: 60%; -webkit-transform: translateY(-50%); transform: translateY(-50%); }
+      .birthday div { font-family: "Magnolia Script", "Pattaya", cursive; font-size: 44px; font-weight: normal; line-height: 1.1; color: #4a4c1a; text-align: center; white-space: nowrap; }
 
       .welcome { font-family: "Pattaya", cursive; font-size: 104px; line-height: 1.2; color: #f00; text-shadow: 2px 2px 3px #fff; }
       .visitor { font-size: 64px; font-weight: bold; line-height: 1.2; color: #bbf828; }
@@ -127,9 +135,19 @@
           caption.appendChild(table);
         }
 
+        // The name goes on one line in the gap between "Birthday" and the hearts on the image,
+        // smaller for long names. Sizes are for the 792px-wide image and scale with the screen.
+        var NAME_SIZE = 44, NAME_MIN = 24, NAME_BOX = 0.6 * 792, LETTER = 0.56;
+        function nameSize(name) {
+          return Math.max(NAME_MIN, Math.min(NAME_SIZE, NAME_BOX / (LETTER * Math.max(1, name.length))));
+        }
         function addBirthday(row) {
           var box = el("div", "birthday");
-          box.appendChild(el("div", "zoom", row.NAME));
+          var text = String(row.NAME || "").replace(/\s+/g, " ").replace(/^ | $/g, "");
+          var name = el("div", "zoom", text);
+          var scale = (board.clientWidth || 792) / 792;
+          name.style.fontSize = Math.round(nameSize(text) * scale) + "px";
+          box.appendChild(name);
           addSlide("/standee/standee-birthday.jpg").appendChild(box);
         }
 
@@ -192,8 +210,18 @@
           xhr.send();
         }
 
-        load();
-        setInterval(load, REFRESH_MS);
+        // Preview, on the developer's own machine only: standee.html#birthday=Mr. A Name|Ms. B Name
+        // shows those names on birthday slides instead of the real board data.
+        var host = window.location.hostname;
+        var preview = /^#birthday=/.test(window.location.hash) && (host === "localhost" || host === "127.0.0.1");
+        if (preview) {
+          draw({ birthdays: decodeURIComponent(window.location.hash.substring(10)).split("|").map(function (n) { return { NAME: n }; }) });
+          if (board.children.length > 1) show(1);
+          window.onhashchange = function () { window.location.reload(); };
+        } else {
+          load();
+          setInterval(load, REFRESH_MS);
+        }
         setInterval(function () {
           if (board.children.length > 1) show((current + 1) % board.children.length);
         }, SLIDE_MS);
