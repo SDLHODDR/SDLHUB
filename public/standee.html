@@ -110,7 +110,6 @@
           if (rows.length === 1) {
             r = rows[0];
             box = el("div", "meeting down");
-            box.appendChild(document.createTextNode((r.FACILITY || "") + " "));
             box.appendChild(el("span", "yellow", r.ROOM));
             box.appendChild(el("br"));
             box.appendChild(el("span", "yellow", r.MEETING_OF));
