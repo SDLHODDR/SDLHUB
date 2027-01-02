@@ -188,7 +188,13 @@ const TicketBooking = () => {
       <ActivityPageLayout
         calendarTitle="Select Travel Date"
         calendarSubtitle="Select a date to create a ticket booking"
-        calendar={<SDLCalendar mode="inline" openModal={openModal} />}
+        calendar={
+          <SDLCalendar
+            mode="inline"
+            openModal={openModal}
+            allowAllDates /* travel can be on any day: weekly offs (2nd / 4th Saturday, Sunday) and holidays too */
+          />
+        }
         overlay={
           loading && (
             <div className="ticket-booking-loading-overlay">
