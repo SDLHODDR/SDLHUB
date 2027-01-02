@@ -7,6 +7,7 @@ import {
   logoutAPI,
 } from "../services/authService";
 import { cancelAllRequests } from "../services/requestManager";
+import { clearLoginStorage } from "../utils/clearStorage";
 import { redirectToLogin } from "../services/api";
 import SDLPageLoader from "../components/SDLPageLoader"
 
@@ -65,7 +66,7 @@ const AuthProvider = ({ children }) => {
       console.error("Logout error:", err);
     } finally {
       setUser(null);
-      localStorage.clear();
+      clearLoginStorage();
       window.location.href = "/";
     }
   };

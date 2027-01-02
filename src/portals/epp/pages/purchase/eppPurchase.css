@@ -161,18 +161,6 @@
   font-weight: 600;
 }
 
-.epp-po-month {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-
-.epp-po-month b {
-  min-width: 80px;
-  text-align: center;
-}
-
 /* PO Amendment: the order's value struck out before the new one */
 .epp-pam-change {
   display: inline-flex;

@@ -193,6 +193,8 @@ const EppAssetInstall = ({ entry }) => {
               disabled={Boolean(busy)}
               changedWidth="150px"
               onOpen={(id) => open(id)}
+              monthBy="instDate"
+              noun="install(s)"
             />
           ) : data.failed ? (
             <div className="text-center text-muted py-5">Unable to load the asset installs. Please try again.</div>

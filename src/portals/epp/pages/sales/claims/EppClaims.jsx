@@ -16,7 +16,6 @@ import TickBox from "../../../components/common/EppTickBox";
 import { listTicks, tickColumn, tickRows } from "../../../components/common/eppTickColumn";
 import EppTaskApproval from "../../tasks/EppTaskApproval";
 import VendorGrid from "../../vendor/common/VendorGrid";
-import PurchaseMonthList from "../../purchase/PurchaseMonthList";
 import { fieldErrors } from "../../attendance/attendanceUtils";
 import { ok } from "../../outward/outwardUtils";
 import { claimAction, getClaim, getClaimOptions, printClaim } from "../../../services/eppClaimService";
@@ -294,16 +293,6 @@ const EppClaims = ({ entry, task, onTaskChange, expired = false }) => {
       <EppPageHeader title={pageTitle} meta={meta} note={note} noteIcon="ti-alert-triangle">
         {!taskMode && (
           <EppHeaderControls
-            month={
-              expired
-                ? null
-                : {
-                    open: view === "month",
-                    onToggle: () => setView((v) => (v === "month" ? "form" : "month")),
-                    disabled: data.failed || loading,
-                    label: "Claims by month",
-                  }
-            }
             picker={{
               value: claim?.id || "",
               options: data.list || [],
@@ -339,25 +328,6 @@ const EppClaims = ({ entry, task, onTaskChange, expired = false }) => {
         <div className="card-body">
           {loading ? (
             <SDLPageLoader />
-          ) : view === "month" ? (
-            <PurchaseMonthList
-              onOpen={(r) => fetchClaim({ id: r.id })}
-              viewOnly={() => true}
-              fetchMonth={(month) => getClaimOptions("month", { month })}
-              columns={[
-                {
-                  field: "claimNo",
-                  header: "Claim No",
-                  sortable: true,
-                  style: { width: "150px" },
-                  className: "fw-semibold",
-                },
-                ...LIST_COLUMNS,
-              ]}
-              dataKey="id"
-              noun="claim(s)"
-              emptyMessage="No claims in this month."
-            />
           ) : view === "list" ? (
             <EppYearTable
               load={() => getClaimOptions("all", expired ? { expired: 1 } : {})}
@@ -387,6 +357,8 @@ const EppClaims = ({ entry, task, onTaskChange, expired = false }) => {
               view={() => true}
               context={expired ? "Claims - Expired" : "Claims"}
               what={expired ? "the claims with expired items" : "the claims"}
+              monthBy="date"
+              noun="claim(s)"
             />
           ) : !claim ? (
             <div className="text-muted text-center py-5">

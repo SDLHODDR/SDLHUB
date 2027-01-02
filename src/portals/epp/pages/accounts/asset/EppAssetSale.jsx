@@ -280,6 +280,8 @@ const EppAssetSale = ({ entry }) => {
               disabled={Boolean(busy)}
               changedWidth="150px"
               onOpen={(id) => open(id)}
+              monthBy="date"
+              noun="sale(s)"
             />
           ) : data.failed ? (
             <div className="text-center text-muted py-5">Unable to load the asset sales. Please try again.</div>

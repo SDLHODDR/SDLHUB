@@ -1,5 +1,6 @@
 import axios from "axios";
 import { getPortalFromPath } from "../config/portalConfig";
+import { clearLoginStorage } from "../utils/clearStorage";
 import {
   cancelAllRequests,
   createController,
@@ -117,7 +118,7 @@ export const redirectToLogin = (reason = "expired") => {
   if (!redirectingToLogin) {
     redirectingToLogin = true;
     cancelAllRequests();
-    localStorage.clear();
+    clearLoginStorage();
     window.location.replace(
       `/login?session=${reason === "replaced" ? "replaced" : "expired"}`,
     );

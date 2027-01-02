@@ -26,7 +26,7 @@ const COLUMNS = [
   },
 ];
 
-/* Table view: every sale order of the company in the EPP year, last changed first. */
+/* Table view: every sale order of the company in the EPP year, a month at a time, last changed first. */
 const SoTableView = ({ onOpen, canEdit = true }) => {
   return (
     <EppYearTable
@@ -37,6 +37,8 @@ const SoTableView = ({ onOpen, canEdit = true }) => {
       view={(r) => !canEdit || r.status !== "N"}
       context="Sales Order"
       what="the sale orders"
+      monthBy="date"
+      noun="sale order(s)"
     />
   );
 };

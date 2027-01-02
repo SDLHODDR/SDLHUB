@@ -109,6 +109,7 @@ const VoucherTable = ({ kind, onOpen, canEdit, context }) => {
           view={(r) => !canEdit || (kind !== "rcv" && !voucherOpen(r))}
           context={context}
           what={`the ${k.what}`}
+          monthBy="date"
         />
       </div>
     </div>

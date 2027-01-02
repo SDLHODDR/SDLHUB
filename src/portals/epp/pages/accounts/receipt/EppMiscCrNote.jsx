@@ -447,6 +447,8 @@ const EppMiscCrNote = ({ entry, task, kind = "C" }) => {
               disabled={Boolean(busy)}
               changedWidth="150px"
               onOpen={(id) => open(id)}
+              monthBy="date"
+              noun="note(s)"
             />
           ) : data.failed ? (
             <div className="text-center text-muted py-5">

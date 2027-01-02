@@ -28,7 +28,6 @@ import SoLineModal from "./SoLineModal";
 import SoUpdateModal from "./SoUpdateModal";
 import SoUploadModal from "./SoUploadModal";
 import SoAddressModal from "./SoAddressModal";
-import SoListView from "./SoListView";
 import SoTableView from "./SoTableView";
 import { SO_STATUS_BADGE } from "./soUtils";
 import DeleteButton from "../../../../../shared/components/buttons/DeleteButton";
@@ -104,7 +103,7 @@ const YES_NO = [
  * Sale Order Details tab: Add Item, Upload Item (CSV), Update Item (all lines), edit / delete a line, Delete All.
  * Send For Authorization raises the "soposo" task; an authorized order with no despatch can be re-opened; an order
  * whose proforma despatch was cancelled can be copied. Report prints the order. The picker opens an order of the
- * year; the list button swaps the form for a month's orders. Cancel goes back to an empty form. Opened from the task
+ * year; the table toggle shows the orders month by month. Cancel goes back to an empty form. Opened from the task
  * (`task`): read-only, with Authorize / Reject.
  */
 const EppSalesOrder = ({ entry, task, onTaskChange }) => {
@@ -459,12 +458,6 @@ const EppSalesOrder = ({ entry, task, onTaskChange }) => {
       <EppPageHeader title={pageTitle}>
         {!taskMode && (
           <EppHeaderControls
-            month={{
-              open: view === "month",
-              onToggle: () => setView((v) => (v === "month" ? "form" : "month")),
-              disabled: data.failed || loading,
-              label: "Sale orders by month",
-            }}
             picker={{
               value: so?.soNo || "",
               options: data.orders || [],
@@ -503,13 +496,6 @@ const EppSalesOrder = ({ entry, task, onTaskChange }) => {
             <SDLPageLoader />
           ) : view === "list" && !taskMode ? (
             <SoTableView onOpen={(no) => load(no)} canEdit={data.canEdit} />
-          ) : view === "month" && !taskMode ? (
-            <SoListView
-              onOpen={(no) => load(no)}
-              openKey={so?.soNo ?? null}
-              openDate={so?.orderDate ?? null}
-              canEdit={data.canEdit}
-            />
           ) : (
             <>
               {so && (
