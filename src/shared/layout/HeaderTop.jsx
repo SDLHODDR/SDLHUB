@@ -31,6 +31,12 @@ const showDefaultAvatar = (event) => {
   img.src = STOREIMAGES.PROFILE.AVATAR_1;
 };
 
+// First and last name only: "HARSHADA BHARAT PATIL" -> "HARSHADA PATIL".
+const shortName = (name) => {
+  const words = String(name || "").trim().split(/\s+/).filter(Boolean);
+  return words.length > 2 ? `${words[0]} ${words[words.length - 1]}` : words.join(" ");
+};
+
 const HeaderTop = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -246,7 +252,7 @@ const HeaderTop = () => {
               </span>
               <span className="hdr-user-text">
                 <span className="hdr-user-hello">Welcome</span>
-                <span className="hdr-user-name">{user?.name || "Guest User"}</span>
+                <span className="hdr-user-name">{shortName(user?.name) || "Guest User"}</span>
               </span>
               <i className="ti ti-chevron-down hdr-user-caret" aria-hidden="true" />
             </a>
@@ -261,7 +267,7 @@ const HeaderTop = () => {
                   />
                 </span>
                 <div>
-                  <h6 className="fw-medium">{user?.name || "Guest User"}</h6>
+                  <h6 className="fw-medium">{shortName(user?.name) || "Guest User"}</h6>
                   <p>{user?.empcode || "User"}</p>
                 </div>
               </div>

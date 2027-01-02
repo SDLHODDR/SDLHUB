@@ -23,11 +23,13 @@ export const getLast10DaysAttendance = () =>
     fallback: { records: [] },
   });
 
-export const getLeaveSummary = () =>
+// () the latest balance period; ({ year: 2026 }) that year's; ({ years: 1 }) { years, current } for the year filter
+export const getLeaveSummary = (params) =>
   eportalRequest({
     url: EPORTAL_API.DASHBOARD.LEAVE_SUMMARY,
     method: "GET",
     dedupe: true,
+    ...(params ? { params } : {}),
     fallback: [],
   });
 

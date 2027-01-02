@@ -39,7 +39,7 @@ const calc = (lv, prev, nw, enc) => {
 
 /*
  * EPP > Admin > Attendance > New Year Leaves (old new_year_leaves.php).
- * Pick the year, site and process group, then Get Data: each active employee's company leaves
+ * Pick the year, site, process group and (optionally) department, then Get Data: each active employee's company leaves
  * with the previous year's balance. New leaves (the company's yearly days) and encash days can
  * be changed; accumulate, max encashable, laps and available leaves follow. Process opens the
  * year's balances (01-Jan .. 31-Dec) of the chosen employees; encashed days are paid through
@@ -47,8 +47,9 @@ const calc = (lv, prev, nw, enc) => {
  */
 const EppNewYearLeaves = ({ entry }) => {
   const [setup, setSetup] = useState(null); // {years, year, sites}
-  const [filters, setFilters] = useState({ year: "", site: "", group: "" });
+  const [filters, setFilters] = useState({ year: "", site: "", group: "", dept: "" });
   const [groups, setGroups] = useState([]);
+  const [depts, setDepts] = useState([]); // of the site + group; none picked = all
   const [errors, setErrors] = useState({});
   const [grid, setGrid] = useState(null); // {key, leaves, employees}
   const [values, setValues] = useState({}); // {emp: {code: {newLeaves, encash}}}
@@ -87,12 +88,27 @@ const EppNewYearLeaves = ({ entry }) => {
     }
   };
 
+  const loadDepts = async (site, group) => {
+    setDepts([]);
+    if (!site || !group) return;
+    try {
+      setDepts(ok(await getNewYearLeaves({ depts: 1, site, group }), "Unable to load the departments.").depts);
+    } catch (error) {
+      handleError(error, { context: "Load departments", fallback: "Unable to load the departments." });
+    }
+  };
+
   const setFilter = (name, value) => {
     const next = { ...filters, [name]: value };
     if (name === "site") next.group = "";
+    if (name === "site" || name === "group") next.dept = "";
     setFilters(next);
     setErrors((prev) => ({ ...prev, [name]: "" }));
-    if (name === "site") loadGroups(value);
+    if (name === "site") {
+      loadGroups(value);
+      setDepts([]);
+    }
+    if (name === "group") loadDepts(next.site, value);
   };
 
   const load = async (key) => {
@@ -249,7 +265,7 @@ const EppNewYearLeaves = ({ entry }) => {
                 error={errors.site}
               />
             </div>
-            <div className="col-lg-5 col-md-4">
+            <div className="col-lg-3 col-md-4">
               <SelectField
                 label="Process Group"
                 required
@@ -261,8 +277,20 @@ const EppNewYearLeaves = ({ entry }) => {
                 placeholder={filters.site ? "Please Select" : "Select the site first"}
               />
             </div>
-            <div className="col-lg-3 col-md-12">
-              <label className="form-label d-none d-lg-block">&nbsp;</label>
+            <div className="col-lg-2 col-md-6">
+              <SelectField
+                label="Department"
+                value={filters.dept}
+                options={depts}
+                onChange={(v) => setFilter("dept", v)}
+                error={errors.dept}
+                disabled={!filters.group}
+                clearable
+                placeholder={filters.group ? "All departments" : "Select the group first"}
+              />
+            </div>
+            <div className="col-lg-3 col-md-6">
+              <label className="form-label d-none d-md-block">&nbsp;</label>
               <div className="epp-att-btns">
                 <button type="submit" className="btn btn-primary epp-get-btn" disabled={loading || setup.failed}>
                   {loading ? "Loading..." : "Get Data"}
@@ -271,8 +299,9 @@ const EppNewYearLeaves = ({ entry }) => {
                   type="button"
                   className="btn btn-secondary"
                   onClick={() => {
-                    setFilters({ year: setup.year || "", site: "", group: "" });
+                    setFilters({ year: setup.year || "", site: "", group: "", dept: "" });
                     setGroups([]);
+                    setDepts([]);
                     setGrid(null);
                     setSelected([]);
                     setErrors({});
@@ -294,6 +323,12 @@ const EppNewYearLeaves = ({ entry }) => {
                   {grid.key.site}
                   <span className="epp-day-sep">·</span>
                   {groupLabel}
+                  {grid.key.dept && (
+                    <>
+                      <span className="epp-day-sep">·</span>
+                      {depts.find((d) => d.value === grid.key.dept)?.label || grid.key.dept}
+                    </>
+                  )}
                   <span className="epp-day-count">
                     {selected.length} of {open.length} selected
                   </span>
@@ -382,6 +417,7 @@ const EppNewYearLeaves = ({ entry }) => {
                                       </td>
                                       <td rowSpan={span} className="epp-ny-emp">
                                         <div className="fw-semibold">{e.name}</div>
+                                        <div className="epp-ny-meta">Basic: {e.basic || "-"}</div>
                                         <div className="epp-ny-meta">DOJ: {e.doj ? showDate(e.doj) : "-"}</div>
                                         <div className="epp-ny-meta">Last yr attd: {e.lastYearDays || "-"}</div>
                                       </td>

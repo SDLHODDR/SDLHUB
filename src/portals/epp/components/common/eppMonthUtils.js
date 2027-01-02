@@ -29,3 +29,16 @@ export const monthOfDate = (value) => {
   if (m) return key(m[2], MONTH_NO[m[1].toUpperCase()]);
   return null;
 };
+
+/*
+ * The month a table view opens on (months: the rows' YYYY-MM): this month, or the latest month with records when this month is outside the
+ * financial year (April - March) of the records (an earlier EPP year is open).
+ */
+export const defaultMonth = (months) => {
+  const now = monthKey(new Date());
+  const known = months.filter(Boolean).sort();
+  if (!known.length) return now;
+  const [y, m] = known[0].split("-").map(Number);
+  const from = `${m < 4 ? y - 1 : y}-04`;
+  return now >= from && now <= shiftMonth(from, 11) ? now : known[known.length - 1];
+};

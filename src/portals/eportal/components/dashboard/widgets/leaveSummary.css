@@ -1,0 +1,33 @@
+/* Dashboard > Leave tab: last year | this year switch in the header */
+.ls-year-switch {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 999px;
+  background: #fff4e8;
+  border: 1px solid #fde0c2;
+}
+
+.ls-year-switch button {
+  height: 20px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #9a5b1f;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.ls-year-switch button:hover:not(.active) {
+  color: #fe9f43;
+}
+
+.ls-year-switch button.active {
+  background: #fe9f43;
+  color: #fff;
+  cursor: default;
+  box-shadow: 0 1px 3px rgba(254, 159, 67, 0.35);
+}

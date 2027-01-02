@@ -2,7 +2,7 @@ import { useState } from "react";
 import SDLDataTable from "../../../../shared/components/datatable/SDLDataTable";
 import EditButton from "../../../../shared/components/buttons/EditButton";
 import EppMonthBar from "./EppMonthBar";
-import { monthKey, monthOfDate, shiftMonth } from "./eppMonthUtils";
+import { defaultMonth, monthOfDate, shiftMonth } from "./eppMonthUtils";
 import "../../pages/system/codeTable/eppCodeTable.css";
 
 /*
@@ -30,19 +30,6 @@ export const EppViewToggle = ({ view, onToggle, disabled }) => {
 
 /** Title above the records table shown below the form. */
 export const EppRecordsTitle = ({ children }) => <h6 className="epp-ct-list-title">{children}</h6>;
-
-/*
- * The month the table opens on: this month, or the latest month with records when this month is outside the
- * financial year (April - March) of the records (an earlier EPP year is open).
- */
-const defaultMonth = (months) => {
-  const now = monthKey(new Date());
-  const known = months.filter(Boolean).sort();
-  if (!known.length) return now;
-  const [y, m] = known[0].split("-").map(Number);
-  const from = `${m < 4 ? y - 1 : y}-04`;
-  return now >= from && now <= shiftMonth(from, 11) ? now : known[known.length - 1];
-};
 
 /**
  *   rows      [{ code, changedOn?, changedBy?, ... }]
